@@ -46,3 +46,80 @@ combined numbers in hand.
   datasets are the real files.
 - This is a measurement, not a pull request. The decisions on #21 and #37
   stay with the owner.
+
+---
+
+## Results (added after running; nothing above was changed)
+
+Reproduce with `python -m evaluation.binned_rate_on_chance_correction`,
+`python -m evaluation.benchmark` and the real-world benchmark. Raw grids are
+in `evaluation/results/binned_rate_on_chance_correction_v1/`.
+
+**Verdict: all four of #21's criteria pass with #37's scorer.**
+
+### Criterion 1, false positives: passed
+
+Share of pure-noise binned-rate charts scoring ≥ 50 (500 seeds per cell).
+"#21 alone" is #21's own table, on its original seeds.
+
+| Base rate, n | Fresh seeds | Original seeds | #21 alone |
+|---|---:|---:|---:|
+| 10%, 100 | 0.0% | 0.0% | 0.0% |
+| 10%, 300 | 0.0% | 0.0% | 0.0% |
+| 10%, 1,000 | 0.0% | 0.4% | 0.4% |
+| 10%, 5,000 | 0.0% | 0.0% | 0.0% |
+| 30%, 100 | 0.2% | 0.0% | 0.8% |
+| 30%, 300 | 0.0% | 0.6% | **1.2%** |
+| 30%, 1,000 | 0.0% | 0.0% | 0.2% |
+| 30%, 5,000 | 0.0% | 0.0% | 0.0% |
+| 50%, 100 | 0.2% | 0.2% | **1.4%** |
+| 50%, 300 | 0.4% | 0.4% | **2.0%** |
+| 50%, 1,000 | 0.0% | 0.4% | 0.4% |
+| 50%, 5,000 | 0.0% | 0.0% | 0.0% |
+
+Nothing reached ≥ 65: the highest noise score was 61.9 on fresh seeds and
+55.7 on the original seeds (59.8 for #21 alone).
+
+### Criterion 2, power (reported, not gated)
+
+Share of planted effects scoring ≥ 50 (100 seeds per cell; base rate 10%).
+
+| Shape, lift, n | Fresh seeds | Original seeds | #21 alone |
+|---|---:|---:|---:|
+| U-shape +20 pp, 1,000 | 26% | 27% | 39% |
+| U-shape +30 pp, 300 | 34% | 44% | 53% |
+| U-shape +30 pp, 1,000 | 90% | 83% | 91% |
+| U-shape +30 pp, 5,000 | 95% | 100% | 100% |
+| Linear +20 pp, 1,000 | 34% | 34% | 47% |
+| Linear +30 pp, 300 | 39% | 50% | 64% |
+| Linear +30 pp, 1,000 | 91% | 96% | 99% |
+| Linear +30 pp, 5,000 | 100% | 100% | 100% |
+
+The price of the lower noise tail is power at 300 rows and for +20-point
+effects: on the same seeds, a +30-point U-shape at 300 rows is found 44% of
+the time instead of 53%. At 5,000 rows nothing changes. The +10-point rows
+are 0% to 4% either way (full grids in the CSVs).
+
+### Criterion 3, real-world benchmark: passed (Bank Marketing is a proxy)
+
+Against current main, which has neither #21 nor #37:
+
+| | Main | #21 + #37 |
+|---|---:|---:|
+| No outcome: R@3 / R@5 / R@10 | 20% / 35% / 55% | 20% / 35% / 55% |
+| No outcome: MRR | 0.2132 | 0.2132 |
+| Outcome: R@3 / R@5 / R@10 | 50% / 70% / 95% | 50% / 70% / 95% |
+| Outcome: MRR | 0.4102 | 0.4109 |
+
+Bank age vs subscription moves from rank 13 to 11 with the outcome selected
+(80 to 55 without), through the binned-rate view; Titanic age vs survival
+keeps rank 7, now matched by its binned-rate view. Bank job and education
+move by one or two places without an outcome (18 to 20, 47 to 46). These
+Bank numbers come from the bundled 1,000-row sample standing in for the full
+file, so they are a proxy: #21's own run on the full file moved age from 11
+to 9. The full file should be rerun on the owner's Mac before merging.
+
+### Criterion 4, hardened synthetic benchmark: passed
+
+Top-1/3/5 retrieval 100%, null candidates ≥ 50 0%, highest null 43.25, all
+unchanged from main.
