@@ -564,6 +564,22 @@ def histogram_insight(candidate: Mapping[str, Any]) -> str:
 
         smaller_weight = statistics.get("multimodality_smaller_component_weight", 0)
 
+        low = statistics.get("multimodality_lower_center")
+
+        high = statistics.get("multimodality_upper_center")
+
+        lower_weight = statistics.get("multimodality_lower_weight")
+
+        if low is not None and high is not None and lower_weight is not None:
+            low_text, high_text = _values(
+                low, high, currency=is_currency_column(candidate["x"])
+            )
+            return (
+                f"{x} looks like a mix of two groups, centered around "
+                f"{low_text} and {high_text} ({strength} evidence); about "
+                f"{_percent(lower_weight)} of values are in the lower group."
+            )
+
         if separation > 0 and smaller_weight > 0:
             return (
                 f"The distribution of {x} shows {strength} "
@@ -585,10 +601,8 @@ def histogram_insight(candidate: Mapping[str, Any]) -> str:
         outlier_rate = statistics.get("outlier_rate", 0) * 100
 
         return (
-            f"The distribution of {x} contains unusual "
-            f"tail observations, with about "
-            f"{outlier_rate:.1f}% flagged as potential "
-            f"outliers by the current rule."
+            f"The distribution of {x} has unusually many values far out in "
+            f"its tails: about {outlier_rate:.1f}% are potential outliers."
         )
 
     # -----------------------------------
@@ -626,7 +640,7 @@ def histogram_insight(candidate: Mapping[str, Any]) -> str:
         outlier_text = f"with relatively few potential outliers ({outlier_rate:.1f}%)."
 
     else:
-        outlier_text = "with no potential outliers detected by the current rule."
+        outlier_text = "with no potential outliers."
 
     return f"The distribution of {x} is {shape} {outlier_text}"
 
