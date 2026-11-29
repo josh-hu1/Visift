@@ -2,7 +2,9 @@
 
 import pandas as pd
 
+from visift.datasets import load_sample
 from visift.insight import plain_english_insight
+from visift.pipeline import analyze
 
 
 def _takeaway(df, x, y):
@@ -124,3 +126,83 @@ def test_box_takeaway_with_equal_medians():
     assert plain_english_insight(df, candidate) == (
         "Value has the same median (2.0) in every Group group."
     )
+
+
+def _box(df, statistics):
+    candidate = {"chart": "box", "x": "group", "y": "value", "statistics": statistics}
+    return plain_english_insight(df, candidate)
+
+
+SPREAD = {"dispersion_score": 30, "location_score": 0, "outlier_score": 0}
+OUTLIERS = {"outlier_score": 30, "location_score": 0, "dispersion_score": 0}
+
+
+def test_spread_takeaway_names_the_widest_and_narrowest_groups():
+    df = pd.DataFrame(
+        {
+            "group": ["wide"] * 20 + ["narrow"] * 20,
+            "value": [float(i) for i in range(20)] + [i / 2 for i in range(20)],
+        }
+    )
+    assert _box(df, SPREAD) == (
+        "Across Group groups, Value is much more spread out for wide than for "
+        "narrow: the middle half of values covers a range about 2.0× as wide."
+    )
+
+
+def test_a_small_spread_gap_is_not_overstated():
+    df = pd.DataFrame(
+        {
+            "group": [1] * 20 + [2] * 20,
+            "value": [1.2 * i for i in range(20)] + [float(i) for i in range(20)],
+        }
+    )
+    assert _box(df, SPREAD) == (
+        "Across Group groups, Value is a little more spread out for Group 1 than "
+        "for Group 2: the middle half of values covers a range about 1.2× as wide."
+    )
+
+
+def test_outlier_takeaway_with_two_groups_names_the_other():
+    df = pd.DataFrame(
+        {
+            "group": ["a"] * 20 + ["b"] * 20,
+            "value": [float(i % 5) for i in range(18)]
+            + [50.0, 60.0]
+            + [float(i % 5) for i in range(20)],
+        }
+    )
+    assert _box(df, OUTLIERS) == (
+        "Across Group groups, potential outliers in Value are most common for a "
+        "(10.0% of its rows, against none for b)."
+    )
+
+
+def test_outlier_takeaway_with_more_groups_uses_a_typical_group():
+    values = [float(i % 5) for i in range(18)]
+    df = pd.DataFrame(
+        {
+            "group": ["a"] * 20 + ["b"] * 20 + ["c"] * 20,
+            "value": values + [50.0, 60.0] + values + [50.0, 1.0] + values + [1, 2],
+        }
+    )
+    assert _box(df, OUTLIERS) == (
+        "Across Group groups, potential outliers in Value are most common for a "
+        "(10.0% of its rows, against 5.0% in a typical group)."
+    )
+
+
+def test_spread_takeaway_agrees_with_the_box_scorer():
+    df = load_sample("titanic")
+    boxes = [r for r in analyze(df)["scored"] if r["chart"] == "box"]
+    checked = 0
+    for candidate in boxes:
+        statistics = candidate["statistics"]
+        takeaway = plain_english_insight(df, candidate)
+        if "spread out" in takeaway:
+            assert f"{statistics['dispersion_ratio']:.1f}×" in takeaway
+            checked += 1
+        elif "potential outliers" in takeaway:
+            assert f"{statistics['maximum_group_outlier_rate']:.1%} of its" in takeaway
+            checked += 1
+    assert checked >= 3

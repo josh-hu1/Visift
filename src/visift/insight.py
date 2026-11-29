@@ -10,6 +10,7 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from visift.value_normalization import coerce_numeric_or_boolean
@@ -376,32 +377,14 @@ def box_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     # -----------------------------------
 
     if dominant == "dispersion" and dispersion_score > 0:
-        dispersion_ratio = statistics.get("dispersion_ratio", 1)
-
-        return (
-            f"{y_name} varies much more within some "
-            f"{x_name} groups than others, with the "
-            f"largest group IQR about "
-            f"{dispersion_ratio:.1f}× the smallest."
-        )
+        return _spread_takeaway(df, x, y, statistics)
 
     # -----------------------------------
     # Differential outlier behavior
     # -----------------------------------
 
     if dominant == "outliers" and outlier_score > 0:
-        disparity = statistics.get("outlier_rate_disparity", 0)
-
-        maximum_rate = statistics.get("maximum_group_outlier_rate", 0)
-
-        return (
-            f"Potential outliers are unevenly distributed "
-            f"across {x_name} groups: the highest group "
-            f"outlier rate is about "
-            f"{maximum_rate * 100:.1f}%, with a "
-            f"{disparity * 100:.1f}-point disparity "
-            f"between groups."
-        )
+        return _outlier_takeaway(df, x, y, statistics)
 
     # -----------------------------------
     # Location / median differences
@@ -437,6 +420,103 @@ def box_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
         f"ranging from about {lowest_display} for "
         f"{lowest_group} to {highest_display} for "
         f"{highest_group}."
+    )
+
+
+def _group_quartiles(
+    df: pd.DataFrame, x: str, y: str
+) -> dict[object, tuple[np.ndarray, float, float]]:
+    """
+    y's values, Q1 and Q3 in each x group of at least 8 rows with some
+    spread: the groups the box scorer compares, with its quartiles.
+    """
+
+    clean = df[[x, y]].dropna()
+    values = pd.to_numeric(clean[y], errors="coerce")
+    groups = {}
+    for label, group in values.groupby(clean[x], observed=True):
+        numbers = group.dropna().to_numpy(dtype=float)
+        if len(numbers) < 8:
+            continue
+        q1, q3 = np.percentile(numbers, [25.0, 75.0])
+        if q3 > q1:
+            groups[label] = (numbers, float(q1), float(q3))
+    return groups
+
+
+def _spread_degree(ratio: float) -> str:
+    # Judged on the ratio as shown, so "1.5×" always reads the same way.
+    ratio = round(ratio, 1)
+    if ratio >= 2:
+        return "much more"
+    if ratio >= 1.5:
+        return "more"
+    return "a little more"
+
+
+def _spread_takeaway(
+    df: pd.DataFrame, x: str, y: str, statistics: Mapping[str, Any]
+) -> str:
+    """Which group's values are most spread out, against the least."""
+
+    x_name = humanize_column_name(x)
+    y_name = humanize_column_name(y)
+    spreads = {
+        label: q3 - q1 for label, (_, q1, q3) in _group_quartiles(df, x, y).items()
+    }
+
+    if len(spreads) < 2:
+        ratio = statistics.get("dispersion_ratio", 1)
+        return (
+            f"{y_name} is {_spread_degree(ratio)} spread out in some {x_name} "
+            f"groups than others: the widest middle half of values covers a "
+            f"range about {ratio:.1f}× the narrowest."
+        )
+
+    widest = max(spreads, key=spreads.__getitem__)
+    narrowest = min(spreads, key=spreads.__getitem__)
+    ratio = spreads[widest] / spreads[narrowest]
+    return (
+        f"Across {x_name} groups, {y_name} is {_spread_degree(ratio)} spread "
+        f"out for {_named_group(x_name, widest)} than for "
+        f"{_named_group(x_name, narrowest)}: the middle half of values covers "
+        f"a range about {ratio:.1f}× as wide."
+    )
+
+
+def _outlier_takeaway(
+    df: pd.DataFrame, x: str, y: str, statistics: Mapping[str, Any]
+) -> str:
+    """Which group has the most potential outliers, against a typical group."""
+
+    x_name = humanize_column_name(x)
+    y_name = humanize_column_name(y)
+    rates = {}
+    for label, (numbers, q1, q3) in _group_quartiles(df, x, y).items():
+        fence = 1.5 * (q3 - q1)
+        outside = (numbers < q1 - fence) | (numbers > q3 + fence)
+        rates[label] = float(np.count_nonzero(outside)) / len(numbers)
+
+    if len(rates) < 2:
+        highest = statistics.get("maximum_group_outlier_rate", 0)
+        typical = highest - statistics.get("outlier_rate_disparity", 0)
+        return (
+            f"Across {x_name} groups, potential outliers in {y_name} reach "
+            f"{highest:.1%} of one group's rows, against {typical:.1%} in a "
+            f"typical group."
+        )
+
+    group = max(rates, key=rates.__getitem__)
+    if len(rates) == 2:
+        other = min(rates, key=rates.__getitem__)
+        share = f"{rates[other]:.1%}" if rates[other] else "none"
+        against = f"{share} for {_named_group(x_name, other)}"
+    else:
+        against = f"{float(np.median(list(rates.values()))):.1%} in a typical group"
+    return (
+        f"Across {x_name} groups, potential outliers in {y_name} are most "
+        f"common for {_named_group(x_name, group)} ({rates[group]:.1%} of its "
+        f"rows, against {against})."
     )
 
 
