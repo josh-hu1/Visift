@@ -278,3 +278,23 @@ def test_url_follows_the_users_choices():
     _selectbox(app, "Choose a dataset").set_value("Palmer Penguins")
     app.run()
     assert _selectbox(app, "Choose a dataset").value == "Palmer Penguins"
+
+
+def _controls_script():
+    import streamlit as st
+
+    import web_app
+
+    count = st.session_state["count"]
+    recommendations = [{"chart": "bar", "score": 50.0}] * count
+    st.session_state["controls"] = web_app.recommendation_controls(recommendations)
+
+
+@pytest.mark.parametrize(("count", "expected"), [(0, 0), (1, 1), (2, 2), (30, 5)])
+def test_recommendation_count_control(count, expected):
+    # One recommendation used to crash the app: a slider from 1 to 1.
+    app = AppTest.from_function(_controls_script, default_timeout=60)
+    app.session_state["count"] = count
+    _run(app)
+
+    assert app.session_state["controls"][2] == expected
