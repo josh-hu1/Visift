@@ -5,6 +5,7 @@ import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 from sklearn.feature_selection import mutual_info_regression
 
+from visift.frames import finite_number_rows
 from visift.types import Candidate, DatasetProfile, ScoreResult
 
 # ==================================================
@@ -63,6 +64,10 @@ def clean_numeric_pairs(df: pd.DataFrame, x: str, y: str) -> pd.DataFrame:
     """
     Return finite numeric x/y observations.
     """
+
+    already_numbers = finite_number_rows(df, x, y)
+    if already_numbers is not None:
+        return already_numbers
 
     clean = df[[x, y]].copy()
 

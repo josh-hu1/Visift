@@ -64,11 +64,14 @@ The result is a short, explainable list of recommended visualizations rather tha
 - **Target-aware ranking:** optionally pick an outcome column (Visift suggests one, e.g. a binary `churned` or `y`) to get a "Drivers of <target>" section first; on the real-world benchmark this lifts Recall@10 from 50% to 95% with pre-registered targets (an effect-size baseline reaches 75% in the same setting)
 - **Missing-data and sample-size reliability adjustments**
 - **Sample gallery:** Palmer Penguins, Titanic, Bike Sharing, a Bank Marketing sample and synthetic sales load in one click, with their known outcome preselected ([sources and licenses](src/visift/samples/README.md))
-- **Interactive Streamlit interface** with CSV upload, filtering, score breakdowns, and Plotly charts; the first chart is visible without scrolling on a laptop screen
+- **Interactive Streamlit interface** with file upload (CSV, TSV, Excel, JSON, JSON Lines or Parquet), filtering, score breakdowns, and Plotly charts; the first chart is visible without scrolling on a laptop screen
 - **My board:** pin up to 4 charts from any dataset view and compare them side by side on a **My board** tab (pins survive outcome and filter changes), then download the board as one HTML page
 - **Export:** every chart has a **Python code** tab with a short pandas + Plotly snippet that rebuilds its data (checked to match the app's chart data exactly on 98 charts across all samples), a **Download HTML report** button saves a self-contained, offline page of the charts shown, and each chart's camera button downloads a sharp PNG
+- **Fix a misread column:** if an ID or ZIP code is read as a number, or ratings 1–5 as a measurement, set its type in the Dataset tab, with `types=` in the notebook API or with `--type col=type` on the command line. Each change is checked against the values and refused with a reason if it doesn't fit
+- **Shareable links:** every sample view has its own link (`?dataset=titanic&target=survived`), and the address bar follows your choices; uploads are never put in a link
 - **Correlation overview:** the Dataset tab shows a clustered heatmap of Spearman correlations between the numeric columns, a map of the table before reading the ranked charts. It is context only: nothing in it is scored, and it changes no ranking
-- **Command line and notebook API:** `visift analyze data.csv --target y --html report.html`, or `visift.recommend(df, target="y")` in a notebook, with the same ranking, takeaways and report as the app ([Install and Use](#install-and-use))
+- **Key findings:** a few plain sentences at the top of the HTML report, in the CLI output, in the app sidebar and as `recs.summary` (strongest drivers, Simpson's paradoxes, redundant columns), built from the computed evidence with fixed templates, so the same data always gives the same summary
+- **Command line and notebook API:** `visift analyze data.csv --target y --html report.html`, or `visift.recommend(df, target="y")` in a notebook, with the same ranking, takeaways and report as the app; the command line also reads a table piped on stdin ([Install and Use](#install-and-use))
 - **Feedback:** 👍 / 👎 on every recommendation (with an optional reason after a 👎) is saved to a local SQLite file with the chart, its rank and score components, never any data values; uploaded files are stored as "upload", and their column names are replaced by a token salted per session, so they can't be read back. `python -m evaluation.feedback_report` summarizes approval by chart type and score band. Set `VISIFT_FEEDBACK=off` to turn it off
 
 ---
@@ -295,6 +298,7 @@ The synthetic suites plant known patterns, so they check calibration and false p
 | Pure-noise candidates scoring ≥ 50 / ≥ 65 (30 null datasets) | 0% / 0% |
 | Highest pure-noise score observed | 43.25 |
 | Box plots on pure noise scoring ≥ 50: standard case / 2–8 groups of 20 or 100 rows (500 seeds each) | 0.2% / 0.0–1.2% |
+| Outcome-rate bars on pure noise scoring ≥ 50: 2–8 groups, 100 or 300 rows / 1,000 or 5,000 rows (500 seeds each) | 0.0–2.8% / 0.0–1.2% |
 | Stronger planted pattern wins a cross-chart competition (150 datasets) | 100% |
 | Simpson's paradox: planted reversals detected / null datasets flagged | 94.5% / 0 of 320 |
 
@@ -328,6 +332,8 @@ Wall time for the full pipeline (`analyze()`: profiling, candidates, scoring, re
 What changed: profiling showed 82% of the time in the scatter scorer's permutation test for mutual information (18 estimator calls per pair). When the observed mutual information is already below the minimum effect size, no permutation result can produce a signal, so those permutations are skipped. This is exact: every score, ranking and benchmark result is unchanged.
 
 Later, the box and scatter scorers stopped repeating work within a chart: each now drops missing rows, groups the data and computes each group's quartiles once, and shares the result across its components ([#23](https://github.com/josh-hu1/Visift/pull/23)). The categorical redundancy checks moved to integer codes ([#22](https://github.com/josh-hu1/Visift/pull/22)). Every score is byte-for-byte unchanged. Serial wall time on a 4-core Linux container, before and after these two changes: 50 × 2,000 from 25.5 s to 16.0 s, 50 × 10,000 from 31.9 s to 20.5 s, 26 × 2,000 from 7.1 s to 5.2 s. Then the box scorer moved its per-group work (means, quartiles, the outlier permutation test) onto NumPy arrays, again with every value unchanged: measured back to back, 50 × 2,000 from 16.6 s to 13.7 s, 50 × 10,000 from 21.5 s to 18.7 s, 26 × 2,000 from 5.0 s to 4.2 s.
+
+On pandas 3, selecting two columns of a wide table and dropping missing rows costs about 0.6 ms, and the scorers do it for nearly every chart. Exact shortcuts for it ([#41](https://github.com/josh-hu1/Visift/pull/41)) give the same frame in less than half the time, with every score and analysis byte-identical. Measured back to back on today's main: 50 × 2,000 from 19.6 s to 16.5 s, 50 × 10,000 from 25.3 s to 23.1 s, 26 × 2,000 from 5.9 s to 5.3 s.
 
 Parallel scoring is available (`analyze(df, n_jobs=4)` or `VISIFT_N_JOBS=4`) and gives identical results, but the default is serial: starting worker processes costs several seconds the first time, which is slower than a typical upload on its own. It pays off in a long-running process or for very wide tables. Hosted Streamlit apps reportedly get at most ~2 cores, so the live demo runs serially.
 
@@ -442,7 +448,8 @@ df = pd.read_csv("sales.csv")
 recs = visift.recommend(df, target="churned", top=5)
 recs  # ranked table in Jupyter
 recs[0].figure()  # Plotly figure, as in the app
-recs[0].takeaway  # "Average Churned is highest for North and lowest for South."
+# "Churned is highest for North (31%) and lowest for South (12%), against 19% overall."
+recs[0].takeaway
 print(recs[0].code())  # pandas + Plotly snippet that rebuilds the chart
 recs.paradoxes, recs.notes
 visift.recommend(df, types={"zip": "categorical"})  # override an inferred type
@@ -479,7 +486,7 @@ Launch the Streamlit application:
 streamlit run web_app.py
 ```
 
-Run the test suite (about 10 seconds):
+Run the test suite (about 3 minutes; `pytest -m "not slow"` skips the app and end-to-end tests and takes about a minute):
 
 ```bash
 pip install -e ".[app,dev]"
@@ -493,7 +500,7 @@ mypy                      # type-checks src/visift
 ## Using Visift
 
 1. Launch the application or open the live demo. It opens on Palmer Penguins.
-2. Pick another sample from **Choose a dataset** (Titanic, Bike Sharing, Bank Marketing, synthetic sales) or choose **Upload your own CSV**.
+2. Pick another sample from **Choose a dataset** (Titanic, Bike Sharing, Bank Marketing, synthetic sales) or choose **Upload your own file**.
    Uploads can be CSV, TSV or TXT (comma, semicolon, tab or pipe separated; UTF-8 or Windows-1252; decimal commas are recognized), Excel `.xlsx` (pick the sheet), JSON (a list of records; nested fields are flattened), JSON Lines or Parquet, up to 50 MB. Visift tidies headers (blank or duplicate names) and drops empty rows and columns, telling you what it changed; files over 100,000 rows are analyzed on a fixed random sample, and tables over 50 columns let you choose which 50 to analyze. Unreadable files get a plain explanation instead of an error trace.
    The page URL follows your choice (`?dataset=titanic&target=survived`), so a sample view can be shared as a link; uploads are never put in the URL.
 3. Optionally pick the column you want to explain under **Focus on an outcome**. Samples preselect theirs (e.g. `survived` for Titanic); choose **None** to see the general ranking.
@@ -533,7 +540,8 @@ Known limitations include:
 - trivial relationships are caught for single columns and for one column determined by two others; definitions that need three or more columns are not
 - non-monotonic group effects (e.g. a U-shaped rate by age) are underrated by the box-plot scorer
 - with very small groups (~20 rows each), pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed because the significance test has little power there
-- wide tables are slow: 50 columns × 2,000 rows take about 13.7 s serially on a 4-core Linux container (25.5 s before [#22](https://github.com/josh-hu1/Visift/pull/22), [#23](https://github.com/josh-hu1/Visift/pull/23) and [#25](https://github.com/josh-hu1/Visift/pull/25)); most of the rest is scikit-learn's mutual information in the scatter scorer and pandas overhead in the bar scorer
+- outcome-rate bars have no significance gate of their own yet: with 300 rows or fewer and a common outcome (30–50%), pure noise reaches "Moderate" in up to 2.8% of them, and in 2 of 48 measured settings it occasionally reaches "Strong" (at most 0.4% of charts; see [`rate_bar_noise_calibration.py`](evaluation/rate_bar_noise_calibration.py))
+- wide tables are slow: 50 columns × 2,000 rows take about 16.5 s serially on a 4-core Linux container (19.6 s on the same machine before [#41](https://github.com/josh-hu1/Visift/pull/41)); most of the rest is scikit-learn's mutual information in the scatter scorer and the box scorer's significance tests
 - semantic inference is heuristic and can misclassify ambiguous columns (you can override a column's type in the app, the CLI and the API)
 - high-cardinality or domain-specific visualizations are outside the current scope
 

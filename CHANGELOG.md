@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to Visift. Numbers in brackets are pull requests on
+[josh-hu1/Visift](https://github.com/josh-hu1/Visift/pulls?q=is%3Apr+is%3Amerged).
+
+## 0.1.0 (unreleased)
+
+The first packaged version. Install it with
+`pip install "git+https://github.com/josh-hu1/Visift"`.
+
+### Ranking and explanations
+
+- Target-aware ranking: pick an outcome column to get a "Drivers of <outcome>" section first [#7].
+- Dataset notes for redundant columns: near-duplicates and near-deterministic pairs [#8], and columns determined by two others together, such as `workingday` from `weekday` and `holiday` [#22].
+- Simpson's paradox detection, shown under "Worth a closer look" [#10].
+- Box-plot signals are gated on significance tests, which cuts false positives on noise [#12].
+- Each score shows how it was built: a breakdown bar and the formula [#15].
+- Correlation overview: a clustered Spearman heatmap of the numeric columns on the Dataset tab. It is context only and changes no ranking [#24].
+- Column type overrides: fix a misread column in the app, the notebook API (`types=`) or the command line (`--type col=type`) [#27].
+- Key findings: a few plain sentences (strongest drivers, Simpson's paradoxes, redundant columns) at the top of the HTML report, in the CLI output, in the app sidebar and as `recs.summary`. They come from the computed evidence through fixed templates, so the same data always gives the same summary [#40].
+- Takeaways for charts of a value by group give the numbers and name numeric groups: "Average Fare is highest for Pclass 1 (87.5) and lowest for Pclass 3 (13.3)", and for a yes/no outcome the rates, "Survived is 73% for female against 19% for male (38% overall)" [#42].
+- Seasonal takeaways over dates speak in calendar terms: "recurring roughly yearly (every 366 days, autocorrelation 0.84)" instead of "every 366 observations" [#43].
+- Takeaway numbers read at their own scale: values under 1 keep two significant digits ("Average Temp is highest for Season 3 (0.71) and lowest for Season 1 (0.30)", not 0.7 and 0.3), close values get the decimals that tell them apart, groups with the same median or average are said to be the same rather than ranked, and count bars give shares ("Holiday 0 is the most common (97% of rows), while Holiday 1 is the least common (3%)") [#44].
+- Box-plot takeaways about spread and outliers name the groups and match their wording to the size of the gap: "Across Pclass groups, Fare is much more spread out for Pclass 1 than for Pclass 3: the middle half of values covers a range about 10.3× as wide", where it used to say "varies much more" even for a 1.2× gap [#45].
+- Histogram takeaways describe two groups by where they sit: "Flipper Length (mm) looks like a mix of two groups, centered around 191.0 and 216.1 (noticeable evidence); about 61% of values are in the lower group", instead of "fitted components separated by about 3.7 standard deviations". The histogram scorer records the two centers; no score changes [#47].
+- Line takeaways for a step or a change in variability say when and which way: "Hum shows a noticeable step down over Dteday around 2012-01-02, once its overall trend is allowed for (average 0.64 before, 0.61 after)" instead of "near 50% of the way through the series (standardized effect 1.04)". The line scorer records where each shift starts; no score changes [#48].
+- Trend takeaways give where a straight-line fit starts and ends: "Flipper Length (mm) shows a strong upward trend over Year, from about 197.9 (Year 2007) to about 203.8 (Year 2009) on a straight-line fit (correlation 1.00)" instead of "with a temporal correlation of approximately 1.00"; no score changes [#49].
+- Simpson's paradox sentences use readable column names ("Bill Depth (mm) and Body Mass (g) … within each Species group") instead of "bill_depth_mm and body_mass_g", and one-letter groups get their column's name in takeaways ("Embarked C", not "C") [#50].
+- With two groups, value takeaways compare them instead of ranking: "Average Parch is 0.48 for Survived 1 against 0.33 for Survived 0", not "highest for … and lowest for …" [#51].
+- Shares and rates that would round to the same percentage get a decimal: "Weekday 6 is the most common (14.4% of rows), while Weekday 5 is the least common (14.2%)", not "(14% of rows) … (14%)"; equal rates in every group are said plainly [#53].
+- Straight-line scatter takeaways give the correlation they describe: "… with a moderate positive relationship (correlation 0.63)", or "rank correlation" when the scorer picked Spearman [#54].
+- Yes/no rates across three or more groups name the highest and lowest, as value takeaways do: "Housing is highest for unknown (71%) and lowest for telephone (38%), against 55% overall"; two groups keep "71% for a against 38% for b" [#55].
+- Seasonality is checked on unevenly spaced time steps: from 100 points up, the detrended series is interpolated onto an even grid before the FFT and autocorrelation checks (a strong cycle at jitter 0.30 went from a median seasonality of 0 to 79.5). Pre-registered; the first run failed on white noise at 50 points, and a disclosed amendment passed on fresh seeds [#26].
+
+### App
+
+- Leads with the answer, with a one-click gallery of sample datasets [#13].
+- Export: Python code for each chart, a self-contained HTML report and PNG downloads [#14].
+- Robust uploads: encodings, delimiters, Excel, size limits and plain error messages [#16]; JSON, JSON Lines and Parquet as well [#29, #30].
+- "My board": pin up to 4 charts and compare them side by side [#17].
+- 👍 / 👎 feedback on recommendations, stored locally without any data values [#18].
+- Presentation: demo GIF, design notes, Streamlit badge and unit labels such as "Bill Depth (mm)" [#19].
+- Shareable links: `?dataset=titanic&target=survived` opens that view [#28].
+- A dataset that yields a single recommendation no longer crashes the sidebar [#39].
+- An empty chart list says why: no chart of the selected types, or the strongest score below the minimum (with that score), instead of "No recommendations match the current filters" [#46].
+
+### Command line and notebook
+
+- Installable package with the `visift analyze` command and `visift.recommend(df)` / `visift.report(df, path)` in notebooks [#20].
+- `visift samples` lists the bundled datasets, and `visift analyze -` reads a table from stdin [#29].
+
+### Speed
+
+All of these leave every score unchanged.
+
+- An exact mutual-information shortcut makes scoring about 3x faster, with a progress bar and a performance benchmark [#9].
+- Scorers compute shared work once per chart [#23], redundancy checks use integer codes [#22], and the box scorer works on NumPy arrays [#25]. Together they take a 50-column, 2,000-row table from 25.5 s to about 13.7 s.
+- On pandas 3, selecting two columns and dropping missing rows is slow on wide tables; exact shortcuts for it in the bar, box, scatter and redundancy code make 50-column tables about 9 to 16% faster, with every score and analysis unchanged [#41].
+
+### Project
+
+- Test suite with coverage [#3], CI for ruff and pytest [#4], typed pipeline checked by mypy [#6], MIT license and repository cleanup [#5].
+- The README leads its evaluation with real-world results against an effect-size baseline [#11].
+- Outcome-rate bars measured on pure noise, with the small-table tail documented as a known limitation [#36].
+- `scripts/fuzz_pipeline.py` runs odd tables through the whole pipeline. It found three crashes, now fixed: infinite values in a histogram, category columns that mix numbers and text, and box plots whose two columns never overlap [#38].
