@@ -204,6 +204,11 @@ def _histogram_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]
 
     lines = [f"values = pd.to_numeric(df[{x!r}], errors='coerce').dropna()"]
 
+    if (full.abs() == math.inf).any():
+        lines.append(
+            "values = values[values.abs() != float('inf')]  # infinity can't be drawn"
+        )
+
     if info["trimmed"]:
         conditions = []
         if info["trim_lower"]:

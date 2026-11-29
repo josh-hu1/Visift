@@ -738,6 +738,9 @@ def prepare_histogram_display_data(
 
     clean = pd.to_numeric(series, errors="coerce").dropna()
 
+    # Infinite values can't be drawn on an axis; the scorer still sees them.
+    clean = clean[clean.abs() != math.inf]
+
     info: dict[str, Any] = {
         "trimmed": False,
         "trim_lower": False,
