@@ -97,8 +97,9 @@ Share of planted effects scoring ≥ 50 (100 seeds per cell; base rate 10%).
 
 The price of the lower noise tail is power at 300 rows and for +20-point
 effects: on the same seeds, a +30-point U-shape at 300 rows is found 44% of
-the time instead of 53%. At 5,000 rows nothing changes. The +10-point rows
-are 0% to 4% either way (full grids in the CSVs).
+the time instead of 53%. At 5,000 rows nothing changes. +10-point effects
+rarely reach "Moderate" in any version: 0% to 4% here, 0% to 7% for #21
+alone (full grids in the CSVs).
 
 ### Criterion 3, real-world benchmark: passed (Bank Marketing is a proxy)
 
