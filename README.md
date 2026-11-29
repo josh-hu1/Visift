@@ -55,7 +55,7 @@ The result is a short, explainable list of recommended visualizations rather tha
 ## Features
 
 - **Automatic semantic type inference** for numeric, categorical, ordinal, boolean, geographic, identifier, temporal, datetime, text, and empty fields
-- **Six chart types:** scatterplots, line charts, histograms, bar charts, box plots, and heatmaps of two category columns, plus a dedicated **binary-rate scorer** for outcome-rate bar charts (e.g. survival rate by passenger class)
+- **Six chart types:** scatterplots, line charts, histograms, bar charts, box plots, and heatmaps of two category columns, plus a dedicated **binary-rate scorer** for outcome-rate bar charts (e.g. survival rate by passenger class) and **binned-rate bars** that show a yes/no column's rate across quintiles of a numeric column, for effects that are high at both ends
 - **Chart-specific statistical scoring** instead of one generic heuristic
 - **Global 0–100 recommendation scores** calibrated across visualization types
 - **Pattern-aware explanations** describing why a chart was recommended
@@ -123,6 +123,7 @@ Examples:
 - temporal + numeric → line chart
 - categorical + numeric → mean bar chart and box plot
 - categorical + categorical → heatmap
+- numeric + yes/no column → binned-rate bar (the rate in each quintile)
 
 Generation answers:
 
@@ -285,7 +286,7 @@ python -m evaluation.real_world.benchmark --ranker all
 
 **Where it still misses:**
 
-- **Bank Marketing, age vs subscription** ranks 11th even with the outcome selected. The effect is U-shaped (24% of under-25s and 42% of over-60s subscribe, but medians are nearly equal), and the box-plot scorer mostly reads medians and spread. A binned-rate chart would catch it.
+- **Bank Marketing, age vs subscription** ranks 9th with the outcome selected, still outside the top 5. The effect is U-shaped (24% of under-25s and 42% of over-60s subscribe, but medians are nearly equal), so the box plot misses it; the binned-rate bar of subscription by age quintile catches it, but only lifts it from 11th to 9th.
 - **Without an outcome, Bank Marketing** finds only 1 of 6 expected insights in the top 10: they are all about the subscription outcome and compete with every unrelated pair.
 - **Charts that do not involve the outcome drop in target mode** (Titanic fare by class falls from #1 to #8), by design.
 
