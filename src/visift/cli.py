@@ -3,6 +3,8 @@ Command line: visift analyze PATH [options]
 
     visift analyze data.csv --target churned --top 10 --html report.html
     visift analyze --sample penguins --json penguins.json
+    curl -s https://example.com/data.csv | visift analyze - --top 5
+    visift samples
     visift --version
 
 Files load through visift.io.load_table (encodings, delimiters, Excel, the
@@ -24,6 +26,7 @@ from visift.api import Recommendations, _wrap, write_report
 from visift.datasets import SAMPLES, load_sample
 from visift.io import UploadError, load_table
 from visift.pipeline import analyze
+from visift.semantic_types import OVERRIDE_TYPES
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -35,13 +38,23 @@ def _parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command", metavar="command")
 
+    commands.add_parser(
+        "samples",
+        help="list the bundled sample datasets",
+        description="List the sample datasets bundled with Visift.",
+    )
+
     run = commands.add_parser(
         "analyze",
-        help="rank charts for a CSV, TSV, TXT or Excel file",
+        help="rank charts for a CSV, Excel, JSON or Parquet file, or stdin",
         description="Rank the charts worth looking at first in a table.",
     )
     source = run.add_mutually_exclusive_group(required=True)
-    source.add_argument("path", nargs="?", help="a .csv, .tsv, .txt or .xlsx file")
+    source.add_argument(
+        "path",
+        nargs="?",
+        help="a .csv, .tsv, .txt, .xlsx, .json, .jsonl or .parquet file, or - for stdin",
+    )
     source.add_argument(
         "--sample",
         choices=sorted(SAMPLES),
@@ -64,6 +77,14 @@ def _parser() -> argparse.ArgumentParser:
     )
     run.add_argument("--sheet", metavar="NAME", help="Excel sheet to read")
     run.add_argument(
+        "--type",
+        action="append",
+        default=[],
+        metavar="COL=TYPE",
+        help="override a column's inferred type (repeatable), e.g. zip=categorical; "
+        f"types: {', '.join(OVERRIDE_TYPES)}",
+    )
+    run.add_argument(
         "--jobs", type=int, default=1, metavar="N", help="worker processes (default 1)"
     )
     run.add_argument(
@@ -80,6 +101,11 @@ def _load(args: argparse.Namespace) -> tuple[Any, str, list[str], str | None]:
     if args.sample:
         sample = SAMPLES[args.sample]
         return load_sample(args.sample), sample.file, [], sample.outcome
+
+    if args.path == "-":  # a table piped on stdin; the delimiter is sniffed
+        data = sys.stdin.buffer.read()
+        table = load_table(data, "stdin.csv", sheet=args.sheet)
+        return table["df"], "stdin.csv", table["notices"], None
 
     path = Path(args.path)
 
@@ -136,6 +162,11 @@ def _print_report(
             "marked *)",
             file=out,
         )
+
+    print("\nKey findings:", file=out)
+    for finding in recs.summary:
+        for i, line in enumerate(textwrap.wrap(finding, 96)):
+            print(("  - " if i == 0 else "    ") + line, file=out)
     print(file=out)
 
     if recs:
@@ -164,6 +195,7 @@ def _write_json(recs: Recommendations, destination: str) -> None:
         "source": recs.source_name,
         "target": recs.target,
         "recommendations": [r.to_dict() for r in recs],
+        "summary": recs.summary,
         "paradoxes": recs.paradoxes,
         "notes": recs.notes,
     }
@@ -205,7 +237,19 @@ def _analyze(args: argparse.Namespace) -> int:
         print(f"columns: {', '.join(map(str, df.columns))}", file=sys.stderr)
         return 2
 
-    analysis = analyze(df, target=target, n_jobs=args.jobs)
+    types: dict[str, str] = {}
+    for item in args.type:
+        column, separator, semantic_type = item.partition("=")
+        if not separator or not column or not semantic_type:
+            print(f"visift: --type expects COL=TYPE, got {item!r}", file=sys.stderr)
+            return 2
+        types[column] = semantic_type
+
+    try:
+        analysis = analyze(df, target=target, types=types, n_jobs=args.jobs)
+    except ValueError as error:  # a type override the column can't take
+        print(f"visift: {error}", file=sys.stderr)
+        return 2
     recs = _wrap(analysis, df, target, args.top, source)
 
     if args.json == "-":
@@ -231,6 +275,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         args = parser.parse_args(argv)
     except SystemExit as exit_:  # argparse exits 2 on usage errors, 0 on --version
         return int(exit_.code or 0)
+
+    if args.command == "samples":
+        for name, sample in SAMPLES.items():
+            outcome = sample.outcome or "-"
+            print(f"{name:<10} {outcome:<10} {sample.description}")
+        return 0
 
     if args.command != "analyze":
         parser.print_help()

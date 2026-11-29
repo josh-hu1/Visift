@@ -52,9 +52,10 @@ Some details:
   - near-duplicate numeric columns: |Spearman| ≥ 0.97;
   - near-duplicate categorical columns: bias-corrected Cramér's V ≥ 0.95, plus determination both ways;
   - categorical → categorical determination: normalized conditional entropy H(Y|X)/H(Y) ≤ 0.05;
-  - categorical → numeric determination: η² ≥ 0.95.
+  - categorical → numeric determination: η² ≥ 0.95;
+  - a column determined by two others together (added later, fixed before the benchmark was rerun; one disclosed amendment in the module docstring): H(Y|X1,X2)/H(Y) ≤ 0.05 for categoricals, the pairwise threshold plus a shuffle check against small-cell flukes, or R² ≥ 0.999 for a sum or product of two numeric columns. Neither input may determine it alone. This catches Bike Sharing's `workingday` (a weekday that is not a holiday), which used to rank #3 as "weekday vs workingday".
 
-  A chart between such a pair is moved to the dataset notes, with the statistic that explains why. Scores are never changed and nothing is deleted.
+  A chart between such columns is moved to the dataset notes, with the statistic that explains why. Scores are never changed and nothing is deleted. The categorical checks run on integer codes, so a 40-column categorical table takes about a second instead of 15 ([#22](https://github.com/josh-hu1/Visift/pull/22)).
 - **Diversification** folds charts on the same variables into one recommendation. The best-scoring view is the primary one and the others are listed as alternatives.
 
 ---
@@ -116,6 +117,7 @@ The synthetic suites (`evaluation/*_calibration.py`, results in `evaluation/resu
 | Planted patterns retrieved at rank 1 (95 positive datasets) | 100% (sanity check) |
 | Pure-noise candidates scoring ≥ 50 / ≥ 65 (30 null datasets) | 0% / 0% |
 | Highest pure-noise score observed | 43.25 |
+| Outcome-rate bars on pure noise scoring ≥ 50 / ≥ 65: 2–8 groups, n = 100–5,000, 48 settings × 500 seeds | up to 2.8% / up to 0.4% |
 | Stronger planted pattern wins a cross-chart competition (150 datasets) | 100% |
 | Median spread between chart families, per strength tier | 1–9 points |
 | Simpson's paradox: planted reversals detected / null datasets flagged | 94.5% / 0 of 320 |
@@ -156,14 +158,14 @@ The rule was fixed before it was run on real data. It was designed knowing the P
 
 | | Baseline | Visift before Phase 2 | Visift now |
 |---|---:|---:|---:|
-| No outcome: R@3 / R@5 / R@10 | 20% / 25% / 45% | 15% / 25% / 45% | 15% / 30% / 50% |
-| No outcome: MRR | 0.190 | 0.192 | 0.205 |
+| No outcome: R@3 / R@5 / R@10 | 20% / 25% / 45% | 15% / 25% / 45% | 20% / 35% / 55% |
+| No outcome: MRR | 0.190 | 0.192 | 0.212 |
 | Outcome selected: R@3 / R@5 / R@10 | 40% / 50% / 75% | 15% / 25% / 45% | **50% / 70% / 95%** |
 | Outcome selected: MRR | 0.352 | 0.192 | **0.411** |
 
 **How to read it honestly:**
 
-- **Without an outcome, Visift barely beats sorting by effect size** (R@10 50% vs 45%). The baseline is better at R@3 and on Penguins, where the expected insights are strong, simple correlations.
+- **Without an outcome, Visift is only modestly ahead of sorting by effect size** (R@10 55% vs 45%; it was 50% before two-column determinism moved Bike Sharing's "weekday vs workingday" out of the ranking). The two tie at R@3, and the baseline is better on Penguins, where the expected insights are strong, simple correlations.
 - **Most of the gain comes from target-aware ranking**, which turns "what's interesting?" into "what drives this outcome?". With an outcome, Visift finds 95% of the insights in its top 10 versus 75% for the baseline given the same outcome.
 - **20 insights is a small benchmark,** written by the same person who built Visift. A single insight moves R@k by 5 points. Treat these numbers as an honest sample, not a definitive score.
 
@@ -189,6 +191,8 @@ Full pipeline wall time on an 8-core Apple-silicon Mac (`python -m benchmarks.pe
 | synthetic 50 × 10,000 | 49.5 s | 18.3 s | 8.3 s |
 | Bank Marketing 16 × 45,211 | 3.9 s | 3.1 s | 2.5 s |
 
+Later, the box and scatter scorers stopped repeating work within a chart: missing-row removal, grouping and per-group quartiles are computed once and shared by the components, with byte-identical scores ([#23](https://github.com/josh-hu1/Visift/pull/23)). Together with the integer-code redundancy checks ([#22](https://github.com/josh-hu1/Visift/pull/22)), 50 × 2,000 went from 25.5 s to 16.0 s serially on a 4-core Linux container. Moving the box scorer's per-group work onto NumPy arrays then took it to about 13.7 s, with every value unchanged.
+
 The box-plot significance gates add roughly 5–35% on wide tables, depending on table and machine (measured back to back: +5–15% serial on a 4-core Linux container, up to about 35% on the Mac). The bundled samples analyze in 0.7–2.9 s on a 2-core Linux check ([#13](https://github.com/josh-hu1/Visift/pull/13)).
 
 ---
@@ -197,6 +201,7 @@ The box-plot significance gates add roughly 5–35% on wide tables, depending on
 
 - **Lead with the answer.** The app opens on Palmer Penguins with its outcome preselected. The first chart starts 537 px from the top at 1440×900 (it used to be at 950–1,072 px on laptop screens), and the dataset summary is one line. A recruiter or analyst sees a ranked chart before scrolling ([#13](https://github.com/josh-hu1/Visift/pull/13)).
 - **Sample gallery.** Penguins, Titanic, Bike Sharing, a 5,000-row Bank Marketing sample and synthetic sales load in one click, with licenses noted, so nobody needs a CSV to try it.
+- **A map before the ranking.** The Dataset tab opens with a correlation overview: a heatmap of Spearman ρ between numeric columns, clustered so related columns sit together. It is deliberately not part of the score: a strong ρ on a small or skewed sample still has to pass its chart's significance checks to be recommended.
 - **Explain every number.** Each card has a plain-English takeaway, the score bar from section 3, and the statistical evidence in an expander.
 - **Export** ([#14](https://github.com/josh-hu1/Visift/pull/14)):
   - every chart has a short pandas + Plotly snippet that rebuilds its data, checked to match the app's chart data exactly on 98 charts;
@@ -219,14 +224,15 @@ The box-plot significance gates add roughly 5–35% on wide tables, depending on
 
 ## 9. Known failure modes
 
-- **Two-column determinism is not caught.** In Bike Sharing, `workingday` is determined by `weekday` and `holiday` together. The redundancy check looks at one column at a time, so weekday vs workingday still reaches the top 3 without an outcome.
+- **Definitions spanning three or more columns are not caught.** Redundancy checks cover one column determined by another, or by two others together (Bike Sharing's `workingday` from `weekday` and `holiday`). A column computed from three inputs still gets ranked charts.
 - **Non-monotonic group effects are underrated.** In Bank Marketing, subscription is U-shaped in age: 24% of under-25s and 42% of over-60s subscribe, but medians are nearly equal. The box-plot scorer mostly reads location and spread, so age vs subscription ranks 11th even with the outcome selected. A binned-rate chart would catch it.
-- **Wide tables are slow.** 50 columns take roughly 15–25 s on a laptop. The hosted tier, with about 2 cores, runs serially and is likely no faster.
+- **Wide tables are slow.** 50 columns × 2,000 rows take about 13.7 s serially on a 4-core Linux container. What is left is mostly scikit-learn's mutual information estimator in the scatter scorer, pandas overhead in the bar scorer, and the box scorer's significance tests. The hosted tier, with about 2 cores, runs serially and is likely no faster.
 - **The box gates cost runtime:** roughly 5–35% on wide tables, depending on table and machine. The outlier permutation test is the expensive part, which early stopping limits.
+- **Outcome-rate bars on small tables.** The binary-rate scorer takes the gap between the highest and lowest group rate at face value, and only a square root of the chi-square ramp weighs it down, so a chance gap between small groups can score well. With 300 rows or fewer and a common outcome (30–50%), pure noise scores "Moderate" in up to 2.8% of rate bars and "Strong" in up to 0.4% (highest 70.8). With 1,000 rows it is at most 1.2%, and at 5,000 it is 0%. The box plots had the same kind of tail before their gates. The binned-rate bars in #21 reuse this scorer, and their failed noise result (up to 2.0%) is in the same range. Measured in [`rate_bar_noise_calibration.py`](../evaluation/rate_bar_noise_calibration.py).
 - **Small groups.** With about 20 rows per group, pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed.
 - **The hosted feedback store can reset.** On the hosted demo, votes live in a SQLite file on the server, which can be wiped on redeploy. Fine for a demo, not for collecting training data.
 - **The benchmark is small:** 4 datasets, 20 insights, all written by the builder. Without an outcome, Visift is only slightly ahead of a plain effect-size sort.
-- **Heuristic semantic types.** Inference from names and values can misclassify ambiguous columns, for example a numeric code that is really categorical.
+- **Heuristic semantic types.** Inference from names and values can misclassify ambiguous columns, for example a numeric code that is really categorical. Users can override a column's type (Dataset tab, `--type col=categorical`, `types=` in the API); an override is checked first, so a column is never given a type its values can't support.
 
 ---
 

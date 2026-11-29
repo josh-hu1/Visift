@@ -14,6 +14,7 @@ Nothing here opens a browser or calls fig.show(); Jupyter renders the
 returned figures and tables inline.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
@@ -25,11 +26,17 @@ import plotly.graph_objects as go
 from visift.explain import ScoreBreakdown, score_breakdown
 from visift.export import chart_code, html_report
 from visift.insight import plain_english_insight
+from visift.overview import correlation_overview
 from visift.paradox import Paradox
 from visift.pipeline import Analysis, DatasetNote, analyze
 from visift.scoring.engine import chart_display_name, recommendation_strength
+from visift.summary import key_findings
 from visift.types import Recommendation as RankedChart
-from visift.visualization.renderer import render_candidate, visualization_title
+from visift.visualization.renderer import (
+    render_candidate,
+    render_correlation_overview,
+    visualization_title,
+)
 
 __all__ = ["Recommendation", "Recommendations", "recommend", "report", "stats_line"]
 
@@ -132,6 +139,12 @@ class Recommendations(list[Recommendation]):
         return list.__getitem__(self, index)
 
     @property
+    def summary(self) -> list[str]:
+        """Key findings: a few deterministic sentences built from the evidence."""
+
+        return key_findings(self.analysis, self.data, self.target)
+
+    @property
     def paradoxes(self) -> list[Paradox]:
         """Simpson's paradox findings ("Worth a closer look"); never scored."""
 
@@ -139,9 +152,18 @@ class Recommendations(list[Recommendation]):
 
     @property
     def notes(self) -> list[DatasetNote]:
-        """Redundant or trivially related column pairs, kept out of the ranking."""
+        """Redundant or trivially related columns, kept out of the ranking."""
 
         return self.analysis["notes"]
+
+    def correlation_overview(self) -> go.Figure | None:
+        """
+        Heatmap of Spearman correlations between the numeric columns
+        (clustered; context only, never scored). None with fewer than 3.
+        """
+
+        overview = correlation_overview(self.data, self.analysis["profile"])
+        return None if overview is None else render_correlation_overview(overview)
 
     def to_frame(self) -> pd.DataFrame:
         columns = ["rank", "title", "chart", "x", "y", "score", "band", "driver"]
@@ -224,6 +246,7 @@ def recommend(
     target: str | None = None,
     top: int | None = 5,
     *,
+    types: Mapping[str, str] | None = None,
     source_name: str = "data.csv",
     n_jobs: int | None = 1,
 ) -> Recommendations:
@@ -231,14 +254,17 @@ def recommend(
     Rank the charts worth looking at first in df.
 
     target: an outcome column to explain; charts involving it ("drivers")
-    come first. top: how many to return (None for all). source_name is the
-    file name the code snippets read from.
+    come first. top: how many to return (None for all). types overrides
+    inferred column types, e.g. {"zip": "categorical", "id": "identifier"}
+    (see visift.semantic_types.OVERRIDE_TYPES; ValueError if a column can't
+    take the type). source_name is the file name the code snippets read
+    from.
     """
 
     if target is not None and target not in df.columns:
         raise KeyError(f"target {target!r} is not a column of the DataFrame")
 
-    analysis = analyze(df, target=target, n_jobs=n_jobs)
+    analysis = analyze(df, target=target, types=types, n_jobs=n_jobs)
     return _wrap(analysis, df, target, top, source_name)
 
 
@@ -248,6 +274,7 @@ def report(
     target: str | None = None,
     top: int | None = 10,
     *,
+    types: Mapping[str, str] | None = None,
     source_name: str = "data.csv",
     n_jobs: int | None = 1,
 ) -> Path:
@@ -256,7 +283,9 @@ def report(
     takeaways and score breakdowns, dataset notes) to path and return it.
     """
 
-    recs = recommend(df, target, top, source_name=source_name, n_jobs=n_jobs)
+    recs = recommend(
+        df, target, top, types=types, source_name=source_name, n_jobs=n_jobs
+    )
     return write_report(recs, path)
 
 
@@ -270,6 +299,7 @@ def write_report(recs: Recommendations, path: str | Path) -> Path:
         recommendations=[r.raw for r in recs],
         notes=recs.notes,
         insight=plain_english_insight,
+        findings=recs.summary,
     )
     out = Path(path)
     out.write_text(page, encoding="utf-8")
