@@ -162,14 +162,14 @@ The rule was fixed before it was run on real data. It was designed knowing the P
 | | Baseline | Visift before Phase 2 | Visift now |
 |---|---:|---:|---:|
 | No outcome: R@3 / R@5 / R@10 | 20% / 25% / 45% | 15% / 25% / 45% | 20% / 35% / 55% |
-| No outcome: MRR | 0.190 | 0.192 | 0.212 |
-| Outcome selected: R@3 / R@5 / R@10 | 40% / 50% / 75% | 15% / 25% / 45% | **50% / 70% / 95%** |
-| Outcome selected: MRR | 0.352 | 0.192 | **0.411** |
+| No outcome: MRR | 0.190 | 0.192 | 0.211 |
+| Outcome selected: R@3 / R@5 / R@10 | 40% / 50% / 75% | 15% / 25% / 45% | **50% / 65% / 100%** |
+| Outcome selected: MRR | 0.352 | 0.192 | **0.409** |
 
 **How to read it honestly:**
 
 - **Without an outcome, Visift is only modestly ahead of sorting by effect size** (R@10 55% vs 45%; it was 50% before two-column determinism moved Bike Sharing's "weekday vs workingday" out of the ranking). The two tie at R@3, and the baseline is better on Penguins, where the expected insights are strong, simple correlations.
-- **Most of the gain comes from target-aware ranking**, which turns "what's interesting?" into "what drives this outcome?". With an outcome, Visift finds 95% of the insights in its top 10 versus 75% for the baseline given the same outcome.
+- **Most of the gain comes from target-aware ranking**, which turns "what's interesting?" into "what drives this outcome?". With an outcome, Visift finds all 20 insights in its top 10 versus 75% for the baseline given the same outcome. Its top 5 holds 65%: category heatmaps cost one Penguins insight there and binned-rate bars brought Bank's age effect into the top 10 ([#34](https://github.com/josh-hu1/Visift/pull/34), [#21](https://github.com/josh-hu1/Visift/pull/21)).
 - **20 insights is a small benchmark,** written by the same person who built Visift. A single insight moves R@k by 5 points. Treat these numbers as an honest sample, not a definitive score.
 
 Per-dataset numbers, the reproduce commands and the per-insight ranks are in the [README](../README.md#evaluation) and [`evaluation/results/`](../evaluation/results/).
