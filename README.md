@@ -4,7 +4,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://visift.streamlit.app/)
 
 **Visualization recommendations, ranked by insight.**
 
@@ -14,7 +14,7 @@ Instead of showing every chart that *can* be made, Visift prioritizes the charts
 
 **Results so far:** on a small, pre-registered real-world benchmark (4 public datasets, 20 expected insights), Visift puts all 20 expected insights in its top 10 when you name the outcome you care about, versus 75% for a baseline that sorts the same charts by plain effect size. Without an outcome it is only modestly ahead of that baseline (55% vs 45% in the top 10). Details in [Evaluation](#evaluation).
 
-[Live Demo](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/) · [Design doc](docs/design.md) · [GitHub Repository](https://github.com/josh-hu1/Visift)
+[Live Demo](https://visift.streamlit.app/) · [Design doc](docs/design.md) · [GitHub Repository](https://github.com/josh-hu1/Visift)
 
 ---
 
@@ -26,7 +26,7 @@ Instead of showing every chart that *can* be made, Visift prioritizes the charts
 
 ![Visift opening on Palmer Penguins: a Simpson's paradox chart above the fold](assets/app-preview.png)
 
-The app opens on Palmer Penguins, where bill depth and body mass go in opposite directions overall but together within every species. Four more public datasets are one click away, and every sample view has its own link: [Titanic, who survived?](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/?dataset=titanic&target=survived) · [Bike Sharing, what drives rentals?](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/?dataset=bike&target=cnt) · [Bank Marketing, who subscribes?](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/?dataset=bank&target=y).
+The app opens on Palmer Penguins, where bill depth and body mass go in opposite directions overall but together within every species. Four more public datasets are one click away, and every sample view has its own link: [Titanic, who survived?](https://visift.streamlit.app/?dataset=titanic&target=survived) · [Bike Sharing, what drives rentals?](https://visift.streamlit.app/?dataset=bike&target=cnt) · [Bank Marketing, who subscribes?](https://visift.streamlit.app/?dataset=bank&target=y).
 
 ---
 
