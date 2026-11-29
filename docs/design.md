@@ -117,6 +117,7 @@ The synthetic suites (`evaluation/*_calibration.py`, results in `evaluation/resu
 | Planted patterns retrieved at rank 1 (95 positive datasets) | 100% (sanity check) |
 | Pure-noise candidates scoring ≥ 50 / ≥ 65 (30 null datasets) | 0% / 0% |
 | Highest pure-noise score observed | 43.25 |
+| Outcome-rate bars on pure noise scoring ≥ 50 / ≥ 65: 2–8 groups, n = 100–5,000, 48 settings × 500 seeds | up to 2.8% / up to 0.4% |
 | Stronger planted pattern wins a cross-chart competition (150 datasets) | 100% |
 | Median spread between chart families, per strength tier | 1–9 points |
 | Simpson's paradox: planted reversals detected / null datasets flagged | 94.5% / 0 of 320 |
@@ -227,6 +228,7 @@ The box-plot significance gates add roughly 5–35% on wide tables, depending on
 - **Non-monotonic group effects are underrated.** In Bank Marketing, subscription is U-shaped in age: 24% of under-25s and 42% of over-60s subscribe, but medians are nearly equal. The box-plot scorer mostly reads location and spread, so age vs subscription ranks 11th even with the outcome selected. A binned-rate chart would catch it.
 - **Wide tables are slow.** 50 columns × 2,000 rows take about 13.7 s serially on a 4-core Linux container. What is left is mostly scikit-learn's mutual information estimator in the scatter scorer, pandas overhead in the bar scorer, and the box scorer's significance tests. The hosted tier, with about 2 cores, runs serially and is likely no faster.
 - **The box gates cost runtime:** roughly 5–35% on wide tables, depending on table and machine. The outlier permutation test is the expensive part, which early stopping limits.
+- **Outcome-rate bars on small tables.** The binary-rate scorer takes the gap between the highest and lowest group rate at face value, and only a square root of the chi-square ramp weighs it down, so a chance gap between small groups can score well. With 300 rows or fewer and a common outcome (30–50%), pure noise scores "Moderate" in up to 2.8% of rate bars and "Strong" in up to 0.4% (highest 70.8). With 1,000 rows it is at most 1.2%, and at 5,000 it is 0%. The box plots had the same kind of tail before their gates. The binned-rate bars in #21 reuse this scorer, and their failed noise result (up to 2.0%) is in the same range. Measured in [`rate_bar_noise_calibration.py`](../evaluation/rate_bar_noise_calibration.py).
 - **Small groups.** With about 20 rows per group, pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed.
 - **The hosted feedback store can reset.** On the hosted demo, votes live in a SQLite file on the server, which can be wiped on redeploy. Fine for a demo, not for collecting training data.
 - **The benchmark is small:** 4 datasets, 20 insights, all written by the builder. Without an outcome, Visift is only slightly ahead of a plain effect-size sort.
