@@ -1251,6 +1251,40 @@ def _time_label(
     return elapsed
 
 
+def _trend_ends(
+    clean: pd.DataFrame, trend_data: pd.DataFrame, x: str, y: str, x_type: str | None
+) -> dict[str, Any]:
+    """
+    A straight-line fit's value at the first and last time point, and those
+    time points, for the takeaway ("from about 197.0 (2007) to about 202.8
+    (2009)"). Scores do not use them.
+    """
+
+    ends: dict[str, Any] = {
+        "trend_start": None,
+        "trend_end": None,
+        "trend_start_value": None,
+        "trend_end_value": None,
+    }
+    if len(trend_data) < 3:
+        return ends
+    times = trend_data["_time_numeric"].to_numpy(dtype=float)
+    values = trend_data[y].to_numpy(dtype=float)
+    if np.unique(times).size <= 1:
+        return ends
+    slope, intercept = np.polyfit(times, values, 1)
+    last = len(trend_data) - 1
+    ends.update(
+        {
+            "trend_start": _time_label(clean, trend_data, x, x_type, 0),
+            "trend_end": _time_label(clean, trend_data, x, x_type, last),
+            "trend_start_value": _significant(intercept + slope * times[0]),
+            "trend_end_value": _significant(intercept + slope * times[last]),
+        }
+    )
+    return ends
+
+
 def _volatility_direction(volatility: Mapping[str, Any]) -> str | None:
     if volatility["split_index"] is None:
         return None
@@ -1476,6 +1510,7 @@ def score_line_chart(
                 clean, trend_data, x, x_type, temporal["volatility"]["split_index"]
             ),
             "volatility_direction": _volatility_direction(temporal["volatility"]),
+            **_trend_ends(clean, trend_data, x, y, x_type),
         },
         "reasons": (reasons),
     }

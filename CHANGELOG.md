@@ -24,6 +24,7 @@ The first packaged version. Install it with
 - Box-plot takeaways about spread and outliers name the groups and match their wording to the size of the gap: "Across Pclass groups, Fare is much more spread out for Pclass 1 than for Pclass 3: the middle half of values covers a range about 10.3× as wide", where it used to say "varies much more" even for a 1.2× gap [#45].
 - Histogram takeaways describe two groups by where they sit: "Flipper Length (mm) looks like a mix of two groups, centered around 191.0 and 216.1 (noticeable evidence); about 61% of values are in the lower group", instead of "fitted components separated by about 3.7 standard deviations". The histogram scorer records the two centers; no score changes [#47].
 - Line takeaways for a step or a change in variability say when and which way: "Hum shows a noticeable step down over Dteday around 2012-01-02, once its overall trend is allowed for (average 0.64 before, 0.61 after)" instead of "near 50% of the way through the series (standardized effect 1.04)". The line scorer records where each shift starts; no score changes [#48].
+- Trend takeaways give where a straight-line fit starts and ends: "Flipper Length (mm) shows a strong upward trend over Year, from about 197.9 (Year 2007) to about 203.8 (Year 2009) on a straight-line fit (correlation 1.00)" instead of "with a temporal correlation of approximately 1.00"; no score changes [#49].
 
 ### App
 
