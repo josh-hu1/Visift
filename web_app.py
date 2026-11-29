@@ -20,6 +20,7 @@ from visift.scoring.engine import (
     recommendation_strength,
     summary_reasons,
 )
+from visift.semantic_types import OVERRIDE_TYPES, check_type_override
 from visift.target import split_by_target, suggest_target
 from visift.visualization.renderer import (
     humanize_column_name,
@@ -725,18 +726,19 @@ def load_data():
 
 
 @st.cache_data(show_spinner=False)
-def profile_data(df):
+def profile_data(df, types=()):
     """
     Profile the dataset (cached; needed before analysis for the target picker).
+    types: the user's type overrides as sorted (column, type) pairs.
     """
 
-    return profile_dataset(df)
+    return profile_dataset(df, dict(types))
 
 
 ANALYSIS_CACHE_SIZE = 4
 
 
-def analyze_dataset(df, target=None, progress=None):
+def analyze_dataset(df, target=None, progress=None, types=None):
     """
     Run the full recommendation pipeline.
 
@@ -752,6 +754,7 @@ def analyze_dataset(df, target=None, progress=None):
         tuple(map(str, df.columns)),
         tuple(map(str, df.dtypes)),
         target,
+        tuple(sorted((types or {}).items())),
     )
 
     cache = st.session_state.setdefault("_visift_analysis_cache", {})
@@ -761,7 +764,7 @@ def analyze_dataset(df, target=None, progress=None):
 
     start = time.perf_counter()
 
-    analysis = analyze(df, target=target, progress=progress)
+    analysis = analyze(df, target=target, progress=progress, types=types)
 
     elapsed = time.perf_counter() - start
 
@@ -846,7 +849,14 @@ def build_column_profile_table(profile):
         rows.append(
             {
                 "Column": (column["name"]),
-                "Semantic Type": (format_semantic_type(column["semantic_type"])),
+                "Semantic Type": (
+                    format_semantic_type(column["semantic_type"])
+                    + (
+                        f" (set by you; inferred {format_semantic_type(column['inferred_type'])})"
+                        if "inferred_type" in column
+                        else ""
+                    )
+                ),
                 "Unique Values": (column["unique_count"]),
                 "Missing": (column["missing_count"]),
                 "Missing %": (f"{column['missing_percent']:.1f}%"),
@@ -1783,6 +1793,62 @@ def display_correlation_overview(df, profile):
     )
 
 
+def type_overrides(dataset_key):
+    """The user's column-type overrides for this dataset: {column: type}."""
+
+    return st.session_state.setdefault("type_overrides", {}).setdefault(dataset_key, {})
+
+
+def display_type_overrides(df, dataset_key):
+    """Let the user fix a misread column type; the analysis then reruns."""
+
+    st.markdown("#### Fix a column type")
+
+    st.caption(
+        "If a column was misread (an ID or a ZIP code read as a number, "
+        "ratings 1–5 read as a measurement), set its type here and the "
+        "recommendations are recomputed."
+    )
+
+    overrides = type_overrides(dataset_key)
+
+    with st.form("type_override_form", border=False):
+        column_col, type_col, button_col = st.columns(
+            [2, 3, 1], vertical_alignment="bottom"
+        )
+        column = column_col.selectbox("Column", list(map(str, df.columns)))
+        semantic_type = type_col.selectbox(
+            "Treat as",
+            list(OVERRIDE_TYPES),
+            format_func=lambda t: f"{format_semantic_type(t)}: {OVERRIDE_TYPES[t]}",
+        )
+        submitted = button_col.form_submit_button("Apply")
+
+    if submitted:
+        problem = check_type_override(df[column], semantic_type)
+
+        if problem is not None:
+            st.error(
+                f"{column} can't be {format_semantic_type(semantic_type)}: {problem}."
+            )
+        else:
+            overrides[column] = semantic_type
+            st.rerun()
+
+    if overrides:
+        st.caption(
+            "Set by you: "
+            + ", ".join(
+                f"{column} → {format_semantic_type(t)}"
+                for column, t in overrides.items()
+            )
+        )
+
+        if st.button("Reset column types", key="reset_type_overrides"):
+            overrides.clear()
+            st.rerun()
+
+
 def display_dataset_tab(df, profile, source_name, notes=(), noted_charts=()):
     """
     Display dataset metadata and preview.
@@ -1806,6 +1872,8 @@ def display_dataset_tab(df, profile, source_name, notes=(), noted_charts=()):
     )
 
     st.dataframe(build_column_profile_table(profile), width="stretch", hide_index=True)
+
+    display_type_overrides(df, source_name)
 
     st.markdown("### Data preview")
 
@@ -1970,8 +2038,15 @@ def main():
     # -----------------------------------
 
     try:
+        overrides = type_overrides(source_name)
+        # Drop overrides for columns that are gone (e.g. a new column subset).
+        for column in [c for c in overrides if c not in df.columns]:
+            del overrides[column]
+
         target = target_control(
-            profile_data(df), default_target=default_target, dataset_key=source_name
+            profile_data(df, tuple(sorted(overrides.items()))),
+            default_target=default_target,
+            dataset_key=source_name,
         )
 
         st.session_state["feedback_context"] = {
@@ -1993,7 +2068,7 @@ def main():
             noted_charts,
             elapsed,
             paradoxes,
-        ) = analyze_dataset(df, target, progress=show_progress)
+        ) = analyze_dataset(df, target, progress=show_progress, types=overrides)
 
         progress_bar.empty()
 

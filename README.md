@@ -424,6 +424,7 @@ pip install "git+https://github.com/josh-hu1/Visift"
 visift analyze sales.csv --target churned --top 10
 visift analyze sales.csv --target churned --html report.html --json recs.json
 visift analyze workbook.xlsx --sheet Data
+visift analyze shops.csv --type zip=categorical --type id=identifier   # fix misread columns
 visift analyze --sample penguins          # bundled samples: penguins, titanic, bike, bank
 ```
 
@@ -442,6 +443,7 @@ recs[0].figure()  # Plotly figure, as in the app
 recs[0].takeaway  # "Average Churned is highest for North and lowest for South."
 print(recs[0].code())  # pandas + Plotly snippet that rebuilds the chart
 recs.paradoxes, recs.notes
+visift.recommend(df, types={"zip": "categorical"})  # override an inferred type
 recs.correlation_overview()  # Spearman heatmap of the numeric columns
 visift.report(df, "report.html", target="churned")
 ```
@@ -494,7 +496,7 @@ mypy                      # type-checks src/visift
 3. Optionally pick the column you want to explain under **Focus on an outcome**. Samples preselect theirs (e.g. `survived` for Titanic); choose **None** to see the general ranking.
 4. Read **Worth a closer look** (Simpson's paradoxes, if any), then the **Drivers of** your outcome and the other recommendations, each with a plain-English takeaway.
 5. Expand **Recommendation details** for statistical evidence, score components, and a **Python code** tab you can copy to rebuild the chart in your own notebook.
-6. Check the **Dataset** tab for inferred column types and any dataset notes (redundant columns).
+6. Check the **Dataset** tab for inferred column types and any dataset notes (redundant columns). If a column was misread (an ID or ZIP code taken for a number, ratings 1–5 taken for a measurement), use **Fix a column type** there; the recommendations are recomputed, and **Reset column types** undoes it.
 7. Filter by chart type, minimum score, or number of recommendations in the sidebar.
 8. Click **📌 Pin to board** under up to 4 charts to compare them on the **My board** tab; it has its own **Download board as HTML** button.
 9. Save what you found: **Download HTML report** (sidebar) for a one-page, offline report of the charts shown, or hover any chart and click its camera icon for a PNG at 2× resolution.
@@ -529,7 +531,7 @@ Known limitations include:
 - non-monotonic group effects (e.g. a U-shaped rate by age) are underrated by the box-plot scorer
 - with very small groups (~20 rows each), pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed because the significance test has little power there
 - wide tables are slow: 50 columns × 2,000 rows take about 16.0 s serially on a 4-core Linux container (25.5 s before [#22](https://github.com/josh-hu1/Visift/pull/22) and [#23](https://github.com/josh-hu1/Visift/pull/23)); most of the rest is pandas overhead in the box and bar scorers and scikit-learn's mutual information
-- semantic inference is heuristic and can misclassify ambiguous columns
+- semantic inference is heuristic and can misclassify ambiguous columns (you can override a column's type in the app, the CLI and the API)
 - high-cardinality or domain-specific visualizations are outside the current scope
 
 ---
