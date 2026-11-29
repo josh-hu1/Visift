@@ -5,8 +5,10 @@ import pytest
 
 import visift
 from visift.cli import main
+from visift.datasets import load_sample
 from visift.pipeline import analyze
 from visift.profiler import profile_dataset
+from visift.scoring.line import prepare_temporal_data
 from visift.semantic_types import OVERRIDE_TYPES, check_type_override
 
 
@@ -95,3 +97,12 @@ def test_numeric_text_is_not_numeric(tmp_path):
         check_type_override(df["code"], "numeric_discrete")
         == "its values are not numbers"
     )
+
+
+def test_numeric_years_set_as_dates_become_a_numeric_time_axis():
+    df = load_sample("penguins")
+    profile = profile_dataset(df, {"year": "datetime"})
+    year = next(c for c in profile["column_profiles"] if c["name"] == "year")
+    assert year["semantic_type"] == "temporal"
+    _, trend = prepare_temporal_data(df, "year", "body_mass_g", "temporal")
+    assert list(trend["_time_numeric"]) == [2007.0, 2008.0, 2009.0]

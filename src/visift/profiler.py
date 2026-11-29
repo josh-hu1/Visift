@@ -97,6 +97,16 @@ def profile_dataset(
         problem = check_type_override(df[column], semantic_type)
         if problem is not None:
             raise ValueError(f"{column!r} can't be {semantic_type}: {problem}")
+        series = df[column]
+        if (
+            semantic_type == "datetime"
+            and pd.api.types.is_numeric_dtype(series)
+            and not pd.api.types.is_bool_dtype(series)
+        ):
+            # Numbers such as years are a numeric time axis ("temporal"),
+            # which the line scorer reads as numbers; as dates, pandas would
+            # read 2019 as 2019 nanoseconds after 1970.
+            types[column] = "temporal"
 
     return {
         "rows": len(df),
