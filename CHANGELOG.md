@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to Visift. Numbers in brackets are pull requests on
+[josh-hu1/Visift](https://github.com/josh-hu1/Visift/pulls?q=is%3Apr+is%3Amerged).
+
+## 0.1.0 (unreleased)
+
+The first packaged version. Install it with
+`pip install "git+https://github.com/josh-hu1/Visift"`.
+
+### Ranking and explanations
+
+- Target-aware ranking: pick an outcome column to get a "Drivers of <outcome>" section first [#7].
+- Dataset notes for redundant columns: near-duplicates and near-deterministic pairs [#8], and columns determined by two others together, such as `workingday` from `weekday` and `holiday` [#22].
+- Simpson's paradox detection, shown under "Worth a closer look" [#10].
+- Box-plot signals are gated on significance tests, which cuts false positives on noise [#12].
+- Each score shows how it was built: a breakdown bar and the formula [#15].
+- Correlation overview: a clustered Spearman heatmap of the numeric columns on the Dataset tab. It is context only and changes no ranking [#24].
+- Column type overrides: fix a misread column in the app, the notebook API (`types=`) or the command line (`--type col=type`) [#27].
+
+### App
+
+- Leads with the answer, with a one-click gallery of sample datasets [#13].
+- Export: Python code for each chart, a self-contained HTML report and PNG downloads [#14].
+- Robust uploads: encodings, delimiters, Excel, size limits and plain error messages [#16]; JSON, JSON Lines and Parquet as well [#29, #30].
+- "My board": pin up to 4 charts and compare them side by side [#17].
+- 👍 / 👎 feedback on recommendations, stored locally without any data values [#18].
+- Presentation: demo GIF, design notes, Streamlit badge and unit labels such as "Bill Depth (mm)" [#19].
+- Shareable links: `?dataset=titanic&target=survived` opens that view [#28].
+
+### Command line and notebook
+
+- Installable package with the `visift analyze` command and `visift.recommend(df)` / `visift.report(df, path)` in notebooks [#20].
+- `visift samples` lists the bundled datasets, and `visift analyze -` reads a table from stdin [#29].
+
+### Speed
+
+All of these leave every score unchanged.
+
+- An exact mutual-information shortcut makes scoring about 3x faster, with a progress bar and a performance benchmark [#9].
+- Scorers compute shared work once per chart [#23], redundancy checks use integer codes [#22], and the box scorer works on NumPy arrays [#25]. Together they take a 50-column, 2,000-row table from 25.5 s to about 13.7 s.
+
+### Project
+
+- Test suite with coverage [#3], CI for ruff and pytest [#4], typed pipeline checked by mypy [#6], MIT license and repository cleanup [#5].
+- The README leads its evaluation with real-world results against an effect-size baseline [#11].
