@@ -222,6 +222,25 @@ def _read_json(data: bytes, lines: bool) -> tuple[pd.DataFrame, list[str]]:
 
     df = pd.json_normalize(records)
 
+    # Lists (and objects inside lists) can't be grouped or counted, so they
+    # are kept as their JSON text.
+    nested = [
+        column
+        for column in df.columns
+        if df[column].map(lambda value: isinstance(value, (list, dict))).any()
+    ]
+    for column in nested:
+        df[column] = df[column].map(
+            lambda value: (
+                json.dumps(value, ensure_ascii=False)
+                if isinstance(value, (list, dict))
+                else value
+            )
+        )
+    if nested:
+        names = ", ".join(f"“{column}”" for column in nested[:5])
+        notices.append(f"Lists inside records were kept as text ({names}).")
+
     if any("." in str(column) for column in df.columns):
         notices.append("Nested fields were flattened into dotted column names.")
 

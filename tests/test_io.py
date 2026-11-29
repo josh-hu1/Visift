@@ -272,3 +272,18 @@ def test_damaged_parquet_is_explained():
     with pytest.raises(UploadError) as raised:
         load_table(b"not parquet at all", "t.parquet")
     assert "Parquet" in raised.value.message
+
+
+def test_json_lists_inside_records_are_kept_as_text_and_analyzable():
+    import json
+
+    from visift.pipeline import analyze
+
+    records = [
+        {"id": i, "score": i * 0.5, "group": "abc"[i % 3], "tags": ["x", "y"][: i % 3]}
+        for i in range(60)
+    ]
+    loaded = load_table(json.dumps(records).encode(), "records.json")
+    assert loaded["df"]["tags"].iloc[2] == '["x", "y"]'
+    assert any("kept as text" in notice for notice in loaded["notices"])
+    analyze(loaded["df"])  # used to raise TypeError: unhashable type: 'list'
