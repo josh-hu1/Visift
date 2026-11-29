@@ -45,7 +45,14 @@ class CategorySummary(TypedDict, total=False):
     top_values: dict[Any, int]
 
 
-class ColumnProfile(_ColumnProfileRequired, NumericSummary, CategorySummary):
+class _OverrideInfo(TypedDict, total=False):
+    # Set when the user overrode the type: what Visift had inferred.
+    inferred_type: str
+
+
+class ColumnProfile(
+    _ColumnProfileRequired, NumericSummary, CategorySummary, _OverrideInfo
+):
     """One column's inferred semantic type and summary statistics."""
 
 

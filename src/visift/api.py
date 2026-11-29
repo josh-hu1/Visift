@@ -14,6 +14,7 @@ Nothing here opens a browser or calls fig.show(); Jupyter renders the
 returned figures and tables inline.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
@@ -238,6 +239,7 @@ def recommend(
     target: str | None = None,
     top: int | None = 5,
     *,
+    types: Mapping[str, str] | None = None,
     source_name: str = "data.csv",
     n_jobs: int | None = 1,
 ) -> Recommendations:
@@ -245,14 +247,17 @@ def recommend(
     Rank the charts worth looking at first in df.
 
     target: an outcome column to explain; charts involving it ("drivers")
-    come first. top: how many to return (None for all). source_name is the
-    file name the code snippets read from.
+    come first. top: how many to return (None for all). types overrides
+    inferred column types, e.g. {"zip": "categorical", "id": "identifier"}
+    (see visift.semantic_types.OVERRIDE_TYPES; ValueError if a column can't
+    take the type). source_name is the file name the code snippets read
+    from.
     """
 
     if target is not None and target not in df.columns:
         raise KeyError(f"target {target!r} is not a column of the DataFrame")
 
-    analysis = analyze(df, target=target, n_jobs=n_jobs)
+    analysis = analyze(df, target=target, types=types, n_jobs=n_jobs)
     return _wrap(analysis, df, target, top, source_name)
 
 
@@ -262,6 +267,7 @@ def report(
     target: str | None = None,
     top: int | None = 10,
     *,
+    types: Mapping[str, str] | None = None,
     source_name: str = "data.csv",
     n_jobs: int | None = 1,
 ) -> Path:
@@ -270,7 +276,9 @@ def report(
     takeaways and score breakdowns, dataset notes) to path and return it.
     """
 
-    recs = recommend(df, target, top, source_name=source_name, n_jobs=n_jobs)
+    recs = recommend(
+        df, target, top, types=types, source_name=source_name, n_jobs=n_jobs
+    )
     return write_report(recs, path)
 
 

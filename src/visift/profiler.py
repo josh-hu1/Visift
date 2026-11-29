@@ -1,6 +1,8 @@
+from collections.abc import Mapping
+
 import pandas as pd
 
-from visift.semantic_types import classify_column
+from visift.semantic_types import check_type_override, classify_column
 from visift.types import CategorySummary, ColumnProfile, DatasetProfile, NumericSummary
 
 
@@ -38,12 +40,17 @@ def profile_categorical_column(series: pd.Series) -> CategorySummary:
     return {"top_values": counts.head(5).to_dict()}
 
 
-def profile_column(series: pd.Series) -> ColumnProfile:
+def profile_column(
+    series: pd.Series, semantic_type: str | None = None
+) -> ColumnProfile:
     """
-    Profile one DataFrame column.
+    Profile one DataFrame column. Pass semantic_type to override the
+    inferred type (see check_type_override); the inferred one is kept in
+    "inferred_type".
     """
 
-    semantic_type = classify_column(series)
+    inferred = classify_column(series)
+    semantic_type = semantic_type or inferred
 
     row_count = len(series)
     missing_count = int(series.isna().sum())
@@ -61,6 +68,9 @@ def profile_column(series: pd.Series) -> ColumnProfile:
         "unique_count": unique_count,
     }
 
+    if semantic_type != inferred:
+        profile["inferred_type"] = inferred
+
     if semantic_type in {"numeric_discrete", "numeric_continuous"}:
         profile.update(profile_numeric_column(series))
 
@@ -70,13 +80,28 @@ def profile_column(series: pd.Series) -> ColumnProfile:
     return profile
 
 
-def profile_dataset(df: pd.DataFrame) -> DatasetProfile:
+def profile_dataset(
+    df: pd.DataFrame, types: Mapping[str, str] | None = None
+) -> DatasetProfile:
     """
-    Profile an entire DataFrame.
+    Profile an entire DataFrame. types maps column -> semantic type for
+    columns whose inferred type should be overridden; every override is
+    checked first (ValueError naming the column and the reason).
     """
+
+    types = dict(types or {})
+
+    for column, semantic_type in types.items():
+        if column not in df.columns:
+            raise ValueError(f"no column named {column!r}")
+        problem = check_type_override(df[column], semantic_type)
+        if problem is not None:
+            raise ValueError(f"{column!r} can't be {semantic_type}: {problem}")
 
     return {
         "rows": len(df),
         "columns": len(df.columns),
-        "column_profiles": [profile_column(df[column]) for column in df.columns],
+        "column_profiles": [
+            profile_column(df[column], types.get(column)) for column in df.columns
+        ],
     }

@@ -24,6 +24,7 @@ from visift.api import Recommendations, _wrap, write_report
 from visift.datasets import SAMPLES, load_sample
 from visift.io import UploadError, load_table
 from visift.pipeline import analyze
+from visift.semantic_types import OVERRIDE_TYPES
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -63,6 +64,14 @@ def _parser() -> argparse.ArgumentParser:
         help="write recommendations as JSON ('-' = stdout)",
     )
     run.add_argument("--sheet", metavar="NAME", help="Excel sheet to read")
+    run.add_argument(
+        "--type",
+        action="append",
+        default=[],
+        metavar="COL=TYPE",
+        help="override a column's inferred type (repeatable), e.g. zip=categorical; "
+        f"types: {', '.join(OVERRIDE_TYPES)}",
+    )
     run.add_argument(
         "--jobs", type=int, default=1, metavar="N", help="worker processes (default 1)"
     )
@@ -205,7 +214,19 @@ def _analyze(args: argparse.Namespace) -> int:
         print(f"columns: {', '.join(map(str, df.columns))}", file=sys.stderr)
         return 2
 
-    analysis = analyze(df, target=target, n_jobs=args.jobs)
+    types: dict[str, str] = {}
+    for item in args.type:
+        column, separator, semantic_type = item.partition("=")
+        if not separator or not column or not semantic_type:
+            print(f"visift: --type expects COL=TYPE, got {item!r}", file=sys.stderr)
+            return 2
+        types[column] = semantic_type
+
+    try:
+        analysis = analyze(df, target=target, types=types, n_jobs=args.jobs)
+    except ValueError as error:  # a type override the column can't take
+        print(f"visift: {error}", file=sys.stderr)
+        return 2
     recs = _wrap(analysis, df, target, args.top, source)
 
     if args.json == "-":
