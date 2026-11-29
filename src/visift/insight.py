@@ -85,36 +85,6 @@ def scatter_insight(candidate: Mapping[str, Any]) -> str:
 
     nonlinear_signal = statistics.get("nonlinear_signal", 0)
 
-    # -----------------------------------
-    # Nonlinear relationship
-    # -----------------------------------
-
-    if nonlinear_signal > linear_signal:
-        strength = signal_strength(nonlinear_signal)
-
-        pearson = statistics.get("pearson", 0)
-
-        spearman = statistics.get("spearman", 0)
-
-        strongest_linear = max(abs(pearson), abs(spearman))
-
-        if strongest_linear < 0.20:
-            return (
-                f"{x} and {y} show a {strength} nonlinear "
-                f"relationship that is not well summarized "
-                f"by a straight-line trend."
-            )
-
-        return (
-            f"{x} and {y} show a {strength} nonlinear "
-            f"relationship, which is more informative than "
-            f"their linear correlation alone."
-        )
-
-    # -----------------------------------
-    # Linear / monotonic relationship
-    # -----------------------------------
-
     pearson = statistics.get("pearson", 0)
 
     spearman = statistics.get("spearman", 0)
@@ -126,10 +96,39 @@ def scatter_insight(candidate: Mapping[str, Any]) -> str:
 
     strongest = pearson if selected_method == "pearson" else spearman
 
-    strength = relationship_strength(strongest)
-
     # The scorer's explanation names Spearman when it picks it; say so too.
     label = "correlation" if selected_method == "pearson" else "rank correlation"
+
+    direction = "higher" if strongest > 0 else "lower"
+
+    # -----------------------------------
+    # Nonlinear relationship
+    # -----------------------------------
+
+    if nonlinear_signal > linear_signal:
+        strength = signal_strength(nonlinear_signal)
+
+        if max(abs(pearson), abs(spearman)) < 0.20 or strongest == 0:
+            return (
+                f"{x} and {y} show a {strength} nonlinear "
+                f"relationship that is not well summarized "
+                f"by a straight-line trend."
+            )
+
+        # Give the direction and the correlation too: Temp and Atemp
+        # (correlation 0.99) are close to a straight line even when a
+        # curve fits them a little better.
+        return (
+            f"Higher {x} tends to be associated with {direction} {y} "
+            f"({label} {strongest:.2f}), and a curve fits the pattern "
+            f"better than a straight line ({strength} relationship)."
+        )
+
+    # -----------------------------------
+    # Linear / monotonic relationship
+    # -----------------------------------
+
+    strength = relationship_strength(strongest)
 
     if strongest > 0:
         return (
