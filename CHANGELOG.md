@@ -29,6 +29,7 @@ The first packaged version. Install it with
 - With two groups, value takeaways compare them instead of ranking: "Average Parch is 0.48 for Survived 1 against 0.33 for Survived 0", not "highest for … and lowest for …" [#51].
 - Shares and rates that would round to the same percentage get a decimal: "Weekday 6 is the most common (14.4% of rows), while Weekday 5 is the least common (14.2%)", not "(14% of rows) … (14%)"; equal rates in every group are said plainly [#53].
 - Straight-line scatter takeaways give the correlation they describe: "… with a moderate positive relationship (correlation 0.63)", or "rank correlation" when the scorer picked Spearman [#54].
+- Scatter takeaways for a curve give the direction and correlation too: "Higher Temp tends to be associated with higher Atemp (rank correlation 0.99), and a curve fits the pattern better than a straight line", instead of "a strong nonlinear relationship, which is more informative than their linear correlation alone" [#56].
 - Yes/no rates across three or more groups name the highest and lowest, as value takeaways do: "Housing is highest for unknown (71%) and lowest for telephone (38%), against 55% overall"; two groups keep "71% for a against 38% for b" [#55].
 
 ### App
