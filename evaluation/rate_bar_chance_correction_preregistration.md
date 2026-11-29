@@ -90,3 +90,30 @@ run on fresh seeds.
 If a criterion fails, the rule is not adjusted to pass on the same data.
 Any amendment is disclosed with the reason, and the failed version is
 reported too.
+
+## Results
+
+Run on the committed rule above, unchanged. Verdict: **FAILED**, on two
+criteria and by small margins. Criteria 2, 4 and 5 pass.
+
+| Criterion | Result |
+|---|---|
+| 1. False positives | **Fail (half).** Pure noise scores ≥ 50 in at most 1.0% of rate bars in every one of the 48 cells, where #36 measured more than 1% in 10 cells (up to 2.8%). But 3 cells still have one chart in 500 at ≥ 65 (3 groups, 50%, n = 100: 68.6; 5 groups, 50%, n = 100: 65.2; 8 groups, 50%, n = 300: 67.3). #36 had 2 such cells, with up to 2 charts in 500 and a highest score of 70.8 |
+| 2. Detection | **Pass.** 20-point gaps at n ≥ 1,000 keep 94–100% of their detections (largest fall 3 points, 97% → 94% at a 30% base and n = 1,000). Reported: 10-point gaps lose more (21.5% → 10% at 30% and n = 1,000; 55.5% → 45.5% at 10%), and so does n = 300 (55% → 47% for a 20-point gap at 30%) |
+| 3. Real-world benchmark | **Fail, by 0.00007.** Recall@3/5/10 are unchanged in both modes, and MRR with an outcome is unchanged (0.4154). Without an outcome, MRR moves from 0.23034 to 0.23027: on the Bank sample, job vs subscription rate moves from rank 18 to 19 (score 63.3 → 62.7), while education vs subscription rate moves from 47 to 46 and balance by subscription from 36 to 35 |
+| 4. Synthetic suites | **Pass.** The hardened benchmark's output is identical to main's apart from run times. In the existing binary-rate calibration, every strength tier keeps its order; medians fall by up to 3.0 points (most by under 1), and pure-noise medians and maxima fall |
+| 5. Nothing else moves | **Pass.** Every chart that is not a rate bar is byte-identical on the four samples, the synthetic sales table and the two 26-column tables. 26 of 56 rate bars score lower, by 0.03 to 5.4 points (largest: Bank job vs default, 51.6 → 46.2) |
+
+Criterion 3 used the Bank sample in place of the full Bank file. MRR is the
+mean over the four datasets, as in the README.
+
+**What failed, plainly.** The rule did what it was for on the "Moderate"
+line: no setting is above 1% any more. It did not make "Strong" impossible
+on pure noise. Under independence a p-value of 0.001 or less still happens
+0.1% of the time, and with about 33 rows per group such a table has a
+gap of roughly 40 points that the correction barely shrinks, so a few noise charts in
+24,000 still reach 65. The MRR miss is one Bank insight moving one place.
+
+No rule was changed after these runs. Reproduce criteria 1 and 2 with
+`python -m evaluation.rate_bar_chance_correction`; criterion 4 with
+`python -m evaluation.benchmark` and `python -m evaluation.binary_rate_calibration`.
