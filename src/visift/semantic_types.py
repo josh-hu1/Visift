@@ -2,6 +2,8 @@ import re
 
 import pandas as pd
 
+from visift.value_normalization import coerce_numeric_or_boolean
+
 # ==================================================
 # NAME / VALUE HELPERS
 # ==================================================
@@ -614,3 +616,54 @@ def classify_column(series: pd.Series) -> str:
         return "text"
 
     return "unknown"
+
+
+# --------------------------------------------------
+# User overrides
+# --------------------------------------------------
+
+# Types a user may assign to fix a misclassified column, with what each
+# means for the charts. "identifier" keeps a column out of every chart.
+OVERRIDE_TYPES: dict[str, str] = {
+    "categorical": "groups (bars, box plots, colors)",
+    "ordinal": "ordered groups (e.g. ratings 1-5)",
+    "numeric_continuous": "a measurement (histograms, scatterplots)",
+    "numeric_discrete": "a count (histograms, scatterplots)",
+    "boolean": "yes/no (rates)",
+    "datetime": "dates (line charts over time)",
+    "identifier": "an ID: leave it out of the charts",
+}
+
+
+def check_type_override(series: pd.Series, semantic_type: str) -> str | None:
+    """
+    None if series can be treated as semantic_type, else a short reason.
+    Only conversions the scorers can rely on are allowed.
+    """
+
+    if semantic_type not in OVERRIDE_TYPES:
+        return (
+            f"unknown type {semantic_type!r}; choose from {', '.join(OVERRIDE_TYPES)}"
+        )
+
+    non_null = series.dropna()
+
+    if semantic_type in {"numeric_continuous", "numeric_discrete"}:
+        if not pd.api.types.is_numeric_dtype(series) or pd.api.types.is_bool_dtype(
+            series
+        ):
+            return "its values are not numbers"
+
+    if semantic_type == "boolean":
+        if non_null.nunique() > 2:
+            return f"it has {non_null.nunique()} distinct values, not 2"
+        coerced = coerce_numeric_or_boolean(non_null)
+        if coerced.isna().any() or not set(coerced.unique()) <= {0, 1}:
+            return "its values don't read as yes/no, true/false or 1/0"
+
+    if semantic_type == "datetime" and not pd.api.types.is_datetime64_any_dtype(series):
+        parsed = pd.to_datetime(non_null.astype(str), errors="coerce", format="mixed")
+        if len(non_null) == 0 or parsed.notna().mean() < 0.9:
+            return "fewer than 90% of its values parse as dates"
+
+    return None

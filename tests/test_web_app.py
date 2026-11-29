@@ -211,3 +211,28 @@ def test_dataset_tab_shows_the_correlation_overview():
     assert any(m.value == "### Correlation overview" for m in app.markdown)
     specs = [json.loads(chart.proto.spec) for chart in app.get("plotly_chart")]
     assert any(s["data"][0]["type"] == "heatmap" for s in specs)
+
+
+def test_type_override_form_reruns_with_the_new_type():
+    app = _run()
+    form_column = next(s for s in app.selectbox if s.label == "Column")
+    form_type = next(s for s in app.selectbox if s.label == "Treat as")
+    form_column.set_value("year")
+    form_type.set_value("categorical")
+    next(b for b in app.button if b.label == "Apply").click()
+    app.run()
+    assert not app.exception
+    table = next(
+        d.value
+        for d in app.dataframe
+        if "Semantic Type" in getattr(d.value, "columns", [])
+    )
+    year = table[table["Column"] == "year"]["Semantic Type"].iloc[0]
+    assert year.startswith("Categorical (set by you; inferred Temporal")
+    assert app.session_state["type_overrides"]["Palmer Penguins"] == {
+        "year": "categorical"
+    }
+
+    next(b for b in app.button if b.label == "Reset column types").click()
+    app.run()
+    assert app.session_state["type_overrides"]["Palmer Penguins"] == {}

@@ -17,7 +17,7 @@ The end-to-end Visift pipeline in one call.
 6. With a target: drivers of the target first, then everything else.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TypedDict
 
 import pandas as pd
@@ -119,12 +119,14 @@ def analyze(
     df: pd.DataFrame,
     target: str | None = None,
     profile: DatasetProfile | None = None,
+    types: Mapping[str, str] | None = None,
     n_jobs: int | None = 1,
     progress: Callable[[str, float], None] | None = None,
 ) -> Analysis:
     """
     Run the full pipeline. Pass profile to fix semantic types instead of
-    inferring them (the calibration suites do this).
+    inferring them (the calibration suites do this), or types to override
+    only some columns ({"zip": "categorical"}; see OVERRIDE_TYPES).
 
     n_jobs: worker processes for scoring (1 = serial, the default; None =
     automatic). The result does not depend on it. Serial is the default
@@ -144,7 +146,7 @@ def analyze(
     report("Profiling columns", 0.0)
 
     if profile is None:
-        profile = profile_dataset(df)
+        profile = profile_dataset(df, types)
 
     report("Generating chart candidates", 0.05)
     candidates = generate_candidates(df, profile, target=target)
