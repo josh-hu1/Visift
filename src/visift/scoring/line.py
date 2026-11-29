@@ -558,6 +558,13 @@ def temporal_sampling_regularity(trend_data: pd.DataFrame) -> dict[str, Any]:
 # evaluation/irregular_seasonality.py).
 MAX_GRID_POINTS_PER_OBSERVATION = 2
 
+# Uneven series are interpolated only from this many observations, where the
+# sample-size reliability below reaches full weight; shorter ones are not
+# checked (amendment 1 in evaluation/irregular_seasonality.py: with ~50
+# points, interpolated noise looked seasonal more often than evenly spaced
+# noise).
+MIN_OBSERVATIONS_TO_INTERPOLATE = 100
+
 
 def evenly_spaced_residuals(
     trend_data: pd.DataFrame, residuals: np.ndarray, step: float, observations: int
@@ -663,6 +670,9 @@ def seasonality_signal_score(
     observations = n
 
     if not regularity["is_regular"]:
+        if observations < MIN_OBSERVATIONS_TO_INTERPOLATE:
+            return default_result
+
         grid_residuals = evenly_spaced_residuals(
             trend_data, residuals, regularity["median_interval"], observations
         )

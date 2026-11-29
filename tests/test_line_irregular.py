@@ -26,6 +26,18 @@ def test_evenly_spaced_series_take_the_old_path():
     assert metrics["raw_seasonality_signal"] > 0
 
 
+def test_short_uneven_series_are_not_interpolated():
+    # Amendment 1: fewer than 100 observations keep the old behavior.
+    rng = np.random.default_rng(1)
+    times = np.cumsum(rng.uniform(0.5, 2.0, 80))
+    values = 2 * np.sin(2 * np.pi * times / 10) + rng.normal(0, 0.3, 80)
+    metrics = score_dataframe(
+        pd.DataFrame({"time": times, "value": values}), "time", "value"
+    )
+    assert not metrics["seasonality_regular_sampling"]
+    assert metrics["raw_seasonality_signal"] == 0
+
+
 def test_grid_interpolates_between_observations():
     trend_data = pd.DataFrame({"_time_numeric": [0.0, 1.0, 3.0, 4.0]})
     grid = evenly_spaced_residuals(trend_data, np.array([0.0, 1.0, 3.0, 2.0]), 1.0, 4)
