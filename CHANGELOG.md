@@ -26,6 +26,7 @@ The first packaged version. Install it with
 - Line takeaways for a step or a change in variability say when and which way: "Hum shows a noticeable step down over Dteday around 2012-01-02, once its overall trend is allowed for (average 0.64 before, 0.61 after)" instead of "near 50% of the way through the series (standardized effect 1.04)". The line scorer records where each shift starts; no score changes [#48].
 - Trend takeaways give where a straight-line fit starts and ends: "Flipper Length (mm) shows a strong upward trend over Year, from about 197.9 (Year 2007) to about 203.8 (Year 2009) on a straight-line fit (correlation 1.00)" instead of "with a temporal correlation of approximately 1.00"; no score changes [#49].
 - Simpson's paradox sentences use readable column names ("Bill Depth (mm) and Body Mass (g) … within each Species group") instead of "bill_depth_mm and body_mass_g", and one-letter groups get their column's name in takeaways ("Embarked C", not "C") [#50].
+- With two groups, value takeaways compare them instead of ranking: "Average Parch is 0.48 for Survived 1 against 0.33 for Survived 0", not "highest for … and lowest for …" [#51].
 
 ### App
 
