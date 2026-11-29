@@ -3,6 +3,8 @@ Command line: visift analyze PATH [options]
 
     visift analyze data.csv --target churned --top 10 --html report.html
     visift analyze --sample penguins --json penguins.json
+    curl -s https://example.com/data.csv | visift analyze - --top 5
+    visift samples
     visift --version
 
 Files load through visift.io.load_table (encodings, delimiters, Excel, the
@@ -36,16 +38,22 @@ def _parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command", metavar="command")
 
+    commands.add_parser(
+        "samples",
+        help="list the bundled sample datasets",
+        description="List the sample datasets bundled with Visift.",
+    )
+
     run = commands.add_parser(
         "analyze",
-        help="rank charts for a CSV, TSV, TXT or Excel file",
+        help="rank charts for a CSV, Excel, JSON or Parquet file, or stdin",
         description="Rank the charts worth looking at first in a table.",
     )
     source = run.add_mutually_exclusive_group(required=True)
     source.add_argument(
         "path",
         nargs="?",
-        help="a .csv, .tsv, .txt, .xlsx, .json, .jsonl or .parquet file",
+        help="a .csv, .tsv, .txt, .xlsx, .json, .jsonl or .parquet file, or - for stdin",
     )
     source.add_argument(
         "--sample",
@@ -93,6 +101,11 @@ def _load(args: argparse.Namespace) -> tuple[Any, str, list[str], str | None]:
     if args.sample:
         sample = SAMPLES[args.sample]
         return load_sample(args.sample), sample.file, [], sample.outcome
+
+    if args.path == "-":  # a table piped on stdin; the delimiter is sniffed
+        data = sys.stdin.buffer.read()
+        table = load_table(data, "stdin.csv", sheet=args.sheet)
+        return table["df"], "stdin.csv", table["notices"], None
 
     path = Path(args.path)
 
@@ -256,6 +269,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         args = parser.parse_args(argv)
     except SystemExit as exit_:  # argparse exits 2 on usage errors, 0 on --version
         return int(exit_.code or 0)
+
+    if args.command == "samples":
+        for name, sample in SAMPLES.items():
+            outcome = sample.outcome or "-"
+            print(f"{name:<10} {outcome:<10} {sample.description}")
+        return 0
 
     if args.command != "analyze":
         parser.print_help()
