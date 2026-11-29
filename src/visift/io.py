@@ -11,8 +11,9 @@ sampling) is returned as plain-language notices.
 
 import csv
 import io
+import json
 import re
-from typing import TypedDict
+from typing import Any, TypedDict
 
 import pandas as pd
 
@@ -25,6 +26,9 @@ DELIMITER_NAMES = {",": "comma", ";": "semicolon", "\t": "tab", "|": "pipe"}
 
 EXCEL_SUFFIXES = (".xlsx", ".xlsm")
 TEXT_SUFFIXES = (".csv", ".tsv", ".txt")
+JSON_SUFFIXES = (".json", ".jsonl", ".ndjson")
+PARQUET_SUFFIXES = (".parquet",)
+SUPPORTED_TYPES = "a .csv, .tsv, .txt, .xlsx, .json, .jsonl or .parquet file"
 
 _DECIMAL_COMMA = re.compile(r"(?:^|;)\s*-?\d+,\d+\s*(?:;|$)", re.MULTILINE)
 
@@ -102,7 +106,7 @@ def _read_text(data: bytes) -> tuple[pd.DataFrame, list[str]]:
     if _looks_binary(data):
         raise UploadError(
             "This doesn't look like a text table.",
-            hint="Upload a CSV, TSV or TXT file, or an Excel workbook (.xlsx).",
+            hint=f"Upload {SUPPORTED_TYPES}.",
             detail="NUL bytes found in the first 8 KB.",
         )
 
@@ -164,6 +168,90 @@ def excel_sheet_names(data: bytes) -> list[str]:
         return [str(name) for name in _open_workbook(data).sheet_names]
     except UploadError:
         return []
+
+
+# --------------------------------------------------
+# JSON and Parquet
+# --------------------------------------------------
+
+
+def _read_json(data: bytes, lines: bool) -> tuple[pd.DataFrame, list[str]]:
+    """
+    A list of records ([{...}, ...]), JSON Lines (one record per line), or
+    an object holding one list of records ({"data": [...]}). Nested objects
+    are flattened into dotted column names.
+    """
+
+    text, notices = _decode(data)
+
+    if not text.strip():
+        raise UploadError("The file is empty.", hint="Check that you exported data.")
+
+    try:
+        if lines or (
+            not text.lstrip().startswith(("[", "{")) or _looks_like_lines(text)
+        ):
+            records: Any = [
+                json.loads(line) for line in text.splitlines() if line.strip()
+            ]
+        else:
+            records = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise UploadError(
+            "The JSON could not be read.",
+            hint="Use a list of records, or one JSON object per line (JSON Lines).",
+            detail=str(error),
+        ) from error
+
+    if isinstance(records, dict):
+        lists = [key for key, value in records.items() if isinstance(value, list)]
+        if len(lists) != 1:
+            raise UploadError(
+                "The JSON object doesn't hold a single list of records.",
+                hint='Use a list of records, e.g. [{"a": 1, "b": 2}, ...].',
+                detail=f"Top-level keys: {list(records)[:10]}",
+            )
+        notices.append(f"Read the records under “{lists[0]}”.")
+        records = records[lists[0]]
+
+    if not isinstance(records, list) or not all(isinstance(r, dict) for r in records):
+        raise UploadError(
+            "The JSON isn't a list of records.",
+            hint='Each record should be an object, e.g. {"a": 1, "b": 2}.',
+        )
+
+    df = pd.json_normalize(records)
+
+    if any("." in str(column) for column in df.columns):
+        notices.append("Nested fields were flattened into dotted column names.")
+
+    return df, notices
+
+
+def _looks_like_lines(text: str) -> bool:
+    """Several lines that each start with "{": JSON Lines, not one document."""
+
+    lines = [line.strip() for line in text.splitlines()[:5] if line.strip()]
+    return len(lines) >= 2 and all(
+        line.startswith("{") and line.endswith("}") for line in lines
+    )
+
+
+def _read_parquet(data: bytes) -> pd.DataFrame:
+    try:
+        return pd.read_parquet(io.BytesIO(data))
+    except ImportError as error:
+        raise UploadError(
+            "Parquet support isn't installed.",
+            hint="Install it with: pip install pyarrow",
+            detail=str(error),
+        ) from error
+    except Exception as error:  # a damaged or non-Parquet file
+        raise UploadError(
+            "The Parquet file could not be opened.",
+            hint="Check that it is a Parquet file, or export the table as CSV.",
+            detail=f"{type(error).__name__}: {error}",
+        ) from error
 
 
 # --------------------------------------------------
@@ -296,7 +384,8 @@ def _load_excel(
 
 def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTable:
     """
-    Load an uploaded .csv/.tsv/.txt or .xlsx file into a clean DataFrame.
+    Load an uploaded .csv/.tsv/.txt, .xlsx, .json/.jsonl or .parquet file
+    into a clean DataFrame.
 
     More than MAX_ROWS rows are reduced to a fixed-seed random sample (with a
     notice). Width is not limited here: the app lets the user choose columns
@@ -319,6 +408,14 @@ def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTa
 
     if name.endswith(EXCEL_SUFFIXES):
         df, notices, sheet_names, chosen = _load_excel(data, sheet)
+    elif name.endswith(JSON_SUFFIXES):
+        df, notices = _read_json(data, lines=not name.endswith(".json"))
+        df = _clean(df, notices)
+        _validate(df, sheet=None, sheet_names=[])
+    elif name.endswith(PARQUET_SUFFIXES):
+        notices = []
+        df = _clean(_read_parquet(data), notices)
+        _validate(df, sheet=None, sheet_names=[])
     elif name.endswith(TEXT_SUFFIXES) or "." not in name:
         df, notices = _read_text(data)
         df = _clean(df, notices)
@@ -326,7 +423,7 @@ def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTa
     else:
         raise UploadError(
             "Unsupported file type.",
-            hint="Upload a .csv, .tsv, .txt or .xlsx file.",
+            hint=f"Upload {SUPPORTED_TYPES}.",
             detail=f"File name: {filename}",
         )
 

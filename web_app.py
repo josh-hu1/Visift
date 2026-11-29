@@ -648,10 +648,20 @@ def load_upload():
 
     uploaded_file = st.file_uploader(
         "Upload a file",
-        type=["csv", "tsv", "txt", "xlsx", "xlsm"],
+        type=[
+            "csv",
+            "tsv",
+            "txt",
+            "xlsx",
+            "xlsm",
+            "json",
+            "jsonl",
+            "ndjson",
+            "parquet",
+        ],
         help=(
-            "CSV, TSV, TXT (comma, semicolon, tab or pipe separated) or Excel "
-            f".xlsx, up to {MAX_UPLOAD_MB} MB. Files over 100,000 rows are "
+            "CSV, TSV, TXT (comma, semicolon, tab or pipe separated), Excel "
+            f".xlsx, JSON / JSON Lines or Parquet, up to {MAX_UPLOAD_MB} MB. Files over 100,000 rows are "
             "analyzed on a random sample."
         ),
     )

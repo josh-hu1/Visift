@@ -418,7 +418,7 @@ Install the package and command line from GitHub (Python 3.10+; not yet on PyPI)
 pip install "git+https://github.com/josh-hu1/Visift"
 ```
 
-**Command line.** Rank the charts in any CSV, TSV, TXT or Excel file:
+**Command line.** Rank the charts in any CSV, TSV, TXT, Excel, JSON / JSON Lines or Parquet file:
 
 ```bash
 visift analyze sales.csv --target churned --top 10
@@ -492,7 +492,7 @@ mypy                      # type-checks src/visift
 
 1. Launch the application or open the live demo. It opens on Palmer Penguins.
 2. Pick another sample from **Choose a dataset** (Titanic, Bike Sharing, Bank Marketing, synthetic sales) or choose **Upload your own CSV**.
-   Uploads can be CSV, TSV or TXT (comma, semicolon, tab or pipe separated; UTF-8 or Windows-1252; decimal commas are recognized) or Excel `.xlsx` (pick the sheet), up to 50 MB. Visift tidies headers (blank or duplicate names) and drops empty rows and columns, telling you what it changed; files over 100,000 rows are analyzed on a fixed random sample, and tables over 50 columns let you choose which 50 to analyze. Unreadable files get a plain explanation instead of an error trace.
+   Uploads can be CSV, TSV or TXT (comma, semicolon, tab or pipe separated; UTF-8 or Windows-1252; decimal commas are recognized), Excel `.xlsx` (pick the sheet), JSON (a list of records; nested fields are flattened), JSON Lines or Parquet, up to 50 MB. Visift tidies headers (blank or duplicate names) and drops empty rows and columns, telling you what it changed; files over 100,000 rows are analyzed on a fixed random sample, and tables over 50 columns let you choose which 50 to analyze. Unreadable files get a plain explanation instead of an error trace.
    The page URL follows your choice (`?dataset=titanic&target=survived`), so a sample view can be shared as a link; uploads are never put in the URL.
 3. Optionally pick the column you want to explain under **Focus on an outcome**. Samples preselect theirs (e.g. `survived` for Titanic); choose **None** to see the general ranking.
 4. Read **Worth a closer look** (Simpson's paradoxes, if any), then the **Drivers of** your outcome and the other recommendations, each with a plain-English takeaway.

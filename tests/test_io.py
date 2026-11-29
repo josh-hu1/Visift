@@ -205,3 +205,70 @@ def test_trailing_empty_column_is_only_reported_as_dropped():
     notices = " ".join(table["notices"])
     assert "Dropped 1 completely empty column" in notices
     assert "unnamed" not in notices
+
+
+# --------------------------------------------------
+# JSON, JSON Lines and Parquet
+# --------------------------------------------------
+
+RECORDS = [
+    {"name": "Anna", "score": 3.5, "address": {"city": "Zürich"}},
+    {"name": "Björn", "score": 4.0, "address": {"city": "Malmö"}},
+    {"name": "Cécile", "score": 2.5, "address": {"city": "Paris"}},
+]
+
+
+def test_json_records_with_nested_fields():
+    import json
+
+    table = load_table(json.dumps(RECORDS).encode(), "people.json")
+    assert list(table["df"].columns) == ["name", "score", "address.city"]
+    assert table["df"]["address.city"].tolist() == ["Zürich", "Malmö", "Paris"]
+    assert any("flattened" in n for n in table["notices"])
+
+
+def test_json_object_holding_one_list():
+    import json
+
+    table = load_table(json.dumps({"data": RECORDS, "count": 3}).encode(), "x.json")
+    assert len(table["df"]) == 3
+    assert any("“data”" in n for n in table["notices"])
+
+
+@pytest.mark.parametrize("filename", ["people.jsonl", "people.ndjson", "people.json"])
+def test_json_lines(filename):
+    import json
+
+    text = "\n".join(json.dumps(r) for r in RECORDS) + "\n"
+    table = load_table(text.encode(), filename)
+    assert table["df"]["score"].tolist() == [3.5, 4.0, 2.5]
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        (b'[{"a": 1}, {"a": ', "could not be read"),
+        (b"[1, 2, 3]", "isn't a list of records"),
+        (b'{"a": [1], "b": [2]}', "single list of records"),
+        (b'[{"only": 1}, {"only": 2}]', "one column"),
+    ],
+)
+def test_json_errors_are_explained(data, message):
+    with pytest.raises(UploadError) as raised:
+        load_table(data, "bad.json")
+    assert message in raised.value.message
+
+
+def test_parquet_round_trip():
+    pytest.importorskip("pyarrow")
+    frame = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})
+    buffer = io.BytesIO()
+    frame.to_parquet(buffer, index=False)
+    table = load_table(buffer.getvalue(), "t.parquet")
+    assert table["df"].equals(frame)
+
+
+def test_damaged_parquet_is_explained():
+    with pytest.raises(UploadError) as raised:
+        load_table(b"not parquet at all", "t.parquet")
+    assert "Parquet" in raised.value.message

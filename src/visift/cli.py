@@ -42,7 +42,11 @@ def _parser() -> argparse.ArgumentParser:
         description="Rank the charts worth looking at first in a table.",
     )
     source = run.add_mutually_exclusive_group(required=True)
-    source.add_argument("path", nargs="?", help="a .csv, .tsv, .txt or .xlsx file")
+    source.add_argument(
+        "path",
+        nargs="?",
+        help="a .csv, .tsv, .txt, .xlsx, .json, .jsonl or .parquet file",
+    )
     source.add_argument(
         "--sample",
         choices=sorted(SAMPLES),
