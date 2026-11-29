@@ -230,7 +230,7 @@ The box-plot significance gates add roughly 5–35% on wide tables, depending on
 - **Small groups.** With about 20 rows per group, pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed.
 - **The hosted feedback store can reset.** On the hosted demo, votes live in a SQLite file on the server, which can be wiped on redeploy. Fine for a demo, not for collecting training data.
 - **The benchmark is small:** 4 datasets, 20 insights, all written by the builder. Without an outcome, Visift is only slightly ahead of a plain effect-size sort.
-- **Heuristic semantic types.** Inference from names and values can misclassify ambiguous columns, for example a numeric code that is really categorical.
+- **Heuristic semantic types.** Inference from names and values can misclassify ambiguous columns, for example a numeric code that is really categorical. Users can override a column's type (Dataset tab, `--type col=categorical`, `types=` in the API); an override is checked first, so a column is never given a type its values can't support.
 
 ---
 

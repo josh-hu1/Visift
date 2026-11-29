@@ -116,3 +116,26 @@ def test_bundled_sample_uses_its_outcome(capsys):
     assert out.startswith("penguins.csv: 344 rows")
     assert "Outcome: species" in out
     assert "Simpson's paradox" in out
+
+
+def test_samples_lists_the_bundled_datasets(capsys):
+    assert main(["samples"]) == 0
+    out = capsys.readouterr().out
+    assert out.splitlines()[0].startswith("penguins   species")
+    assert {"titanic", "bike", "bank"} <= {line.split()[0] for line in out.splitlines()}
+
+
+def test_table_on_stdin(monkeypatch, capsys):
+    import io
+
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(_csv().encode())))
+    assert main(["analyze", "-", "--top", "2"]) == 0
+    assert capsys.readouterr().out.startswith("stdin.csv: 200 rows, 4 columns")
+
+
+def test_empty_stdin_exits_1(monkeypatch, capsys):
+    import io
+
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"")))
+    assert main(["analyze", "-"]) == 1
+    assert "empty" in capsys.readouterr().err

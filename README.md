@@ -26,7 +26,7 @@ Instead of showing every chart that *can* be made, Visift prioritizes the charts
 
 ![Visift opening on Palmer Penguins: a Simpson's paradox chart above the fold](assets/app-preview.png)
 
-The app opens on Palmer Penguins, where bill depth and body mass go in opposite directions overall but together within every species. Four more public datasets are one click away.
+The app opens on Palmer Penguins, where bill depth and body mass go in opposite directions overall but together within every species. Four more public datasets are one click away, and every sample view has its own link: [Titanic, who survived?](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/?dataset=titanic&target=survived) · [Bike Sharing, what drives rentals?](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/?dataset=bike&target=cnt) · [Bank Marketing, who subscribes?](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/?dataset=bank&target=y).
 
 ---
 
@@ -418,13 +418,16 @@ Install the package and command line from GitHub (Python 3.10+; not yet on PyPI)
 pip install "git+https://github.com/josh-hu1/Visift"
 ```
 
-**Command line.** Rank the charts in any CSV, TSV, TXT or Excel file:
+**Command line.** Rank the charts in any CSV, TSV, TXT, Excel, JSON / JSON Lines or Parquet file:
 
 ```bash
 visift analyze sales.csv --target churned --top 10
 visift analyze sales.csv --target churned --html report.html --json recs.json
 visift analyze workbook.xlsx --sheet Data
+visift analyze shops.csv --type zip=categorical --type id=identifier   # fix misread columns
 visift analyze --sample penguins          # bundled samples: penguins, titanic, bike, bank
+visift samples                            # list the bundled samples
+cat data.csv | visift analyze -            # read a table from stdin
 ```
 
 It prints a ranked table (score, band, chart, columns and a one-line takeaway; drivers of the outcome are marked `*`), then any Simpson's paradoxes and dataset notes. `--html` writes the same offline report as the app, `--json -` prints machine-readable recommendations with their evidence and score breakdown. Exit codes: 0 ok, 1 the file could not be read (with a plain explanation), 2 usage error.
@@ -442,6 +445,7 @@ recs[0].figure()  # Plotly figure, as in the app
 recs[0].takeaway  # "Average Churned is highest for North and lowest for South."
 print(recs[0].code())  # pandas + Plotly snippet that rebuilds the chart
 recs.paradoxes, recs.notes
+visift.recommend(df, types={"zip": "categorical"})  # override an inferred type
 recs.correlation_overview()  # Spearman heatmap of the numeric columns
 visift.report(df, "report.html", target="churned")
 ```
@@ -490,11 +494,12 @@ mypy                      # type-checks src/visift
 
 1. Launch the application or open the live demo. It opens on Palmer Penguins.
 2. Pick another sample from **Choose a dataset** (Titanic, Bike Sharing, Bank Marketing, synthetic sales) or choose **Upload your own CSV**.
-   Uploads can be CSV, TSV or TXT (comma, semicolon, tab or pipe separated; UTF-8 or Windows-1252; decimal commas are recognized) or Excel `.xlsx` (pick the sheet), up to 50 MB. Visift tidies headers (blank or duplicate names) and drops empty rows and columns, telling you what it changed; files over 100,000 rows are analyzed on a fixed random sample, and tables over 50 columns let you choose which 50 to analyze. Unreadable files get a plain explanation instead of an error trace.
+   Uploads can be CSV, TSV or TXT (comma, semicolon, tab or pipe separated; UTF-8 or Windows-1252; decimal commas are recognized), Excel `.xlsx` (pick the sheet), JSON (a list of records; nested fields are flattened), JSON Lines or Parquet, up to 50 MB. Visift tidies headers (blank or duplicate names) and drops empty rows and columns, telling you what it changed; files over 100,000 rows are analyzed on a fixed random sample, and tables over 50 columns let you choose which 50 to analyze. Unreadable files get a plain explanation instead of an error trace.
+   The page URL follows your choice (`?dataset=titanic&target=survived`), so a sample view can be shared as a link; uploads are never put in the URL.
 3. Optionally pick the column you want to explain under **Focus on an outcome**. Samples preselect theirs (e.g. `survived` for Titanic); choose **None** to see the general ranking.
 4. Read **Worth a closer look** (Simpson's paradoxes, if any), then the **Drivers of** your outcome and the other recommendations, each with a plain-English takeaway.
 5. Expand **Recommendation details** for statistical evidence, score components, and a **Python code** tab you can copy to rebuild the chart in your own notebook.
-6. Check the **Dataset** tab for inferred column types, any dataset notes (redundant columns) and the correlation overview of the numeric columns.
+6. Check the **Dataset** tab for inferred column types, any dataset notes (redundant columns) and the correlation overview of the numeric columns. If a column was misread (an ID or ZIP code taken for a number, ratings 1–5 taken for a measurement), use **Fix a column type** there; the recommendations are recomputed, and **Reset column types** undoes it.
 7. Filter by chart type, minimum score, or number of recommendations in the sidebar.
 8. Click **📌 Pin to board** under up to 4 charts to compare them on the **My board** tab; it has its own **Download board as HTML** button.
 9. Save what you found: **Download HTML report** (sidebar) for a one-page, offline report of the charts shown, or hover any chart and click its camera icon for a PNG at 2× resolution.
@@ -529,7 +534,7 @@ Known limitations include:
 - non-monotonic group effects (e.g. a U-shaped rate by age) are underrated by the box-plot scorer
 - with very small groups (~20 rows each), pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed because the significance test has little power there
 - wide tables are slow: 50 columns × 2,000 rows take about 13.7 s serially on a 4-core Linux container (25.5 s before [#22](https://github.com/josh-hu1/Visift/pull/22), [#23](https://github.com/josh-hu1/Visift/pull/23) and [#25](https://github.com/josh-hu1/Visift/pull/25)); most of the rest is scikit-learn's mutual information in the scatter scorer and pandas overhead in the bar scorer
-- semantic inference is heuristic and can misclassify ambiguous columns
+- semantic inference is heuristic and can misclassify ambiguous columns (you can override a column's type in the app, the CLI and the API)
 - high-cardinality or domain-specific visualizations are outside the current scope
 
 ---
