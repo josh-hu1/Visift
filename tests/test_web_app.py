@@ -16,7 +16,10 @@ pytestmark = pytest.mark.slow
 
 
 def _run(app=None):
-    app = app or AppTest.from_file(APP, default_timeout=240)
+    # Not "app or ...": an AppTest that hasn't run yet has no elements and is
+    # falsy, which would silently drop a prepared app.
+    if app is None:
+        app = AppTest.from_file(APP, default_timeout=240)
     app.run()
     assert not app.exception, [e.value for e in app.exception]
     return app
@@ -236,3 +239,42 @@ def test_type_override_form_reruns_with_the_new_type():
     next(b for b in app.button if b.label == "Reset column types").click()
     app.run()
     assert app.session_state["type_overrides"]["Palmer Penguins"] == {}
+
+
+def _run_with_link(**params):
+    app = AppTest.from_file(APP, default_timeout=240)
+    for key, value in params.items():
+        app.query_params[key] = value
+    return _run(app)
+
+
+def test_link_opens_a_sample_with_its_outcome():
+    app = _run_with_link(dataset="titanic", target="survived")
+    assert _selectbox(app, "Choose a dataset").value == "Titanic"
+    assert _selectbox(app, "Focus on an outcome (optional)").value == "survived"
+    assert dict(app.query_params) == {"dataset": "titanic", "target": "survived"}
+
+
+def test_link_can_ask_for_no_outcome_and_ignores_unknown_values():
+    app = _run_with_link(dataset="penguins", target="none")
+    assert _selectbox(app, "Focus on an outcome (optional)").value is None
+
+    app = _run_with_link(dataset="nope", target="x")
+    assert _selectbox(app, "Choose a dataset").value == "Palmer Penguins"
+    assert _selectbox(app, "Focus on an outcome (optional)").value == "species"
+
+    app = _run_with_link(dataset="bike", target="not_a_column")
+    assert _selectbox(app, "Focus on an outcome (optional)").value is None
+
+
+def test_url_follows_the_users_choices():
+    app = _run()
+    assert dict(app.query_params) == {"dataset": "penguins", "target": "species"}
+    _selectbox(app, "Choose a dataset").set_value("Bike Sharing (daily)")
+    app.run()
+    assert dict(app.query_params) == {"dataset": "bike", "target": "cnt"}
+    # The link is read once: a later choice is not overridden by it.
+    app = _run_with_link(dataset="titanic")
+    _selectbox(app, "Choose a dataset").set_value("Palmer Penguins")
+    app.run()
+    assert _selectbox(app, "Choose a dataset").value == "Palmer Penguins"
