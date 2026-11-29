@@ -333,6 +333,8 @@ What changed: profiling showed 82% of the time in the scatter scorer's permutati
 
 Later, the box and scatter scorers stopped repeating work within a chart: each now drops missing rows, groups the data and computes each group's quartiles once, and shares the result across its components ([#23](https://github.com/josh-hu1/Visift/pull/23)). The categorical redundancy checks moved to integer codes ([#22](https://github.com/josh-hu1/Visift/pull/22)). Every score is byte-for-byte unchanged. Serial wall time on a 4-core Linux container, before and after these two changes: 50 × 2,000 from 25.5 s to 16.0 s, 50 × 10,000 from 31.9 s to 20.5 s, 26 × 2,000 from 7.1 s to 5.2 s. Then the box scorer moved its per-group work (means, quartiles, the outlier permutation test) onto NumPy arrays, again with every value unchanged: measured back to back, 50 × 2,000 from 16.6 s to 13.7 s, 50 × 10,000 from 21.5 s to 18.7 s, 26 × 2,000 from 5.0 s to 4.2 s.
 
+On pandas 3, selecting two columns of a wide table and dropping missing rows costs about 0.6 ms, and the scorers do it for nearly every chart. Exact shortcuts for it ([#41](https://github.com/josh-hu1/Visift/pull/41)) give the same frame in less than half the time, with every score and analysis byte-identical. Measured back to back on today's main: 50 × 2,000 from 19.6 s to 16.5 s, 50 × 10,000 from 25.3 s to 23.1 s, 26 × 2,000 from 5.9 s to 5.3 s.
+
 Parallel scoring is available (`analyze(df, n_jobs=4)` or `VISIFT_N_JOBS=4`) and gives identical results, but the default is serial: starting worker processes costs several seconds the first time, which is slower than a typical upload on its own. It pays off in a long-running process or for very wide tables. Hosted Streamlit apps reportedly get at most ~2 cores, so the live demo runs serially.
 
 ---
@@ -483,7 +485,7 @@ Launch the Streamlit application:
 streamlit run web_app.py
 ```
 
-Run the test suite (about 10 seconds):
+Run the test suite (about 3 minutes; `pytest -m "not slow"` skips the app and end-to-end tests and takes about a minute):
 
 ```bash
 pip install -e ".[app,dev]"
@@ -538,7 +540,7 @@ Known limitations include:
 - non-monotonic group effects (e.g. a U-shaped rate by age) are underrated by the box-plot scorer
 - with very small groups (~20 rows each), pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed because the significance test has little power there
 - outcome-rate bars have no significance gate of their own yet: with 300 rows or fewer and a common outcome (30–50%), pure noise reaches "Moderate" in up to 2.8% of them, and in 2 of 48 measured settings it occasionally reaches "Strong" (at most 0.4% of charts; see [`rate_bar_noise_calibration.py`](evaluation/rate_bar_noise_calibration.py))
-- wide tables are slow: 50 columns × 2,000 rows take about 13.7 s serially on a 4-core Linux container (25.5 s before [#22](https://github.com/josh-hu1/Visift/pull/22), [#23](https://github.com/josh-hu1/Visift/pull/23) and [#25](https://github.com/josh-hu1/Visift/pull/25)); most of the rest is scikit-learn's mutual information in the scatter scorer and pandas overhead in the bar scorer
+- wide tables are slow: 50 columns × 2,000 rows take about 16.5 s serially on a 4-core Linux container (19.6 s on the same machine before [#41](https://github.com/josh-hu1/Visift/pull/41)); most of the rest is scikit-learn's mutual information in the scatter scorer and the box scorer's significance tests
 - semantic inference is heuristic and can misclassify ambiguous columns (you can override a column's type in the app, the CLI and the API)
 - high-cardinality or domain-specific visualizations are outside the current scope
 
