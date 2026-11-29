@@ -30,6 +30,7 @@ The first packaged version. Install it with
 - Shares and rates that would round to the same percentage get a decimal: "Weekday 6 is the most common (14.4% of rows), while Weekday 5 is the least common (14.2%)", not "(14% of rows) … (14%)"; equal rates in every group are said plainly [#53].
 - Straight-line scatter takeaways give the correlation they describe: "… with a moderate positive relationship (correlation 0.63)", or "rank correlation" when the scorer picked Spearman [#54].
 - Yes/no rates across three or more groups name the highest and lowest, as value takeaways do: "Housing is highest for unknown (71%) and lowest for telephone (38%), against 55% overall"; two groups keep "71% for a against 38% for b" [#55].
+- Outcome-rate bars are chance-corrected: each group's gap from the overall rate is shrunk by the bias-corrected Cramér's V factor and the significance ramp applies in full, so pure noise scores "Moderate" in at most 1.0% of measured settings (up to 2.8% before). Pre-registered; it missed two of five criteria narrowly (3 of 24,000 noise charts still reach "Strong", and one MRR moved by 0.00007), and was accepted with that disclosed [#37].
 
 ### App
 
