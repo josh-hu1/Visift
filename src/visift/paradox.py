@@ -142,8 +142,12 @@ class _Grouping:
     """A grouping column prepared once: integer codes for its usable levels."""
 
     def __init__(self, series: pd.Series, levels: list[object]) -> None:
-        # groupby order (sorted levels), as reported in per-group statistics
-        self.levels = list(pd.Index(levels).sort_values())
+        # groupby order (sorted levels), as reported in per-group statistics;
+        # levels of mixed types (1 and "a") are ordered as text
+        try:
+            self.levels = list(pd.Index(levels).sort_values())
+        except TypeError:
+            self.levels = sorted(levels, key=str)
         lookup = {level: code for code, level in enumerate(self.levels)}
         self.codes = np.fromiter(
             (lookup.get(value, -1) for value in series.to_numpy()),
