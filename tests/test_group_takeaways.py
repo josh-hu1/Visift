@@ -48,7 +48,7 @@ def test_rates_near_zero_or_one_keep_a_decimal():
         {"group": ["a"] * 200 + ["b"] * 200, "flag": [1] + [0] * 199 + [1] * 199 + [0]}
     )
     assert _takeaway(df, "group", "flag") == (
-        "Flag is 99.5% for b against 0.5% for a (50% overall)."
+        "Flag is 99.5% for Group b against 0.5% for Group a (50% overall)."
     )
 
 
@@ -88,7 +88,7 @@ def test_small_means_keep_two_significant_digits():
 def test_close_means_get_the_decimals_that_tell_them_apart():
     df = pd.DataFrame({"group": ["a", "b"], "value": [190.01, 190.04]})
     assert _takeaway(df, "group", "value") == (
-        "Average Value is highest for b (190.04) and lowest for a (190.01)."
+        "Average Value is highest for Group b (190.04) and lowest for Group a (190.01)."
     )
 
 
@@ -173,8 +173,8 @@ def test_outlier_takeaway_with_two_groups_names_the_other():
         }
     )
     assert _box(df, OUTLIERS) == (
-        "Across Group groups, potential outliers in Value are most common for a "
-        "(10.0% of its rows, against none for b)."
+        "Across Group groups, potential outliers in Value are most common for "
+        "Group a (10.0% of its rows, against none for Group b)."
     )
 
 
@@ -187,8 +187,8 @@ def test_outlier_takeaway_with_more_groups_uses_a_typical_group():
         }
     )
     assert _box(df, OUTLIERS) == (
-        "Across Group groups, potential outliers in Value are most common for a "
-        "(10.0% of its rows, against 5.0% in a typical group)."
+        "Across Group groups, potential outliers in Value are most common for "
+        "Group a (10.0% of its rows, against 5.0% in a typical group)."
     )
 
 
@@ -206,3 +206,13 @@ def test_spread_takeaway_agrees_with_the_box_scorer():
             assert f"{statistics['maximum_group_outlier_rate']:.1%} of its" in takeaway
             checked += 1
     assert checked >= 3
+
+
+def test_one_letter_groups_are_named():
+    # Titanic's ports are C, Q and S: "for C" alone reads as a typo.
+    df = pd.DataFrame(
+        {"embarked": ["C"] * 4 + ["S"] * 6, "survived": [1, 1, 1, 0] + [1, 0] * 3}
+    )
+    assert _takeaway(df, "embarked", "survived") == (
+        "Survived is 75% for Embarked C against 50% for Embarked S (60% overall)."
+    )
