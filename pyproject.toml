@@ -33,7 +33,7 @@ dev = [
 visift = "visift.cli:main"
 
 [project.urls]
-Homepage = "https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app"
+Homepage = "https://visift.streamlit.app"
 Repository = "https://github.com/josh-hu1/Visift"
 
 [tool.setuptools.packages.find]
