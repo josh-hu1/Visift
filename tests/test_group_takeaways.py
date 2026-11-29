@@ -39,7 +39,7 @@ def test_a_yes_no_outcome_is_described_as_a_rate():
 def test_numeric_groups_are_named_and_means_given():
     df = pd.DataFrame({"pclass": [1, 1, 3, 3], "fare": [80.0, 95.0, 10.0, 16.0]})
     assert _takeaway(df, "pclass", "fare") == (
-        "Average Fare is highest for Pclass 1 (87.5) and lowest for Pclass 3 (13.0)."
+        "Average Fare is 87.5 for Pclass 1 against 13.0 for Pclass 3."
     )
 
 
@@ -63,7 +63,7 @@ def test_currency_means_keep_their_sign():
         {"tier": ["gold", "gold", "basic"], "price": [1200.0, 1000.0, 300.0]}
     )
     assert _takeaway(df, "tier", "price") == (
-        "Average Price is highest for gold ($1,100) and lowest for basic ($300)."
+        "Average Price is $1,100 for gold against $300 for basic."
     )
 
 
@@ -73,22 +73,21 @@ def test_box_takeaway_names_numeric_groups():
     )
     candidate = {"chart": "box", "x": "season", "y": "rentals", "statistics": {}}
     assert plain_english_insight(df, candidate) == (
-        "Group medians for Rentals vary across Season, ranging from about 2.0 for "
-        "Season 1 to 12.0 for Season 3."
+        "The median Rentals is 12.0 for Season 3 against 2.0 for Season 1."
     )
 
 
 def test_small_means_keep_two_significant_digits():
     df = pd.DataFrame({"season": [1, 1, 3, 3], "temp": [0.29, 0.306, 0.70, 0.712]})
     assert _takeaway(df, "season", "temp") == (
-        "Average Temp is highest for Season 3 (0.71) and lowest for Season 1 (0.30)."
+        "Average Temp is 0.71 for Season 3 against 0.30 for Season 1."
     )
 
 
 def test_close_means_get_the_decimals_that_tell_them_apart():
     df = pd.DataFrame({"group": ["a", "b"], "value": [190.01, 190.04]})
     assert _takeaway(df, "group", "value") == (
-        "Average Value is highest for Group b (190.04) and lowest for Group a (190.01)."
+        "Average Value is 190.04 for Group b against 190.01 for Group a."
     )
 
 
@@ -102,7 +101,7 @@ def test_equal_means_are_not_ranked():
 def test_small_currency_means_keep_cents():
     df = pd.DataFrame({"size": ["large", "small"], "price": [3.5, 2.75]})
     assert _takeaway(df, "size", "price") == (
-        "Average Price is highest for large ($3.50) and lowest for small ($2.75)."
+        "Average Price is $3.50 for large against $2.75 for small."
     )
 
 
@@ -215,4 +214,18 @@ def test_one_letter_groups_are_named():
     )
     assert _takeaway(df, "embarked", "survived") == (
         "Survived is 75% for Embarked C against 50% for Embarked S (60% overall)."
+    )
+
+
+def test_three_or_more_groups_name_the_highest_and_lowest():
+    df = pd.DataFrame(
+        {"tier": ["a1", "b2", "c3"] * 2, "value": [1.0, 5.0, 3.0, 1.0, 5.0, 3.0]}
+    )
+    assert _takeaway(df, "tier", "value") == (
+        "Average Value is highest for b2 (5.0) and lowest for a1 (1.0)."
+    )
+    candidate = {"chart": "box", "x": "tier", "y": "value", "statistics": {}}
+    assert plain_english_insight(df, candidate) == (
+        "Group medians for Value vary across Tier, ranging from about 1.0 for a1 "
+        "to 5.0 for b2."
     )

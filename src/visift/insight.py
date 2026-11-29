@@ -479,6 +479,12 @@ def box_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
             f"{y_name} has the same median ({lowest_display}) in every {x_name} group."
         )
 
+    if len(medians) == 2:
+        return (
+            f"The median {y_name} is {highest_display} for {highest_group} "
+            f"against {lowest_display} for {lowest_group}."
+        )
+
     return (
         f"Group medians for {y_name} vary across {x_name}, "
         f"ranging from about {lowest_display} for "
@@ -791,6 +797,12 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     if means.iloc[0] == means.iloc[-1]:
         return (
             f"Average {y_name} is the same ({lowest_value}) for every {x_name} group."
+        )
+
+    if len(means) == 2:
+        return (
+            f"Average {y_name} is {highest_value} for {highest_group} against "
+            f"{lowest_value} for {lowest_group}."
         )
 
     return (
