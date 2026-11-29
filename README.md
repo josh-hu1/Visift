@@ -448,7 +448,7 @@ df = pd.read_csv("sales.csv")
 recs = visift.recommend(df, target="churned", top=5)
 recs  # ranked table in Jupyter
 recs[0].figure()  # Plotly figure, as in the app
-recs[0].takeaway  # "Average Churned is highest for North and lowest for South."
+recs[0].takeaway  # "Churned is 31% for North against 12% for South (19% overall)."
 print(recs[0].code())  # pandas + Plotly snippet that rebuilds the chart
 recs.paradoxes, recs.notes
 visift.recommend(df, types={"zip": "categorical"})  # override an inferred type
