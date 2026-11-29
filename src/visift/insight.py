@@ -747,6 +747,8 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
 
         shares = counts / counts.sum()
 
+        largest_share, smallest_share = _percents(shares.iloc[0], shares.iloc[-1])
+
         signal = candidate.get("components", {}).get("signal", 0)
 
         strength = signal_strength(signal)
@@ -754,8 +756,8 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
         return (
             f"{x_name} categories show a {strength} "
             f"frequency imbalance: {largest} is the most "
-            f"common ({_percent(shares.iloc[0])} of rows), while {smallest} is the "
-            f"least common ({_percent(shares.iloc[-1])})."
+            f"common ({largest_share} of rows), while {smallest} is the "
+            f"least common ({smallest_share})."
         )
 
     # -----------------------------------
@@ -785,10 +787,18 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
 
     if set(pd.unique(clean[y])) <= {0, 1}:
         # A yes/no outcome: its mean is a rate, so say it as one.
+        if means.iloc[0] == means.iloc[-1]:
+            return (
+                f"{y_name} is the same ({_percent(means.iloc[0])}) "
+                f"for every {x_name} group."
+            )
+        highest_rate, lowest_rate, overall_rate = _percents(
+            means.iloc[-1], means.iloc[0], clean[y].mean()
+        )
         return (
-            f"{y_name} is {_percent(means.iloc[-1])} for {highest_group} "
-            f"against {_percent(means.iloc[0])} for {lowest_group} "
-            f"({_percent(clean[y].mean())} overall)."
+            f"{y_name} is {highest_rate} for {highest_group} "
+            f"against {lowest_rate} for {lowest_group} "
+            f"({overall_rate} overall)."
         )
 
     lowest_value, highest_value = _values(
@@ -875,6 +885,19 @@ def _percent(share: float) -> str:
     if 0 < share < 0.01 or 0.99 < share < 1:
         return f"{share:.1%}"
     return f"{share:.0%}"
+
+
+def _percents(high: float, low: float, *others: float) -> tuple[str, ...]:
+    """Percentages for two different shares (and any others alongside them),
+    with a decimal added while the two would read as equal: "14.4% ... 14.1%",
+    not "14% ... 14%"."""
+
+    texts = tuple(_percent(share) for share in (high, low, *others))
+    decimals = 1
+    while high != low and texts[0] == texts[1] and decimals <= 4:
+        texts = tuple(f"{share:.{decimals}%}" for share in (high, low, *others))
+        decimals += 1
+    return texts
 
 
 def plain_english_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:

@@ -229,3 +229,37 @@ def test_three_or_more_groups_name_the_highest_and_lowest():
         "Group medians for Value vary across Tier, ranging from about 1.0 for a1 "
         "to 5.0 for b2."
     )
+
+
+def test_count_shares_that_round_alike_get_a_decimal():
+    df = pd.DataFrame({"weekday": [6] * 253 + [0] * 250 + [1] * 249 + [5] * 248})
+    candidate = {
+        "chart": "bar",
+        "x": "weekday",
+        "aggregation": "count",
+        "components": {"signal": 5},
+    }
+    assert plain_english_insight(df, candidate) == (
+        "Weekday categories show a very weak frequency imbalance: Weekday 6 is "
+        "the most common (25.3% of rows), while Weekday 5 is the least common "
+        "(24.8%)."
+    )
+
+
+def test_rates_that_round_alike_get_a_decimal():
+    df = pd.DataFrame(
+        {
+            "group": ["a"] * 1000 + ["b"] * 1000,
+            "flag": [1] * 296 + [0] * 704 + [1] * 304 + [0] * 696,
+        }
+    )
+    assert _takeaway(df, "group", "flag") == (
+        "Flag is 30.4% for Group b against 29.6% for Group a (30.0% overall)."
+    )
+
+
+def test_equal_rates_are_said_plainly():
+    df = pd.DataFrame({"group": ["a"] * 4 + ["b"] * 4, "flag": [1, 0] * 4})
+    assert _takeaway(df, "group", "flag") == (
+        "Flag is the same (50%) for every Group group."
+    )
