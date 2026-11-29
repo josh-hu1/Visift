@@ -1356,6 +1356,9 @@ def score_line_chart(
             "raw_linear_trend_signal": round(temporal["raw_linear_trend_signal"], 2),
             "time_points": (unique_time_points),
             "temporal_span": round(temporal_span, 2),
+            # Datetimes are measured in days; other time columns in their own
+            # units (a year column in years, an index in steps).
+            "time_unit": "days" if x_type == "datetime" else None,
             # Existing raw_signal concept now
             # represents the strongest temporal
             # pattern before support adjustment.

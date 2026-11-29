@@ -18,6 +18,7 @@ The first packaged version. Install it with
 - Correlation overview: a clustered Spearman heatmap of the numeric columns on the Dataset tab. It is context only and changes no ranking [#24].
 - Column type overrides: fix a misread column in the app, the notebook API (`types=`) or the command line (`--type col=type`) [#27].
 - Key findings: a few plain sentences (strongest drivers, Simpson's paradoxes, redundant columns) at the top of the HTML report, in the CLI output, in the app sidebar and as `recs.summary`. They come from the computed evidence through fixed templates, so the same data always gives the same summary [#40].
+- Seasonal takeaways over dates speak in calendar terms: "recurring roughly yearly (every 366 days, autocorrelation 0.84)" instead of "every 366 observations" [#43].
 
 ### App
 
