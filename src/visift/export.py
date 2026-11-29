@@ -346,6 +346,7 @@ def html_report(
     recommendations: Sequence[Mapping[str, Any]],
     notes: Sequence[Mapping[str, Any]],
     insight: Callable[[pd.DataFrame, Mapping[str, Any]], str] | None = None,
+    findings: Sequence[str] = (),
     now: datetime | None = None,
 ) -> str:
     """
@@ -370,6 +371,11 @@ def html_report(
         if target
         else "<p>No outcome selected (general ranking).</p>"
     )
+
+    if findings:
+        parts.append("<h2>Key findings</h2><ul>")
+        parts.extend(f"<li>{esc(finding)}</li>" for finding in findings)
+        parts.append("</ul>")
 
     if paradoxes:
         parts.append("<h2>Worth a closer look</h2>")

@@ -21,6 +21,7 @@ from visift.scoring.engine import (
     summary_reasons,
 )
 from visift.semantic_types import OVERRIDE_TYPES, check_type_override
+from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
 from visift.visualization.renderer import (
     humanize_column_name,
@@ -1430,7 +1431,7 @@ def recommendation_controls(recommendations):
 
         maximum_display = min(15, len(recommendations))
 
-        if maximum_display > 0:
+        if maximum_display > 1:
             top_n = st.slider(
                 "Maximum recommendations",
                 min_value=1,
@@ -1439,7 +1440,9 @@ def recommendation_controls(recommendations):
             )
 
         else:
-            top_n = 0
+            # A slider needs two different ends; with one chart (or none)
+            # there is nothing to choose.
+            top_n = maximum_display
 
     return (selected_chart_types, minimum_score, top_n)
 
@@ -2175,9 +2178,26 @@ def main():
             recommendations=report_recommendations,
             notes=notes,
             insight=plain_english_insight,
+            findings=findings,
         )
 
+    findings = key_findings(
+        {
+            "recommendations": recommendations,
+            "paradoxes": paradoxes,
+            "notes": notes,
+            "candidates": candidates,
+        },
+        df,
+        target,
+    )
+
     with st.sidebar:
+        st.markdown("### Key findings")
+        for finding in findings:
+            # Escape "$" so Streamlit Markdown doesn't read it as math.
+            st.caption("• " + finding.replace("$", "\\$"))
+
         st.download_button(
             "Download HTML report",
             data=build_report,
