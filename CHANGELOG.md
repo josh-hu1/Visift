@@ -21,6 +21,7 @@ The first packaged version. Install it with
 - Takeaways for charts of a value by group give the numbers and name numeric groups: "Average Fare is highest for Pclass 1 (87.5) and lowest for Pclass 3 (13.3)", and for a yes/no outcome the rates, "Survived is 73% for female against 19% for male (38% overall)" [#42].
 - Seasonal takeaways over dates speak in calendar terms: "recurring roughly yearly (every 366 days, autocorrelation 0.84)" instead of "every 366 observations" [#43].
 - Takeaway numbers read at their own scale: values under 1 keep two significant digits ("Average Temp is highest for Season 3 (0.71) and lowest for Season 1 (0.30)", not 0.7 and 0.3), close values get the decimals that tell them apart, groups with the same median or average are said to be the same rather than ranked, and count bars give shares ("Holiday 0 is the most common (97% of rows), while Holiday 1 is the least common (3%)") [#44].
+- Box-plot takeaways about spread and outliers name the groups and match their wording to the size of the gap: "Across Pclass groups, Fare is much more spread out for Pclass 1 than for Pclass 3: the middle half of values covers a range about 10.3× as wide", where it used to say "varies much more" even for a 1.2× gap [#45].
 
 ### App
 
