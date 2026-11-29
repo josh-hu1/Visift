@@ -254,6 +254,24 @@ def line_insight(candidate: Mapping[str, Any]) -> str:
 
         split_fraction = statistics.get("volatility_split_fraction", 0)
 
+        start = statistics.get("volatility_from")
+
+        direction = statistics.get("volatility_direction")
+
+        if start is not None and direction is not None:
+            when = _named_group(x, start)
+            if direction == "up":
+                return (
+                    f"{y} shows a {strength} change in variability over {x}: "
+                    f"from around {when} it swings about {dispersion_ratio:.1f}× "
+                    f"as widely as before."
+                )
+            return (
+                f"{y} shows a {strength} change in variability over {x}: it "
+                f"swings about {dispersion_ratio:.1f}× as widely before around "
+                f"{when} as after."
+            )
+
         if split_fraction and split_fraction > 0:
             split_percent = split_fraction * 100
 
@@ -279,6 +297,29 @@ def line_insight(candidate: Mapping[str, Any]) -> str:
         effect_size = statistics.get("level_shift_effect_size", 0)
 
         split_fraction = statistics.get("level_shift_split_fraction", 0)
+
+        step = statistics.get("level_shift_step")
+
+        start = statistics.get("level_shift_from")
+
+        before = statistics.get("level_shift_before_mean")
+
+        after = statistics.get("level_shift_after_mean")
+
+        if step and start is not None and before is not None and after is not None:
+            before_text, after_text = _values(
+                before, after, currency=is_currency_column(candidate["y"])
+            )
+            # The step is measured against the series' own linear trend, so
+            # the plain averages on each side are given too: they can differ
+            # much less, or even the other way, when the trend runs against
+            # the step.
+            return (
+                f"{y} shows a {strength} step {'up' if step > 0 else 'down'} "
+                f"over {x} around {_named_group(x, start)}, once its overall "
+                f"trend is allowed for (average {before_text} before, "
+                f"{after_text} after)."
+            )
 
         if split_fraction and split_fraction > 0:
             split_percent = split_fraction * 100

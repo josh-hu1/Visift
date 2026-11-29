@@ -23,6 +23,7 @@ The first packaged version. Install it with
 - Takeaway numbers read at their own scale: values under 1 keep two significant digits ("Average Temp is highest for Season 3 (0.71) and lowest for Season 1 (0.30)", not 0.7 and 0.3), close values get the decimals that tell them apart, groups with the same median or average are said to be the same rather than ranked, and count bars give shares ("Holiday 0 is the most common (97% of rows), while Holiday 1 is the least common (3%)") [#44].
 - Box-plot takeaways about spread and outliers name the groups and match their wording to the size of the gap: "Across Pclass groups, Fare is much more spread out for Pclass 1 than for Pclass 3: the middle half of values covers a range about 10.3× as wide", where it used to say "varies much more" even for a 1.2× gap [#45].
 - Histogram takeaways describe two groups by where they sit: "Flipper Length (mm) looks like a mix of two groups, centered around 191.0 and 216.1 (noticeable evidence); about 61% of values are in the lower group", instead of "fitted components separated by about 3.7 standard deviations". The histogram scorer records the two centers; no score changes [#47].
+- Line takeaways for a step or a change in variability say when and which way: "Hum shows a noticeable step down over Dteday around 2012-01-02, once its overall trend is allowed for (average 0.64 before, 0.61 after)" instead of "near 50% of the way through the series (standardized effect 1.04)". The line scorer records where each shift starts; no score changes [#48].
 
 ### App
 
