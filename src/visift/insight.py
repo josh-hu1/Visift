@@ -794,10 +794,16 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
         highest_rate, lowest_rate, overall_rate = _percents(
             means.iloc[-1], means.iloc[0], clean[y].mean()
         )
+        if len(means) == 2:
+            return (
+                f"{y_name} is {highest_rate} for {highest_group} "
+                f"against {lowest_rate} for {lowest_group} "
+                f"({overall_rate} overall)."
+            )
         return (
-            f"{y_name} is {highest_rate} for {highest_group} "
-            f"against {lowest_rate} for {lowest_group} "
-            f"({overall_rate} overall)."
+            f"{y_name} is highest for {highest_group} ({highest_rate}) "
+            f"and lowest for {lowest_group} ({lowest_rate}), "
+            f"against {overall_rate} overall."
         )
 
     lowest_value, highest_value = _values(

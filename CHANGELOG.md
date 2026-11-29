@@ -28,6 +28,7 @@ The first packaged version. Install it with
 - Simpson's paradox sentences use readable column names ("Bill Depth (mm) and Body Mass (g) … within each Species group") instead of "bill_depth_mm and body_mass_g", and one-letter groups get their column's name in takeaways ("Embarked C", not "C") [#50].
 - With two groups, value takeaways compare them instead of ranking: "Average Parch is 0.48 for Survived 1 against 0.33 for Survived 0", not "highest for … and lowest for …" [#51].
 - Shares and rates that would round to the same percentage get a decimal: "Weekday 6 is the most common (14.4% of rows), while Weekday 5 is the least common (14.2%)", not "(14% of rows) … (14%)"; equal rates in every group are said plainly [#53].
+- Yes/no rates across three or more groups name the highest and lowest, as value takeaways do: "Housing is highest for unknown (71%) and lowest for telephone (38%), against 55% overall"; two groups keep "71% for a against 38% for b" [#55].
 
 ### App
 

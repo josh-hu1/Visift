@@ -263,3 +263,16 @@ def test_equal_rates_are_said_plainly():
     assert _takeaway(df, "group", "flag") == (
         "Flag is the same (50%) for every Group group."
     )
+
+
+def test_rates_across_three_or_more_groups_name_the_highest_and_lowest():
+    df = pd.DataFrame(
+        {
+            "port": ["C"] * 4 + ["Q"] * 4 + ["S"] * 4,
+            "survived": [1, 1, 1, 0] + [1, 1, 0, 0] + [1, 0, 0, 0],
+        }
+    )
+    assert _takeaway(df, "port", "survived") == (
+        "Survived is highest for Port C (75%) and lowest for Port S (25%), "
+        "against 50% overall."
+    )
