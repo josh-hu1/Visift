@@ -16,6 +16,7 @@ The first packaged version. Install it with
 - Box-plot signals are gated on significance tests, which cuts false positives on noise [#12].
 - Each score shows how it was built: a breakdown bar and the formula [#15].
 - Correlation overview: a clustered Spearman heatmap of the numeric columns on the Dataset tab. It is context only and changes no ranking [#24].
+- Heatmaps for pairs of category columns, scored by bias-corrected Cramér's V through the significance ramp: on Penguins, "100% of rows with Species Chinstrap have Island Dream, against 36% of all rows". Pre-registered; it passed four of five criteria and failed the real-world gate by one insight (with an outcome, R@5 70% → 65%, as the Penguins scatter moves from rank 5 to 7), which was accepted [#34].
 - Column type overrides: fix a misread column in the app, the notebook API (`types=`) or the command line (`--type col=type`) [#27].
 - Key findings: a few plain sentences (strongest drivers, Simpson's paradoxes, redundant columns) at the top of the HTML report, in the CLI output, in the app sidebar and as `recs.summary`. They come from the computed evidence through fixed templates, so the same data always gives the same summary [#40].
 - Takeaways for charts of a value by group give the numbers and name numeric groups: "Average Fare is highest for Pclass 1 (87.5) and lowest for Pclass 3 (13.3)", and for a yes/no outcome the rates, "Survived is 73% for female against 19% for male (38% overall)" [#42].
@@ -29,8 +30,10 @@ The first packaged version. Install it with
 - With two groups, value takeaways compare them instead of ranking: "Average Parch is 0.48 for Survived 1 against 0.33 for Survived 0", not "highest for … and lowest for …" [#51].
 - Shares and rates that would round to the same percentage get a decimal: "Weekday 6 is the most common (14.4% of rows), while Weekday 5 is the least common (14.2%)", not "(14% of rows) … (14%)"; equal rates in every group are said plainly [#53].
 - Straight-line scatter takeaways give the correlation they describe: "… with a moderate positive relationship (correlation 0.63)", or "rank correlation" when the scorer picked Spearman [#54].
+- Scatter takeaways for a curve give the direction and correlation too: "Higher Temp tends to be associated with higher Atemp (rank correlation 0.99), and a curve fits the pattern better than a straight line", instead of "a strong nonlinear relationship, which is more informative than their linear correlation alone" [#56].
 - Yes/no rates across three or more groups name the highest and lowest, as value takeaways do: "Housing is highest for unknown (71%) and lowest for telephone (38%), against 55% overall"; two groups keep "71% for a against 38% for b" [#55].
 - Outcome-rate bars are chance-corrected: each group's gap from the overall rate is shrunk by the bias-corrected Cramér's V factor and the significance ramp applies in full, so pure noise scores "Moderate" in at most 1.0% of measured settings (up to 2.8% before). Pre-registered; it missed two of five criteria narrowly (3 of 24,000 noise charts still reach "Strong", and one MRR moved by 0.00007), and was accepted with that disclosed [#37].
+- Seasonality is checked on unevenly spaced time steps: from 100 points up, the detrended series is interpolated onto an even grid before the FFT and autocorrelation checks (a strong cycle at jitter 0.30 went from a median seasonality of 0 to 79.5). Pre-registered; the first run failed on white noise at 50 points, and a disclosed amendment passed on fresh seeds [#26].
 
 ### App
 

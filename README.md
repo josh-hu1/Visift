@@ -55,7 +55,7 @@ The result is a short, explainable list of recommended visualizations rather tha
 ## Features
 
 - **Automatic semantic type inference** for numeric, categorical, ordinal, boolean, geographic, identifier, temporal, datetime, text, and empty fields
-- **Five chart types:** scatterplots, line charts, histograms, bar charts, and box plots, plus a dedicated **binary-rate scorer** for outcome-rate bar charts (e.g. survival rate by passenger class)
+- **Six chart types:** scatterplots, line charts, histograms, bar charts, box plots, and heatmaps of two category columns, plus a dedicated **binary-rate scorer** for outcome-rate bar charts (e.g. survival rate by passenger class)
 - **Chart-specific statistical scoring** instead of one generic heuristic
 - **Global 0–100 recommendation scores** calibrated across visualization types
 - **Pattern-aware explanations** describing why a chart was recommended
@@ -122,6 +122,7 @@ Examples:
 - numeric + numeric → scatterplot
 - temporal + numeric → line chart
 - categorical + numeric → mean bar chart and box plot
+- categorical + categorical → heatmap
 
 Generation answers:
 
@@ -530,11 +531,11 @@ Visift was built around several principles:
 
 ## Current Limitations
 
-Visift currently focuses on tabular CSV data and five chart types.
+Visift currently focuses on tabular CSV data and six chart types.
 
 Known limitations include:
 
-- irregular temporal sampling can reduce FFT-based seasonality detection
+- seasonality on unevenly spaced time steps is checked on an interpolated, evenly spaced copy of the series, but only from 100 points up; shorter uneven series get no seasonality check ([evaluation](evaluation/results/irregular_seasonality_v2/README.md))
 - the [real-world benchmark](evaluation/real_world/README.md) covers only four datasets and 20 expected insights, written by the same person who built Visift
 - without an outcome column, ranking is only slightly better than sorting by plain effect size (see [Evaluation](#evaluation))
 - trivial relationships are caught for single columns and for one column determined by two others; definitions that need three or more columns are not
@@ -552,7 +553,6 @@ Known limitations include:
 The [design doc](docs/design.md) explains the scoring formula, the statistic behind each chart family, how calibration and the benchmark were run, and the known failure modes. Potential extensions include:
 
 - additional visualization families
-- more robust seasonality detection for irregular time intervals
 - more datasets in the [real-world benchmark](evaluation/real_world/README.md)
 - learning to rank from the 👍 / 👎 feedback, compared against the hand-calibrated scorer
 - domain-aware semantic inference

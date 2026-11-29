@@ -293,6 +293,17 @@ def _bar_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
     ]
 
 
+def _heatmap_code(candidate: Mapping[str, Any]) -> list[str]:
+    x, y = candidate["x"], candidate["y"]
+    return [
+        f"data = df[[{x!r}, {y!r}]].dropna()",
+        f"counts = pd.crosstab(data[{y!r}], data[{x!r}])",
+        f"shares = counts / counts.sum()  # each {x} category sums to 100%",
+        "fig = px.imshow(shares, zmin=0, zmax=1, text_auto='.0%', aspect='auto',",
+        "                color_continuous_scale='Greens')",
+    ]
+
+
 def _python_value(value: Any) -> Any:
     """numpy scalars -> plain Python values so repr() is valid code."""
 
@@ -327,6 +338,8 @@ def chart_code(candidate: Mapping[str, Any], source_name: str, df: pd.DataFrame)
         body = _box_code(candidate, df)
     elif chart == "bar":
         body = _bar_code(candidate, df)
+    elif chart == "heatmap":
+        body = _heatmap_code(candidate)
     else:
         raise ValueError(f"Unsupported chart type: {chart!r}")
 

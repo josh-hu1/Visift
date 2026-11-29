@@ -15,7 +15,11 @@ import pandas as pd
 
 from visift.binning import binned_rate_table
 from visift.value_normalization import coerce_numeric_or_boolean
-from visift.visualization.renderer import humanize_column_name, is_currency_column
+from visift.visualization.renderer import (
+    heatmap_shares,
+    humanize_column_name,
+    is_currency_column,
+)
 
 __all__ = ["plain_english_insight"]
 
@@ -86,36 +90,6 @@ def scatter_insight(candidate: Mapping[str, Any]) -> str:
 
     nonlinear_signal = statistics.get("nonlinear_signal", 0)
 
-    # -----------------------------------
-    # Nonlinear relationship
-    # -----------------------------------
-
-    if nonlinear_signal > linear_signal:
-        strength = signal_strength(nonlinear_signal)
-
-        pearson = statistics.get("pearson", 0)
-
-        spearman = statistics.get("spearman", 0)
-
-        strongest_linear = max(abs(pearson), abs(spearman))
-
-        if strongest_linear < 0.20:
-            return (
-                f"{x} and {y} show a {strength} nonlinear "
-                f"relationship that is not well summarized "
-                f"by a straight-line trend."
-            )
-
-        return (
-            f"{x} and {y} show a {strength} nonlinear "
-            f"relationship, which is more informative than "
-            f"their linear correlation alone."
-        )
-
-    # -----------------------------------
-    # Linear / monotonic relationship
-    # -----------------------------------
-
     pearson = statistics.get("pearson", 0)
 
     spearman = statistics.get("spearman", 0)
@@ -127,10 +101,39 @@ def scatter_insight(candidate: Mapping[str, Any]) -> str:
 
     strongest = pearson if selected_method == "pearson" else spearman
 
-    strength = relationship_strength(strongest)
-
     # The scorer's explanation names Spearman when it picks it; say so too.
     label = "correlation" if selected_method == "pearson" else "rank correlation"
+
+    direction = "higher" if strongest > 0 else "lower"
+
+    # -----------------------------------
+    # Nonlinear relationship
+    # -----------------------------------
+
+    if nonlinear_signal > linear_signal:
+        strength = signal_strength(nonlinear_signal)
+
+        if max(abs(pearson), abs(spearman)) < 0.20 or strongest == 0:
+            return (
+                f"{x} and {y} show a {strength} nonlinear "
+                f"relationship that is not well summarized "
+                f"by a straight-line trend."
+            )
+
+        # Give the direction and the correlation too: Temp and Atemp
+        # (correlation 0.99) are close to a straight line even when a
+        # curve fits them a little better.
+        return (
+            f"Higher {x} tends to be associated with {direction} {y} "
+            f"({label} {strongest:.2f}), and a curve fits the pattern "
+            f"better than a straight line ({strength} relationship)."
+        )
+
+    # -----------------------------------
+    # Linear / monotonic relationship
+    # -----------------------------------
+
+    strength = relationship_strength(strongest)
 
     if strongest > 0:
         return (
@@ -873,6 +876,38 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     )
 
 
+def heatmap_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
+    """
+    "100% of rows with Species Chinstrap have Island Dream, against 36% of
+    all rows (moderate association, Cramér's V 0.66)." The cell picked is the one whose share
+    within its x category stands furthest above that y category's overall
+    share. Without a reliable association, says the spread is similar.
+    """
+
+    x_name = humanize_column_name(candidate["x"])
+    y_name = humanize_column_name(candidate["y"])
+    statistics = candidate.get("statistics", {})
+    cramers_v = float(statistics.get("cramers_v", 0))
+
+    counts, shares = heatmap_shares(df, candidate["x"], candidate["y"])
+
+    if counts.empty or candidate.get("components", {}).get("signal", 0) <= 0:
+        return f"{y_name} is spread about the same way in every {x_name} group."
+
+    overall = counts.sum(axis=1) / counts.to_numpy().sum()
+    lift = shares.sub(overall, axis=0)
+    y_category, x_category = lift.stack().idxmax()
+
+    return (
+        f"{shares.loc[y_category, x_category]:.0%} of rows with {x_name} "
+        f"{format_group_label(x_category)} have {y_name} "
+        f"{format_group_label(y_category)}, against "
+        f"{overall[y_category]:.0%} of all rows "
+        f"({relationship_strength(cramers_v)} association, "
+        f"Cramér's V {cramers_v:.2f})."
+    )
+
+
 def _named_group(x_name: str, value: object) -> str:
     """A group label, with the column name in front when the label is a
     number or a single character ("Pclass 1" rather than "1", "Embarked C"
@@ -973,6 +1008,9 @@ def plain_english_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str
 
     if chart == "bar":
         return bar_insight(df, candidate)
+
+    if chart == "heatmap":
+        return heatmap_insight(df, candidate)
 
     return (
         "This visualization was selected because "
