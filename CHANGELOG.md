@@ -34,6 +34,7 @@ The first packaged version. Install it with
 - Yes/no rates across three or more groups name the highest and lowest, as value takeaways do: "Housing is highest for unknown (71%) and lowest for telephone (38%), against 55% overall"; two groups keep "71% for a against 38% for b" [#55].
 - Outcome-rate bars are chance-corrected: each group's gap from the overall rate is shrunk by the bias-corrected Cramér's V factor and the significance ramp applies in full, so pure noise scores "Moderate" in at most 1.0% of measured settings (up to 2.8% before). Pre-registered; it missed two of five criteria narrowly (3 of 24,000 noise charts still reach "Strong", and one MRR moved by 0.00007), and was accepted with that disclosed [#37].
 - Seasonality is checked on unevenly spaced time steps: from 100 points up, the detrended series is interpolated onto an even grid before the FFT and autocorrelation checks (a strong cycle at jitter 0.30 went from a median seasonality of 0 to 79.5). Pre-registered; the first run failed on white noise at 50 points, and a disclosed amendment passed on fresh seeds [#26].
+- Random walks no longer look seasonal: a seasonal peak must stand out from a red-noise (AR(1)) background fitted with the cycle removed, and the autocorrelation at the period must be positive. Random walks flagged as seasonal fall from 36–41% to 3–9%. Pre-registered; it missed 1 of 27 detection cells (two cycles on a drifting line at 50 points lost 6.3 points of median signal, limit 5), which was accepted [#33].
 
 ### App
 
