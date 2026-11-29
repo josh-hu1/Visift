@@ -579,6 +579,76 @@ def autocorrelation_at_lag(values: np.ndarray, lag: int) -> float:
     return float(correlation)
 
 
+def red_noise_peak_p_value(
+    centered: np.ndarray,
+    spectrum: np.ndarray,
+    frequencies: np.ndarray,
+    peak_index: int,
+    candidate_count: int,
+) -> float:
+    """
+    Chance that red noise alone produces a spectral
+    peak this strong at one of the candidate
+    frequencies.
+
+    Series that wander (random walks, strongly
+    autocorrelated noise) put most of their power at
+    low frequencies, so their strongest "cycle" looks
+    convincing against a white-noise yardstick. Here
+    the peak is compared with an AR(1) background
+    instead. The candidate cycle is removed first, so
+    a real cycle does not inflate the background it is
+    tested against, and the AR(1) coefficient is the
+    lag-1 autocorrelation of what is left (negative
+    values count as white noise). The background is
+    scaled to the average power of the remaining
+    frequencies.
+
+    Under the background, a frequency's power divided
+    by its expected power is exponentially
+    distributed, so the largest of the candidates
+    reaches the observed ratio with probability
+    1 - (1 - exp(-ratio)) ** candidate_count.
+
+    ``spectrum`` is the real FFT of ``centered``,
+    zero frequency included. ``frequencies`` excludes
+    the zero frequency, and ``peak_index`` indexes it.
+    """
+
+    n = len(centered)
+
+    power = np.abs(spectrum[1:]) ** 2
+
+    remainder_spectrum = spectrum.copy()
+
+    remainder_spectrum[peak_index + 1] = 0
+
+    remainder = np.fft.irfft(remainder_spectrum, n=n)
+
+    coefficient = max(0.0, autocorrelation_at_lag(remainder, 1))
+
+    # AR(1) spectral shape, up to a constant factor.
+
+    shape = 1 / (1 + coefficient**2 - 2 * coefficient * np.cos(2 * np.pi * frequencies))
+
+    remaining_power = np.delete(power, peak_index)
+
+    remaining_shape = np.delete(shape, peak_index)
+
+    if len(remaining_power) == 0 or np.mean(remaining_power) <= 0:
+        return 0.0
+
+    expected_peak_power = (
+        shape[peak_index] * np.mean(remaining_power) / np.mean(remaining_shape)
+    )
+
+    ratio = float(power[peak_index] / expected_peak_power)
+
+    p_value = -np.expm1(candidate_count * np.log1p(-np.exp(-ratio)))
+
+    return float(min(1.0, max(0.0, p_value)))
+
+
 def seasonality_signal_score(
     trend_data: pd.DataFrame, residuals: np.ndarray
 ) -> dict[str, Any]:
@@ -599,7 +669,13 @@ def seasonality_signal_score(
 
     Requiring both spectral concentration and
     autocorrelation makes the detector conservative
-    against ordinary white noise.
+    against ordinary white noise. The autocorrelation
+    must be positive, since a repeating pattern
+    matches itself one period later, and the peak
+    must stand out from a red-noise background (see
+    red_noise_peak_p_value), so that series which
+    merely wander, such as random walks, are not
+    reported as seasonal.
     """
 
     n = len(residuals)
@@ -611,6 +687,7 @@ def seasonality_signal_score(
         "period_observations": 0,
         "period_temporal_units": 0,
         "regular_sampling": False,
+        "red_noise_p_value": 1.0,
     }
 
     if n < 40:
@@ -693,8 +770,6 @@ def seasonality_signal_score(
 
     autocorrelation = autocorrelation_at_lag(centered, lag)
 
-    absolute_autocorrelation = abs(autocorrelation)
-
     # -----------------------------------
     # Conservative normalization
     # -----------------------------------
@@ -706,11 +781,11 @@ def seasonality_signal_score(
     spectral_score = clamp((peak_power_ratio - 0.08) / (0.35 - 0.08) * 100)
 
     # Require meaningful repeated similarity at
-    # the inferred lag.
+    # the inferred lag. A pattern that repeats
+    # matches itself one period later, so the
+    # correlation must be positive.
 
-    autocorrelation_score = clamp(
-        (absolute_autocorrelation - 0.30) / (0.80 - 0.30) * 100
-    )
+    autocorrelation_score = clamp((autocorrelation - 0.30) / (0.80 - 0.30) * 100)
 
     # Both forms of evidence must be present.
 
@@ -729,6 +804,25 @@ def seasonality_signal_score(
 
     signal = signal * sample_reliability
 
+    # Series that wander concentrate their power at
+    # low frequencies without repeating. Only count
+    # a peak that stands out from red noise, with the
+    # same significance mapping as the level-shift
+    # and volatility detectors.
+
+    red_noise_p_value = 1.0
+
+    if signal > 0:
+        red_noise_p_value = red_noise_peak_p_value(
+            centered,
+            spectrum,
+            frequencies,
+            peak_index=int(np.flatnonzero(valid)[best_index]),
+            candidate_count=int(np.sum(valid)),
+        )
+
+        signal = signal * significance_reliability_score(red_noise_p_value)
+
     period_temporal_units = period_observations * regularity["median_interval"]
 
     return {
@@ -738,6 +832,7 @@ def seasonality_signal_score(
         "period_observations": float(period_observations),
         "period_temporal_units": float(period_temporal_units),
         "regular_sampling": True,
+        "red_noise_p_value": float(red_noise_p_value),
     }
 
 

@@ -1,0 +1,45 @@
+1. Random walks: share with a nonzero seasonality signal (need <= 10%)
+   n=50   before  36.2%  after   8.9%  PASS
+   n=100  before  41.1%  after   7.8%  PASS
+   n=200  before  38.2%  after   5.0%  PASS
+   n=500  before  37.0%  after   3.3%  PASS
+2. Red noise: share (need <= 15% and never above before)
+   ar_0.5 n=50   before  10.8%  after   6.3%  PASS
+   ar_0.5 n=100  before   2.8%  after   1.0%  PASS
+   ar_0.5 n=200  before   0.1%  after   0.1%  PASS
+   ar_0.5 n=500  before   0.0%  after   0.0%  PASS
+   ar_0.9 n=50   before  32.0%  after  10.6%  PASS
+   ar_0.9 n=100  before  26.6%  after   8.8%  PASS
+   ar_0.9 n=200  before  16.4%  after   6.0%  PASS
+   ar_0.9 n=500  before   3.7%  after   0.9%  PASS
+3. White noise: share (need <= before + 1 point)
+   n=50   before   4.6%  after   1.0%  PASS
+   n=100  before   0.2%  after   0.1%  PASS
+   n=200  before   0.0%  after   0.0%  PASS
+   n=500  before   0.0%  after   0.0%  PASS
+4. Seasonal series: share may fall <= 10 points and the median signal <= 5 points per cell
+   sine_p25_a1.0          n=50   share  45.4% ->  43.4%  median   0.0 ->   0.0  PASS
+   sine_p25_a1.0          n=100  share  57.4% ->  57.4%  median  18.6 ->  18.5  PASS
+   sine_p25_a1.0          n=200  share  67.2% ->  67.2%  median  22.2 ->  22.2  PASS
+   sine_p25_a1.0          n=500  share  77.6% ->  77.6%  median  25.2 ->  25.2  PASS
+   sine_p25_a1.5          n=50   share  88.0% ->  88.0%  median  31.4 ->  31.2  PASS
+   sine_p25_a1.5          n=100  share  99.4% ->  99.4%  median  66.4 ->  66.4  PASS
+   sine_p25_a1.5          n=200  share 100.0% -> 100.0%  median  66.9 ->  66.9  PASS
+   sine_p25_a1.5          n=500  share 100.0% -> 100.0%  median  67.0 ->  67.0  PASS
+   sine_p7_a1.0           n=50   share  49.4% ->  49.0%  median   0.0 ->   0.0  PASS
+   sine_p7_a1.0           n=100  share  63.4% ->  63.4%  median  20.0 ->  19.1  PASS
+   sine_p7_a1.0           n=200  share  66.6% ->  66.6%  median  12.9 ->  12.9  PASS
+   sine_p7_a1.0           n=500  share  76.0% ->  76.0%  median  16.1 ->  16.1  PASS
+   sine_p25_a1.5_on_walk  n=50   share  63.8% ->  63.0%  median  19.6 ->  13.3  FAIL
+   sine_p25_a1.5_on_walk  n=100  share  59.4% ->  59.4%  median  27.5 ->  27.3  PASS
+   sine_p25_a1.5_on_walk  n=200  share  81.6% ->  76.2%  median  40.6 ->  37.5  PASS
+   sine_p25_a1.5_on_walk  n=500  share  89.0% ->  87.8%  median  51.0 ->  51.0  PASS
+   detections kept overall: 5872 of 5921 (99.2%, need >= 95%)  PASS
+5. Calibration suite, seasonality family: median raw signal within 1 point, dominant share within 4 points
+   ordinary  median   0.0 ->   0.0  dominant    0% ->    0%  PASS
+   weak      median   0.0 ->   0.0  dominant    0% ->    0%  PASS
+   moderate  median  18.7 ->  18.7  dominant   68% ->   68%  PASS
+   strong    median  67.3 ->  67.3  dominant  100% ->  100%  PASS
+   extreme   median  86.0 ->  86.0  dominant  100% ->  100%  PASS
+6-7. Checked separately: real-world benchmark and score dump (see the PR).
+FAILED
