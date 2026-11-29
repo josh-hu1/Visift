@@ -145,6 +145,29 @@ def scatter_insight(candidate: Mapping[str, Any]) -> str:
     return f"{x} and {y} show little evidence of a consistent relationship."
 
 
+# Calendar cycles, in days, that a detected period is named after.
+NAMED_PERIODS = (
+    ("daily", 0.9, 1.1),
+    ("weekly", 6.5, 7.5),
+    ("monthly", 28.0, 31.5),
+    ("quarterly", 88.0, 93.0),
+    ("yearly", 360.0, 370.0),
+)
+
+
+def _cycle(days: float) -> tuple[str | None, str]:
+    """
+    A detected period in days as (calendar name or None, length): (
+    "yearly", "366 days"), ("daily", "24 hours"), (None, "45 days").
+    """
+
+    length = f"{days * 24:.0f} hours" if days < 1.5 else f"{days:.0f} days"
+    for name, low, high in NAMED_PERIODS:
+        if low <= days <= high:
+            return name, length
+    return None, length
+
+
 def line_insight(candidate: Mapping[str, Any]) -> str:
     """
     Generate a plain-English explanation for
@@ -191,6 +214,22 @@ def line_insight(candidate: Mapping[str, Any]) -> str:
         period_observations = statistics.get("seasonal_period_observations", 0)
 
         autocorrelation = statistics.get("seasonal_autocorrelation", 0)
+
+        period_days = statistics.get("seasonal_period_temporal_units", 0)
+
+        if statistics.get("time_unit") == "days" and period_days > 0:
+            name, length = _cycle(period_days)
+            if name is not None:
+                return (
+                    f"{y} shows a {strength} repeating pattern over {x}, "
+                    f"recurring roughly {name} (every {length}, "
+                    f"autocorrelation {autocorrelation:.2f})."
+                )
+            return (
+                f"{y} shows a {strength} repeating pattern over {x}, "
+                f"recurring about every {length} "
+                f"(autocorrelation {autocorrelation:.2f})."
+            )
 
         if period_observations and period_observations > 0:
             period_display = f"{period_observations:.0f}"
