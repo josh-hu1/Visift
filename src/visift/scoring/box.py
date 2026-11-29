@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import kruskal, levene
 
+from visift.frames import complete_rows
 from visift.types import Candidate, DatasetProfile, ScoreResult
 
 CATEGORY_TYPES = {"categorical", "ordinal", "boolean", "geographic"}
@@ -122,7 +123,7 @@ class _Pair:
     def __init__(self, df: pd.DataFrame, x: str, y: str) -> None:
         self.x = x
         self.y = y
-        self.clean = df[[x, y]].dropna()
+        self.clean = complete_rows(df, [x, y])
 
     @cached_property
     def grouped(self) -> Any:

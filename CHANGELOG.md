@@ -41,6 +41,7 @@ All of these leave every score unchanged.
 
 - An exact mutual-information shortcut makes scoring about 3x faster, with a progress bar and a performance benchmark [#9].
 - Scorers compute shared work once per chart [#23], redundancy checks use integer codes [#22], and the box scorer works on NumPy arrays [#25]. Together they take a 50-column, 2,000-row table from 25.5 s to about 13.7 s.
+- On pandas 3, selecting two columns and dropping missing rows is slow on wide tables; exact shortcuts for it in the bar, box, scatter and redundancy code make 50-column tables about 9 to 16% faster, with every score and analysis unchanged [#41].
 
 ### Project
 
