@@ -12,7 +12,7 @@ Visift is an explainable visualization recommendation engine that automatically 
 
 Instead of showing every chart that *can* be made, Visift prioritizes the charts most likely to reveal useful structure.
 
-**Results so far:** on a small, pre-registered real-world benchmark (4 public datasets, 20 expected insights), Visift puts 95% of the expected insights in its top 10 when you name the outcome you care about, versus 75% for a baseline that sorts the same charts by plain effect size. Without an outcome it is only modestly ahead of that baseline (55% vs 45% in the top 10). Details in [Evaluation](#evaluation).
+**Results so far:** on a small, pre-registered real-world benchmark (4 public datasets, 20 expected insights), Visift puts all 20 expected insights in its top 10 when you name the outcome you care about, versus 75% for a baseline that sorts the same charts by plain effect size. Without an outcome it is only modestly ahead of that baseline (55% vs 45% in the top 10). Details in [Evaluation](#evaluation).
 
 [Live Demo](https://visift-hq3sfksqtjznd4z8cuutv3.streamlit.app/) · [Design doc](docs/design.md) · [GitHub Repository](https://github.com/josh-hu1/Visift)
 
@@ -61,7 +61,7 @@ The result is a short, explainable list of recommended visualizations rather tha
 - **Pattern-aware explanations** describing why a chart was recommended
 - **Alternative-view detection** to avoid ranking redundant charts separately
 - **Dataset notes for redundant columns:** near-duplicates (e.g. `temp` and `atemp`, Spearman 0.99) count as one variable, and charts between trivially related columns are set aside with the statistic that explains why instead of topping the ranking. That includes a column determined by two others together, such as `workingday` from `weekday` and `holiday`, or a total that is the sum of two other columns
-- **Target-aware ranking:** optionally pick an outcome column (Visift suggests one, e.g. a binary `churned` or `y`) to get a "Drivers of <target>" section first; on the real-world benchmark this lifts Recall@10 from 50% to 95% with pre-registered targets (an effect-size baseline reaches 75% in the same setting)
+- **Target-aware ranking:** optionally pick an outcome column (Visift suggests one, e.g. a binary `churned` or `y`) to get a "Drivers of <target>" section first; on the real-world benchmark this lifts Recall@10 from 55% to 100% with pre-registered targets (an effect-size baseline reaches 75% in the same setting)
 - **Missing-data and sample-size reliability adjustments**
 - **Sample gallery:** Palmer Penguins, Titanic, Bike Sharing, a Bank Marketing sample and synthetic sales load in one click, with their known outcome preselected ([sources and licenses](src/visift/samples/README.md))
 - **Interactive Streamlit interface** with file upload (CSV, TSV, Excel, JSON, JSON Lines or Parquet), filtering, score breakdowns, and Plotly charts; the first chart is visible without scrolling on a laptop screen
@@ -256,24 +256,24 @@ Headline (all 20 insights; R@k = share of expected insights in the top k, MRR = 
 | | Baseline | Visift before Phase 2 | Visift now |
 |---|---:|---:|---:|
 | No outcome selected: R@3 / R@5 / R@10 | 20% / 25% / 45% | 15% / 25% / 45% | 20% / 35% / 55% |
-| No outcome selected: MRR | 0.190 | 0.192 | 0.212 |
-| Outcome selected: R@3 / R@5 / R@10 | 40% / 50% / 75% | 15% / 25% / 45% | **50% / 70% / 95%** |
-| Outcome selected: MRR | 0.352 | 0.192 | **0.411** |
+| No outcome selected: MRR | 0.190 | 0.192 | 0.211 |
+| Outcome selected: R@3 / R@5 / R@10 | 40% / 50% / 75% | 15% / 25% / 45% | **50% / 65% / 100%** |
+| Outcome selected: MRR | 0.352 | 0.192 | **0.409** |
 
-**Where the baseline holds up:** without an outcome, Visift is only modestly ahead (R@10 55% vs 45%, MRR 0.212 vs 0.190), the two tie at R@3 (20%), and the baseline is better on Palmer Penguins (MRR 0.415 vs 0.394), where the expected insights are strong, simple correlations. With an outcome selected the baseline is also close on Titanic (it ties at R@3 and R@5 and has a slightly higher MRR, 0.343 vs 0.340), though Visift finds all five Titanic insights in its top 10 versus three. Most of Visift's gain comes from target-aware ranking, which turns the question into "what drives this outcome?".
+**Where the baseline holds up:** without an outcome, Visift is only modestly ahead (R@10 55% vs 45%, MRR 0.211 vs 0.190), the two tie at R@3 (20%), and the baseline is better on Palmer Penguins (MRR 0.415 vs 0.394), where the expected insights are strong, simple correlations. With an outcome selected the baseline is also close on Titanic (it ties at R@3 and R@5 and has a slightly higher MRR, 0.343 vs 0.340), though Visift finds all five Titanic insights in its top 10 versus three. Most of Visift's gain comes from target-aware ranking, which turns the question into "what drives this outcome?".
 
 Per dataset (R@3 / R@5 / R@10, MRR):
 
 | Dataset (outcome) | Baseline | Visift before Phase 2 | Visift now |
 |---|---|---|---|
 | Palmer Penguins, no outcome | 50 / 75 / 100%, 0.415 | 25 / 75 / 100%, 0.394 | 25 / 75 / 100%, 0.394 |
-| Palmer Penguins (species) | 50 / 50 / 100%, 0.397 | 25 / 75 / 100%, 0.394* | 50 / 100 / 100%, 0.487 |
+| Palmer Penguins (species) | 50 / 50 / 100%, 0.397 | 25 / 75 / 100%, 0.394* | 50 / 75 / 100%, 0.473 |
 | Bike Sharing, no outcome | 0 / 0 / 40%, 0.086 | 0 / 0 / 40%, 0.081 | 20 / 40 / 60%, 0.152 |
 | Bike Sharing (cnt) | 40 / 60 / 100%, 0.365 | 0 / 0 / 40%, 0.081* | 60 / 80 / 100%, 0.450 |
 | Titanic, no outcome | 40 / 40 / 60%, 0.298 | 40 / 40 / 60%, 0.324 | 40 / 40 / 60%, 0.324 |
 | Titanic (survived) | 40 / 40 / 60%, 0.343 | 40 / 40 / 60%, 0.324* | 40 / 40 / 100%, 0.340 |
-| Bank Marketing, no outcome | 0 / 0 / 0%, 0.037 | 0 / 0 / 0%, 0.041 | 0 / 0 / 17%, 0.047 |
-| Bank Marketing (y) | 33 / 50 / 50%, 0.317 | 0 / 0 / 0%, 0.041* | 50 / 67 / 83%, 0.386 |
+| Bank Marketing, no outcome | 0 / 0 / 0%, 0.037 | 0 / 0 / 0%, 0.041 | 0 / 0 / 17%, 0.045 |
+| Bank Marketing (y) | 33 / 50 / 50%, 0.317 | 0 / 0 / 0%, 0.041* | 50 / 67 / 100%, 0.390 |
 
 \* Before Phase 2 there was no target mode, so the plain ranking is shown for both rows.
 
@@ -287,6 +287,7 @@ python -m evaluation.real_world.benchmark --ranker all
 **Where it still misses:**
 
 - **Bank Marketing, age vs subscription** ranks 9th with the outcome selected, still outside the top 5. The effect is U-shaped (24% of under-25s and 42% of over-60s subscribe, but medians are nearly equal), so the box plot misses it; the binned-rate bar of subscription by age quintile catches it, but only lifts it from 11th to 9th.
+- **Palmer Penguins with species selected:** the body mass vs flipper length scatter ranks 7th. Target mode puts every chart involving the outcome first, and two species heatmaps now come before it: species × island (5th, a real association) and species × sex (6th, no signal). This is the one insight that category heatmaps cost ([#34](https://github.com/josh-hu1/Visift/pull/34)).
 - **Without an outcome, Bank Marketing** finds only 1 of 6 expected insights in the top 10: they are all about the subscription outcome and compete with every unrelated pair.
 - **Charts that do not involve the outcome drop in target mode** (Titanic fare by class falls from #1 to #8), by design.
 

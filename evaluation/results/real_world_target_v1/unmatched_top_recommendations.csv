@@ -1,18 +1,18 @@
 dataset,rank,score,signal,chart,aggregation,x,y,label
 palmer_penguins,3,79.09,67.98,bar,mean,species,bill_depth_mm,bar | mean | species vs bill_depth_mm
-palmer_penguins,6,89.07,83.34,scatter,,bill_depth_mm,flipper_length_mm,scatter | bill_depth_mm vs flipper_length_mm
-palmer_penguins,7,86.72,79.73,scatter,,bill_depth_mm,body_mass_g,scatter | bill_depth_mm vs body_mass_g
-palmer_penguins,8,80.15,69.61,scatter,,bill_length_mm,flipper_length_mm,scatter | bill_length_mm vs flipper_length_mm
-palmer_penguins,9,78.0,66.29,scatter,,bill_length_mm,body_mass_g,scatter | bill_length_mm vs body_mass_g
-palmer_penguins,10,72.29,57.49,scatter,,bill_length_mm,bill_depth_mm,scatter | bill_length_mm vs bill_depth_mm
-palmer_penguins,11,71.52,56.31,histogram,,flipper_length_mm,,histogram | flipper_length_mm
-palmer_penguins,12,70.54,80.0,line,,year,flipper_length_mm,line | year vs flipper_length_mm
-palmer_penguins,13,70.06,54.06,box,,island,flipper_length_mm,box | island vs flipper_length_mm
-palmer_penguins,14,67.49,50.11,box,,island,bill_length_mm,box | island vs bill_length_mm
+palmer_penguins,5,77.73,65.73,heatmap,,species,island,heatmap | species vs island
+palmer_penguins,6,34.78,0.0,heatmap,,species,sex,heatmap | species vs sex
+palmer_penguins,8,89.07,83.34,scatter,,bill_depth_mm,flipper_length_mm,scatter | bill_depth_mm vs flipper_length_mm
+palmer_penguins,9,86.72,79.73,scatter,,bill_depth_mm,body_mass_g,scatter | bill_depth_mm vs body_mass_g
+palmer_penguins,10,80.15,69.61,scatter,,bill_length_mm,flipper_length_mm,scatter | bill_length_mm vs flipper_length_mm
+palmer_penguins,11,78.0,66.29,scatter,,bill_length_mm,body_mass_g,scatter | bill_length_mm vs body_mass_g
+palmer_penguins,12,72.29,57.49,scatter,,bill_length_mm,bill_depth_mm,scatter | bill_length_mm vs bill_depth_mm
+palmer_penguins,13,71.52,56.31,histogram,,flipper_length_mm,,histogram | flipper_length_mm
+palmer_penguins,14,70.54,80.0,line,,year,flipper_length_mm,line | year vs flipper_length_mm
 uci_bike_sharing_day,5,50.25,23.45,scatter,,windspeed,cnt,scatter | windspeed vs cnt
-uci_bike_sharing_day,7,35.42,0.64,bar,mean,weekday,cnt,bar | mean | weekday vs cnt
-uci_bike_sharing_day,8,34.24,0.47,bar,mean,holiday,cnt,bar | mean | holiday vs cnt
-uci_bike_sharing_day,9,34.19,0.37,bar,mean,workingday,cnt,bar | mean | workingday vs cnt
+uci_bike_sharing_day,7,36.58,3.3,bar,binned_rate,cnt,holiday,bar | binned_rate | cnt vs holiday
+uci_bike_sharing_day,8,35.42,0.64,bar,mean,weekday,cnt,bar | mean | weekday vs cnt
+uci_bike_sharing_day,9,34.47,0.0,bar,binned_rate,cnt,workingday,bar | binned_rate | cnt vs workingday
 uci_bike_sharing_day,10,25.06,0.0,line,,yr,cnt,line | yr vs cnt
 uci_bike_sharing_day,11,97.0,100.0,line,,dteday,temp,line | dteday vs temp
 uci_bike_sharing_day,12,90.77,90.11,bar,count,holiday,,bar | count | holiday
@@ -20,7 +20,7 @@ uci_bike_sharing_day,13,79.67,68.73,bar,mean,season,temp,bar | mean | season vs 
 uci_bike_sharing_day,14,71.89,56.76,histogram,,temp,,histogram | temp
 uci_bike_sharing_day,15,71.2,55.69,bar,count,weathersit,,bar | count | weathersit
 titanic3,2,68.27,54.11,box,,survived,fare,box | survived vs fare
-titanic3,4,55.16,31.04,bar,mean,embarked,survived,bar | mean | embarked vs survived
+titanic3,4,54.77,30.45,bar,mean,embarked,survived,bar | mean | embarked vs survived
 titanic3,5,35.21,2.88,box,,survived,sibsp,box | survived vs sibsp
 titanic3,6,34.38,0.68,bar,mean,survived,parch,bar | mean | survived vs parch
 titanic3,9,96.71,95.0,box,,embarked,fare,box | embarked vs fare
@@ -29,12 +29,12 @@ titanic3,12,81.53,92.0,histogram,,parch,,histogram | parch
 titanic3,13,68.96,52.28,bar,count,embarked,,bar | count | embarked
 titanic3,14,67.5,50.01,box,,sex,fare,box | sex vs fare
 titanic3,15,67.4,60.11,scatter,,sibsp,fare,scatter | sibsp vs fare
-uci_bank_marketing,5,45.75,16.54,bar,mean,contact,y,bar | mean | contact vs y
-uci_bank_marketing,6,45.66,18.58,bar,mean,housing,y,bar | mean | housing vs y
-uci_bank_marketing,8,43.58,13.19,bar,mean,marital,y,bar | mean | marital vs y
-uci_bank_marketing,9,39.93,9.48,bar,mean,loan,y,bar | mean | loan vs y
-uci_bank_marketing,10,39.39,8.63,bar,mean,default,y,bar | mean | default vs y
-uci_bank_marketing,12,36.03,3.12,box,,y,campaign,box | y vs campaign
+uci_bank_marketing,5,45.74,16.53,bar,mean,contact,y,bar | mean | contact vs y
+uci_bank_marketing,6,45.66,18.57,bar,mean,housing,y,bar | mean | housing vs y
+uci_bank_marketing,8,43.54,13.14,bar,mean,marital,y,bar | mean | marital vs y
+uci_bank_marketing,10,41.29,10.64,bar,binned_rate,campaign,y,bar | binned_rate | campaign vs y
+uci_bank_marketing,11,39.91,9.46,bar,mean,loan,y,bar | mean | loan vs y
+uci_bank_marketing,12,39.28,8.45,bar,mean,default,y,bar | mean | default vs y
 uci_bank_marketing,13,34.63,1.07,bar,mean,y,pdays,bar | mean | y vs pdays
 uci_bank_marketing,14,94.8,92.0,histogram,,pdays,,histogram | pdays
 uci_bank_marketing,15,92.75,93.26,bar,count,default,,bar | count | default
