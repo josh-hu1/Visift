@@ -51,6 +51,25 @@ Acceptance criteria (all must hold)
 
 If a criterion fails, the change is reported as failed and is not tuned to
 pass.
+
+Amendment 1 (committed before it was implemented or run)
+--------------------------------------------------------
+The first run failed criterion 2 (evaluation/results/irregular_seasonality_v1).
+A post-hoc rerun on 1,000 fresh seeds showed a real excess only for short
+series: white noise at n = 50 had a nonzero seasonality signal 8.2% of the
+time on uneven steps vs 5.0% evenly spaced. The first verdict stands as
+reported.
+
+Change: interpolate only when there are at least 100 observations. That is
+where the detector's existing sample-size reliability,
+min(1, sqrt((n - 30) / 70)), reaches full weight, so it adds no new
+constant. Shorter uneven series return 0 as before.
+
+Evaluation: all four criteria are rerun once with the same thresholds, but
+the noise cells of criteria 2 and 3 use 1,000 fresh seeds each (20,000 to
+20,999) instead of 100. A 1-point tolerance needs that many seeds to mean
+anything. The amendment is judged only by this rerun (``--amendment-1``),
+and it is reported as failed if any criterion fails.
 """
 
 import argparse
@@ -68,6 +87,7 @@ SEASONAL_JITTERS = (0.15, 0.30)
 SEASONAL_SEEDS = range(25)
 NULL_SIZES = (50, 100, 200, 500)
 NULL_SEEDS = range(100)
+AMENDMENT_1_NULL_SEEDS = range(20_000, 21_000)
 GAP_SIZE = 300
 GAP_LENGTH = 30
 GAP_COUNT = 3
@@ -147,7 +167,16 @@ def false_positives() -> pd.DataFrame:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.parse_args(argv)
+    parser.add_argument(
+        "--amendment-1",
+        action="store_true",
+        help="rerun with 1,000 fresh noise seeds per cell (20,000-20,999)",
+    )
+    args = parser.parse_args(argv)
+
+    if args.amendment_1:
+        global NULL_SEEDS
+        NULL_SEEDS = AMENDMENT_1_NULL_SEEDS
 
     passed = True
 
