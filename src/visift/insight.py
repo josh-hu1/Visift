@@ -418,9 +418,9 @@ def box_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     if len(medians) <= 1:
         return f"There is only one usable {x_name} group."
 
-    lowest_group = format_group_label(medians.index[0])
+    lowest_group = _named_group(x_name, medians.index[0])
 
-    highest_group = format_group_label(medians.index[-1])
+    highest_group = _named_group(x_name, medians.index[-1])
 
     lowest_value = medians.iloc[0]
 
@@ -614,14 +614,53 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     if means.empty:
         return "No usable values were available for this comparison."
 
-    lowest_group = means.index[0]
-    highest_group = means.index[-1]
+    if len(means) == 1:
+        return f"There is only one usable {x_name} group."
+
+    lowest_group = _named_group(x_name, means.index[0])
+    highest_group = _named_group(x_name, means.index[-1])
+
+    if set(pd.unique(clean[y])) <= {0, 1}:
+        # A yes/no outcome: its mean is a rate, so say it as one.
+        return (
+            f"{y_name} is {_percent(means.iloc[-1])} for {highest_group} "
+            f"against {_percent(means.iloc[0])} for {lowest_group} "
+            f"({_percent(clean[y].mean())} overall)."
+        )
+
+    if is_currency_column(y):
+        # Plain text; the app escapes "$" where it renders Markdown.
+        highest_value = f"${means.iloc[-1]:,.0f}"
+        lowest_value = f"${means.iloc[0]:,.0f}"
+    else:
+        highest_value = f"{means.iloc[-1]:,.1f}"
+        lowest_value = f"{means.iloc[0]:,.1f}"
 
     return (
-        f"Average {y_name} is highest for "
-        f"{highest_group} and lowest for "
-        f"{lowest_group}."
+        f"Average {y_name} is highest for {highest_group} ({highest_value}) "
+        f"and lowest for {lowest_group} ({lowest_value})."
     )
+
+
+def _named_group(x_name: str, value: object) -> str:
+    """A group label, with the column name in front when the label is a
+    number ("Pclass 1" rather than "1")."""
+
+    label = format_group_label(value)
+    try:
+        float(label)
+    except ValueError:
+        return label
+    return f"{x_name} {label}"
+
+
+def _percent(share: float) -> str:
+    """A share as a percentage, with one decimal near 0% and 100% so a rate
+    that is neither never reads as one."""
+
+    if 0 < share < 0.01 or 0.99 < share < 1:
+        return f"{share:.1%}"
+    return f"{share:.0%}"
 
 
 def plain_english_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
