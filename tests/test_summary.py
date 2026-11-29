@@ -21,9 +21,9 @@ def test_penguins_with_outcome(penguins):
     assert findings[0].startswith(
         "The strongest drivers of Species: Flipper Length (mm)"
     )
-    assert (
-        findings[1]
-        == "Average Flipper Length (mm) is highest for Gentoo and lowest for Adelie."
+    assert findings[1] == (
+        "Average Flipper Length (mm) is highest for Gentoo (217.2) "
+        "and lowest for Adelie (190.0)."
     )
     assert findings[2].startswith("3 relationships reverse within groups")
     assert findings[-1].endswith("candidates).")
