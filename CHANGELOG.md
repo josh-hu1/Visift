@@ -44,3 +44,5 @@ All of these leave every score unchanged.
 
 - Test suite with coverage [#3], CI for ruff and pytest [#4], typed pipeline checked by mypy [#6], MIT license and repository cleanup [#5].
 - The README leads its evaluation with real-world results against an effect-size baseline [#11].
+- Outcome-rate bars measured on pure noise, with the small-table tail documented as a known limitation [#36].
+- `scripts/fuzz_pipeline.py` runs odd tables through the whole pipeline. It found three crashes, now fixed: infinite values in a histogram, category columns that mix numbers and text, and box plots whose two columns never overlap [#38].
