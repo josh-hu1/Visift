@@ -6,6 +6,7 @@ Used by the app, the HTML report, the CLI and the notebook API, so every
 surface says the same thing about a chart.
 """
 
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -422,20 +423,14 @@ def box_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
 
     highest_group = _named_group(x_name, medians.index[-1])
 
-    lowest_value = medians.iloc[0]
+    lowest_display, highest_display = _values(
+        medians.iloc[0], medians.iloc[-1], currency=is_currency_column(y)
+    )
 
-    highest_value = medians.iloc[-1]
-
-    if is_currency_column(y):
-        # Plain text; the app escapes "$" where it renders Markdown.
-        lowest_display = f"${lowest_value:,.0f}"
-
-        highest_display = f"${highest_value:,.0f}"
-
-    else:
-        lowest_display = f"{lowest_value:,.1f}"
-
-        highest_display = f"{highest_value:,.1f}"
+    if medians.iloc[0] == medians.iloc[-1]:
+        return (
+            f"{y_name} has the same median ({lowest_display}) in every {x_name} group."
+        )
 
     return (
         f"Group medians for {y_name} vary across {x_name}, "
@@ -578,12 +573,14 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
         if counts.empty:
             return f"No usable {x_name} values were available."
 
-        largest = counts.index[0]
-
-        smallest = counts.index[-1]
-
         if counts.max() == counts.min():
             return f"{x_name} categories appear evenly represented."
+
+        largest = _named_group(x_name, counts.index[0])
+
+        smallest = _named_group(x_name, counts.index[-1])
+
+        shares = counts / counts.sum()
 
         signal = candidate.get("components", {}).get("signal", 0)
 
@@ -592,7 +589,8 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
         return (
             f"{x_name} categories show a {strength} "
             f"frequency imbalance: {largest} is the most "
-            f"common, while {smallest} is the least common."
+            f"common ({_percent(shares.iloc[0])} of rows), while {smallest} is the "
+            f"least common ({_percent(shares.iloc[-1])})."
         )
 
     # -----------------------------------
@@ -628,13 +626,14 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
             f"({_percent(clean[y].mean())} overall)."
         )
 
-    if is_currency_column(y):
-        # Plain text; the app escapes "$" where it renders Markdown.
-        highest_value = f"${means.iloc[-1]:,.0f}"
-        lowest_value = f"${means.iloc[0]:,.0f}"
-    else:
-        highest_value = f"{means.iloc[-1]:,.1f}"
-        lowest_value = f"{means.iloc[0]:,.1f}"
+    lowest_value, highest_value = _values(
+        means.iloc[0], means.iloc[-1], currency=is_currency_column(y)
+    )
+
+    if means.iloc[0] == means.iloc[-1]:
+        return (
+            f"Average {y_name} is the same ({lowest_value}) for every {x_name} group."
+        )
 
     return (
         f"Average {y_name} is highest for {highest_group} ({highest_value}) "
@@ -652,6 +651,47 @@ def _named_group(x_name: str, value: object) -> str:
     except ValueError:
         return label
     return f"{x_name} {label}"
+
+
+def _values(low: float, high: float, *, currency: bool = False) -> tuple[str, str]:
+    """
+    Two values to compare: one decimal for 1 or more, two significant digits
+    below 1 (0.71 and 0.30, not 0.7 and 0.3), and zero shown like the other
+    value; for currency, whole dollars from $100 and cents below. Both get
+    more decimals (up to six more) while they would otherwise read the same.
+    """
+
+    low_decimals = _decimals(low if low != 0 else high, currency)
+    high_decimals = _decimals(high if high != 0 else low, currency)
+    for extra in range(7):
+        if extra:
+            low_decimals = high_decimals = max(low_decimals, high_decimals) + 1
+        low_text = f"{low:,.{low_decimals}f}"
+        high_text = f"{high:,.{high_decimals}f}"
+        if low == high or _read(low_text) != _read(high_text):
+            break
+
+    if currency:
+        # Plain text; the app escapes "$" where it renders Markdown.
+        return _dollars(low_text), _dollars(high_text)
+    return low_text, high_text
+
+
+def _decimals(value: float, currency: bool) -> int:
+    size = abs(value)
+    if currency:
+        return 0 if size >= 100 else 2
+    if size >= 1 or size == 0:
+        return 1
+    return 1 - math.floor(math.log10(size))
+
+
+def _read(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
+def _dollars(text: str) -> str:
+    return f"-${text[1:]}" if text.startswith("-") else f"${text}"
 
 
 def _percent(share: float) -> str:
