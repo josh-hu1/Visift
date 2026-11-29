@@ -299,7 +299,7 @@ The synthetic suites plant known patterns, so they check calibration and false p
 | Pure-noise candidates scoring ≥ 50 / ≥ 65 (30 null datasets) | 0% / 0% |
 | Highest pure-noise score observed | 43.25 |
 | Box plots on pure noise scoring ≥ 50: standard case / 2–8 groups of 20 or 100 rows (500 seeds each) | 0.2% / 0.0–1.2% |
-| Outcome-rate bars on pure noise scoring ≥ 50: 2–8 groups, 100 or 300 rows / 1,000 or 5,000 rows (500 seeds each) | 0.0–2.8% / 0.0–1.2% |
+| Outcome-rate bars on pure noise scoring ≥ 50: 2–8 groups, n = 100 to 5,000 (48 settings × 500 seeds) | at most 1.0% (up to 2.8% before the chance correction) |
 | Stronger planted pattern wins a cross-chart competition (150 datasets) | 100% |
 | Simpson's paradox: planted reversals detected / null datasets flagged | 94.5% / 0 of 320 |
 
@@ -541,7 +541,7 @@ Known limitations include:
 - trivial relationships are caught for single columns and for one column determined by two others; definitions that need three or more columns are not
 - non-monotonic group effects (e.g. a U-shaped rate by age) are underrated by the box-plot scorer
 - with very small groups (~20 rows each), pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed because the significance test has little power there
-- outcome-rate bars have no significance gate of their own yet: with 300 rows or fewer and a common outcome (30–50%), pure noise reaches "Moderate" in up to 2.8% of them, and in 2 of 48 measured settings it occasionally reaches "Strong" (at most 0.4% of charts; see [`rate_bar_noise_calibration.py`](evaluation/rate_bar_noise_calibration.py))
+- with under 40 rows per group, pure noise can still make an outcome-rate bar "Strong": 3 of 24,000 measured noise charts reached 65 ("Moderate" stays at or under 1% in every setting; see [`rate_bar_chance_correction.py`](evaluation/rate_bar_chance_correction.py))
 - wide tables are slow: 50 columns × 2,000 rows take about 16.5 s serially on a 4-core Linux container (19.6 s on the same machine before [#41](https://github.com/josh-hu1/Visift/pull/41)); most of the rest is scikit-learn's mutual information in the scatter scorer and the box scorer's significance tests
 - semantic inference is heuristic and can misclassify ambiguous columns (you can override a column's type in the app, the CLI and the API)
 - high-cardinality or domain-specific visualizations are outside the current scope
