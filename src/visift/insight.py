@@ -121,27 +121,28 @@ def scatter_insight(candidate: Mapping[str, Any]) -> str:
 
     selected_method = statistics.get("selected_correlation_method")
 
-    if selected_method == "pearson":
-        strongest = pearson
-    elif selected_method == "spearman":
-        strongest = spearman
-    else:
-        strongest = pearson if abs(pearson) >= abs(spearman) else spearman
+    if selected_method not in ("pearson", "spearman"):
+        selected_method = "pearson" if abs(pearson) >= abs(spearman) else "spearman"
+
+    strongest = pearson if selected_method == "pearson" else spearman
 
     strength = relationship_strength(strongest)
+
+    # The scorer's explanation names Spearman when it picks it; say so too.
+    label = "correlation" if selected_method == "pearson" else "rank correlation"
 
     if strongest > 0:
         return (
             f"Higher {x} tends to be associated with "
             f"higher {y}, with a {strength} positive "
-            f"relationship."
+            f"relationship ({label} {strongest:.2f})."
         )
 
     if strongest < 0:
         return (
             f"Higher {x} tends to be associated with "
             f"lower {y}, with a {strength} negative "
-            f"relationship."
+            f"relationship ({label} {strongest:.2f})."
         )
 
     return f"{x} and {y} show little evidence of a consistent relationship."
