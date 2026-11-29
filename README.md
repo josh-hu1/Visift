@@ -425,6 +425,8 @@ visift analyze sales.csv --target churned --top 10
 visift analyze sales.csv --target churned --html report.html --json recs.json
 visift analyze workbook.xlsx --sheet Data
 visift analyze --sample penguins          # bundled samples: penguins, titanic, bike, bank
+visift samples                            # list the bundled samples
+cat data.csv | visift analyze -            # read a table from stdin
 ```
 
 It prints a ranked table (score, band, chart, columns and a one-line takeaway; drivers of the outcome are marked `*`), then any Simpson's paradoxes and dataset notes. `--html` writes the same offline report as the app, `--json -` prints machine-readable recommendations with their evidence and score breakdown. Exit codes: 0 ok, 1 the file could not be read (with a plain explanation), 2 usage error.
