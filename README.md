@@ -493,7 +493,7 @@ mypy                      # type-checks src/visift
 ## Using Visift
 
 1. Launch the application or open the live demo. It opens on Palmer Penguins.
-2. Pick another sample from **Choose a dataset** (Titanic, Bike Sharing, Bank Marketing, synthetic sales) or choose **Upload your own CSV**.
+2. Pick another sample from **Choose a dataset** (Titanic, Bike Sharing, Bank Marketing, synthetic sales) or choose **Upload your own file**.
    Uploads can be CSV, TSV or TXT (comma, semicolon, tab or pipe separated; UTF-8 or Windows-1252; decimal commas are recognized), Excel `.xlsx` (pick the sheet), JSON (a list of records; nested fields are flattened), JSON Lines or Parquet, up to 50 MB. Visift tidies headers (blank or duplicate names) and drops empty rows and columns, telling you what it changed; files over 100,000 rows are analyzed on a fixed random sample, and tables over 50 columns let you choose which 50 to analyze. Unreadable files get a plain explanation instead of an error trace.
    The page URL follows your choice (`?dataset=titanic&target=survived`), so a sample view can be shared as a link; uploads are never put in the URL.
 3. Optionally pick the column you want to explain under **Focus on an outcome**. Samples preselect theirs (e.g. `survived` for Titanic); choose **None** to see the general ranking.
