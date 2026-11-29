@@ -58,6 +58,7 @@ from scipy import stats
 
 from visift.redundancy import NEAR_DUPLICATE_KINDS, Redundancy, flagged_pairs
 from visift.types import DatasetProfile
+from visift.visualization.renderer import humanize_column_name
 
 MIN_ROWS_PER_GROUP = 20
 MIN_GROUP_LEVELS = 2
@@ -195,18 +196,21 @@ def _sentence(p: "Paradox") -> str:
 
     within = f"{p['within']:+.2f}"
     overall = f"{p['overall']:+.2f}"
+    x = humanize_column_name(p["x"])
+    y = humanize_column_name(p["y"])
+    group = humanize_column_name(p["group"])
 
     if p["kind"] == "reversal":
         return (
-            f"Across all rows, {p['x']} and {p['y']} {direction(p['overall'])} "
-            f"(ρ = {overall}), but within each {p['group']} they "
-            f"{direction(p['within'])} (within-{p['group']} ρ = {within})."
+            f"Across all rows, {x} and {y} {direction(p['overall'])} "
+            f"(ρ = {overall}), but within each {group} group they "
+            f"{direction(p['within'])} (within-group ρ = {within})."
         )
 
     return (
-        f"Across all rows, {p['x']} and {p['y']} look unrelated (ρ = {overall}), "
-        f"but within each {p['group']} they {direction(p['within'])} "
-        f"(within-{p['group']} ρ = {within})."
+        f"Across all rows, {x} and {y} look unrelated (ρ = {overall}), "
+        f"but within each {group} group they {direction(p['within'])} "
+        f"(within-group ρ = {within})."
     )
 
 

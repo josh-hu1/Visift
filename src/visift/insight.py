@@ -801,9 +801,12 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
 
 def _named_group(x_name: str, value: object) -> str:
     """A group label, with the column name in front when the label is a
-    number ("Pclass 1" rather than "1")."""
+    number or a single character ("Pclass 1" rather than "1", "Embarked C"
+    rather than "C")."""
 
     label = format_group_label(value)
+    if len(label) == 1:
+        return f"{x_name} {label}"
     try:
         float(label)
     except ValueError:
