@@ -55,7 +55,7 @@ The result is a short, explainable list of recommended visualizations rather tha
 ## Features
 
 - **Automatic semantic type inference** for numeric, categorical, ordinal, boolean, geographic, identifier, temporal, datetime, text, and empty fields
-- **Five chart types:** scatterplots, line charts, histograms, bar charts, and box plots, plus a dedicated **binary-rate scorer** for outcome-rate bar charts (e.g. survival rate by passenger class)
+- **Six chart types:** scatterplots, line charts, histograms, bar charts, box plots, and heatmaps of two category columns, plus a dedicated **binary-rate scorer** for outcome-rate bar charts (e.g. survival rate by passenger class)
 - **Chart-specific statistical scoring** instead of one generic heuristic
 - **Global 0–100 recommendation scores** calibrated across visualization types
 - **Pattern-aware explanations** describing why a chart was recommended
@@ -121,6 +121,7 @@ Examples:
 - numeric + numeric → scatterplot
 - temporal + numeric → line chart
 - categorical + numeric → mean bar chart and box plot
+- categorical + categorical → heatmap
 
 Generation answers:
 
@@ -525,7 +526,7 @@ Visift was built around several principles:
 
 ## Current Limitations
 
-Visift currently focuses on tabular CSV data and five chart types.
+Visift currently focuses on tabular CSV data and six chart types.
 
 Known limitations include:
 

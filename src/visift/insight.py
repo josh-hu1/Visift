@@ -12,7 +12,11 @@ from typing import Any
 import pandas as pd
 
 from visift.value_normalization import coerce_numeric_or_boolean
-from visift.visualization.renderer import humanize_column_name, is_currency_column
+from visift.visualization.renderer import (
+    heatmap_shares,
+    humanize_column_name,
+    is_currency_column,
+)
 
 __all__ = ["plain_english_insight"]
 
@@ -585,6 +589,38 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     )
 
 
+def heatmap_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
+    """
+    "100% of rows with Species Chinstrap have Island Dream, against 36% of
+    all rows (moderate association, Cramér's V 0.66)." The cell picked is the one whose share
+    within its x category stands furthest above that y category's overall
+    share. Without a reliable association, says the spread is similar.
+    """
+
+    x_name = humanize_column_name(candidate["x"])
+    y_name = humanize_column_name(candidate["y"])
+    statistics = candidate.get("statistics", {})
+    cramers_v = float(statistics.get("cramers_v", 0))
+
+    counts, shares = heatmap_shares(df, candidate["x"], candidate["y"])
+
+    if counts.empty or candidate.get("components", {}).get("signal", 0) <= 0:
+        return f"{y_name} is spread about the same way in every {x_name} group."
+
+    overall = counts.sum(axis=1) / counts.to_numpy().sum()
+    lift = shares.sub(overall, axis=0)
+    y_category, x_category = lift.stack().idxmax()
+
+    return (
+        f"{shares.loc[y_category, x_category]:.0%} of rows with {x_name} "
+        f"{format_group_label(x_category)} have {y_name} "
+        f"{format_group_label(y_category)}, against "
+        f"{overall[y_category]:.0%} of all rows "
+        f"({relationship_strength(cramers_v)} association, "
+        f"Cramér's V {cramers_v:.2f})."
+    )
+
+
 def plain_english_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     """
     Generate the most useful plain-English
@@ -607,6 +643,9 @@ def plain_english_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str
 
     if chart == "bar":
         return bar_insight(df, candidate)
+
+    if chart == "heatmap":
+        return heatmap_insight(df, candidate)
 
     return (
         "This visualization was selected because "

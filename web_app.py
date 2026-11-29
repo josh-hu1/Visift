@@ -1988,8 +1988,8 @@ def display_method_tab():
             "Generate",
             (
                 "Create semantically valid bar, "
-                "scatter, line, histogram, and "
-                "box-plot candidates."
+                "scatter, line, histogram, box-plot "
+                "and heatmap candidates."
             ),
         )
 

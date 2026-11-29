@@ -7,6 +7,7 @@ from joblib import Parallel, cpu_count, delayed
 
 from visift.scoring.bar import score_bar_chart
 from visift.scoring.box import score_box_chart
+from visift.scoring.heatmap import score_heatmap
 from visift.scoring.histogram import score_histogram
 from visift.scoring.line import score_line_chart
 from visift.scoring.scatter import score_scatter_chart
@@ -24,6 +25,7 @@ SCORERS = {
     "line": score_line_chart,
     "histogram": score_histogram,
     "box": score_box_chart,
+    "heatmap": score_heatmap,
 }
 
 
@@ -306,6 +308,9 @@ def visualization_title(candidate: Mapping[str, Any]) -> str:
 
         return f"{candidate['x']} distribution"
 
+    if chart == "heatmap":
+        return f"{candidate['x']} vs {candidate['y']}"
+
     return chart
 
 
@@ -321,6 +326,7 @@ def chart_display_name(chart_type: str) -> str:
         "line": "Line chart",
         "histogram": "Histogram",
         "box": "Box plot",
+        "heatmap": "Heatmap",
     }
 
     return names.get(chart_type, chart_type)

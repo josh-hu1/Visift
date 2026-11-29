@@ -125,7 +125,14 @@ def baseline_ranking(
     """(candidates, ranked charts with a 0-100 'score' = 100 x effect size)."""
 
     types = {c["name"]: c["semantic_type"] for c in profile["column_profiles"]}
-    candidates = generate_candidates(df, profile, target=target)
+    # Heatmaps of two category columns are left out so the committed
+    # baseline is unchanged: it was defined before they existed
+    # (evaluation/heatmap_preregistration.md).
+    candidates = [
+        candidate
+        for candidate in generate_candidates(df, profile, target=target)
+        if candidate["chart"] != "heatmap"
+    ]
 
     ranked: list[dict[str, Any]] = []
 

@@ -83,3 +83,37 @@ only push expected insights down.
 If a criterion fails, the rule is not adjusted to pass on the same data.
 Any amendment is disclosed with the reason, and the failed version is
 reported too.
+
+## Results
+
+Run on the committed rule above, unchanged. Verdict: **FAILED** (criterion 3,
+one gate). Criteria 1, 2, 4 and 5 pass.
+
+| Criterion | Result |
+|---|---|
+| 1. False positives | **Pass.** Share scoring ≥ 50 is at most 0.4% in every one of the 24 cells (2 × 2 skewed, n = 100); nothing reaches 65. Highest score 53.4 |
+| 2. Detection | **Pass.** Median score 66.9–67.7 at V = 0.5 (every n, every shape) and 54.3–54.8 at V = 0.3 with n ≥ 1,000 |
+| 3. Real-world benchmark | **Fail.** With an outcome, R@5 falls from 70% to 65% and MRR from 0.415 to 0.412; R@3 (50%) and R@10 (95%) hold. Without an outcome, R@3 / R@5 / R@10 hold at 20% / 35% / 55% (no insight lost); MRR moves 0.0005 on Titanic and 0.0015 on the Bank sample |
+| 4. Synthetic suite | **Pass.** Top-1/3/5 retrieval identical to main (100% in every family); pure noise ≥ 50 stays at 0% (highest 43.25). Only the candidate counts change (+1 heatmap in the two category scenarios) |
+| 5. Nothing else moves | **Pass.** All existing charts' scores, components, statistics and reasons on the four bundled samples and the 26-column synthetic tables are byte-identical; 56 heatmaps are added |
+
+Criterion 3 numbers use Penguins, Titanic and Bike Sharing plus the bundled
+5,000-row Bank sample in place of the full Bank file (MRR is the mean over
+the four datasets, as in the README). The full-Bank run is still owed.
+
+**What failed.** One insight. With `target=species` on Penguins the body mass
+vs flipper length scatter (91.5) moves from rank 5 to rank 7. Target mode puts
+every chart that involves the outcome first, and two heatmaps now do: species ×
+island (77.7, Cramér's V 0.66: Chinstrap were only measured on Dream and Gentoo
+only on Biscoe) at rank 5, and species × sex (34.8, signal 0) at rank 6. The
+first is the association this chart family was proposed to surface; the second
+is a no-signal chart outranking a strong one. That second effect is not new to
+heatmaps: on main, target mode already ranks a no-signal line (Bike Sharing,
+`yr` vs `cnt`, rank 10) and a no-signal box plot (Bank sample, age by `y`,
+rank 13) above every chart without the outcome. It does not decide this
+failure on its own: without the species × sex heatmap the scatter would still
+be at rank 6.
+
+No rule was changed after these runs. Reproduce criteria 1 and 2 with
+`python -m evaluation.heatmap_calibration`; criteria 3 and 4 with
+`python -m evaluation.real_world.benchmark` and `python -m evaluation.benchmark`.

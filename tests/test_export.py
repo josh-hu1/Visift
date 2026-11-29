@@ -19,7 +19,7 @@ SAMPLES = {
     "synthetic_sales.csv": None,
 }
 
-TRACE_FIELDS = ("x", "y")
+TRACE_FIELDS = ("x", "y", "z")
 
 
 def _charts_for(path, target):
