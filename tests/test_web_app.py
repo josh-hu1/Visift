@@ -278,3 +278,9 @@ def test_url_follows_the_users_choices():
     _selectbox(app, "Choose a dataset").set_value("Palmer Penguins")
     app.run()
     assert _selectbox(app, "Choose a dataset").value == "Palmer Penguins"
+
+
+def test_sidebar_shows_key_findings():
+    app = _run()
+    captions = [c.value for c in app.sidebar.caption]
+    assert any(c.startswith("• The strongest drivers of Species") for c in captions)

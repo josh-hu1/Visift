@@ -162,6 +162,11 @@ def _print_report(
             "marked *)",
             file=out,
         )
+
+    print("\nKey findings:", file=out)
+    for finding in recs.summary:
+        for i, line in enumerate(textwrap.wrap(finding, 96)):
+            print(("  - " if i == 0 else "    ") + line, file=out)
     print(file=out)
 
     if recs:
@@ -190,6 +195,7 @@ def _write_json(recs: Recommendations, destination: str) -> None:
         "source": recs.source_name,
         "target": recs.target,
         "recommendations": [r.to_dict() for r in recs],
+        "summary": recs.summary,
         "paradoxes": recs.paradoxes,
         "notes": recs.notes,
     }

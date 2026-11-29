@@ -21,6 +21,7 @@ from visift.scoring.engine import (
     summary_reasons,
 )
 from visift.semantic_types import OVERRIDE_TYPES, check_type_override
+from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
 from visift.visualization.renderer import (
     humanize_column_name,
@@ -2175,9 +2176,26 @@ def main():
             recommendations=report_recommendations,
             notes=notes,
             insight=plain_english_insight,
+            findings=findings,
         )
 
+    findings = key_findings(
+        {
+            "recommendations": recommendations,
+            "paradoxes": paradoxes,
+            "notes": notes,
+            "candidates": candidates,
+        },
+        df,
+        target,
+    )
+
     with st.sidebar:
+        st.markdown("### Key findings")
+        for finding in findings:
+            # Escape "$" so Streamlit Markdown doesn't read it as math.
+            st.caption("• " + finding.replace("$", "\\$"))
+
         st.download_button(
             "Download HTML report",
             data=build_report,
