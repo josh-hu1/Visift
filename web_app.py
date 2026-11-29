@@ -574,6 +574,47 @@ SAMPLES = {
 
 DEFAULT_SAMPLE = "Palmer Penguins"
 
+# Short names for shareable links: ?dataset=titanic&target=survived
+SAMPLE_SLUGS = {
+    "Palmer Penguins": "penguins",
+    "Titanic": "titanic",
+    "Bike Sharing (daily)": "bike",
+    "Bank Marketing (5,000-row sample)": "bank",
+    "Synthetic sales": "sales",
+}
+NO_TARGET = "none"
+
+
+def link_request():
+    """
+    (sample label, target) asked for by the page URL, read once per session
+    so later choices aren't overridden. target is None when absent and
+    NO_TARGET for an explicit ?target=none.
+    """
+
+    if "link_request" not in st.session_state:
+        by_slug = {slug: label for label, slug in SAMPLE_SLUGS.items()}
+        label = by_slug.get(str(st.query_params.get("dataset", "")).lower())
+        target = st.query_params.get("target") if label else None
+        st.session_state["link_request"] = (label, target)
+
+    return st.session_state["link_request"]
+
+
+def update_link(source_name, target):
+    """Keep the URL in step with the view (samples only: never a file name)."""
+
+    slug = SAMPLE_SLUGS.get(source_name)
+
+    if slug is None:
+        st.query_params.clear()
+        return
+
+    wanted = {"dataset": slug, "target": target if target is not None else NO_TARGET}
+
+    if dict(st.query_params) != wanted:
+        st.query_params.from_dict(wanted)
+
 
 @st.cache_data(show_spinner=False)
 def read_sample(path):
@@ -696,15 +737,22 @@ def load_data():
         st.header("Dataset")
 
         options = [*SAMPLES, UPLOAD_OPTION]
+        requested, _ = link_request()
 
         choice = st.selectbox(
-            "Choose a dataset", options=options, index=options.index(DEFAULT_SAMPLE)
+            "Choose a dataset",
+            options=options,
+            index=options.index(requested or DEFAULT_SAMPLE),
         )
 
         if choice == UPLOAD_OPTION:
             return (*load_upload(), None)
 
         path, outcome, hook, credit = SAMPLES[choice]
+
+        requested, requested_target = link_request()
+        if choice == requested and requested_target is not None:
+            outcome = None if requested_target == NO_TARGET else requested_target
 
         st.caption(f"{hook}  \n*{credit}*")
 
@@ -1973,6 +2021,8 @@ def main():
         target = target_control(
             profile_data(df), default_target=default_target, dataset_key=source_name
         )
+
+        update_link(source_name, target)
 
         st.session_state["feedback_context"] = {
             "dataset": source_name,
