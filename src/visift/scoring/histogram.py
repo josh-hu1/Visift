@@ -359,6 +359,9 @@ def multimodality_score(series: pd.Series) -> dict[str, Any]:
         "bic_improvement": 0.0,
         "component_separation": 0.0,
         "smaller_component_weight": 0.0,
+        "lower_center": None,
+        "upper_center": None,
+        "lower_weight": None,
     }
 
     if len(clean) < 100 or clean.nunique() < 20:
@@ -377,7 +380,9 @@ def multimodality_score(series: pd.Series) -> dict[str, Any]:
     if not math.isfinite(standard_deviation) or standard_deviation <= 0:
         return default_statistics
 
-    standardized = (values - np.mean(values)) / standard_deviation
+    center = float(np.mean(values))
+
+    standardized = (values - center) / standard_deviation
 
     try:
         one_component = GaussianMixture(
@@ -478,6 +483,11 @@ def multimodality_score(series: pd.Series) -> dict[str, Any]:
         "bic_improvement": float(bic_improvement),
         "component_separation": float(component_separation),
         "smaller_component_weight": float(smaller_component_weight),
+        # The two fitted components in the column's own units, for the
+        # takeaway ("two peaks, around 0.30 and 0.66"); the score ignores them.
+        "lower_center": center + float(means[0]) * standard_deviation,
+        "upper_center": center + float(means[1]) * standard_deviation,
+        "lower_weight": float(weights[0]),
     }
 
 
@@ -546,6 +556,9 @@ def distribution_signal_score(series: pd.Series) -> dict[str, Any]:
         "multimodality_smaller_component_weight": float(
             multimodality["smaller_component_weight"]
         ),
+        "multimodality_lower_center": multimodality["lower_center"],
+        "multimodality_upper_center": multimodality["upper_center"],
+        "multimodality_lower_weight": multimodality["lower_weight"],
     }
 
 
@@ -580,6 +593,10 @@ def combine_quality_and_signal(
 # ==================================================
 # HISTOGRAM SCORER
 # ==================================================
+
+
+def _rounded(value: float | None) -> float | None:
+    return None if value is None else round(float(value), 4)
 
 
 def score_histogram(
@@ -674,6 +691,15 @@ def score_histogram(
             ),
             "multimodality_smaller_component_weight": round(
                 float(distribution["multimodality_smaller_component_weight"]), 4
+            ),
+            "multimodality_lower_center": _rounded(
+                distribution["multimodality_lower_center"]
+            ),
+            "multimodality_upper_center": _rounded(
+                distribution["multimodality_upper_center"]
+            ),
+            "multimodality_lower_weight": _rounded(
+                distribution["multimodality_lower_weight"]
             ),
         },
         "reasons": reasons,

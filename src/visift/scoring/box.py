@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import kruskal, levene
 
+from visift.frames import complete_rows
 from visift.types import Candidate, DatasetProfile, ScoreResult
 
 CATEGORY_TYPES = {"categorical", "ordinal", "boolean", "geographic"}
@@ -122,7 +123,7 @@ class _Pair:
     def __init__(self, df: pd.DataFrame, x: str, y: str) -> None:
         self.x = x
         self.y = y
-        self.clean = df[[x, y]].dropna()
+        self.clean = complete_rows(df, [x, y])
 
     @cached_property
     def grouped(self) -> Any:
@@ -673,14 +674,17 @@ def score_box_chart(
     final_score, visualization_quality = combine_quality_and_signal(
         semantic_fit, readability, quality, support, signal
     )
+    # No complete rows (every row is missing one of the two values): no groups.
+    average_group_size = float(counts.mean()) if unique_count else 0.0
+    minimum_group_size = int(counts.min()) if unique_count else 0
     reasons = [
         f"X semantic type: {x_type}.",
         f"Y semantic type: {y_type}.",
         f"Semantic fit for box plot: {semantic_fit:.1f}/100.",
         f"{unique_count} groups detected.",
         f"{len(clean)} complete observations.",
-        f"Average group size: {counts.mean():.1f}.",
-        f"Smallest group size: {counts.min()}.",
+        f"Average group size: {average_group_size:.1f}.",
+        f"Smallest group size: {minimum_group_size}.",
         f"Data completeness: {quality:.1f}%.",
         f"Location difference signal: {distribution['location_score']:.1f}/100.",
         f"Dispersion difference signal: {distribution['dispersion_score']:.1f}/100.",
@@ -701,8 +705,8 @@ def score_box_chart(
         "statistics": {
             "groups": int(unique_count),
             "observations": int(len(clean)),
-            "average_group_size": round(float(counts.mean()), 2),
-            "minimum_group_size": int(counts.min()),
+            "average_group_size": round(average_group_size, 2),
+            "minimum_group_size": minimum_group_size,
             "location_score": round(float(distribution["location_score"]), 2),
             "eta_squared_score": round(float(distribution["eta_squared_score"]), 2),
             "median_separation_score": round(

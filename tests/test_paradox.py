@@ -29,7 +29,7 @@ def test_planted_reversal_is_detected(groups):
     assert finding["overall"] < 0 < finding["within"]
     assert len(finding["groups"]) == groups
     assert all(g["rho"] > 0 for g in finding["groups"])
-    assert "within each group" in finding["sentence"]
+    assert "within each Group group they go together" in finding["sentence"]
 
 
 @pytest.mark.parametrize("kind", NULL_KINDS)
@@ -147,3 +147,17 @@ def test_works_with_a_target():
     with_target = analyze(df, target="species")
     without = analyze(df)
     assert with_target["paradoxes"] == without["paradoxes"]
+
+
+def test_sentence_uses_readable_column_names():
+    df = planted_reversal(3, rho=0.6, separation=2.0, seed=0).rename(
+        columns={"x": "bill_depth_mm", "y": "body_mass_g", "group": "species"}
+    )
+    (finding,) = _find(df)
+    assert finding["sentence"].startswith(
+        "Across all rows, Bill Depth (mm) and Body Mass (g) go in opposite directions"
+    )
+    assert (
+        "within each Species group they go together (within-group ρ = +"
+        in (finding["sentence"])
+    )

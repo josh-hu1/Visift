@@ -30,6 +30,7 @@ from visift.overview import correlation_overview
 from visift.paradox import Paradox
 from visift.pipeline import Analysis, DatasetNote, analyze
 from visift.scoring.engine import chart_display_name, recommendation_strength
+from visift.summary import key_findings
 from visift.types import Recommendation as RankedChart
 from visift.visualization.renderer import (
     render_candidate,
@@ -136,6 +137,12 @@ class Recommendations(list[Recommendation]):
         self, index: SupportsIndex | slice
     ) -> Recommendation | list[Recommendation]:
         return list.__getitem__(self, index)
+
+    @property
+    def summary(self) -> list[str]:
+        """Key findings: a few deterministic sentences built from the evidence."""
+
+        return key_findings(self.analysis, self.data, self.target)
 
     @property
     def paradoxes(self) -> list[Paradox]:
@@ -292,6 +299,7 @@ def write_report(recs: Recommendations, path: str | Path) -> Path:
         recommendations=[r.raw for r in recs],
         notes=recs.notes,
         insight=plain_english_insight,
+        findings=recs.summary,
     )
     out = Path(path)
     out.write_text(page, encoding="utf-8")

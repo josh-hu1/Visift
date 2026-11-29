@@ -1,3 +1,4 @@
+import math
 import secrets
 import time
 import uuid
@@ -21,6 +22,7 @@ from visift.scoring.engine import (
     summary_reasons,
 )
 from visift.semantic_types import OVERRIDE_TYPES, check_type_override
+from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
 from visift.visualization.renderer import (
     humanize_column_name,
@@ -1430,7 +1432,7 @@ def recommendation_controls(recommendations):
 
         maximum_display = min(15, len(recommendations))
 
-        if maximum_display > 0:
+        if maximum_display > 1:
             top_n = st.slider(
                 "Maximum recommendations",
                 min_value=1,
@@ -1439,7 +1441,9 @@ def recommendation_controls(recommendations):
             )
 
         else:
-            top_n = 0
+            # A slider needs two different ends; with one chart (or none)
+            # there is nothing to choose.
+            top_n = maximum_display
 
     return (selected_chart_types, minimum_score, top_n)
 
@@ -1718,6 +1722,30 @@ def shown_recommendations(
     ) + filter_recommendations(others, selected_chart_types, minimum_score, top_n)
 
 
+def empty_list_message(recommendations, selected_chart_types, minimum_score):
+    """Why a ranked list shows nothing, and what would show more."""
+
+    if not recommendations:
+        return "There are no charts to rank here."
+
+    of_type = [c for c in recommendations if c["chart"] in selected_chart_types]
+
+    if not of_type:
+        return (
+            "None of these charts are of the selected chart types. "
+            "Add chart types in the sidebar to see them."
+        )
+
+    # Rounded down, so a best of 34.96 never reads as reaching 35.
+    best = math.floor(max(float(c["score"]) for c in of_type) * 10) / 10
+
+    return (
+        f"No chart here scores {minimum_score} or more: the strongest scores "
+        f"{best:.1f}. Lower **Minimum score** in the sidebar to see weaker "
+        "patterns."
+    )
+
+
 def display_recommendation_list(
     df, recommendations, selected_chart_types, minimum_score, top_n
 ):
@@ -1730,7 +1758,9 @@ def display_recommendation_list(
     )
 
     if not filtered:
-        st.warning("No recommendations match the current filters.")
+        st.info(
+            empty_list_message(recommendations, selected_chart_types, minimum_score)
+        )
 
         return
 
@@ -2175,9 +2205,26 @@ def main():
             recommendations=report_recommendations,
             notes=notes,
             insight=plain_english_insight,
+            findings=findings,
         )
 
+    findings = key_findings(
+        {
+            "recommendations": recommendations,
+            "paradoxes": paradoxes,
+            "notes": notes,
+            "candidates": candidates,
+        },
+        df,
+        target,
+    )
+
     with st.sidebar:
+        st.markdown("### Key findings")
+        for finding in findings:
+            # Escape "$" so Streamlit Markdown doesn't read it as math.
+            st.caption("• " + finding.replace("$", "\\$"))
+
         st.download_button(
             "Download HTML report",
             data=build_report,

@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -806,6 +806,10 @@ def level_shift_signal_score(trend_data: pd.DataFrame, y: str) -> dict[str, Any]
         "adjusted_p_value": 1,
         "reliability": 0,
         "split_fraction": 0,
+        "step": 0.0,
+        "split_index": None,
+        "before_mean": None,
+        "after_mean": None,
     }
 
     if n < 30:
@@ -881,6 +885,10 @@ def level_shift_signal_score(trend_data: pd.DataFrame, y: str) -> dict[str, Any]
                 "split_fraction": split_fraction,
                 "effect_size": effect_size,
                 "p_value": float(p_value),
+                "step": float(step_coefficient),
+                "split_index": split_index,
+                "before_mean": float(np.mean(values[:split_index])),
+                "after_mean": float(np.mean(values[split_index:])),
             }
         )
 
@@ -925,6 +933,14 @@ def level_shift_signal_score(trend_data: pd.DataFrame, y: str) -> dict[str, Any]
         "adjusted_p_value": float(strongest["adjusted_p_value"]),
         "reliability": float(strongest["reliability"]),
         "split_fraction": float(strongest["split_fraction"]),
+        # For the takeaway only: the level change in y's units beyond the
+        # linear trend, the first row after the split, and y's plain average
+        # on each side (which can differ much less than the step when the
+        # trend runs against it).
+        "step": float(strongest["step"]),
+        "split_index": int(strongest["split_index"]),
+        "before_mean": float(strongest["before_mean"]),
+        "after_mean": float(strongest["after_mean"]),
     }
 
 
@@ -983,6 +999,7 @@ def volatility_shift_signal_score(residuals: np.ndarray) -> dict[str, Any]:
         "split_fraction": 0,
         "left_scale": 0,
         "right_scale": 0,
+        "split_index": None,
     }
 
     if n < 30:
@@ -1028,6 +1045,7 @@ def volatility_shift_signal_score(residuals: np.ndarray) -> dict[str, Any]:
         candidates.append(
             {
                 "split_fraction": split_fraction,
+                "split_index": split_index,
                 "left_scale": left_scale,
                 "right_scale": right_scale,
                 "dispersion_ratio": ratio,
@@ -1073,6 +1091,7 @@ def volatility_shift_signal_score(residuals: np.ndarray) -> dict[str, Any]:
         "split_fraction": float(strongest["split_fraction"]),
         "left_scale": float(strongest["left_scale"]),
         "right_scale": float(strongest["right_scale"]),
+        "split_index": int(strongest["split_index"]),
     }
 
 
@@ -1203,6 +1222,73 @@ def combine_quality_and_signal(
 # ==================================================
 # LINE CHART SCORER
 # ==================================================
+
+
+def _significant(value: float | None) -> float | None:
+    """value to six significant digits (a step can be 0.0004 or 40,000)."""
+
+    return None if value is None else float(f"{value:.6g}")
+
+
+def _time_label(
+    clean: pd.DataFrame,
+    trend_data: pd.DataFrame,
+    x: str,
+    x_type: str | None,
+    index: int | None,
+) -> str | float | None:
+    """The x value at row index of the time series: a date for datetimes."""
+
+    if index is None or index >= len(trend_data):
+        return None
+    elapsed = float(trend_data["_time_numeric"].iloc[index])
+    if x_type == "datetime":
+        # The row's own timestamp (elapsed days were computed from it).
+        moment = clean.loc[clean["_time_numeric"] == elapsed, x].iloc[0]
+        if moment == moment.normalize():
+            return str(moment.date())
+        return moment.strftime("%Y-%m-%d %H:%M")
+    return elapsed
+
+
+def _trend_ends(
+    clean: pd.DataFrame, trend_data: pd.DataFrame, x: str, y: str, x_type: str | None
+) -> dict[str, Any]:
+    """
+    A straight-line fit's value at the first and last time point, and those
+    time points, for the takeaway ("from about 197.0 (2007) to about 202.8
+    (2009)"). Scores do not use them.
+    """
+
+    ends: dict[str, Any] = {
+        "trend_start": None,
+        "trend_end": None,
+        "trend_start_value": None,
+        "trend_end_value": None,
+    }
+    if len(trend_data) < 3:
+        return ends
+    times = trend_data["_time_numeric"].to_numpy(dtype=float)
+    values = trend_data[y].to_numpy(dtype=float)
+    if np.unique(times).size <= 1:
+        return ends
+    slope, intercept = np.polyfit(times, values, 1)
+    last = len(trend_data) - 1
+    ends.update(
+        {
+            "trend_start": _time_label(clean, trend_data, x, x_type, 0),
+            "trend_end": _time_label(clean, trend_data, x, x_type, last),
+            "trend_start_value": _significant(intercept + slope * times[0]),
+            "trend_end_value": _significant(intercept + slope * times[last]),
+        }
+    )
+    return ends
+
+
+def _volatility_direction(volatility: Mapping[str, Any]) -> str | None:
+    if volatility["split_index"] is None:
+        return None
+    return "up" if volatility["right_scale"] > volatility["left_scale"] else "down"
 
 
 def score_line_chart(
@@ -1356,6 +1442,9 @@ def score_line_chart(
             "raw_linear_trend_signal": round(temporal["raw_linear_trend_signal"], 2),
             "time_points": (unique_time_points),
             "temporal_span": round(temporal_span, 2),
+            # Datetimes are measured in days; other time columns in their own
+            # units (a year column in years, an index in steps).
+            "time_unit": "days" if x_type == "datetime" else None,
             # Existing raw_signal concept now
             # represents the strongest temporal
             # pattern before support adjustment.
@@ -1405,6 +1494,23 @@ def score_line_chart(
             "volatility_adjusted_p_value": round(
                 temporal["volatility"]["adjusted_p_value"], 6
             ),
+            # For the takeaway: where each shift starts, on the x axis, and
+            # which way it goes. Scores do not use them.
+            "level_shift_step": _significant(temporal["level_shift"]["step"]),
+            "level_shift_before_mean": _significant(
+                temporal["level_shift"]["before_mean"]
+            ),
+            "level_shift_after_mean": _significant(
+                temporal["level_shift"]["after_mean"]
+            ),
+            "level_shift_from": _time_label(
+                clean, trend_data, x, x_type, temporal["level_shift"]["split_index"]
+            ),
+            "volatility_from": _time_label(
+                clean, trend_data, x, x_type, temporal["volatility"]["split_index"]
+            ),
+            "volatility_direction": _volatility_direction(temporal["volatility"]),
+            **_trend_ends(clean, trend_data, x, y, x_type),
         },
         "reasons": (reasons),
     }
