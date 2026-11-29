@@ -1,0 +1,15 @@
+1. Detection on irregular seasonal series
+   jitter 0.15: median raw seasonality 73.8 (need >= 50), seasonality dominant in 100% (need >= 80%), median line score 82.2  PASS
+   jitter 0.30: median raw seasonality 79.5 (need >= 50), seasonality dominant in 100% (need >= 80%), median line score 85.8  PASS
+2-3. Nonzero seasonality without seasonality: irregular vs even grid
+   white_noise  n=50   irregular  0.0%  even  4.9%  PASS
+   white_noise  n=100  irregular  0.6%  even  0.5%  PASS
+   white_noise  n=200  irregular  0.1%  even  0.0%  PASS
+   white_noise  n=500  irregular  0.0%  even  0.0%  PASS
+   random_walk  n=50   irregular  0.0%  even 38.1%  PASS
+   random_walk  n=100  irregular 38.5%  even 39.8%  PASS
+   random_walk  n=200  irregular 36.6%  even 36.9%  PASS
+   random_walk  n=500  irregular 34.5%  even 37.3%  PASS
+   gaps         n=300  irregular  0.3%  even  0.0%  PASS
+4. Checked separately: score dump and app output against main (see the PR).
+ALL PASS
