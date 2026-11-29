@@ -1,11 +1,13 @@
 import math
 from collections.abc import Sequence
+from functools import cached_property
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from scipy.stats import kruskal, levene
 
+from visift.frames import complete_rows
 from visift.types import Candidate, DatasetProfile, ScoreResult
 
 CATEGORY_TYPES = {"categorical", "ordinal", "boolean", "geographic"}
@@ -107,6 +109,85 @@ def piecewise_score(value: float, points: Sequence[tuple[float, float]]) -> floa
     return 0
 
 
+class _Pair:
+    """
+    The rows where x and y are both present, and y's values split by group,
+    computed once per chart and shared by the component scores. Groups come
+    in groupby's sorted key order and rows keep their original order, so
+    each group's values are the same array pandas would hand out. Means are
+    NumPy's (pandas computes the same sum / count) and quartiles are
+    np.percentile's linear method (which pandas calls), so on NumPy-backed
+    columns every number is unchanged.
+    """
+
+    def __init__(self, df: pd.DataFrame, x: str, y: str) -> None:
+        self.x = x
+        self.y = y
+        self.clean = complete_rows(df, [x, y])
+
+    @cached_property
+    def grouped(self) -> Any:
+        return self.clean.groupby(self.x, observed=True)
+
+    @cached_property
+    def values(self) -> np.ndarray:
+        """y as a NumPy array (its own dtype when NumPy-backed, else float)."""
+
+        column = self.clean[self.y]
+        if isinstance(column.dtype, np.dtype) and column.dtype.kind in "iuf":
+            return column.to_numpy()
+        return column.to_numpy(dtype=float)
+
+    @cached_property
+    def sizes(self) -> np.ndarray:
+        return np.bincount(self._codes)
+
+    @cached_property
+    def _codes(self) -> np.ndarray:
+        """Group number of each row, numbered in groupby's order."""
+
+        column = self.clean[self.x]
+        if isinstance(column.dtype, pd.CategoricalDtype):
+            codes = self.grouped.ngroup().to_numpy()
+        else:
+            # What groupby itself uses to number non-categorical keys.
+            codes, _ = pd.factorize(column, sort=True)
+        return np.asarray(codes, dtype=np.int64)
+
+    @cached_property
+    def group_values(self) -> list[np.ndarray]:
+        """y's values in each group, in groupby's order."""
+
+        if self.clean.empty:
+            return []
+        labels = self._codes.astype(_label_dtype(len(self.sizes)))
+        order = np.argsort(labels, kind="stable")
+        return np.split(self.values[order], np.cumsum(self.sizes)[:-1])
+
+    @cached_property
+    def quartiles(self) -> list[tuple[np.ndarray, float, float]]:
+        """(values, Q1, Q3) of y for each group with at least 8 rows."""
+
+        found = []
+        for values in self.group_values:
+            if len(values) < 8:
+                continue
+            q1, q3 = _quartiles(values)
+            found.append((values, q1, q3))
+        return found
+
+
+def _quartiles(values: np.ndarray) -> tuple[float, float]:
+    """Q1 and Q3 exactly as pandas' Series.quantile computes them."""
+
+    q1, q3 = np.percentile(values, [25.0, 75.0])
+    return float(q1), float(q3)
+
+
+def _pair(df: pd.DataFrame, x: str, y: str, pair: _Pair | None) -> _Pair:
+    return pair if pair is not None else _Pair(df, x, y)
+
+
 def get_semantic_type(profile: DatasetProfile, column_name: str) -> str | None:
     for column in profile["column_profiles"]:
         if column["name"] == column_name:
@@ -146,10 +227,12 @@ def category_readability_score(unique_count: int) -> float:
     return 20
 
 
-def data_quality_score(df: pd.DataFrame, x: str, y: str) -> float:
+def data_quality_score(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> float:
     if len(df) == 0:
         return 0
-    complete = df[[x, y]].dropna()
+    complete = _pair(df, x, y, pair).clean
     return (len(complete) / len(df)) * 100
 
 
@@ -180,20 +263,21 @@ def significance_reliability(p_value: float) -> float:
 
 
 def _group_values(
-    df: pd.DataFrame, x: str, y: str, minimum_rows: int
+    df: pd.DataFrame, x: str, y: str, minimum_rows: int, pair: _Pair | None = None
 ) -> list[np.ndarray]:
-    clean = df[[x, y]].dropna()
     return [
-        group[y].to_numpy(dtype=float)
-        for _, group in clean.groupby(x)
-        if len(group) >= minimum_rows
+        values.astype(float)
+        for values in _pair(df, x, y, pair).group_values
+        if len(values) >= minimum_rows
     ]
 
 
-def location_p_value(df: pd.DataFrame, x: str, y: str) -> float:
+def location_p_value(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> float:
     """Kruskal-Wallis p-value for a difference in location across groups."""
 
-    groups = _group_values(df, x, y, minimum_rows=2)
+    groups = _group_values(df, x, y, minimum_rows=2, pair=pair)
 
     if len(groups) < 2:
         return 1.0
@@ -206,10 +290,12 @@ def location_p_value(df: pd.DataFrame, x: str, y: str) -> float:
     return p_value if np.isfinite(p_value) else 1.0
 
 
-def dispersion_p_value(df: pd.DataFrame, x: str, y: str) -> float:
+def dispersion_p_value(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> float:
     """Brown-Forsythe p-value for a difference in spread across groups."""
 
-    groups = _group_values(df, x, y, minimum_rows=MIN_ROWS_FOR_SPREAD)
+    groups = _group_values(df, x, y, minimum_rows=MIN_ROWS_FOR_SPREAD, pair=pair)
 
     if len(groups) < 2:
         return 1.0
@@ -217,6 +303,14 @@ def dispersion_p_value(df: pd.DataFrame, x: str, y: str) -> float:
     p_value = float(levene(*groups, center="median").pvalue)
 
     return p_value if np.isfinite(p_value) else 1.0
+
+
+def _label_dtype(k: int) -> type[np.unsignedinteger[Any]]:
+    if k <= np.iinfo(np.uint8).max + 1:
+        return np.uint8
+    if k <= np.iinfo(np.uint16).max + 1:
+        return np.uint16
+    return np.uint64
 
 
 class _OutlierStatistic:
@@ -233,7 +327,9 @@ class _OutlierStatistic:
     """
 
     def __init__(self, values: np.ndarray, codes: np.ndarray, k: int) -> None:
-        self.codes = codes
+        # Small unsigned labels let NumPy's stable sort use radix sort, which
+        # is several times faster here and gives the same (unique) order.
+        self.codes = codes.astype(_label_dtype(k))
         self.k = k
         self.n = len(values)
         self.sort_index = np.argsort(values, kind="stable")
@@ -254,10 +350,9 @@ class _OutlierStatistic:
             labels = self.codes
         else:
             # values[permutation][i] = values[permutation[i]] sits in group
-            # codes[i], so value j's group is codes[inverse[j]].
-            inverse = np.empty(self.n, dtype=np.int64)
-            inverse[permutation] = np.arange(self.n)
-            labels = self.codes[inverse]
+            # codes[i], so value permutation[i] gets label codes[i].
+            labels = np.empty_like(self.codes)
+            labels[permutation] = self.codes
 
         sorted_labels = labels[self.sort_index]
         ordered = self.sorted_values[np.argsort(sorted_labels, kind="stable")]
@@ -289,7 +384,9 @@ class _OutlierStatistic:
         )
 
 
-def outlier_p_value(df: pd.DataFrame, x: str, y: str) -> float:
+def outlier_p_value(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> float:
     """
     Permutation p-value that per-group outlier rates are equal: values are
     shuffled across groups and every group's fences recomputed, with
@@ -297,7 +394,7 @@ def outlier_p_value(df: pd.DataFrame, x: str, y: str) -> float:
     permutations reach the observed statistic.
     """
 
-    groups = _group_values(df, x, y, minimum_rows=MIN_ROWS_FOR_SPREAD)
+    groups = _group_values(df, x, y, minimum_rows=MIN_ROWS_FOR_SPREAD, pair=pair)
 
     if len(groups) < 2:
         return 1.0
@@ -323,32 +420,36 @@ def outlier_p_value(df: pd.DataFrame, x: str, y: str) -> float:
     return (1 + exceed) / (1 + OUTLIER_TEST_PERMUTATIONS)
 
 
-def eta_squared_score(df: pd.DataFrame, x: str, y: str) -> float:
-    clean = df[[x, y]].dropna()
-    if clean.empty or clean[x].nunique() <= 1:
+def eta_squared_score(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> float:
+    pair = _pair(df, x, y, pair)
+    clean = pair.clean
+    if clean.empty or len(pair.sizes) <= 1:
         return 0
     overall_mean = clean[y].mean()
     total_variation = ((clean[y] - overall_mean) ** 2).sum()
     if total_variation == 0:
         return 0
     between_group_variation = 0
-    for _, group in clean.groupby(x):
-        group_mean = group[y].mean()
-        between_group_variation += len(group) * (group_mean - overall_mean) ** 2
+    for values in pair.group_values:
+        group_mean = values.mean()
+        between_group_variation += len(values) * (group_mean - overall_mean) ** 2
     eta_squared = between_group_variation / total_variation
     return clamp(eta_squared * 100)
 
 
-def median_separation_score(df: pd.DataFrame, x: str, y: str) -> float:
-    clean = df[[x, y]].dropna()
-    if clean.empty:
+def median_separation_score(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> float:
+    pair = _pair(df, x, y, pair)
+    if pair.clean.empty:
         return 0
-    medians = clean.groupby(x)[y].median()
+    medians = pair.grouped[y].median()
     if len(medians) <= 1:
         return 0
     median_range = medians.max() - medians.min()
-    q1 = clean[y].quantile(0.25)
-    q3 = clean[y].quantile(0.75)
+    q1, q3 = _quartiles(pair.values)
     iqr = q3 - q1
     if iqr == 0:
         return 0
@@ -356,8 +457,11 @@ def median_separation_score(df: pd.DataFrame, x: str, y: str) -> float:
     return clamp(relative_separation / 2 * 100)
 
 
-def grouped_outlier_statistics(df: pd.DataFrame, x: str, y: str) -> dict[str, Any]:
-    clean = df[[x, y]].dropna()
+def grouped_outlier_statistics(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> dict[str, Any]:
+    pair = _pair(df, x, y, pair)
+    clean = pair.clean
     default = {
         "overall_rate": 0.0,
         "rate_disparity": 0.0,
@@ -370,18 +474,13 @@ def grouped_outlier_statistics(df: pd.DataFrame, x: str, y: str) -> dict[str, An
     rates = []
     weighted_outliers = 0
     weighted_observations = 0
-    for _, group in clean.groupby(x):
-        values = group[y]
-        if len(values) < 8:
-            continue
-        q1 = values.quantile(0.25)
-        q3 = values.quantile(0.75)
+    for values, q1, q3 in pair.quartiles:
         iqr = q3 - q1
         if pd.isna(iqr) or iqr <= 0:
             continue
         lower = q1 - 1.5 * iqr
         upper = q3 + 1.5 * iqr
-        outlier_count = int(((values < lower) | (values > upper)).sum())
+        outlier_count = int(np.count_nonzero((values < lower) | (values > upper)))
         rate = outlier_count / len(values)
         rates.append(rate)
         weighted_outliers += outlier_count
@@ -415,8 +514,11 @@ def grouped_outlier_statistics(df: pd.DataFrame, x: str, y: str) -> dict[str, An
     }
 
 
-def dispersion_difference_score(df: pd.DataFrame, x: str, y: str) -> dict[str, Any]:
-    clean = df[[x, y]].dropna()
+def dispersion_difference_score(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> dict[str, Any]:
+    pair = _pair(df, x, y, pair)
+    clean = pair.clean
     default = {
         "score": 0.0,
         "dispersion_ratio": 1.0,
@@ -426,12 +528,7 @@ def dispersion_difference_score(df: pd.DataFrame, x: str, y: str) -> dict[str, A
     if clean.empty:
         return default
     iqrs = []
-    for _, group in clean.groupby(x):
-        values = group[y]
-        if len(values) < 8:
-            continue
-        q1 = values.quantile(0.25)
-        q3 = values.quantile(0.75)
+    for _values, q1, q3 in pair.quartiles:
         iqr = float(q3 - q1)
         if math.isfinite(iqr) and iqr > 0:
             iqrs.append(iqr)
@@ -464,15 +561,18 @@ def dispersion_difference_score(df: pd.DataFrame, x: str, y: str) -> dict[str, A
     }
 
 
-def distribution_signal_score(df: pd.DataFrame, x: str, y: str) -> dict[str, Any]:
-    eta_score = eta_squared_score(df, x, y)
-    median_score = median_separation_score(df, x, y)
+def distribution_signal_score(
+    df: pd.DataFrame, x: str, y: str, pair: _Pair | None = None
+) -> dict[str, Any]:
+    pair = _pair(df, x, y, pair)
+    eta_score = eta_squared_score(df, x, y, pair)
+    median_score = median_separation_score(df, x, y, pair)
     location_signal = 0.55 * eta_score + 0.45 * median_score
 
-    outlier_stats = grouped_outlier_statistics(df, x, y)
-    dispersion_stats = dispersion_difference_score(df, x, y)
+    outlier_stats = grouped_outlier_statistics(df, x, y, pair)
+    dispersion_stats = dispersion_difference_score(df, x, y, pair)
 
-    group_count = int(df[[x, y]].dropna()[x].nunique())
+    group_count = len(pair.sizes)
 
     if group_count <= 4:
         comparison_reliability = 1.0
@@ -480,8 +580,8 @@ def distribution_signal_score(df: pd.DataFrame, x: str, y: str) -> dict[str, Any
         comparison_reliability = max(0.40, math.sqrt(4 / group_count))
 
     # Bonferroni across the three gated components (amendment 2).
-    location_p = min(1.0, GATED_COMPONENTS * location_p_value(df, x, y))
-    dispersion_p = min(1.0, GATED_COMPONENTS * dispersion_p_value(df, x, y))
+    location_p = min(1.0, GATED_COMPONENTS * location_p_value(df, x, y, pair))
+    dispersion_p = min(1.0, GATED_COMPONENTS * dispersion_p_value(df, x, y, pair))
     ungated_location = location_signal
     location_signal = location_signal * significance_reliability(location_p)
 
@@ -502,7 +602,7 @@ def distribution_signal_score(df: pd.DataFrame, x: str, y: str) -> dict[str, Any
     )
 
     if outlier_test_needed:
-        outlier_p = min(1.0, GATED_COMPONENTS * outlier_p_value(df, x, y))
+        outlier_p = min(1.0, GATED_COMPONENTS * outlier_p_value(df, x, y, pair))
         outlier_difference_signal = ungated_outlier * significance_reliability(
             outlier_p
         )
@@ -561,26 +661,30 @@ def score_box_chart(
     x_type = get_semantic_type(profile, x)
     y_type = get_semantic_type(profile, y)
     semantic_fit = semantic_fit_score(x_type, y_type)
-    clean = df[[x, y]].dropna()
-    counts = clean[x].value_counts()
-    unique_count = clean[x].nunique()
+    pair = _Pair(df, x, y)
+    clean = pair.clean
+    counts = pd.Series(pair.sizes)
+    unique_count = len(pair.sizes)
     readability = category_readability_score(unique_count)
     support = sample_support_score(counts)
-    quality = data_quality_score(df, x, y)
-    distribution = distribution_signal_score(df, x, y)
+    quality = data_quality_score(df, x, y, pair)
+    distribution = distribution_signal_score(df, x, y, pair)
     raw_signal = distribution["signal"]
     signal = adjust_signal_for_support(raw_signal, support)
     final_score, visualization_quality = combine_quality_and_signal(
         semantic_fit, readability, quality, support, signal
     )
+    # No complete rows (every row is missing one of the two values): no groups.
+    average_group_size = float(counts.mean()) if unique_count else 0.0
+    minimum_group_size = int(counts.min()) if unique_count else 0
     reasons = [
         f"X semantic type: {x_type}.",
         f"Y semantic type: {y_type}.",
         f"Semantic fit for box plot: {semantic_fit:.1f}/100.",
         f"{unique_count} groups detected.",
         f"{len(clean)} complete observations.",
-        f"Average group size: {counts.mean():.1f}.",
-        f"Smallest group size: {counts.min()}.",
+        f"Average group size: {average_group_size:.1f}.",
+        f"Smallest group size: {minimum_group_size}.",
         f"Data completeness: {quality:.1f}%.",
         f"Location difference signal: {distribution['location_score']:.1f}/100.",
         f"Dispersion difference signal: {distribution['dispersion_score']:.1f}/100.",
@@ -601,8 +705,8 @@ def score_box_chart(
         "statistics": {
             "groups": int(unique_count),
             "observations": int(len(clean)),
-            "average_group_size": round(float(counts.mean()), 2),
-            "minimum_group_size": int(counts.min()),
+            "average_group_size": round(average_group_size, 2),
+            "minimum_group_size": minimum_group_size,
             "location_score": round(float(distribution["location_score"]), 2),
             "eta_squared_score": round(float(distribution["eta_squared_score"]), 2),
             "median_separation_score": round(

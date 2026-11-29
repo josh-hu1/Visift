@@ -1,3 +1,4 @@
+import math
 import secrets
 import time
 import uuid
@@ -12,6 +13,7 @@ from visift.export import chart_code, html_report
 from visift.feedback import REASONS, default_store, feedback_enabled, make_event
 from visift.insight import plain_english_insight
 from visift.io import MAX_COLUMNS, MAX_UPLOAD_MB, UploadError, load_table
+from visift.overview import correlation_overview
 from visift.pipeline import analyze
 from visift.profiler import profile_dataset
 from visift.scoring.engine import (
@@ -19,11 +21,14 @@ from visift.scoring.engine import (
     recommendation_strength,
     summary_reasons,
 )
+from visift.semantic_types import OVERRIDE_TYPES, check_type_override
+from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
 from visift.visualization.renderer import (
     humanize_column_name,
     is_currency_column,
     render_candidate,
+    render_correlation_overview,
     visualization_title,
 )
 
@@ -507,7 +512,7 @@ def format_semantic_type(value):
 
 APP_DIR = Path(__file__).resolve().parent
 
-UPLOAD_OPTION = "Upload your own CSV"
+UPLOAD_OPTION = "Upload your own file"
 
 
 def plotly_config(title):
@@ -572,6 +577,47 @@ SAMPLES = {
 
 DEFAULT_SAMPLE = "Palmer Penguins"
 
+# Short names for shareable links: ?dataset=titanic&target=survived
+SAMPLE_SLUGS = {
+    "Palmer Penguins": "penguins",
+    "Titanic": "titanic",
+    "Bike Sharing (daily)": "bike",
+    "Bank Marketing (5,000-row sample)": "bank",
+    "Synthetic sales": "sales",
+}
+NO_TARGET = "none"
+
+
+def link_request():
+    """
+    (sample label, target) asked for by the page URL, read once per session
+    so later choices aren't overridden. target is None when absent and
+    NO_TARGET for an explicit ?target=none.
+    """
+
+    if "link_request" not in st.session_state:
+        by_slug = {slug: label for label, slug in SAMPLE_SLUGS.items()}
+        label = by_slug.get(str(st.query_params.get("dataset", "")).lower())
+        target = st.query_params.get("target") if label else None
+        st.session_state["link_request"] = (label, target)
+
+    return st.session_state["link_request"]
+
+
+def update_link(source_name, target):
+    """Keep the URL in step with the view (samples only: never a file name)."""
+
+    slug = SAMPLE_SLUGS.get(source_name)
+
+    if slug is None:
+        st.query_params.clear()
+        return
+
+    wanted = {"dataset": slug, "target": target if target is not None else NO_TARGET}
+
+    if dict(st.query_params) != wanted:
+        st.query_params.from_dict(wanted)
+
 
 @st.cache_data(show_spinner=False)
 def read_sample(path):
@@ -604,10 +650,20 @@ def load_upload():
 
     uploaded_file = st.file_uploader(
         "Upload a file",
-        type=["csv", "tsv", "txt", "xlsx", "xlsm"],
+        type=[
+            "csv",
+            "tsv",
+            "txt",
+            "xlsx",
+            "xlsm",
+            "json",
+            "jsonl",
+            "ndjson",
+            "parquet",
+        ],
         help=(
-            "CSV, TSV, TXT (comma, semicolon, tab or pipe separated) or Excel "
-            f".xlsx, up to {MAX_UPLOAD_MB} MB. Files over 100,000 rows are "
+            "CSV, TSV, TXT (comma, semicolon, tab or pipe separated), Excel "
+            f".xlsx, JSON / JSON Lines or Parquet, up to {MAX_UPLOAD_MB} MB. Files over 100,000 rows are "
             "analyzed on a random sample."
         ),
     )
@@ -694,15 +750,22 @@ def load_data():
         st.header("Dataset")
 
         options = [*SAMPLES, UPLOAD_OPTION]
+        requested, _ = link_request()
 
         choice = st.selectbox(
-            "Choose a dataset", options=options, index=options.index(DEFAULT_SAMPLE)
+            "Choose a dataset",
+            options=options,
+            index=options.index(requested or DEFAULT_SAMPLE),
         )
 
         if choice == UPLOAD_OPTION:
             return (*load_upload(), None)
 
         path, outcome, hook, credit = SAMPLES[choice]
+
+        requested, requested_target = link_request()
+        if choice == requested and requested_target is not None:
+            outcome = None if requested_target == NO_TARGET else requested_target
 
         st.caption(f"{hook}  \n*{credit}*")
 
@@ -723,18 +786,19 @@ def load_data():
 
 
 @st.cache_data(show_spinner=False)
-def profile_data(df):
+def profile_data(df, types=()):
     """
     Profile the dataset (cached; needed before analysis for the target picker).
+    types: the user's type overrides as sorted (column, type) pairs.
     """
 
-    return profile_dataset(df)
+    return profile_dataset(df, dict(types))
 
 
 ANALYSIS_CACHE_SIZE = 4
 
 
-def analyze_dataset(df, target=None, progress=None):
+def analyze_dataset(df, target=None, progress=None, types=None):
     """
     Run the full recommendation pipeline.
 
@@ -750,6 +814,7 @@ def analyze_dataset(df, target=None, progress=None):
         tuple(map(str, df.columns)),
         tuple(map(str, df.dtypes)),
         target,
+        tuple(sorted((types or {}).items())),
     )
 
     cache = st.session_state.setdefault("_visift_analysis_cache", {})
@@ -759,7 +824,7 @@ def analyze_dataset(df, target=None, progress=None):
 
     start = time.perf_counter()
 
-    analysis = analyze(df, target=target, progress=progress)
+    analysis = analyze(df, target=target, progress=progress, types=types)
 
     elapsed = time.perf_counter() - start
 
@@ -844,7 +909,14 @@ def build_column_profile_table(profile):
         rows.append(
             {
                 "Column": (column["name"]),
-                "Semantic Type": (format_semantic_type(column["semantic_type"])),
+                "Semantic Type": (
+                    format_semantic_type(column["semantic_type"])
+                    + (
+                        f" (set by you; inferred {format_semantic_type(column['inferred_type'])})"
+                        if "inferred_type" in column
+                        else ""
+                    )
+                ),
                 "Unique Values": (column["unique_count"]),
                 "Missing": (column["missing_count"]),
                 "Missing %": (f"{column['missing_percent']:.1f}%"),
@@ -1360,7 +1432,7 @@ def recommendation_controls(recommendations):
 
         maximum_display = min(15, len(recommendations))
 
-        if maximum_display > 0:
+        if maximum_display > 1:
             top_n = st.slider(
                 "Maximum recommendations",
                 min_value=1,
@@ -1369,7 +1441,9 @@ def recommendation_controls(recommendations):
             )
 
         else:
-            top_n = 0
+            # A slider needs two different ends; with one chart (or none)
+            # there is nothing to choose.
+            top_n = maximum_display
 
     return (selected_chart_types, minimum_score, top_n)
 
@@ -1648,6 +1722,30 @@ def shown_recommendations(
     ) + filter_recommendations(others, selected_chart_types, minimum_score, top_n)
 
 
+def empty_list_message(recommendations, selected_chart_types, minimum_score):
+    """Why a ranked list shows nothing, and what would show more."""
+
+    if not recommendations:
+        return "There are no charts to rank here."
+
+    of_type = [c for c in recommendations if c["chart"] in selected_chart_types]
+
+    if not of_type:
+        return (
+            "None of these charts are of the selected chart types. "
+            "Add chart types in the sidebar to see them."
+        )
+
+    # Rounded down, so a best of 34.96 never reads as reaching 35.
+    best = math.floor(max(float(c["score"]) for c in of_type) * 10) / 10
+
+    return (
+        f"No chart here scores {minimum_score} or more: the strongest scores "
+        f"{best:.1f}. Lower **Minimum score** in the sidebar to see weaker "
+        "patterns."
+    )
+
+
 def display_recommendation_list(
     df, recommendations, selected_chart_types, minimum_score, top_n
 ):
@@ -1660,7 +1758,9 @@ def display_recommendation_list(
     )
 
     if not filtered:
-        st.warning("No recommendations match the current filters.")
+        st.info(
+            empty_list_message(recommendations, selected_chart_types, minimum_score)
+        )
 
         return
 
@@ -1703,15 +1803,15 @@ def display_dataset_notes(notes, noted_charts):
     st.markdown("### Dataset notes")
 
     if not notes:
-        st.caption("No near-duplicate or near-deterministic column pairs found.")
+        st.caption("No near-duplicate or near-deterministic columns found.")
 
         return
 
     st.write(
-        "These column pairs are related by construction rather than by "
-        "anything worth discovering. Visift treats near-duplicates as one "
-        "variable and does not rank charts between these pairs; their scores "
-        "are unchanged."
+        "These columns are related by construction rather than by anything "
+        "worth discovering. Visift treats near-duplicates as one variable and "
+        "does not rank charts between related columns; their scores are "
+        "unchanged."
     )
 
     for note in notes:
@@ -1741,6 +1841,102 @@ def display_dataset_notes(notes, noted_charts):
         )
 
 
+def display_correlation_overview(df, profile):
+    """
+    Spearman correlations between numeric columns, as a map of the table.
+    Context only: it is not scored and changes no ranking.
+    """
+
+    overview = correlation_overview(df, profile)
+
+    if overview is None:
+        return
+
+    st.markdown("### Correlation overview")
+
+    shown = len(overview["columns"])
+    total = overview["numeric_columns"]
+    st.caption(
+        "Spearman rank correlation between numeric columns, on the rows where "
+        "both are present; columns that move together are placed next to each "
+        "other. This is a map, not a ranking: a strong pair still has to pass "
+        "its chart's significance checks to be recommended."
+        + (
+            f" Showing the {shown} of {total} numeric columns with the strongest "
+            "correlations."
+            if shown < total
+            else ""
+        )
+    )
+
+    fig = render_correlation_overview(overview)
+    # The section heading already names the chart.
+    fig.update_layout(title=None, margin=dict(t=20))
+
+    st.plotly_chart(
+        fig,
+        width="stretch",
+        config=plotly_config("Correlation overview"),
+        key="correlation-overview",
+    )
+
+
+def type_overrides(dataset_key):
+    """The user's column-type overrides for this dataset: {column: type}."""
+
+    return st.session_state.setdefault("type_overrides", {}).setdefault(dataset_key, {})
+
+
+def display_type_overrides(df, dataset_key):
+    """Let the user fix a misread column type; the analysis then reruns."""
+
+    st.markdown("#### Fix a column type")
+
+    st.caption(
+        "If a column was misread (an ID or a ZIP code read as a number, "
+        "ratings 1–5 read as a measurement), set its type here and the "
+        "recommendations are recomputed."
+    )
+
+    overrides = type_overrides(dataset_key)
+
+    with st.form("type_override_form", border=False):
+        column_col, type_col, button_col = st.columns(
+            [2, 3, 1], vertical_alignment="bottom"
+        )
+        column = column_col.selectbox("Column", list(map(str, df.columns)))
+        semantic_type = type_col.selectbox(
+            "Treat as",
+            list(OVERRIDE_TYPES),
+            format_func=lambda t: f"{format_semantic_type(t)}: {OVERRIDE_TYPES[t]}",
+        )
+        submitted = button_col.form_submit_button("Apply")
+
+    if submitted:
+        problem = check_type_override(df[column], semantic_type)
+
+        if problem is not None:
+            st.error(
+                f"{column} can't be {format_semantic_type(semantic_type)}: {problem}."
+            )
+        else:
+            overrides[column] = semantic_type
+            st.rerun()
+
+    if overrides:
+        st.caption(
+            "Set by you: "
+            + ", ".join(
+                f"{column} → {format_semantic_type(t)}"
+                for column, t in overrides.items()
+            )
+        )
+
+        if st.button("Reset column types", key="reset_type_overrides"):
+            overrides.clear()
+            st.rerun()
+
+
 def display_dataset_tab(df, profile, source_name, notes=(), noted_charts=()):
     """
     Display dataset metadata and preview.
@@ -1752,6 +1948,8 @@ def display_dataset_tab(df, profile, source_name, notes=(), noted_charts=()):
 
     display_dataset_notes(list(notes), list(noted_charts))
 
+    display_correlation_overview(df, profile)
+
     st.markdown("### Inferred column types")
 
     st.write(
@@ -1762,6 +1960,8 @@ def display_dataset_tab(df, profile, source_name, notes=(), noted_charts=()):
     )
 
     st.dataframe(build_column_profile_table(profile), width="stretch", hide_index=True)
+
+    display_type_overrides(df, source_name)
 
     st.markdown("### Data preview")
 
@@ -1926,9 +2126,18 @@ def main():
     # -----------------------------------
 
     try:
+        overrides = type_overrides(source_name)
+        # Drop overrides for columns that are gone (e.g. a new column subset).
+        for column in [c for c in overrides if c not in df.columns]:
+            del overrides[column]
+
         target = target_control(
-            profile_data(df), default_target=default_target, dataset_key=source_name
+            profile_data(df, tuple(sorted(overrides.items()))),
+            default_target=default_target,
+            dataset_key=source_name,
         )
+
+        update_link(source_name, target)
 
         st.session_state["feedback_context"] = {
             "dataset": source_name,
@@ -1949,7 +2158,7 @@ def main():
             noted_charts,
             elapsed,
             paradoxes,
-        ) = analyze_dataset(df, target, progress=show_progress)
+        ) = analyze_dataset(df, target, progress=show_progress, types=overrides)
 
         progress_bar.empty()
 
@@ -1996,9 +2205,26 @@ def main():
             recommendations=report_recommendations,
             notes=notes,
             insight=plain_english_insight,
+            findings=findings,
         )
 
+    findings = key_findings(
+        {
+            "recommendations": recommendations,
+            "paradoxes": paradoxes,
+            "notes": notes,
+            "candidates": candidates,
+        },
+        df,
+        target,
+    )
+
     with st.sidebar:
+        st.markdown("### Key findings")
+        for finding in findings:
+            # Escape "$" so Streamlit Markdown doesn't read it as math.
+            st.caption("• " + finding.replace("$", "\\$"))
+
         st.download_button(
             "Download HTML report",
             data=build_report,

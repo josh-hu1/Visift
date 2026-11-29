@@ -1,11 +1,14 @@
 import math
 from typing import Any
 
+import numpy as np
 import pandas as pd
 from scipy.stats import chisquare
 
 from visift.binning import binned_frame
+from visift.frames import complete_rows
 from visift.scoring.binary_rate import binary_rate_signal_score
+from visift.scoring.box import eta_squared_score
 from visift.types import Candidate, DatasetProfile, ScoreResult
 from visift.value_normalization import coerce_numeric_or_boolean
 
@@ -106,16 +109,20 @@ def sample_support_score(counts: pd.Series) -> float:
     return 0.60 * average_score + 0.40 * minimum_score
 
 
-def data_quality_score(df: pd.DataFrame, columns: list[str]) -> float:
+def data_quality_score(
+    df: pd.DataFrame, columns: list[str], complete_rows: pd.DataFrame | None = None
+) -> float:
     """
     Penalize missing values in the columns required
-    for the visualization.
+    for the visualization. complete_rows: df[columns].dropna(), if the
+    caller already has it.
     """
 
     if len(df) == 0:
         return 0
 
-    complete_rows = df[columns].dropna()
+    if complete_rows is None:
+        complete_rows = df[columns].dropna()
 
     completeness = len(complete_rows) / len(df)
 
@@ -256,6 +263,17 @@ def group_separation_score(df: pd.DataFrame, x: str, y: str) -> float:
     Returns a score from 0 to 100.
     """
 
+    dtype = df[y].dtype
+    if (
+        x != y
+        and isinstance(dtype, np.dtype)
+        and (dtype.kind in "iu" or dtype == np.dtype(np.float64))
+    ):
+        # y is already a NumPy number, so coercing it changes nothing and
+        # this is the box scorer's eta-squared, which splits the groups with
+        # NumPy instead of groupby (same groups, order and arithmetic).
+        return eta_squared_score(df, x, y)
+
     clean = df[[x, y]].copy()
 
     clean[y] = coerce_numeric_or_boolean(clean[y])
@@ -320,7 +338,7 @@ def score_bar_chart(
     # -----------------------------------
 
     if aggregation == "count":
-        clean = df[[x]].dropna()
+        clean = complete_rows(df, [x])
 
         counts = clean[x].value_counts()
 
@@ -330,7 +348,7 @@ def score_bar_chart(
 
         support = sample_support_score(counts)
 
-        quality = data_quality_score(df, [x])
+        quality = data_quality_score(df, [x], clean)
 
         count_signal = count_signal_details(counts)
 
@@ -411,7 +429,7 @@ def score_bar_chart(
     else:
         y = candidate["y"]
 
-        clean = df[[x, y]].dropna()
+        clean = complete_rows(df, [x, y])
 
         counts = clean[x].value_counts()
 
@@ -421,7 +439,7 @@ def score_bar_chart(
 
         support = sample_support_score(counts)
 
-        quality = data_quality_score(df, [x, y])
+        quality = data_quality_score(df, [x, y], clean)
 
         y_semantic_type = get_semantic_type(profile, y)
 

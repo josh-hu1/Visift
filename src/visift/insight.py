@@ -6,9 +6,11 @@ Used by the app, the HTML report, the CLI and the notebook API, so every
 surface says the same thing about a chart.
 """
 
+import math
 from collections.abc import Mapping
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from visift.binning import binned_rate_table
@@ -120,30 +122,54 @@ def scatter_insight(candidate: Mapping[str, Any]) -> str:
 
     selected_method = statistics.get("selected_correlation_method")
 
-    if selected_method == "pearson":
-        strongest = pearson
-    elif selected_method == "spearman":
-        strongest = spearman
-    else:
-        strongest = pearson if abs(pearson) >= abs(spearman) else spearman
+    if selected_method not in ("pearson", "spearman"):
+        selected_method = "pearson" if abs(pearson) >= abs(spearman) else "spearman"
+
+    strongest = pearson if selected_method == "pearson" else spearman
 
     strength = relationship_strength(strongest)
+
+    # The scorer's explanation names Spearman when it picks it; say so too.
+    label = "correlation" if selected_method == "pearson" else "rank correlation"
 
     if strongest > 0:
         return (
             f"Higher {x} tends to be associated with "
             f"higher {y}, with a {strength} positive "
-            f"relationship."
+            f"relationship ({label} {strongest:.2f})."
         )
 
     if strongest < 0:
         return (
             f"Higher {x} tends to be associated with "
             f"lower {y}, with a {strength} negative "
-            f"relationship."
+            f"relationship ({label} {strongest:.2f})."
         )
 
     return f"{x} and {y} show little evidence of a consistent relationship."
+
+
+# Calendar cycles, in days, that a detected period is named after.
+NAMED_PERIODS = (
+    ("daily", 0.9, 1.1),
+    ("weekly", 6.5, 7.5),
+    ("monthly", 28.0, 31.5),
+    ("quarterly", 88.0, 93.0),
+    ("yearly", 360.0, 370.0),
+)
+
+
+def _cycle(days: float) -> tuple[str | None, str]:
+    """
+    A detected period in days as (calendar name or None, length): (
+    "yearly", "366 days"), ("daily", "24 hours"), (None, "45 days").
+    """
+
+    length = f"{days * 24:.0f} hours" if days < 1.5 else f"{days:.0f} days"
+    for name, low, high in NAMED_PERIODS:
+        if low <= days <= high:
+            return name, length
+    return None, length
 
 
 def line_insight(candidate: Mapping[str, Any]) -> str:
@@ -193,6 +219,22 @@ def line_insight(candidate: Mapping[str, Any]) -> str:
 
         autocorrelation = statistics.get("seasonal_autocorrelation", 0)
 
+        period_days = statistics.get("seasonal_period_temporal_units", 0)
+
+        if statistics.get("time_unit") == "days" and period_days > 0:
+            name, length = _cycle(period_days)
+            if name is not None:
+                return (
+                    f"{y} shows a {strength} repeating pattern over {x}, "
+                    f"recurring roughly {name} (every {length}, "
+                    f"autocorrelation {autocorrelation:.2f})."
+                )
+            return (
+                f"{y} shows a {strength} repeating pattern over {x}, "
+                f"recurring about every {length} "
+                f"(autocorrelation {autocorrelation:.2f})."
+            )
+
         if period_observations and period_observations > 0:
             period_display = f"{period_observations:.0f}"
 
@@ -213,6 +255,24 @@ def line_insight(candidate: Mapping[str, Any]) -> str:
         dispersion_ratio = statistics.get("volatility_dispersion_ratio", 1)
 
         split_fraction = statistics.get("volatility_split_fraction", 0)
+
+        start = statistics.get("volatility_from")
+
+        direction = statistics.get("volatility_direction")
+
+        if start is not None and direction is not None:
+            when = _named_group(x, start)
+            if direction == "up":
+                return (
+                    f"{y} shows a {strength} change in variability over {x}: "
+                    f"from around {when} it swings about {dispersion_ratio:.1f}× "
+                    f"as widely as before."
+                )
+            return (
+                f"{y} shows a {strength} change in variability over {x}: it "
+                f"swings about {dispersion_ratio:.1f}× as widely before around "
+                f"{when} as after."
+            )
 
         if split_fraction and split_fraction > 0:
             split_percent = split_fraction * 100
@@ -240,6 +300,29 @@ def line_insight(candidate: Mapping[str, Any]) -> str:
 
         split_fraction = statistics.get("level_shift_split_fraction", 0)
 
+        step = statistics.get("level_shift_step")
+
+        start = statistics.get("level_shift_from")
+
+        before = statistics.get("level_shift_before_mean")
+
+        after = statistics.get("level_shift_after_mean")
+
+        if step and start is not None and before is not None and after is not None:
+            before_text, after_text = _values(
+                before, after, currency=is_currency_column(candidate["y"])
+            )
+            # The step is measured against the series' own linear trend, so
+            # the plain averages on each side are given too: they can differ
+            # much less, or even the other way, when the trend runs against
+            # the step.
+            return (
+                f"{y} shows a {strength} step {'up' if step > 0 else 'down'} "
+                f"over {x} around {_named_group(x, start)}, once its overall "
+                f"trend is allowed for (average {before_text} before, "
+                f"{after_text} after)."
+            )
+
         if split_fraction and split_fraction > 0:
             split_percent = split_fraction * 100
 
@@ -263,6 +346,29 @@ def line_insight(candidate: Mapping[str, Any]) -> str:
     spearman = statistics.get("spearman", 0)
 
     strongest_correlation = max(abs(pearson), abs(spearman))
+
+    start_value = statistics.get("trend_start_value")
+
+    end_value = statistics.get("trend_end_value")
+
+    start = statistics.get("trend_start")
+
+    end = statistics.get("trend_end")
+
+    if (
+        direction in ("upward", "downward")
+        and None not in (start_value, end_value, start, end)
+        and (end_value > start_value) == (direction == "upward")
+    ):
+        start_text, end_text = _values(
+            start_value, end_value, currency=is_currency_column(candidate["y"])
+        )
+        return (
+            f"{y} shows a {strength} {direction} trend over {x}, from about "
+            f"{start_text} ({_named_group(x, start)}) to about {end_text} "
+            f"({_named_group(x, end)}) on a straight-line fit (correlation "
+            f"{strongest_correlation:.2f})."
+        )
 
     if direction == "upward":
         return (
@@ -337,32 +443,14 @@ def box_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     # -----------------------------------
 
     if dominant == "dispersion" and dispersion_score > 0:
-        dispersion_ratio = statistics.get("dispersion_ratio", 1)
-
-        return (
-            f"{y_name} varies much more within some "
-            f"{x_name} groups than others, with the "
-            f"largest group IQR about "
-            f"{dispersion_ratio:.1f}× the smallest."
-        )
+        return _spread_takeaway(df, x, y, statistics)
 
     # -----------------------------------
     # Differential outlier behavior
     # -----------------------------------
 
     if dominant == "outliers" and outlier_score > 0:
-        disparity = statistics.get("outlier_rate_disparity", 0)
-
-        maximum_rate = statistics.get("maximum_group_outlier_rate", 0)
-
-        return (
-            f"Potential outliers are unevenly distributed "
-            f"across {x_name} groups: the highest group "
-            f"outlier rate is about "
-            f"{maximum_rate * 100:.1f}%, with a "
-            f"{disparity * 100:.1f}-point disparity "
-            f"between groups."
-        )
+        return _outlier_takeaway(df, x, y, statistics)
 
     # -----------------------------------
     # Location / median differences
@@ -380,30 +468,127 @@ def box_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     if len(medians) <= 1:
         return f"There is only one usable {x_name} group."
 
-    lowest_group = format_group_label(medians.index[0])
+    lowest_group = _named_group(x_name, medians.index[0])
 
-    highest_group = format_group_label(medians.index[-1])
+    highest_group = _named_group(x_name, medians.index[-1])
 
-    lowest_value = medians.iloc[0]
+    lowest_display, highest_display = _values(
+        medians.iloc[0], medians.iloc[-1], currency=is_currency_column(y)
+    )
 
-    highest_value = medians.iloc[-1]
+    if medians.iloc[0] == medians.iloc[-1]:
+        return (
+            f"{y_name} has the same median ({lowest_display}) in every {x_name} group."
+        )
 
-    if is_currency_column(y):
-        # Plain text; the app escapes "$" where it renders Markdown.
-        lowest_display = f"${lowest_value:,.0f}"
-
-        highest_display = f"${highest_value:,.0f}"
-
-    else:
-        lowest_display = f"{lowest_value:,.1f}"
-
-        highest_display = f"{highest_value:,.1f}"
+    if len(medians) == 2:
+        return (
+            f"The median {y_name} is {highest_display} for {highest_group} "
+            f"against {lowest_display} for {lowest_group}."
+        )
 
     return (
         f"Group medians for {y_name} vary across {x_name}, "
         f"ranging from about {lowest_display} for "
         f"{lowest_group} to {highest_display} for "
         f"{highest_group}."
+    )
+
+
+def _group_quartiles(
+    df: pd.DataFrame, x: str, y: str
+) -> dict[object, tuple[np.ndarray, float, float]]:
+    """
+    y's values, Q1 and Q3 in each x group of at least 8 rows with some
+    spread: the groups the box scorer compares, with its quartiles.
+    """
+
+    clean = df[[x, y]].dropna()
+    values = pd.to_numeric(clean[y], errors="coerce")
+    groups = {}
+    for label, group in values.groupby(clean[x], observed=True):
+        numbers = group.dropna().to_numpy(dtype=float)
+        if len(numbers) < 8:
+            continue
+        q1, q3 = np.percentile(numbers, [25.0, 75.0])
+        if q3 > q1:
+            groups[label] = (numbers, float(q1), float(q3))
+    return groups
+
+
+def _spread_degree(ratio: float) -> str:
+    # Judged on the ratio as shown, so "1.5×" always reads the same way.
+    ratio = round(ratio, 1)
+    if ratio >= 2:
+        return "much more"
+    if ratio >= 1.5:
+        return "more"
+    return "a little more"
+
+
+def _spread_takeaway(
+    df: pd.DataFrame, x: str, y: str, statistics: Mapping[str, Any]
+) -> str:
+    """Which group's values are most spread out, against the least."""
+
+    x_name = humanize_column_name(x)
+    y_name = humanize_column_name(y)
+    spreads = {
+        label: q3 - q1 for label, (_, q1, q3) in _group_quartiles(df, x, y).items()
+    }
+
+    if len(spreads) < 2:
+        ratio = statistics.get("dispersion_ratio", 1)
+        return (
+            f"{y_name} is {_spread_degree(ratio)} spread out in some {x_name} "
+            f"groups than others: the widest middle half of values covers a "
+            f"range about {ratio:.1f}× the narrowest."
+        )
+
+    widest = max(spreads, key=spreads.__getitem__)
+    narrowest = min(spreads, key=spreads.__getitem__)
+    ratio = spreads[widest] / spreads[narrowest]
+    return (
+        f"Across {x_name} groups, {y_name} is {_spread_degree(ratio)} spread "
+        f"out for {_named_group(x_name, widest)} than for "
+        f"{_named_group(x_name, narrowest)}: the middle half of values covers "
+        f"a range about {ratio:.1f}× as wide."
+    )
+
+
+def _outlier_takeaway(
+    df: pd.DataFrame, x: str, y: str, statistics: Mapping[str, Any]
+) -> str:
+    """Which group has the most potential outliers, against a typical group."""
+
+    x_name = humanize_column_name(x)
+    y_name = humanize_column_name(y)
+    rates = {}
+    for label, (numbers, q1, q3) in _group_quartiles(df, x, y).items():
+        fence = 1.5 * (q3 - q1)
+        outside = (numbers < q1 - fence) | (numbers > q3 + fence)
+        rates[label] = float(np.count_nonzero(outside)) / len(numbers)
+
+    if len(rates) < 2:
+        highest = statistics.get("maximum_group_outlier_rate", 0)
+        typical = highest - statistics.get("outlier_rate_disparity", 0)
+        return (
+            f"Across {x_name} groups, potential outliers in {y_name} reach "
+            f"{highest:.1%} of one group's rows, against {typical:.1%} in a "
+            f"typical group."
+        )
+
+    group = max(rates, key=rates.__getitem__)
+    if len(rates) == 2:
+        other = min(rates, key=rates.__getitem__)
+        share = f"{rates[other]:.1%}" if rates[other] else "none"
+        against = f"{share} for {_named_group(x_name, other)}"
+    else:
+        against = f"{float(np.median(list(rates.values()))):.1%} in a typical group"
+    return (
+        f"Across {x_name} groups, potential outliers in {y_name} are most "
+        f"common for {_named_group(x_name, group)} ({rates[group]:.1%} of its "
+        f"rows, against {against})."
     )
 
 
@@ -451,6 +636,22 @@ def histogram_insight(candidate: Mapping[str, Any]) -> str:
 
         smaller_weight = statistics.get("multimodality_smaller_component_weight", 0)
 
+        low = statistics.get("multimodality_lower_center")
+
+        high = statistics.get("multimodality_upper_center")
+
+        lower_weight = statistics.get("multimodality_lower_weight")
+
+        if low is not None and high is not None and lower_weight is not None:
+            low_text, high_text = _values(
+                low, high, currency=is_currency_column(candidate["x"])
+            )
+            return (
+                f"{x} looks like a mix of two groups, centered around "
+                f"{low_text} and {high_text} ({strength} evidence); about "
+                f"{_percent(lower_weight)} of values are in the lower group."
+            )
+
         if separation > 0 and smaller_weight > 0:
             return (
                 f"The distribution of {x} shows {strength} "
@@ -472,10 +673,8 @@ def histogram_insight(candidate: Mapping[str, Any]) -> str:
         outlier_rate = statistics.get("outlier_rate", 0) * 100
 
         return (
-            f"The distribution of {x} contains unusual "
-            f"tail observations, with about "
-            f"{outlier_rate:.1f}% flagged as potential "
-            f"outliers by the current rule."
+            f"The distribution of {x} has unusually many values far out in "
+            f"its tails: about {outlier_rate:.1f}% are potential outliers."
         )
 
     # -----------------------------------
@@ -513,15 +712,15 @@ def histogram_insight(candidate: Mapping[str, Any]) -> str:
         outlier_text = f"with relatively few potential outliers ({outlier_rate:.1f}%)."
 
     else:
-        outlier_text = "with no potential outliers detected by the current rule."
+        outlier_text = "with no potential outliers."
 
     return f"The distribution of {x} is {shape} {outlier_text}"
 
 
 def binned_rate_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     """
-    "Average Y is highest for Age 61–95 (42%) and lowest for Age 33–38 (8%);
-    it is higher at both ends." The last clause appears when the lowest
+    "Y is highest for Age 61–95 (42%) and lowest for Age 33–38 (8%), against
+    12% overall; it is higher at both ends." The last clause appears when the lowest
     (or highest) bin is an interior one and both end bins sit on the other
     side of it, i.e. the pattern a monotonic statistic would miss.
     """
@@ -538,10 +737,17 @@ def binned_rate_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     low = rates.index(min(rates))
     last = len(rates) - 1
 
+    # A yes/no outcome's mean is a rate: worded like the other rate
+    # takeaways, with the overall rate for scale.
+    counts = table["count"].astype(float)
+    overall = float((table["rate"] * counts).sum() / counts.sum())
+    highest_rate, lowest_rate, overall_rate = _percents(
+        rates[high], rates[low], overall
+    )
     sentence = (
-        f"Average {y_name} is highest for {x_name} {table['bin'][high]} "
-        f"({rates[high]:.0%}) and lowest for {x_name} {table['bin'][low]} "
-        f"({rates[low]:.0%})"
+        f"{y_name} is highest for {x_name} {table['bin'][high]} "
+        f"({highest_rate}) and lowest for {x_name} {table['bin'][low]} "
+        f"({lowest_rate}), against {overall_rate} overall"
     )
 
     if 0 < low < last and min(rates[0], rates[last]) > rates[low]:
@@ -577,12 +783,16 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
         if counts.empty:
             return f"No usable {x_name} values were available."
 
-        largest = counts.index[0]
-
-        smallest = counts.index[-1]
-
         if counts.max() == counts.min():
             return f"{x_name} categories appear evenly represented."
+
+        largest = _named_group(x_name, counts.index[0])
+
+        smallest = _named_group(x_name, counts.index[-1])
+
+        shares = counts / counts.sum()
+
+        largest_share, smallest_share = _percents(shares.iloc[0], shares.iloc[-1])
 
         signal = candidate.get("components", {}).get("signal", 0)
 
@@ -591,7 +801,8 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
         return (
             f"{x_name} categories show a {strength} "
             f"frequency imbalance: {largest} is the most "
-            f"common, while {smallest} is the least common."
+            f"common ({largest_share} of rows), while {smallest} is the "
+            f"least common ({smallest_share})."
         )
 
     # -----------------------------------
@@ -613,14 +824,131 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     if means.empty:
         return "No usable values were available for this comparison."
 
-    lowest_group = means.index[0]
-    highest_group = means.index[-1]
+    if len(means) == 1:
+        return f"There is only one usable {x_name} group."
+
+    lowest_group = _named_group(x_name, means.index[0])
+    highest_group = _named_group(x_name, means.index[-1])
+
+    if set(pd.unique(clean[y])) <= {0, 1}:
+        # A yes/no outcome: its mean is a rate, so say it as one.
+        if means.iloc[0] == means.iloc[-1]:
+            return (
+                f"{y_name} is the same ({_percent(means.iloc[0])}) "
+                f"for every {x_name} group."
+            )
+        highest_rate, lowest_rate, overall_rate = _percents(
+            means.iloc[-1], means.iloc[0], clean[y].mean()
+        )
+        if len(means) == 2:
+            return (
+                f"{y_name} is {highest_rate} for {highest_group} "
+                f"against {lowest_rate} for {lowest_group} "
+                f"({overall_rate} overall)."
+            )
+        return (
+            f"{y_name} is highest for {highest_group} ({highest_rate}) "
+            f"and lowest for {lowest_group} ({lowest_rate}), "
+            f"against {overall_rate} overall."
+        )
+
+    lowest_value, highest_value = _values(
+        means.iloc[0], means.iloc[-1], currency=is_currency_column(y)
+    )
+
+    if means.iloc[0] == means.iloc[-1]:
+        return (
+            f"Average {y_name} is the same ({lowest_value}) for every {x_name} group."
+        )
+
+    if len(means) == 2:
+        return (
+            f"Average {y_name} is {highest_value} for {highest_group} against "
+            f"{lowest_value} for {lowest_group}."
+        )
 
     return (
-        f"Average {y_name} is highest for "
-        f"{highest_group} and lowest for "
-        f"{lowest_group}."
+        f"Average {y_name} is highest for {highest_group} ({highest_value}) "
+        f"and lowest for {lowest_group} ({lowest_value})."
     )
+
+
+def _named_group(x_name: str, value: object) -> str:
+    """A group label, with the column name in front when the label is a
+    number or a single character ("Pclass 1" rather than "1", "Embarked C"
+    rather than "C")."""
+
+    label = format_group_label(value)
+    if len(label) == 1:
+        return f"{x_name} {label}"
+    try:
+        float(label)
+    except ValueError:
+        return label
+    return f"{x_name} {label}"
+
+
+def _values(low: float, high: float, *, currency: bool = False) -> tuple[str, str]:
+    """
+    Two values to compare: one decimal for 1 or more, two significant digits
+    below 1 (0.71 and 0.30, not 0.7 and 0.3), and zero shown like the other
+    value; for currency, whole dollars from $100 and cents below. Both get
+    more decimals (up to six more) while they would otherwise read the same.
+    """
+
+    low_decimals = _decimals(low if low != 0 else high, currency)
+    high_decimals = _decimals(high if high != 0 else low, currency)
+    for extra in range(7):
+        if extra:
+            low_decimals = high_decimals = max(low_decimals, high_decimals) + 1
+        low_text = f"{low:,.{low_decimals}f}"
+        high_text = f"{high:,.{high_decimals}f}"
+        if low == high or _read(low_text) != _read(high_text):
+            break
+
+    if currency:
+        # Plain text; the app escapes "$" where it renders Markdown.
+        return _dollars(low_text), _dollars(high_text)
+    return low_text, high_text
+
+
+def _decimals(value: float, currency: bool) -> int:
+    size = abs(value)
+    if currency:
+        return 0 if size >= 100 else 2
+    if size >= 1 or size == 0:
+        return 1
+    return 1 - math.floor(math.log10(size))
+
+
+def _read(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
+def _dollars(text: str) -> str:
+    return f"-${text[1:]}" if text.startswith("-") else f"${text}"
+
+
+def _percent(share: float) -> str:
+    """A share as a percentage, with one decimal near 0% and 100% so a rate
+    that is neither never reads as one."""
+
+    if 0 < share < 0.01 or 0.99 < share < 1:
+        return f"{share:.1%}"
+    return f"{share:.0%}"
+
+
+def _percents(high: float, low: float, *others: float) -> tuple[str, ...]:
+    """Percentages for two different shares (and any others alongside them),
+    with a decimal added while the two would read as equal: "14.4% ... 14.1%",
+    not "14% ... 14%"."""
+
+    texts = tuple(_percent(share) for share in (high, low, *others))
+    decimals = 1
+    while high != low and texts[0] == texts[1] and decimals <= 4:
+        texts = tuple(f"{share:.{decimals}%}" for share in (high, low, *others))
+        decimals += 1
+    return texts
 
 
 def plain_english_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
