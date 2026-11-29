@@ -345,6 +345,29 @@ def line_insight(candidate: Mapping[str, Any]) -> str:
 
     strongest_correlation = max(abs(pearson), abs(spearman))
 
+    start_value = statistics.get("trend_start_value")
+
+    end_value = statistics.get("trend_end_value")
+
+    start = statistics.get("trend_start")
+
+    end = statistics.get("trend_end")
+
+    if (
+        direction in ("upward", "downward")
+        and None not in (start_value, end_value, start, end)
+        and (end_value > start_value) == (direction == "upward")
+    ):
+        start_text, end_text = _values(
+            start_value, end_value, currency=is_currency_column(candidate["y"])
+        )
+        return (
+            f"{y} shows a {strength} {direction} trend over {x}, from about "
+            f"{start_text} ({_named_group(x, start)}) to about {end_text} "
+            f"({_named_group(x, end)}) on a straight-line fit (correlation "
+            f"{strongest_correlation:.2f})."
+        )
+
     if direction == "upward":
         return (
             f"{y} shows a {strength} upward trend over {x}, "
