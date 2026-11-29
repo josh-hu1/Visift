@@ -120,6 +120,21 @@ Bank numbers come from the bundled 1,000-row sample standing in for the full
 file, so they are a proxy: #21's own run on the full file moved age from 11
 to 9. The full file should be rerun on the owner's Mac before merging.
 
+**Full Bank file (added later).** The owner's Mac ran the real-world
+benchmark on the full 45,211-row file at main with #37 (fd21494) and at #21
+on top of it (c9b2671):
+
+| | Main + #37 | #21 + #37 |
+|---|---:|---:|
+| No outcome: R@3 / R@5 / R@10 | 20% / 35% / 55% | 20% / 35% / 55% |
+| No outcome: MRR | 0.2118 | 0.2119 |
+| Outcome: R@3 / R@5 / R@10 | 50% / 70% / 95% | 50% / 70% / 100% |
+| Outcome: MRR | 0.4109 | 0.4119 |
+
+Bank age vs subscription moves from rank 11 to 9 with the outcome selected,
+which brings Bank's R@10 with an outcome from 83% to 100%. Nothing else
+moves. Criterion 3 passes on the full file too.
+
 ### Criterion 4, hardened synthetic benchmark: passed
 
 Top-1/3/5 retrieval 100%, null candidates ≥ 50 0%, highest null 43.25, all
