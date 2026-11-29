@@ -35,6 +35,7 @@ The first packaged version. Install it with
 - Presentation: demo GIF, design notes, Streamlit badge and unit labels such as "Bill Depth (mm)" [#19].
 - Shareable links: `?dataset=titanic&target=survived` opens that view [#28].
 - A dataset that yields a single recommendation no longer crashes the sidebar [#39].
+- An empty chart list says why: no chart of the selected types, or the strongest score below the minimum (with that score), instead of "No recommendations match the current filters" [#46].
 
 ### Command line and notebook
 

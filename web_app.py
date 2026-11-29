@@ -1,3 +1,4 @@
+import math
 import secrets
 import time
 import uuid
@@ -1721,6 +1722,30 @@ def shown_recommendations(
     ) + filter_recommendations(others, selected_chart_types, minimum_score, top_n)
 
 
+def empty_list_message(recommendations, selected_chart_types, minimum_score):
+    """Why a ranked list shows nothing, and what would show more."""
+
+    if not recommendations:
+        return "There are no charts to rank here."
+
+    of_type = [c for c in recommendations if c["chart"] in selected_chart_types]
+
+    if not of_type:
+        return (
+            "None of these charts are of the selected chart types. "
+            "Add chart types in the sidebar to see them."
+        )
+
+    # Rounded down, so a best of 34.96 never reads as reaching 35.
+    best = math.floor(max(float(c["score"]) for c in of_type) * 10) / 10
+
+    return (
+        f"No chart here scores {minimum_score} or more: the strongest scores "
+        f"{best:.1f}. Lower **Minimum score** in the sidebar to see weaker "
+        "patterns."
+    )
+
+
 def display_recommendation_list(
     df, recommendations, selected_chart_types, minimum_score, top_n
 ):
@@ -1733,7 +1758,9 @@ def display_recommendation_list(
     )
 
     if not filtered:
-        st.warning("No recommendations match the current filters.")
+        st.info(
+            empty_list_message(recommendations, selected_chart_types, minimum_score)
+        )
 
         return
 
