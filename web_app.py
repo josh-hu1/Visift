@@ -1431,7 +1431,7 @@ def recommendation_controls(recommendations):
 
         maximum_display = min(15, len(recommendations))
 
-        if maximum_display > 0:
+        if maximum_display > 1:
             top_n = st.slider(
                 "Maximum recommendations",
                 min_value=1,
@@ -1440,7 +1440,9 @@ def recommendation_controls(recommendations):
             )
 
         else:
-            top_n = 0
+            # A slider needs two different ends; with one chart (or none)
+            # there is nothing to choose.
+            top_n = maximum_display
 
     return (selected_chart_types, minimum_score, top_n)
 
