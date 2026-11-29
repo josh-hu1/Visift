@@ -4,11 +4,11 @@ palmer_penguins,3,86.72,79.73,scatter,,bill_depth_mm,body_mass_g,scatter | bill_
 palmer_penguins,6,80.15,69.61,scatter,,bill_length_mm,flipper_length_mm,scatter | bill_length_mm vs flipper_length_mm
 palmer_penguins,7,79.09,67.98,bar,mean,species,bill_depth_mm,bar | mean | species vs bill_depth_mm
 palmer_penguins,9,78.0,66.29,scatter,,bill_length_mm,body_mass_g,scatter | bill_length_mm vs body_mass_g
-palmer_penguins,10,72.29,57.49,scatter,,bill_length_mm,bill_depth_mm,scatter | bill_length_mm vs bill_depth_mm
-palmer_penguins,11,71.52,56.31,histogram,,flipper_length_mm,,histogram | flipper_length_mm
-palmer_penguins,12,70.54,80.0,line,,year,flipper_length_mm,line | year vs flipper_length_mm
-palmer_penguins,13,70.06,54.06,box,,island,flipper_length_mm,box | island vs flipper_length_mm
-palmer_penguins,14,67.49,50.11,box,,island,bill_length_mm,box | island vs bill_length_mm
+palmer_penguins,10,77.73,65.73,heatmap,,species,island,heatmap | species vs island
+palmer_penguins,11,72.29,57.49,scatter,,bill_length_mm,bill_depth_mm,scatter | bill_length_mm vs bill_depth_mm
+palmer_penguins,12,71.52,56.31,histogram,,flipper_length_mm,,histogram | flipper_length_mm
+palmer_penguins,13,70.54,80.0,line,,year,flipper_length_mm,line | year vs flipper_length_mm
+palmer_penguins,14,70.06,54.06,box,,island,flipper_length_mm,box | island vs flipper_length_mm
 uci_bike_sharing_day,1,97.0,100.0,line,,dteday,temp,line | dteday vs temp
 uci_bike_sharing_day,2,90.77,90.11,bar,count,holiday,,bar | count | holiday
 uci_bike_sharing_day,4,79.67,68.73,bar,mean,season,temp,bar | mean | season vs temp
@@ -28,7 +28,7 @@ titanic3,9,67.5,50.01,box,,sex,fare,box | sex vs fare
 titanic3,10,67.4,60.11,scatter,,sibsp,fare,scatter | sibsp vs fare
 titanic3,12,61.95,50.91,scatter,,parch,fare,scatter | parch vs fare
 titanic3,13,55.87,43.84,scatter,,sibsp,parch,scatter | sibsp vs parch
-titanic3,14,55.16,31.04,bar,mean,embarked,survived,bar | mean | embarked vs survived
+titanic3,14,54.77,30.45,bar,mean,embarked,survived,bar | mean | embarked vs survived
 uci_bank_marketing,1,94.8,92.0,histogram,,pdays,,histogram | pdays
 uci_bank_marketing,2,92.75,93.26,bar,count,default,,bar | count | default
 uci_bank_marketing,3,88.71,82.63,histogram,,balance,,histogram | balance
@@ -37,5 +37,5 @@ uci_bank_marketing,5,83.64,78.4,box,,default,balance,box | default vs balance
 uci_bank_marketing,6,82.39,72.9,bar,count,poutcome,,bar | count | poutcome
 uci_bank_marketing,7,77.6,69.24,bar,count,y,,bar | count | y
 uci_bank_marketing,8,77.4,65.23,histogram,,campaign,,histogram | campaign
-uci_bank_marketing,9,77.39,68.89,bar,mean,month,housing,bar | mean | month vs housing
-uci_bank_marketing,11,75.08,65.23,bar,mean,job,housing,bar | mean | job vs housing
+uci_bank_marketing,9,77.38,68.88,bar,mean,month,housing,bar | mean | month vs housing
+uci_bank_marketing,11,75.04,65.18,bar,mean,job,housing,bar | mean | job vs housing
