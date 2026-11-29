@@ -17,6 +17,7 @@ The first packaged version. Install it with
 - Each score shows how it was built: a breakdown bar and the formula [#15].
 - Correlation overview: a clustered Spearman heatmap of the numeric columns on the Dataset tab. It is context only and changes no ranking [#24].
 - Column type overrides: fix a misread column in the app, the notebook API (`types=`) or the command line (`--type col=type`) [#27].
+- Key findings: a few plain sentences (strongest drivers, Simpson's paradoxes, redundant columns) at the top of the HTML report, in the CLI output, in the app sidebar and as `recs.summary`. They come from the computed evidence through fixed templates, so the same data always gives the same summary [#40].
 
 ### App
 
@@ -27,6 +28,7 @@ The first packaged version. Install it with
 - 👍 / 👎 feedback on recommendations, stored locally without any data values [#18].
 - Presentation: demo GIF, design notes, Streamlit badge and unit labels such as "Bill Depth (mm)" [#19].
 - Shareable links: `?dataset=titanic&target=survived` opens that view [#28].
+- A dataset that yields a single recommendation no longer crashes the sidebar [#39].
 
 ### Command line and notebook
 
