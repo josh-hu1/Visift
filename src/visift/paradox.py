@@ -58,6 +58,7 @@ from scipy import stats
 
 from visift.redundancy import NEAR_DUPLICATE_KINDS, Redundancy, flagged_pairs
 from visift.types import DatasetProfile
+from visift.visualization.renderer import humanize_column_name
 
 MIN_ROWS_PER_GROUP = 20
 MIN_GROUP_LEVELS = 2
@@ -142,8 +143,12 @@ class _Grouping:
     """A grouping column prepared once: integer codes for its usable levels."""
 
     def __init__(self, series: pd.Series, levels: list[object]) -> None:
-        # groupby order (sorted levels), as reported in per-group statistics
-        self.levels = list(pd.Index(levels).sort_values())
+        # groupby order (sorted levels), as reported in per-group statistics;
+        # levels of mixed types (1 and "a") are ordered as text
+        try:
+            self.levels = list(pd.Index(levels).sort_values())
+        except TypeError:
+            self.levels = sorted(levels, key=str)
         lookup = {level: code for code, level in enumerate(self.levels)}
         self.codes = np.fromiter(
             (lookup.get(value, -1) for value in series.to_numpy()),
@@ -191,18 +196,21 @@ def _sentence(p: "Paradox") -> str:
 
     within = f"{p['within']:+.2f}"
     overall = f"{p['overall']:+.2f}"
+    x = humanize_column_name(p["x"])
+    y = humanize_column_name(p["y"])
+    group = humanize_column_name(p["group"])
 
     if p["kind"] == "reversal":
         return (
-            f"Across all rows, {p['x']} and {p['y']} {direction(p['overall'])} "
-            f"(ρ = {overall}), but within each {p['group']} they "
-            f"{direction(p['within'])} (within-{p['group']} ρ = {within})."
+            f"Across all rows, {x} and {y} {direction(p['overall'])} "
+            f"(ρ = {overall}), but within each {group} group they "
+            f"{direction(p['within'])} (within-group ρ = {within})."
         )
 
     return (
-        f"Across all rows, {p['x']} and {p['y']} look unrelated (ρ = {overall}), "
-        f"but within each {p['group']} they {direction(p['within'])} "
-        f"(within-{p['group']} ρ = {within})."
+        f"Across all rows, {x} and {y} look unrelated (ρ = {overall}), "
+        f"but within each {group} group they {direction(p['within'])} "
+        f"(within-group ρ = {within})."
     )
 
 

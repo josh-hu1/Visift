@@ -278,3 +278,53 @@ def test_url_follows_the_users_choices():
     _selectbox(app, "Choose a dataset").set_value("Palmer Penguins")
     app.run()
     assert _selectbox(app, "Choose a dataset").value == "Palmer Penguins"
+
+
+def test_sidebar_shows_key_findings():
+    app = _run()
+    captions = [c.value for c in app.sidebar.caption]
+    assert any(c.startswith("• The strongest drivers of Species") for c in captions)
+
+
+def _controls_script():
+    import streamlit as st
+
+    import web_app
+
+    count = st.session_state["count"]
+    recommendations = [{"chart": "bar", "score": 50.0}] * count
+    st.session_state["controls"] = web_app.recommendation_controls(recommendations)
+
+
+@pytest.mark.parametrize(("count", "expected"), [(0, 0), (1, 1), (2, 2), (30, 5)])
+def test_recommendation_count_control(count, expected):
+    # One recommendation used to crash the app: a slider from 1 to 1.
+    app = AppTest.from_function(_controls_script, default_timeout=60)
+    app.session_state["count"] = count
+    _run(app)
+
+    assert app.session_state["controls"][2] == expected
+
+
+@pytest.mark.parametrize(
+    ("recommendations", "types", "expected"),
+    [
+        ([], ["bar"], "There are no charts to rank here."),
+        (
+            [{"chart": "box", "score": 40.0}],
+            ["bar"],
+            "None of these charts are of the selected chart types. "
+            "Add chart types in the sidebar to see them.",
+        ),
+        (
+            [{"chart": "bar", "score": 28.35}, {"chart": "box", "score": 34.96}],
+            ["bar", "box"],
+            "No chart here scores 35 or more: the strongest scores 34.9. Lower "
+            "**Minimum score** in the sidebar to see weaker patterns.",
+        ),
+    ],
+)
+def test_empty_list_says_why(recommendations, types, expected):
+    # 13 of 56 odd tables uploaded overnight had only charts below the default
+    # minimum score; the list just said "No recommendations match".
+    assert web_app.empty_list_message(recommendations, types, 35) == expected

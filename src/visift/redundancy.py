@@ -94,6 +94,7 @@ from typing import Literal, TypedDict
 import numpy as np
 import pandas as pd
 
+from visift.frames import complete_rows
 from visift.types import DatasetProfile
 
 SPEARMAN_NEAR_DUPLICATE = 0.97
@@ -308,7 +309,7 @@ def find_redundancies(df: pd.DataFrame, profile: DatasetProfile) -> list[Redunda
 
     # Near-duplicate numeric columns
     for a, b in itertools.combinations(numeric, 2):
-        pair = df[[a, b]].dropna()
+        pair = complete_rows(df, [a, b])
 
         if (
             len(pair) < MIN_PAIR_SUPPORT
