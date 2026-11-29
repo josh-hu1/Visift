@@ -82,3 +82,30 @@ def test_api_cli_and_report_carry_the_summary(tmp_path, capsys):
         "Key findings:\n  - The strongest drivers of Survived"
         in capsys.readouterr().out
     )
+
+
+def test_a_column_is_named_once_among_the_drivers():
+    rng = np.random.default_rng(1)
+    df = pd.DataFrame(
+        {
+            "region": rng.choice(["north", "south"], 200),
+            "price": rng.normal(size=200),
+            "sales": rng.normal(size=200),
+        }
+    )
+    drivers = [
+        {"chart": "box", "x": "region", "y": "sales", "score": 72.0},
+        {"chart": "bar", "x": "region", "y": "sales", "score": 70.0},
+        {"chart": "scatter", "x": "price", "y": "sales", "score": 60.0},
+    ]
+    analysis = {
+        "recommendations": drivers,
+        "drivers": drivers,
+        "paradoxes": [],
+        "notes": [],
+        "candidates": drivers,
+    }
+    findings = key_findings(analysis, df, "sales")
+    assert findings[0] == (
+        "The strongest drivers of Sales: Region (strong) and Price (moderate)."
+    )

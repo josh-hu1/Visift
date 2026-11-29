@@ -56,10 +56,14 @@ def key_findings(
     drivers = [d for d in all_drivers if d["score"] >= MODERATE]
 
     if target is not None and drivers:
+        # One entry per column: its best chart (drivers are in score order).
+        best: dict[str, Recommendation] = {}
+        for driver in drivers:
+            best.setdefault(_other_column(driver, target), driver)
         names = [
-            f"{humanize_column_name(_other_column(d, target))} "
-            f"({recommendation_strength(d['score']).lower()})"
-            for d in drivers[:MAX_DRIVERS]
+            f"{humanize_column_name(column)} "
+            f"({recommendation_strength(driver['score']).lower()})"
+            for column, driver in list(best.items())[:MAX_DRIVERS]
         ]
         findings.append(
             f"The strongest drivers of {humanize_column_name(target)}: {_join(names)}."
