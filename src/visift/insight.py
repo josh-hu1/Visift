@@ -379,9 +379,9 @@ def box_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     if len(medians) <= 1:
         return f"There is only one usable {x_name} group."
 
-    lowest_group = format_group_label(medians.index[0])
+    lowest_group = _named_group(x_name, medians.index[0])
 
-    highest_group = format_group_label(medians.index[-1])
+    highest_group = _named_group(x_name, medians.index[-1])
 
     lowest_value = medians.iloc[0]
 

@@ -1,4 +1,4 @@
-"""Takeaways for bars of a value by group: values, and rates for yes/no outcomes."""
+"""Takeaways for charts of a value by group: values, rates and named groups."""
 
 import pandas as pd
 
@@ -62,4 +62,15 @@ def test_currency_means_keep_their_sign():
     )
     assert _takeaway(df, "tier", "price") == (
         "Average Price is highest for gold ($1,100) and lowest for basic ($300)."
+    )
+
+
+def test_box_takeaway_names_numeric_groups():
+    df = pd.DataFrame(
+        {"season": [1] * 5 + [3] * 5, "rentals": list(range(5)) + list(range(10, 15))}
+    )
+    candidate = {"chart": "box", "x": "season", "y": "rentals", "statistics": {}}
+    assert plain_english_insight(df, candidate) == (
+        "Group medians for Rentals vary across Season, ranging from about 2.0 for "
+        "Season 1 to 12.0 for Season 3."
     )
