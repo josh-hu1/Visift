@@ -136,6 +136,17 @@ def generate_candidates(
             )
 
         # -----------------------------
+        # Category + Category
+        # -----------------------------
+        #
+        # A heatmap of how often each pair of categories occurs, for the
+        # pairs that the rate bars above don't already cover. Pre-registered
+        # in evaluation/heatmap_preregistration.md.
+
+        elif type1 in CATEGORY_TYPES and type2 in CATEGORY_TYPES:
+            candidates.append({"chart": "heatmap", "x": col1, "y": col2})
+
+        # -----------------------------
         # Numeric + Boolean Outcome, binned
         # -----------------------------
         #

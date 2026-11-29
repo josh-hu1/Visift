@@ -207,11 +207,15 @@ def test_suggest_target_on_real_world_datasets(spec, expected):
 
 
 def test_penguins_target_mode_regression(monkeypatch):
-    """With target=species, all four Penguins insights stay in the top 5."""
+    """With target=species, three of the four Penguins insights stay in the
+    top 5 and all four in the top 10. The body mass vs flipper length scatter
+    sits at rank 7, behind the species heatmaps; that pre-registered miss was
+    accepted in #34."""
 
     monkeypatch.setattr(real_world, "DATASET_DIR", FIXTURES)
 
     summary, *_ = real_world.evaluate_dataset(PENGUINS, target=PENGUINS.target)
 
-    assert summary["recall_at_5"] == pytest.approx(1.0)
+    assert summary["recall_at_5"] == pytest.approx(0.75)
+    assert summary["recall_at_10"] == pytest.approx(1.0)
     assert np.isfinite(summary["mean_reciprocal_expected_rank"])

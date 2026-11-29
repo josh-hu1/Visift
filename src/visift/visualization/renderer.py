@@ -7,6 +7,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from visift.binning import binned_rate_table
+from visift.scoring.heatmap import contingency_table
 from visift.value_normalization import coerce_numeric_or_boolean
 
 # ==================================================
@@ -184,6 +185,9 @@ def visualization_title(candidate: Mapping[str, Any]) -> str:
             return f"Average {y} by {x}"
 
         return f"{x} Distribution"
+
+    if chart == "heatmap":
+        return f"{y} by {x}"
 
     return "Visualization"
 
@@ -1221,6 +1225,104 @@ def prepare_binned_rate_bar(
 
 
 # ==================================================
+# HEATMAP (two category columns)
+# ==================================================
+
+HEATMAP_LOW = "#0B1F0B"
+HEATMAP_HIGH = "#1F9E3A"
+HEATMAP_MAX_ANNOTATED_CATEGORIES = 12
+
+
+def heatmap_shares(
+    df: pd.DataFrame, x: str, y: str
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    (counts, shares): the cross-tabulation of y (rows) by x (columns) over
+    the rows where both are present, and each cell as a share of its x
+    category, so every column sums to 1.
+    """
+
+    counts = contingency_table(df, x, y)
+    totals = counts.sum(axis=0).replace(0, 1)
+
+    return counts, counts / totals
+
+
+def prepare_heatmap(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
+    """
+    How the categories of y are spread within each category of x: each
+    column of cells sums to 100%. Hover gives the row count behind a cell.
+    """
+
+    x = candidate["x"]
+    y = candidate["y"]
+    x_name = humanize_column_name(x)
+    y_name = humanize_column_name(y)
+
+    counts, shares = heatmap_shares(df, x, y)
+
+    x_labels = [str(value) for value in counts.columns]
+    y_labels = [str(value) for value in counts.index]
+    z = shares.to_numpy(dtype=float)
+    n = counts.to_numpy()
+
+    hover = [
+        [
+            (
+                f"<b>{x_name}</b>: {x_labels[j]}<br>"
+                f"<b>{y_name}</b>: {y_labels[i]}<br>"
+                f"<b>Rows</b>: {int(n[i, j]):,}<br>"
+                f"<b>Share of {x_name} {x_labels[j]}</b>: {z[i, j]:.0%}"
+            )
+            for j in range(len(x_labels))
+        ]
+        for i in range(len(y_labels))
+    ]
+
+    annotate = (
+        len(x_labels) <= HEATMAP_MAX_ANNOTATED_CATEGORIES
+        and len(y_labels) <= HEATMAP_MAX_ANNOTATED_CATEGORIES
+    )
+    text = [[f"{value:.0%}" if annotate else "" for value in row] for row in z]
+
+    fig = go.Figure(
+        go.Heatmap(
+            z=z,
+            x=x_labels,
+            y=y_labels,
+            zmin=0,
+            zmax=1,
+            colorscale=[[0.0, HEATMAP_LOW], [1.0, HEATMAP_HIGH]],
+            colorbar=dict(
+                title=dict(text=f"Share of<br>{x_name}", font=dict(color=TEXT_LIGHT)),
+                tickformat=".0%",
+                tickfont=dict(color=TEXT_MUTED),
+                outlinewidth=0,
+            ),
+            text=text,
+            texttemplate="%{text}",
+            textfont=dict(color=TEXT_LIGHT, size=12),
+            customdata=hover,
+            hovertemplate="%{customdata}<extra></extra>",
+            xgap=2,
+            ygap=2,
+        )
+    )
+
+    apply_plot_theme(fig)
+    fig.update_layout(
+        title=visualization_title(candidate),
+        height=int(min(720, max(360, 160 + 36 * len(y_labels)))),
+    )
+    fig.update_xaxes(type="category", showgrid=False, title_text=x_name)
+    fig.update_yaxes(
+        type="category", showgrid=False, autorange="reversed", title_text=y_name
+    )
+
+    return fig
+
+
+# ==================================================
 # COMMON RENDERER
 # ==================================================
 
@@ -1250,6 +1352,9 @@ def render_candidate(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figur
 
     elif chart == "bar":
         fig = prepare_bar(df, candidate)
+
+    elif chart == "heatmap":
+        fig = prepare_heatmap(df, candidate)
 
     else:
         raise ValueError(f"Unsupported chart type: {chart}")
