@@ -510,7 +510,7 @@ def format_semantic_type(value):
 
 APP_DIR = Path(__file__).resolve().parent
 
-UPLOAD_OPTION = "Upload your own CSV"
+UPLOAD_OPTION = "Upload your own file"
 
 
 def plotly_config(title):
