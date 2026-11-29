@@ -16,6 +16,7 @@ The first packaged version. Install it with
 - Box-plot signals are gated on significance tests, which cuts false positives on noise [#12].
 - Each score shows how it was built: a breakdown bar and the formula [#15].
 - Correlation overview: a clustered Spearman heatmap of the numeric columns on the Dataset tab. It is context only and changes no ranking [#24].
+- Heatmaps for pairs of category columns, scored by bias-corrected Cramér's V through the significance ramp: on Penguins, "100% of rows with Species Chinstrap have Island Dream, against 36% of all rows". Pre-registered; it passed four of five criteria and failed the real-world gate by one insight (with an outcome, R@5 70% → 65%, as the Penguins scatter moves from rank 5 to 7), which was accepted [#34].
 - Column type overrides: fix a misread column in the app, the notebook API (`types=`) or the command line (`--type col=type`) [#27].
 - Key findings: a few plain sentences (strongest drivers, Simpson's paradoxes, redundant columns) at the top of the HTML report, in the CLI output, in the app sidebar and as `recs.summary`. They come from the computed evidence through fixed templates, so the same data always gives the same summary [#40].
 - Takeaways for charts of a value by group give the numbers and name numeric groups: "Average Fare is highest for Pclass 1 (87.5) and lowest for Pclass 3 (13.3)", and for a yes/no outcome the rates, "Survived is 73% for female against 19% for male (38% overall)" [#42].
