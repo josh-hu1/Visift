@@ -3,16 +3,19 @@ Real-world comparison table: baseline vs Visift before Phase 2 vs Visift now.
 
     python -m evaluation.real_world.benchmark --ranker all   # runs everything
     python -m evaluation.real_world.report                   # table only
+    python -m evaluation.real_world.report --suite holdout   # held-out set
 
 Reads the saved dataset_summary.csv files and writes
-evaluation/results/real_world_comparison.csv plus Markdown tables.
+evaluation/results/real_world_comparison.csv (or, for the held-out suite,
+real_world_holdout_comparison.csv) plus Markdown tables.
 """
 
+import argparse
 from pathlib import Path
 
 import pandas as pd
 
-from evaluation.real_world.benchmark import RESULTS_DIRS
+from evaluation.real_world.benchmark import SUITES
 
 METRICS = {
     "recall_at_3": "R@3",
@@ -28,6 +31,15 @@ DATASET_LABELS = {
     "uci_bank_marketing": "Bank Marketing",
 }
 
+HOLDOUT_DATASET_LABELS = {
+    "restaurant_tips": "Restaurant Tips",
+    "diamonds": "Diamonds",
+    "auto_mpg": "Auto MPG",
+    "pima_diabetes": "Pima Diabetes",
+}
+
+SUITE_LABELS = {"original": DATASET_LABELS, "holdout": HOLDOUT_DATASET_LABELS}
+
 # (column label, ranker, target mode). The Phase 1 engine had no target
 # mode, so its plain ranking is the 'before' number in both modes.
 SYSTEMS = (
@@ -41,13 +53,19 @@ SYSTEMS = (
 
 OUTPUT = Path("evaluation/results/real_world_comparison.csv")
 
+OUTPUTS = {
+    "original": OUTPUT,
+    "holdout": Path("evaluation/results/real_world_holdout_comparison.csv"),
+}
 
-def load() -> pd.DataFrame:
+
+def load(suite_name: str = "original") -> pd.DataFrame:
     rows = []
+    results_dirs = SUITES[suite_name][1]
 
     for label, ranker, target_mode in SYSTEMS:
         summary = pd.read_csv(
-            RESULTS_DIRS[(ranker, target_mode)] / "dataset_summary.csv"
+            results_dirs[(ranker, target_mode)] / "dataset_summary.csv"
         )
         mode = (
             "target"
@@ -87,7 +105,8 @@ def load() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def markdown(table: pd.DataFrame, mode: str) -> str:
+def markdown(table: pd.DataFrame, mode: str, suite_name: str = "original") -> str:
+    labels = SUITE_LABELS[suite_name]
     part = table[table["mode"] == mode]
     systems = list(dict.fromkeys(part["system"]))
     header = "| Dataset | " + " | ".join(
@@ -95,7 +114,7 @@ def markdown(table: pd.DataFrame, mode: str) -> str:
     )
     lines = [header + " |", "|---|" + "---:|" * (len(systems) * len(METRICS))]
 
-    for dataset in [*DATASET_LABELS, "all"]:
+    for dataset in [*labels, "all"]:
         cells = []
         for system in systems:
             row = part[(part["system"] == system) & (part["dataset"] == dataset)].iloc[
@@ -106,23 +125,27 @@ def markdown(table: pd.DataFrame, mode: str) -> str:
                 cells.append(
                     f"{value:.3f}" if metric.startswith("mean") else f"{value:.0%}"
                 )
-        name = DATASET_LABELS.get(dataset, "**All 20 insights**")
+        total = int(row["expected_insights"])
+        name = labels.get(dataset, f"**All {total} insights**")
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
 
     return "\n".join(lines)
 
 
-def main() -> None:
-    table = load()
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    table.to_csv(OUTPUT, index=False)
+def main(suite_name: str = "original") -> None:
+    table = load(suite_name)
+    output = OUTPUTS[suite_name]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(output, index=False)
 
     for mode in ("no-target", "target"):
         print(f"\n{mode.upper()} MODE\n")
-        print(markdown(table, mode))
+        print(markdown(table, mode, suite_name))
 
-    print(f"\nSaved {OUTPUT}")
+    print(f"\nSaved {output}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=tuple(SUITES), default="original")
+    main(parser.parse_args().suite)

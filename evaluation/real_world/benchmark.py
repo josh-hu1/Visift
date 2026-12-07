@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from evaluation.real_world.expectations import DATASET_DIR, build_real_world_suite
+from evaluation.real_world.holdout_expectations import build_holdout_suite
 
 # ==================================================
 # CONFIGURATION
@@ -38,6 +39,24 @@ RESULTS_DIRS = {
     ("baseline", False): BASELINE_RESULTS_DIR,
     ("baseline", True): BASELINE_TARGET_RESULTS_DIR,
     ("legacy", False): PRE_PHASE2_RESULTS_DIR,
+}
+
+# The held-out suite (holdout_expectations.py, holdout_preregistration.md):
+# four more datasets, scored in their own directories so the original
+# headline numbers above never change because of them.
+HOLDOUT_RESULTS_DIRS = {
+    ("visift", False): Path("evaluation/results/real_world_holdout_v1"),
+    ("visift", True): Path("evaluation/results/real_world_holdout_target_v1"),
+    ("baseline", False): Path("evaluation/results/real_world_holdout_baseline_v1"),
+    ("baseline", True): Path(
+        "evaluation/results/real_world_holdout_baseline_target_v1"
+    ),
+    ("legacy", False): Path("evaluation/results/real_world_holdout_pre_phase2"),
+}
+
+SUITES = {
+    "original": (build_real_world_suite, RESULTS_DIRS),
+    "holdout": (build_holdout_suite, HOLDOUT_RESULTS_DIRS),
 }
 
 TOP_K_VALUES = (3, 5, 10)
@@ -757,7 +776,7 @@ def save_results(
 # ==================================================
 
 
-def run_benchmark(target_mode=False, ranker="visift"):
+def run_benchmark(target_mode=False, ranker="visift", suite_name="original"):
     """
     Run the complete registered real-world benchmark suite.
 
@@ -765,11 +784,14 @@ def run_benchmark(target_mode=False, ranker="visift"):
     target_mode=True gives each dataset its pre-registered target.
     ranker: "visift" (default), "baseline" (effect size only), or "legacy"
     (whatever visift package is importable; used by run_pre_phase2).
+    suite_name: "original" (default) or "holdout".
     """
 
-    suite = build_real_world_suite()
+    build_suite, results_dirs = SUITES[suite_name]
 
-    results_dir = RESULTS_DIRS[(ranker, target_mode)]
+    suite = build_suite()
+
+    results_dir = results_dirs[(ranker, target_mode)]
 
     summaries = []
     expectation_frames = []
@@ -779,7 +801,7 @@ def run_benchmark(target_mode=False, ranker="visift"):
 
     print()
     print(
-        f"Running real-world benchmark [{ranker}]"
+        f"Running real-world benchmark [{ranker}, {suite_name} suite]"
         + (" (target mode)..." if target_mode else "...")
     )
 
@@ -828,10 +850,14 @@ def run_benchmark(target_mode=False, ranker="visift"):
     return summaries
 
 
-def compare_modes():
+def compare_modes(suite_name="original"):
     """
     Side-by-side no-target vs target-mode results from the saved CSVs.
     """
+
+    results_dirs = SUITES[suite_name][1]
+    no_target_dir = results_dirs[("visift", False)]
+    target_dir = results_dirs[("visift", True)]
 
     metrics = [
         "recall_at_3",
@@ -840,8 +866,8 @@ def compare_modes():
         "mean_reciprocal_expected_rank",
     ]
 
-    before = pd.read_csv(RESULTS_DIR / "dataset_summary.csv")
-    after = pd.read_csv(TARGET_RESULTS_DIR / "dataset_summary.csv")
+    before = pd.read_csv(no_target_dir / "dataset_summary.csv")
+    after = pd.read_csv(target_dir / "dataset_summary.csv")
 
     summary = before[["dataset", "expected_insights", *metrics]].merge(
         after[["dataset", "target", *metrics]],
@@ -849,18 +875,18 @@ def compare_modes():
         suffixes=("_no_target", "_target"),
     )
 
-    ranks = pd.read_csv(RESULTS_DIR / "expected_insight_ranks.csv")[
+    ranks = pd.read_csv(no_target_dir / "expected_insight_ranks.csv")[
         ["dataset", "expected_insight", "rank"]
     ].merge(
-        pd.read_csv(TARGET_RESULTS_DIR / "expected_insight_ranks.csv")[
+        pd.read_csv(target_dir / "expected_insight_ranks.csv")[
             ["dataset", "expected_insight", "rank"]
         ],
         on=["dataset", "expected_insight"],
         suffixes=("_no_target", "_target"),
     )
 
-    summary.to_csv(TARGET_RESULTS_DIR / "mode_comparison.csv", index=False)
-    ranks.to_csv(TARGET_RESULTS_DIR / "rank_comparison.csv", index=False)
+    summary.to_csv(target_dir / "mode_comparison.csv", index=False)
+    ranks.to_csv(target_dir / "rank_comparison.csv", index=False)
 
     printable = summary.copy()
 
@@ -882,7 +908,7 @@ def compare_modes():
     return summary, ranks
 
 
-def run_pre_phase2():
+def run_pre_phase2(suite_name="original"):
     """
     Score the Phase 1 engine (PRE_PHASE2_COMMIT) with this harness and the
     current expectations: export that commit's src/visift to a temporary
@@ -914,7 +940,8 @@ def run_pre_phase2():
                 "-c",
                 "import visift, evaluation.real_world.benchmark as b; "
                 f"assert visift.__file__.startswith({tmp!r}); "
-                "b.run_benchmark(target_mode=False, ranker='legacy')",
+                "b.run_benchmark(target_mode=False, ranker='legacy', "
+                f"suite_name={suite_name!r})",
             ],
             check=True,
             env=env,
@@ -941,8 +968,18 @@ def main():
         "table (python -m evaluation.real_world.report).",
     )
 
+    parser.add_argument(
+        "--suite",
+        choices=tuple(SUITES),
+        default="original",
+        help="original (default): the four datasets behind the headline "
+        "numbers; holdout: the four held-out datasets "
+        "(holdout_preregistration.md), saved to their own directories.",
+    )
+
     args = parser.parse_args()
     mode = args.mode
+    suite_name = args.suite
 
     rankers = (
         ("visift", "baseline", "pre-phase2") if args.ranker == "all" else (args.ranker,)
@@ -950,22 +987,22 @@ def main():
 
     for ranker in rankers:
         if ranker == "pre-phase2":
-            run_pre_phase2()
+            run_pre_phase2(suite_name)
             continue
 
         if mode in ("no-target", "both"):
-            run_benchmark(target_mode=False, ranker=ranker)
+            run_benchmark(target_mode=False, ranker=ranker, suite_name=suite_name)
 
         if mode in ("target", "both"):
-            run_benchmark(target_mode=True, ranker=ranker)
+            run_benchmark(target_mode=True, ranker=ranker, suite_name=suite_name)
 
     if mode == "both" and "visift" in rankers:
-        compare_modes()
+        compare_modes(suite_name)
 
     if args.ranker == "all":
         from evaluation.real_world.report import main as report
 
-        report()
+        report(suite_name)
 
 
 if __name__ == "__main__":
