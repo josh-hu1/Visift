@@ -1,0 +1,41 @@
+dataset,rank,score,signal,chart,aggregation,x,y,label
+restaurant_tips,2,46.82679292621146,46.82679292621146,scatter,,tip,size,scatter | tip vs size
+restaurant_tips,3,14.309574577588203,14.309574577588203,bar,mean,day,tip,bar | mean | day vs tip
+restaurant_tips,4,14.309574577588203,14.309574577588203,box,,day,tip,box | day vs tip
+restaurant_tips,5,12.162906226028685,12.162906226028685,bar,mean,time,tip,bar | mean | time vs tip
+restaurant_tips,6,12.162906226028685,12.162906226028685,box,,time,tip,box | time vs tip
+restaurant_tips,7,8.886206109073628,8.886206109073628,bar,mean,sex,tip,bar | mean | sex vs tip
+restaurant_tips,8,8.886206109073628,8.886206109073628,box,,sex,tip,box | sex vs tip
+restaurant_tips,9,0.5928539527806694,0.5928539527806694,bar,mean,smoker,tip,bar | mean | smoker vs tip
+restaurant_tips,10,0.5928539527806694,0.5928539527806694,box,,smoker,tip,box | smoker vs tip
+restaurant_tips,12,30.614593936677487,30.614593936677487,bar,mean,day,smoker,bar | mean | day vs smoker
+diamonds,1,96.31961087113346,96.31961087113346,scatter,,price,x,scatter | price vs x
+diamonds,3,96.27188193892312,96.27188193892312,scatter,,price,y,scatter | price vs y
+diamonds,4,95.7232268612069,95.7232268612069,scatter,,price,z,scatter | price vs z
+diamonds,6,17.684858907809218,17.684858907809218,box,,color,price,box | color vs price
+diamonds,7,17.17844779376479,17.17844779376479,scatter,,table,price,scatter | table vs price
+diamonds,8,16.47734798518881,16.47734798518881,bar,mean,clarity,price,bar | mean | clarity vs price
+diamonds,9,16.47734798518881,16.47734798518881,box,,clarity,price,box | clarity vs price
+diamonds,11,11.341108597664537,11.341108597664537,box,,cut,price,box | cut vs price
+diamonds,12,1.0019669634551536,1.0019669634551536,scatter,,depth,price,scatter | depth vs price
+diamonds,13,99.78949275849378,99.78949275849378,scatter,,x,y,scatter | x vs y
+auto_mpg,2,85.56920118178746,85.56920118178746,scatter,,mpg,displacement,scatter | mpg vs displacement
+auto_mpg,6,57.6944078013912,57.6944078013912,box,,origin,mpg,box | origin vs mpg
+auto_mpg,8,43.86774795708622,43.86774795708622,scatter,,mpg,acceleration,scatter | mpg vs acceleration
+auto_mpg,9,94.5985564180179,94.5985564180179,scatter,,displacement,weight,scatter | displacement vs weight
+auto_mpg,10,91.18759147045384,91.18759147045384,scatter,,cylinders,displacement,scatter | cylinders vs displacement
+auto_mpg,11,87.88193253461962,87.88193253461962,scatter,,horsepower,weight,scatter | horsepower vs weight
+auto_mpg,12,87.61707908903551,87.61707908903551,scatter,,displacement,horsepower,scatter | displacement vs horsepower
+auto_mpg,13,87.33135587408111,87.33135587408111,scatter,,cylinders,weight,scatter | cylinders vs weight
+auto_mpg,14,81.61884518191121,81.61884518191121,scatter,,cylinders,horsepower,scatter | cylinders vs horsepower
+auto_mpg,15,65.81423040218368,65.81423040218368,scatter,,horsepower,acceleration,scatter | horsepower vs acceleration
+pima_diabetes,2,46.65813983068739,46.65813983068739,box,,Outcome,Glucose,box | Outcome vs Glucose
+pima_diabetes,4,29.269466264444567,29.269466264444567,box,,Outcome,BMI,box | Outcome vs BMI
+pima_diabetes,6,23.835598302719784,23.835598302719784,box,,Outcome,Age,box | Outcome vs Age
+pima_diabetes,7,22.18981530339869,22.18981530339869,bar,mean,Outcome,Pregnancies,bar | mean | Outcome vs Pregnancies
+pima_diabetes,8,22.18981530339869,22.18981530339869,box,,Outcome,Pregnancies,box | Outcome vs Pregnancies
+pima_diabetes,9,17.384406565296004,17.384406565296004,bar,mean,Outcome,DiabetesPedigreeFunction,bar | mean | Outcome vs DiabetesPedigreeFunction
+pima_diabetes,10,17.384406565296004,17.384406565296004,box,,Outcome,DiabetesPedigreeFunction,box | Outcome vs DiabetesPedigreeFunction
+pima_diabetes,11,13.054795488404766,13.054795488404766,bar,mean,Outcome,Insulin,bar | mean | Outcome vs Insulin
+pima_diabetes,12,13.054795488404766,13.054795488404766,box,,Outcome,Insulin,box | Outcome vs Insulin
+pima_diabetes,13,7.47522319183193,7.47522319183193,bar,mean,Outcome,SkinThickness,bar | mean | Outcome vs SkinThickness
