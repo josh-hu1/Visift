@@ -136,6 +136,14 @@ python -m evaluation.real_world.benchmark                 # Visift, no-target an
 python -m evaluation.real_world.benchmark --ranker all    # + baseline + pre-Phase-2 engine + comparison
 ```
 
+The held-out set (Restaurant Tips, Diamonds, Auto MPG, Pima Diabetes; see [`holdout_expectations.py`](holdout_expectations.py), the [pre-registration](holdout_preregistration.md) and the [results](holdout_results.md)) is scored separately, so the original numbers never change because of it. Its download script checks each file's SHA-256:
+
+```bash
+python -m evaluation.real_world.download_holdout
+python -m evaluation.real_world.benchmark --suite holdout --ranker all
+python -m evaluation.real_world.report --suite holdout    # table only
+```
+
 Results are written to:
 
 ```text
@@ -145,6 +153,8 @@ evaluation/results/real_world_baseline_v1/     effect-size baseline, no target
 evaluation/results/real_world_baseline_target_v1/  baseline, target
 evaluation/results/real_world_pre_phase2/      engine at 4aa4729 (end of Phase 1)
 evaluation/results/real_world_comparison.csv   all of the above, per dataset and overall
+evaluation/results/real_world_holdout_*/       the same, for the held-out set
+evaluation/results/real_world_holdout_comparison.csv
 ```
 
 The baseline ([`baseline.py`](baseline.py)) ranks the same candidate charts by one untuned effect size (|Spearman rho|, correlation ratio eta, or bias-corrected Cramer's V; single-variable charts last), with no significance testing, calibration, redundancy handling or diversity. Its definition was committed before it was run. In target mode it lists the charts involving the target first, then the rest in its no-target order (amended after first results; the pre-registered version, commit e392ea7, kept only the target's charts). `--ranker pre-phase2` exports `src/visift` at commit 4aa4729 to a temporary directory and scores it with the current harness and expectations.

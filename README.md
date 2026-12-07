@@ -291,6 +291,28 @@ python -m evaluation.real_world.benchmark --ranker all
 - **Without an outcome, Bank Marketing** finds only 1 of 6 expected insights in the top 10: they are all about the subscription outcome and compete with every unrelated pair.
 - **Charts that do not involve the outcome drop in target mode** (Titanic fare by class falls from #1 to #8), by design.
 
+### Held-out check
+
+Every scoring change so far was checked on the four datasets above, so they are no longer a clean test. Four more public datasets (Restaurant Tips, Diamonds, Auto MPG, Pima Diabetes) with 20 more expected insights, taken from published analyses of each, were [pre-registered](evaluation/real_world/holdout_preregistration.md) and pushed before Visift was run on them, along with what would count as the original numbers holding up. [Results](evaluation/real_world/holdout_results.md):
+
+| | Baseline | Visift before Phase 2 | Visift now |
+|---|---:|---:|---:|
+| No outcome selected: R@3 / R@5 / R@10 | 15% / 20% / 40% | 10% / 20% / 35% | 20% / 35% / 60% |
+| No outcome selected: MRR | 0.145 | 0.146 | **0.254** |
+| Outcome selected: R@3 / R@5 / R@10 | 30% / 50% / 60% | 10% / 20% / 35% | 40% / 55% / 80% |
+| Outcome selected: MRR | 0.274 | 0.146 | **0.349** |
+
+- **All four pre-registered hypotheses held:** Visift beats the baseline with and without an outcome (it ranks 13 of the 20 insights higher in both modes, and lower on 6 and 2), the Phase 2 changes help on new data, and naming the outcome helps.
+- **With an outcome selected, the 100% above is too high.** Top-10 recall on the new data is 80%, which fails the pre-registered limit of a 15-point drop. The four misses: Visift folds Diamonds' `y` into `carat` because their ranks agree almost perfectly, which hides the impossible widths in `y`; a histogram of the outcome itself ranks low in target mode (tips 14th, mpg 28th); and target mode pushes Diamonds' carat by cut down to 20th, by design. MRR stays within its limit.
+- **Without an outcome the original numbers hold** (R@10 60% vs 55%, MRR 0.254 vs 0.211), and Visift's lead over the baseline is larger here than on the original four.
+
+These datasets stay held out: a future scoring change is developed on the original four and checked once here.
+
+```bash
+python -m evaluation.real_world.download_holdout
+python -m evaluation.real_world.benchmark --suite holdout --ranker all
+```
+
 ### Calibration and false-positive control (synthetic)
 
 The synthetic suites plant known patterns, so they check calibration and false positives, not accuracy. Retrieving a planted pattern at rank 1 is a sanity check.
@@ -397,7 +419,9 @@ Visift/
 │   ├── real_world/
 │   │   ├── benchmark.py
 │   │   ├── download_datasets.py
-│   │   └── expectations.py
+│   │   ├── expectations.py
+│   │   ├── download_holdout.py      # held-out set, checksummed
+│   │   └── holdout_expectations.py
 │   └── results/
 │
 └── assets/
