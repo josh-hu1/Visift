@@ -113,3 +113,59 @@ MRR rises.
 
 **Status:** two of five pre-registered criteria failed, so this is not
 proposed for merge as is. Options are listed in the pull request.
+
+---
+
+## Amendment 1 (written and committed before implementing or running it)
+
+The owner chose to amend for impossible zeros and retest (PR #60). The
+rule above, its results and its failures stay on record.
+
+**Why the first version failed.**
+1. *Zeros:* it judges a value only by its distance from where the
+   partner's rank puts it, in units of IQR. An impossible value that is
+   not statistically extreme, like a zero just below a positive column's
+   smallest real value, is never "far out". Planted zeros were caught in
+   0–100% of cells.
+2. *False unfolding:* one heavy-tailed cell (Student-t(3) noise,
+   exponential link, n = 10,000) unfolded 7.0% of clean pairs. A value-only
+   test is exposed to large gaps between neighbouring values in a skewed
+   tail, where the rank-to-value mapping is unstable even though the row's
+   ranks agree.
+
+**What both failures have in common.** An impossible value is a row the
+two columns rank very differently: a zero width sits at the bottom of the
+twin and in the middle of the partner. Chance gaps in a skewed tail do
+not change ranks. So the amended rule asks for *rank* disagreement first.
+
+**Amended rule.** For a twin `m` of representative `r`, on rows where both
+are present:
+
+- `d` = percentile rank of the row in `m` minus its percentile rank in `r`
+  (with `r` reversed when the pair moves in opposite directions).
+- The row's ranks disagree when `d` is far out of the distribution of `d`
+  over all rows: below Q1 − 3 × IQR(`d`) or above Q3 + 3 × IQR(`d`), the
+  same Tukey distance as before, now on ranks.
+- The row is **out of line** when its ranks disagree **and** either
+  (a) its value is far out as in the original rule, or (b) its value is
+  the twin's own minimum or maximum (the edge of the column, where an
+  impossible value in a bounded column ends up).
+- If IQR(`m`) = 0 nothing is checked (as before). If IQR(`d`) = 0, (a)
+  alone applies.
+- As before: at least one out-of-line row keeps the twin's own histogram,
+  its charts with other columns still fold, and the note gives the count.
+
+No dataset or column names; the only constants remain Tukey's 3 × IQR and
+"at least one row". Nothing was tuned to Diamonds.
+
+**Development evidence (disclosed, not validation).** On the eight
+real-world datasets, before writing this amendment: Bike `atemp` and Bank
+`previous` stay folded (0 rows); Diamonds `x`, `y`, `z` are flagged with 8,
+8 and 21 rows, including all 7 zero widths. No synthetic seed was run.
+
+**Evaluation.** Exactly the five criteria and limits above, unchanged, on
+**new seeds never used before (tag 4211)**: the same synthetic grid for
+criteria 1 and 2, both real-world suites (original with the full
+45,211-row Bank file, and held-out), the regression dump and hardened
+benchmark for criterion 4, and the same speed check. If a criterion fails,
+the rule is not adjusted again on the same data.
