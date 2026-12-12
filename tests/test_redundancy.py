@@ -532,3 +532,29 @@ def test_clean_twin_histogram_still_folds():
     assert "width" not in {r["x"] for r in histograms}
     (carat,) = [r for r in histograms if r["x"] == "carat"]
     assert [a.get("x") for a in carat["alternative_charts"]] == ["width"]
+
+
+def test_zero_that_is_not_statistically_extreme_is_caught():
+    from visift.redundancy import far_out_rows
+
+    # A positive twin whose smallest real value is close to 0: a planted zero
+    # is not 3 IQRs from anything, but it is at the column's edge while its
+    # partner ranks the row in the middle.
+    rng = np.random.default_rng(1)
+    a = rng.uniform(1, 5, 1000)
+    b = 3 * a + 0.5 + rng.normal(0, 0.05, 1000)
+    middle = int(np.argsort(a)[500])
+    b[middle] = 0.0
+    df = pd.DataFrame({"a": a, "b": b})
+    assert far_out_rows(df, "b", "a") == 1
+
+
+def test_true_extremes_of_both_columns_are_not_flagged():
+    from visift.redundancy import far_out_rows
+
+    rng = np.random.default_rng(2)
+    a = rng.lognormal(0, 1, 5000)
+    # Normal noise: heavy-tailed noise can create a genuinely out-of-line row.
+    b = np.exp(a / 3) + rng.normal(0, 0.01, 5000)
+    df = pd.DataFrame({"a": a, "b": b})
+    assert far_out_rows(df, "b", "a") == 0

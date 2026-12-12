@@ -7,7 +7,8 @@ evaluation/near_duplicate_anomaly_preregistration.md.
 Synthetic twin pairs: a from Normal, log-normal or uniform; b = f(a) + noise
 with f linear, exponential or a cube root (as width to carat), noise Normal
 or Student-t(3), scaled so the pair passes Spearman >= 0.97 (pairs that fail
-are discarded and counted). Fresh seeds, tag 4210.
+are discarded and counted). Amendment 1: new seeds, tag 4211 (the
+original rule's run used 4210; its results stay in near_duplicate_anomaly_v1).
 
 1. Null: nothing planted. The twin (b) is unfolded, i.e. far_out_rows(b, a)
    >= 1, in at most 5% of pairs per cell (500 seeds).
@@ -15,7 +16,7 @@ are discarded and counted). Fresh seeds, tag 4210.
    a positive column, or 8 x its maximum). The twin is unfolded in at least
    95% of pairs per cell (200 seeds).
 
-Writes evaluation/results/near_duplicate_anomaly_v1/{null,detection}.csv.
+Writes evaluation/results/near_duplicate_anomaly_v2/{null,detection}.csv.
 """
 
 import itertools
@@ -26,8 +27,8 @@ import pandas as pd
 
 from visift.redundancy import SPEARMAN_NEAR_DUPLICATE, far_out_rows
 
-OUT = Path(__file__).resolve().parent / "results" / "near_duplicate_anomaly_v1"
-TAG = 4210
+OUT = Path(__file__).resolve().parent / "results" / "near_duplicate_anomaly_v2"
+TAG = 4211  # amendment 1; v1 (the original rule) used 4210
 SIZES = (200, 1000, 10000)
 SOURCES = ("normal", "lognormal", "uniform")
 LINKS = ("linear", "exp", "cube_root")

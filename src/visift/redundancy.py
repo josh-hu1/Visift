@@ -795,11 +795,18 @@ def duplicate_aliases(
 
 def far_out_rows(df: pd.DataFrame, column: str, representative: str) -> int:
     """
-    Rows where column is far out of line with its near-duplicate
-    representative: map each row's percentile rank in the representative to
-    that quantile of column (the monotone rescaling a rank match implies)
-    and count rows that differ from it by more than FAR_OUT_IQR x IQR(column).
-    0 when the IQR is 0 (the check does not apply).
+    Rows where column is out of line with its near-duplicate representative
+    (pre-registered with amendment 1 in
+    evaluation/near_duplicate_anomaly_preregistration.md).
+
+    A row's ranks disagree when its percentile rank in column minus its
+    percentile rank in the representative is far out (beyond FAR_OUT_IQR x
+    IQR from the quartiles) of that difference over all rows. The row is out
+    of line when its ranks disagree and either its value is far out of where
+    the representative's rank puts it (more than FAR_OUT_IQR x IQR(column)
+    from that quantile of column), or it is column's own minimum or maximum,
+    where an impossible value in a bounded column ends up.
+    0 when IQR(column) is 0 (the check does not apply).
     """
 
     pair = complete_rows(df, [column, representative])
@@ -818,8 +825,21 @@ def far_out_rows(df: pd.DataFrame, column: str, representative: str) -> int:
     ascending = not (np.isfinite(rho) and rho < 0)
     percentile = pair[representative].rank(pct=True, ascending=ascending).to_numpy()
     mapped = np.quantile(values, np.clip(percentile, 0.0, 1.0))
+    value_far = np.abs(values - mapped) > FAR_OUT_IQR * iqr
 
-    return int((np.abs(values - mapped) > FAR_OUT_IQR * iqr).sum())
+    shift = pair[column].rank(pct=True).to_numpy() - percentile
+    d1, d3 = np.percentile(shift, [25, 75])
+    shift_iqr = d3 - d1
+
+    if shift_iqr <= 0:
+        return int(value_far.sum())
+
+    ranks_disagree = (shift < d1 - FAR_OUT_IQR * shift_iqr) | (
+        shift > d3 + FAR_OUT_IQR * shift_iqr
+    )
+    at_edge = (values == values.min()) | (values == values.max())
+
+    return int((ranks_disagree & (value_far | at_edge)).sum())
 
 
 def own_distributions(
