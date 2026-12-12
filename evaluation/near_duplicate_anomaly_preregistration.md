@@ -1,0 +1,82 @@
+# Pre-registration: near-duplicate twins with values their partner can't explain
+
+Written and committed **before** the rule was implemented or run on the
+seeds below, the real-world benchmarks or the synthetic suites. Results,
+whatever they are, go in the pull request and in `docs/design.md`.
+
+## Problem
+
+The held-out benchmark (#59) found that Diamonds' `y` (width) is never
+shown. `find_redundancies` calls two numeric columns near-duplicates when
+|Spearman| ≥ 0.97, and `duplicate_aliases` then folds every chart of a twin
+into the matching chart of the cluster's representative. `carat`, `x`, `y`
+and `z` form one cluster with `carat` as representative, so the histogram
+of `y` becomes an alternative view of the `carat` histogram, and the
+recommendation is "about" `carat`, not `y`.
+
+**Root cause.** Spearman works on ranks. It tells us two columns order the
+rows the same way, so their *relationships* with other columns look alike.
+It says nothing about whether their *values* tell the same story: a few
+impossible values in one column (zeros, a width of 59 mm) barely move the
+ranks of 53,940 rows, so the pair still passes at 0.996. Folding a twin's
+own distribution chart assumes its distribution is the representative's
+up to a monotone rescaling, and that assumption is exactly what a
+data-quality problem in only one column breaks. Nothing in Diamonds is
+special here; any pair of rank-twins where one column has bad values hides
+them the same way.
+
+**Development evidence (not validation).** Before writing this rule I
+measured, on the eight real-world benchmark datasets, how many rows of each
+twin are "far out" of line with its partner in the sense defined below:
+Diamonds `x`, `y`, `z` have 5–22 such rows against `carat` and each other
+(the zeros and the 32 and 59 mm values); Bike `temp`/`atemp` have none;
+Bank `pdays`/`previous` cannot be checked (both have an interquartile
+range of 0). These numbers informed the rule and are not evidence that it
+works. The seeds below are fresh.
+
+## Rule
+
+One change, for numeric near-duplicate clusters only:
+
+- For each member `m` of a cluster other than its representative `r`, on
+  the rows where both are present, map each row's percentile rank in `r`
+  to the value at that quantile of `m` (the monotone rescaling that the
+  rank match implies). A row is **far out** when `m` differs from that
+  mapped value by more than 3 × IQR(`m`), Tukey's "far out" distance.
+  If IQR(`m`) is 0 the check does not apply.
+- If `m` has at least one far-out row, **`m`'s single-column charts are
+  not folded** into `r`'s: its histogram is ranked on its own score like
+  any other chart. Every chart involving `m` and another column is still
+  folded as before, and the near-duplicate note stays, with one added
+  sentence saying how many of `m`'s values are far out of line with `r`
+  and that its distribution is shown separately.
+
+No scores change, and the only constants are Tukey's conventional 3 × IQR
+and "at least one row" (a single impossible value is worth a look).
+Categorical near-duplicates are unchanged.
+
+## Evaluation (`evaluation/near_duplicate_anomaly_calibration.py`)
+
+Synthetic twin pairs: `a` from Normal, log-normal or uniform (n = 200,
+1,000, 10,000), `b = f(a) + noise` with `f` linear, exponential or a cube
+(as carat to width), noise Normal or Student-t(3), scaled so the pair passes
+Spearman ≥ 0.97 (pairs that fail are discarded and counted). Fresh seeds,
+tag 4210.
+
+1. **No false unfolding.** With nothing planted, the share of pairs whose
+   twin is unfolded is at most 5% in every cell (500 seeds per cell).
+2. **Detection.** With k = 1, 5 or 20 rows of `b` replaced by an impossible
+   value (0 for a positive column, or 8 × the column's maximum), the twin is
+   unfolded in at least 95% of pairs in every cell (200 seeds per cell).
+3. **Real-world benchmarks** (original four and held-out four, both
+   modes): every expected-insight rank outside Diamonds is unchanged;
+   Diamonds' `width_unusual_values` is ranked (any rank; the rank is
+   reported); overall MRR of the held-out set does not fall in either mode.
+4. **Synthetic suites unchanged:** the hardened benchmark's retrieval and
+   null rates, and every recommendation (order, chart, columns, score) on
+   the bundled samples and the 26- and 50-column synthetic tables.
+5. **Speed:** `analyze()` on Diamonds and on the 50 × 10,000 synthetic
+   table is no more than 5% slower (median of 3 runs, back to back).
+
+If a criterion fails, the rule is not adjusted to pass on the same data;
+any amendment is disclosed with its reason and the failed result kept.
