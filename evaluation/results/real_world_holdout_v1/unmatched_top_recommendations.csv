@@ -10,15 +10,15 @@ restaurant_tips,12,46.88,18.27,heatmap,,sex,time,heatmap | sex vs time
 restaurant_tips,13,46.74,20.29,bar,count,smoker,,bar | count | smoker
 restaurant_tips,14,44.19,14.13,heatmap,,sex,day,heatmap | sex vs day
 diamonds,2,83.42,74.5,histogram,,price,,histogram | price
-diamonds,3,69.56,53.17,box,,cut,depth,box | cut vs depth
-diamonds,4,66.59,50.7,box,,clarity,price,box | clarity vs price
-diamonds,5,65.52,46.96,box,,cut,table,box | cut vs table
-diamonds,7,62.55,44.35,box,,clarity,depth,box | clarity vs depth
-diamonds,8,59.9,38.31,bar,count,cut,,bar | count | cut
-diamonds,9,59.82,40.07,box,,clarity,carat,box | clarity vs carat
-diamonds,10,57.61,34.79,histogram,,depth,,histogram | depth
-diamonds,11,56.87,33.64,bar,count,clarity,,bar | count | clarity
-diamonds,12,54.23,29.58,scatter,,depth,table,scatter | depth vs table
+diamonds,3,71.13,55.59,histogram,,z,,histogram | z
+diamonds,4,69.56,53.17,box,,cut,depth,box | cut vs depth
+diamonds,5,67.49,49.99,histogram,,x,,histogram | x
+diamonds,7,66.59,50.7,box,,clarity,price,box | clarity vs price
+diamonds,8,65.52,46.96,box,,cut,table,box | cut vs table
+diamonds,10,62.55,44.35,box,,clarity,depth,box | clarity vs depth
+diamonds,11,59.9,38.31,bar,count,cut,,bar | count | cut
+diamonds,12,59.82,40.07,box,,clarity,carat,box | clarity vs carat
+diamonds,13,57.61,34.79,histogram,,depth,,histogram | depth
 auto_mpg,1,97.09,95.98,scatter,,displacement,horsepower,scatter | displacement vs horsepower
 auto_mpg,2,96.49,94.6,scatter,,displacement,weight,scatter | displacement vs weight
 auto_mpg,3,92.88,89.04,box,,origin,displacement,box | origin vs displacement

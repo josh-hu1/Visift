@@ -13,12 +13,12 @@ diamonds,2,66.59,50.7,box,,clarity,price,box | clarity vs price
 diamonds,5,46.17,17.18,scatter,,table,price,scatter | table vs price
 diamonds,6,35.44,0.67,scatter,,depth,price,scatter | depth vs price
 diamonds,7,83.42,74.5,histogram,,price,,histogram | price
-diamonds,8,69.56,53.17,box,,cut,depth,box | cut vs depth
-diamonds,9,65.52,46.96,box,,cut,table,box | cut vs table
-diamonds,11,62.55,44.35,box,,clarity,depth,box | clarity vs depth
-diamonds,12,59.9,38.31,bar,count,cut,,bar | count | cut
-diamonds,13,59.82,40.07,box,,clarity,carat,box | clarity vs carat
-diamonds,14,57.61,34.79,histogram,,depth,,histogram | depth
+diamonds,8,71.13,55.59,histogram,,z,,histogram | z
+diamonds,9,69.56,53.17,box,,cut,depth,box | cut vs depth
+diamonds,10,67.49,49.99,histogram,,x,,histogram | x
+diamonds,12,65.52,46.96,box,,cut,table,box | cut vs table
+diamonds,14,62.55,44.35,box,,clarity,depth,box | clarity vs depth
+diamonds,15,59.9,38.31,bar,count,cut,,bar | count | cut
 auto_mpg,2,91.34,86.68,scatter,,mpg,displacement,scatter | mpg vs displacement
 auto_mpg,7,63.51,43.87,scatter,,mpg,acceleration,scatter | mpg vs acceleration
 auto_mpg,8,97.09,95.98,scatter,,displacement,horsepower,scatter | displacement vs horsepower

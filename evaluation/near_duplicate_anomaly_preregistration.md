@@ -80,3 +80,35 @@ tag 4210.
 
 If a criterion fails, the rule is not adjusted to pass on the same data;
 any amendment is disclosed with its reason and the failed result kept.
+
+---
+
+## Results (added after running; the rule above is unchanged)
+
+Reproduce with `python -m evaluation.near_duplicate_anomaly_calibration`
+and `python -m evaluation.real_world.benchmark --suite {original,holdout}`.
+
+| Criterion | Result |
+|---|---|
+| 1. No false unfolding (≤ 5% per cell) | **FAIL, 1 of 50 cells.** 7.0% with Student-t(3) noise, exponential link, n = 10,000. Every other cell ≤ 1.4%; with Normal noise ≤ 0.8%. |
+| 2. Detection (≥ 95% per cell) | **FAIL for planted zeros.** Values of 8 × the maximum are caught in ≥ 99% of every cell. Zeros are caught in 0–100% (median 0% for uniform, 41% log-normal, 82% Normal columns). |
+| 3. Real-world benchmarks | **PASS.** Original four: every rank identical in both modes. Held-out: `width_unusual_values` goes from unranked to 6th without an outcome and 11th with one; MRR 0.2541 → 0.2581 and 0.3489 → 0.3520. |
+| 4. Nothing else moves | **PASS.** All 11 recommendation lists on the bundled samples and the 26- and 50-column tables are identical; hardened benchmark identical (retrieval 100%, null ≥ 50 at 0%, highest null 43.25). |
+| 5. Speed (≤ 5% slower) | **PASS.** Diamonds 4.57 → 4.44 s, 50 × 10,000 table 16.00 → 14.85 s (medians of 3). |
+
+**Why criterion 2 fails.** In the synthetic columns, 0 sits about half a
+standard deviation below the smallest real value, which is inside 3 × IQR
+of where the partner's rank puts it, so by the rule's own definition it is
+not "far out". That is a real limit, not only a test artefact: the rule
+finds impossible values only when they are also statistically extreme.
+Diamonds' zeros were caught, but with little margin (a zero width sits
+about 3.1 IQRs below the typical value).
+
+**Side effects on Diamonds.** `x` and `z` are unfolded too (they also hold
+zeros, and `z` a 31.8 mm depth). Their histograms push `carat_distribution`
+from 6th to 9th without an outcome and from 10th to 13th with one, so
+held-out top-10 recall with an outcome falls from 80% to 75% even though
+MRR rises.
+
+**Status:** two of five pre-registered criteria failed, so this is not
+proposed for merge as is. Options are listed in the pull request.
