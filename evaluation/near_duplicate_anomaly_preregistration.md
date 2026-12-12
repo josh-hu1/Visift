@@ -169,3 +169,31 @@ criteria 1 and 2, both real-world suites (original with the full
 45,211-row Bank file, and held-out), the regression dump and hardened
 benchmark for criterion 4, and the same speed check. If a criterion fails,
 the rule is not adjusted again on the same data.
+
+## Amendment 1 results (the amended rule is unchanged)
+
+New seeds (tag 4211), results in `evaluation/results/near_duplicate_anomaly_v2/`.
+
+| Criterion | Original rule (v1) | Amendment 1 |
+|---|---|---|
+| 1. No false unfolding (≤ 5% per cell) | FAIL: 1 of 50 cells, worst 7.0% | **FAIL: 17 of 50 cells, worst 73.2%** (all heavy-tailed noise; Normal noise up to 12.6%) |
+| 2. Detection (≥ 95% per cell) | FAIL: 66 of 150 cells; zeros 0–100%, huge ≥ 99% | **FAIL: 19 of 150 cells, weakest 88.5%;** zeros ≥ 88.5%, huge values ≥ 91% |
+| 3. Real-world benchmarks | PASS | **PASS**, identical to v1: original four unchanged; Diamonds width 6th / 11th; held-out MRR 0.2541 → 0.2581 and 0.3489 → 0.3520 |
+| 4. Nothing else moves | PASS | **PASS:** 11 recommendation lists identical to main; hardened benchmark identical; cross-chart and Simpson calibration output identical to main |
+| 5. Speed (≤ 5% slower) | PASS | **PASS:** Diamonds +1.4% (4.30 → 4.36 s), 50 × 10,000 +2.4% (14.80 → 15.16 s), back to back against main |
+
+**Why criterion 1 got worse.** The edge path ("value at the twin's own
+minimum or maximum") is the cause. Under heavy-tailed noise a column's
+minimum or maximum is often a noise draw, and because near-duplicates'
+ranks agree so closely, the spread of rank differences is tiny (an IQR of
+about 0.01 of the ranks), so even a modest rank shift at the edge counts
+as far out. A unit test written during implementation hit exactly this
+and was mis-read as a genuine outlier; that test now uses Normal noise.
+
+**Why criterion 2 still fails.** Requiring rank disagreement fixed zeros,
+but it costs detection of huge values that land on a row the partner
+already ranks near the top (the row's ranks then agree).
+
+**Status:** both synthetic criteria fail again; the three others pass.
+Per the protocol the rule is not adjusted again on this data. Not proposed
+for merge as is.
