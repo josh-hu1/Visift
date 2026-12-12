@@ -456,3 +456,79 @@ def test_wide_categorical_table_is_fast():
 def test_no_crash_on_edge_cases(frame):
     analysis = analyze(frame)
     assert isinstance(analysis["notes"], list)
+
+
+# --------------------------------------------------
+# Twins whose values their partner can't explain
+# --------------------------------------------------
+
+
+def _twins(n=2000, planted=0, seed=0):
+    rng = np.random.default_rng(seed)
+    carat = rng.lognormal(-0.4, 0.5, n)
+    width = 6.0 * np.cbrt(carat) + rng.normal(0, 0.05, n)
+    width[:planted] = 0.0  # impossible widths in one column only
+    return pd.DataFrame(
+        {"carat": carat, "width": width, "price": carat * 4000 + rng.normal(0, 300, n)}
+    )
+
+
+def test_clean_twins_have_no_far_out_rows():
+    from visift.redundancy import far_out_rows
+
+    df = _twins()
+    assert far_out_rows(df, "width", "carat") == 0
+    assert far_out_rows(df, "carat", "width") == 0
+
+
+def test_impossible_values_are_far_out_and_counted():
+    from visift.redundancy import far_out_rows
+
+    df = _twins(planted=5)
+    assert far_out_rows(df, "width", "carat") == 5
+
+
+def test_opposite_direction_twins_are_mapped_the_right_way():
+    from visift.redundancy import far_out_rows
+
+    df = _twins()
+    df["width"] = -df["width"]
+    assert far_out_rows(df, "width", "carat") == 0
+
+
+def test_zero_iqr_twins_are_not_checked():
+    from visift.redundancy import far_out_rows
+
+    df = pd.DataFrame({"a": [0] * 90 + list(range(1, 11)), "b": [0] * 95 + [9] * 5})
+    assert far_out_rows(df, "b", "a") == 0
+
+
+def test_twin_with_far_out_values_keeps_its_own_histogram():
+    from visift.pipeline import analyze
+
+    df = _twins(planted=5)
+    analysis = analyze(df)
+    assert analysis["aliases"].get("width") == "carat"
+    histograms = {
+        r["x"] for r in analysis["recommendations"] if r["chart"] == "histogram"
+    }
+    assert {"carat", "width"} <= histograms
+    (note,) = [n for n in analysis["notes"] if set(n["columns"]) == {"carat", "width"}]
+    assert "5 of width's values are far out of line with carat" in note["reason"]
+    # Charts with other columns still fold: no separate width-vs-price chart.
+    pairs = {
+        frozenset((r["x"], r["y"]))
+        for r in analysis["recommendations"]
+        if r.get("y") is not None
+    }
+    assert frozenset(("width", "price")) not in pairs
+
+
+def test_clean_twin_histogram_still_folds():
+    from visift.pipeline import analyze
+
+    analysis = analyze(_twins())
+    histograms = [r for r in analysis["recommendations"] if r["chart"] == "histogram"]
+    assert "width" not in {r["x"] for r in histograms}
+    (carat,) = [r for r in histograms if r["x"] == "carat"]
+    assert [a.get("x") for a in carat["alternative_charts"]] == ["width"]

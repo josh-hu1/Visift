@@ -89,6 +89,7 @@ takes about a second rather than 15.
 """
 
 import itertools
+from collections.abc import Mapping
 from typing import Literal, TypedDict
 
 import numpy as np
@@ -98,6 +99,10 @@ from visift.frames import complete_rows
 from visift.types import DatasetProfile
 
 SPEARMAN_NEAR_DUPLICATE = 0.97
+
+# Tukey's "far out" distance, for twins whose values their partner can't
+# explain (see own_distributions).
+FAR_OUT_IQR = 3.0
 CRAMERS_V_NEAR_DUPLICATE = 0.95
 CONDITIONAL_ENTROPY_MAX = 0.05
 ETA_SQUARED_DETERMINED = 0.95
@@ -786,3 +791,69 @@ def duplicate_aliases(
             aliases[member] = representative
 
     return aliases
+
+
+def far_out_rows(df: pd.DataFrame, column: str, representative: str) -> int:
+    """
+    Rows where column is far out of line with its near-duplicate
+    representative: map each row's percentile rank in the representative to
+    that quantile of column (the monotone rescaling a rank match implies)
+    and count rows that differ from it by more than FAR_OUT_IQR x IQR(column).
+    0 when the IQR is 0 (the check does not apply).
+    """
+
+    pair = complete_rows(df, [column, representative])
+    values = pair[column].to_numpy(dtype=float)
+
+    if len(values) == 0:
+        return 0
+
+    q1, q3 = np.percentile(values, [25, 75])
+    iqr = q3 - q1
+
+    if iqr <= 0:
+        return 0
+
+    rho = pair[column].rank().corr(pair[representative].rank())
+    ascending = not (np.isfinite(rho) and rho < 0)
+    percentile = pair[representative].rank(pct=True, ascending=ascending).to_numpy()
+    mapped = np.quantile(values, np.clip(percentile, 0.0, 1.0))
+
+    return int((np.abs(values - mapped) > FAR_OUT_IQR * iqr).sum())
+
+
+def own_distributions(
+    df: pd.DataFrame, redundancies: list[Redundancy], aliases: Mapping[str, str]
+) -> dict[str, int]:
+    """
+    Numeric near-duplicate twins whose single-column charts should not be
+    folded into their representative's, with their far-out row counts.
+
+    Rank agreement (Spearman) says two columns order the rows alike, not
+    that their values tell the same story: a few impossible values in one
+    column barely move the ranks. A twin with at least one far-out row
+    keeps its own distribution chart; its charts with other columns still
+    fold.
+    """
+
+    numeric = {
+        column
+        for r in redundancies
+        if r["kind"] == "near_duplicate_numeric"
+        for column in r["columns"]
+    }
+
+    found: dict[str, int] = {}
+
+    for column in sorted(numeric, key=str):
+        representative = aliases.get(column, column)
+
+        if representative == column:
+            continue
+
+        rows = far_out_rows(df, column, representative)
+
+        if rows > 0:
+            found[column] = rows
+
+    return found

@@ -31,6 +31,7 @@ from visift.redundancy import (
     duplicate_aliases,
     find_redundancies,
     flagged_pairs,
+    own_distributions,
 )
 from visift.scoring.engine import diversify_recommendations, score_all_candidates
 from visift.target import split_by_target
@@ -101,9 +102,24 @@ def _chart_pair(candidate: Candidate) -> frozenset[str] | None:
     return None if y is None else frozenset((candidate["x"], y))
 
 
-def _note(redundancy: Redundancy, target: str | None) -> DatasetNote:
+def _note(
+    redundancy: Redundancy,
+    target: str | None,
+    aliases: Mapping[str, str] | None = None,
+    own: Mapping[str, int] | None = None,
+) -> DatasetNote:
     involves_target = target is not None and target in redundancy["columns"]
     reason = redundancy["reason"]
+
+    for twin in redundancy["columns"]:
+        representative = (aliases or {}).get(twin)
+        if twin in (own or {}) and representative in redundancy["columns"]:
+            rows = (own or {})[twin]
+            reason += (
+                f" {rows} of {twin}'s values {'are' if rows > 1 else 'is'} far "
+                f"out of line with {representative}, so {twin}'s distribution "
+                "is still shown."
+            )
 
     if involves_target and redundancy["kind"] in NEAR_DUPLICATE_KINDS:
         (twin,) = [c for c in redundancy["columns"] if c != target]
@@ -167,7 +183,8 @@ def analyze(
     ranked = [c for c in scored if _chart_pair(c) not in pairs]
 
     aliases = duplicate_aliases(df, redundancies, target)
-    recommendations = diversify_recommendations(ranked, aliases)
+    own = own_distributions(df, redundancies, aliases)
+    recommendations = diversify_recommendations(ranked, aliases, own)
 
     report("Looking for Simpson's paradoxes", 0.95)
     paradoxes = find_paradoxes(df, profile, redundancies)
@@ -189,7 +206,7 @@ def analyze(
         "recommendations": recommendations,
         "drivers": drivers,
         "others": others,
-        "notes": [_note(r, target) for r in redundancies],
+        "notes": [_note(r, target, aliases, own) for r in redundancies],
         "noted_charts": noted_charts,
         "aliases": aliases,
         "paradoxes": paradoxes,

@@ -1,5 +1,5 @@
 import os
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from typing import Any, cast
 
 import pandas as pd
@@ -182,7 +182,9 @@ def candidate_signature(
 
 
 def diversify_recommendations(
-    recommendations: list[ScoredCandidate], aliases: Mapping[str, str] | None = None
+    recommendations: list[ScoredCandidate],
+    aliases: Mapping[str, str] | None = None,
+    own_distributions: Collection[str] = (),
 ) -> list[Recommendation]:
     """
     Remove redundant recommendations involving
@@ -197,10 +199,12 @@ def diversify_recommendations(
     With aliases (see visift.redundancy.duplicate_aliases), near-duplicate
     columns count as one variable: the chart drawn with the cluster
     representatives is the primary view and its twins become alternatives.
+    Twins in own_distributions keep their own single-column charts (see
+    visift.redundancy.own_distributions).
     """
 
     if aliases:
-        return _diversify_with_aliases(recommendations, aliases)
+        return _diversify_with_aliases(recommendations, aliases, own_distributions)
 
     diversified: list[Recommendation] = []
 
@@ -247,12 +251,16 @@ def _alternative(candidate: ScoredCandidate) -> AlternativeChart:
 
 
 def _diversify_with_aliases(
-    recommendations: list[ScoredCandidate], aliases: Mapping[str, str]
+    recommendations: list[ScoredCandidate],
+    aliases: Mapping[str, str],
+    own_distributions: Collection[str] = (),
 ) -> list[Recommendation]:
     groups: dict[tuple[str, ...], list[ScoredCandidate]] = {}
 
     for candidate in recommendations:
-        groups.setdefault(candidate_signature(candidate, aliases), []).append(candidate)
+        own = candidate.get("y") is None and candidate["x"] in own_distributions
+        signature = candidate_signature(candidate, {} if own else aliases)
+        groups.setdefault(signature, []).append(candidate)
 
     diversified: list[Recommendation] = []
 
