@@ -144,7 +144,9 @@ def score_all_candidates(
 
 
 def candidate_signature(
-    candidate: Mapping[str, Any], aliases: Mapping[str, str] | None = None
+    candidate: Mapping[str, Any],
+    aliases: Mapping[str, str] | None = None,
+    single_column_aliases: Mapping[str, str] | None = None,
 ) -> tuple[str, ...]:
     """
     Create a signature representing the variables
@@ -163,8 +165,11 @@ def candidate_signature(
 
         ('rating', 'revenue')
 
-    With aliases (column -> near-duplicate cluster representative), charts
-    that differ only by swapping a column for its twin share a signature.
+    With aliases (column -> near-duplicate cluster representative), two-column
+    charts that differ only by swapping a column for its twin share a
+    signature. Single-column charts use single_column_aliases instead, so a
+    twin's own distribution is folded only when the caller says the twins
+    have the same distribution (see visift.pipeline).
     """
 
     variables = []
@@ -175,14 +180,26 @@ def candidate_signature(
     if "y" in candidate:
         variables.append(candidate["y"])
 
-    if aliases:
-        variables = [aliases.get(variable, variable) for variable in variables]
+    mapping = _aliases_for(candidate, aliases, single_column_aliases)
+
+    if mapping:
+        variables = [mapping.get(variable, variable) for variable in variables]
 
     return tuple(sorted(variables))
 
 
+def _aliases_for(
+    candidate: Mapping[str, Any],
+    aliases: Mapping[str, str] | None,
+    single_column_aliases: Mapping[str, str] | None,
+) -> Mapping[str, str] | None:
+    return aliases if "y" in candidate else single_column_aliases
+
+
 def diversify_recommendations(
-    recommendations: list[ScoredCandidate], aliases: Mapping[str, str] | None = None
+    recommendations: list[ScoredCandidate],
+    aliases: Mapping[str, str] | None = None,
+    single_column_aliases: Mapping[str, str] | None = None,
 ) -> list[Recommendation]:
     """
     Remove redundant recommendations involving
@@ -195,12 +212,16 @@ def diversify_recommendations(
     variables are stored as alternatives.
 
     With aliases (see visift.redundancy.duplicate_aliases), near-duplicate
-    columns count as one variable: the chart drawn with the cluster
-    representatives is the primary view and its twins become alternatives.
+    columns count as one variable in two-column charts: the chart drawn with
+    the cluster representatives is the primary view and its twins become
+    alternatives. Single-column charts fold only through
+    single_column_aliases.
     """
 
-    if aliases:
-        return _diversify_with_aliases(recommendations, aliases)
+    if aliases or single_column_aliases:
+        return _diversify_with_aliases(
+            recommendations, aliases or {}, single_column_aliases or {}
+        )
 
     diversified: list[Recommendation] = []
 
@@ -247,25 +268,28 @@ def _alternative(candidate: ScoredCandidate) -> AlternativeChart:
 
 
 def _diversify_with_aliases(
-    recommendations: list[ScoredCandidate], aliases: Mapping[str, str]
+    recommendations: list[ScoredCandidate],
+    aliases: Mapping[str, str],
+    single_column_aliases: Mapping[str, str],
 ) -> list[Recommendation]:
     groups: dict[tuple[str, ...], list[ScoredCandidate]] = {}
 
     for candidate in recommendations:
-        groups.setdefault(candidate_signature(candidate, aliases), []).append(candidate)
+        signature = candidate_signature(candidate, aliases, single_column_aliases)
+        groups.setdefault(signature, []).append(candidate)
 
     diversified: list[Recommendation] = []
 
     for members in groups.values():
-        canonical = [
-            member
-            for member in members
+        canonical = []
+        for member in members:
+            mapping = _aliases_for(member, aliases, single_column_aliases) or {}
             if all(
-                aliases.get(column, column) == column
+                mapping.get(column, column) == column
                 for column in (member["x"], member.get("y"))
                 if column is not None
-            )
-        ]
+            ):
+                canonical.append(member)
 
         primary = canonical[0] if canonical else members[0]
 

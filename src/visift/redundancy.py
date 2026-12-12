@@ -11,7 +11,10 @@ find_redundancies() reports these pairs with a statistic and a plain-English
 reason. The pipeline (visift.pipeline) then:
 
 - treats each near-duplicate cluster as one variable when diversifying, so
-  charts that differ only by swapping a column for its twin fold together;
+  two-column charts that differ only by swapping a column for its twin fold
+  together. Single-column charts fold only for categorical twins: numeric
+  twins agree on ranks, not on values, so each keeps its own histogram
+  (evaluation/twin_distribution_preregistration.md);
 - moves charts between flagged pairs to the dataset notes instead of the
   ranking. Scores are never changed and nothing is deleted.
 
@@ -89,6 +92,7 @@ takes about a second rather than 15.
 """
 
 import itertools
+from collections.abc import Collection
 from typing import Literal, TypedDict
 
 import numpy as np
@@ -745,10 +749,15 @@ def _joint_numeric(
 
 
 def duplicate_aliases(
-    df: pd.DataFrame, redundancies: list[Redundancy], target: str | None = None
+    df: pd.DataFrame,
+    redundancies: list[Redundancy],
+    target: str | None = None,
+    kinds: Collection[str] = NEAR_DUPLICATE_KINDS,
 ) -> dict[str, str]:
     """
     Map every member of a near-duplicate cluster to its representative.
+
+    kinds: which near-duplicate kinds form clusters (default: both).
 
     Representative: the target if it is in the cluster; otherwise the
     column with the fewest missing values, then the earliest column.
@@ -763,7 +772,7 @@ def duplicate_aliases(
         return column
 
     for r in redundancies:
-        if r["kind"] in NEAR_DUPLICATE_KINDS:
+        if r["kind"] in NEAR_DUPLICATE_KINDS and r["kind"] in kinds:
             a, b = r["columns"]
             parent[find(a)] = find(b)
 

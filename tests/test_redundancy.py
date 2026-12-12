@@ -18,7 +18,11 @@ from visift.redundancy import (
     flagged_pairs,
     normalized_conditional_entropy,
 )
-from visift.scoring.engine import diversify_recommendations, score_all_candidates
+from visift.scoring.engine import (
+    candidate_signature,
+    diversify_recommendations,
+    score_all_candidates,
+)
 
 N = 500
 
@@ -138,9 +142,10 @@ def test_twin_charts_fold_into_the_representative(twins):
 
     assert analysis["aliases"] == {"temp": "temp", "atemp": "temp"}
 
-    # No ranked chart uses atemp as its primary view...
+    # No ranked two-column chart uses atemp as its primary view...
     for recommendation in recommendations:
-        assert "atemp" not in (recommendation["x"], recommendation.get("y"))
+        if "y" in recommendation:
+            assert "atemp" not in (recommendation["x"], recommendation["y"])
 
     # ...but its versions survive as alternatives of the temp charts.
     line = next(
@@ -456,3 +461,69 @@ def test_wide_categorical_table_is_fast():
 def test_no_crash_on_edge_cases(frame):
     analysis = analyze(frame)
     assert isinstance(analysis["notes"], list)
+
+
+def test_numeric_twins_keep_their_own_histograms(twins):
+    # Rank agreement says nothing about each column's own values, so a twin's
+    # histogram is ranked on its own (twin_distribution_preregistration.md).
+    histograms = {
+        r["x"]: r
+        for r in analyze(twins)["recommendations"]
+        if r["chart"] == "histogram"
+    }
+
+    assert {"temp", "atemp"} <= set(histograms)
+    assert all(
+        alt["x"] not in ("temp", "atemp")
+        for alt in histograms["temp"]["alternative_charts"]
+    )
+
+
+def test_impossible_values_in_one_twin_are_not_hidden(rng):
+    size = rng.gamma(2.0, 1.0, 2000) + 0.1
+    width = 4.0 * np.cbrt(size) * (1 + rng.normal(0, 0.01, 2000))
+    width[:3] = 0.0
+    width[3:5] = width.max() * 8
+    df = pd.DataFrame({"size": size, "width": width, "noise": rng.normal(size=2000)})
+
+    analysis = analyze(df)
+
+    assert analysis["aliases"]["width"] == "size"
+    assert any(
+        r["chart"] == "histogram" and r["x"] == "width"
+        for r in analysis["recommendations"]
+    )
+
+
+def test_categorical_twins_still_fold_their_count_bars(rng):
+    region = rng.choice(["north", "south", "east", "west"], N)
+    codes = {"north": "N", "south": "S", "east": "E", "west": "W"}
+    df = pd.DataFrame(
+        {
+            "region": region,
+            "region_code": [codes[r] for r in region],
+            "sales": rng.normal(100, 10, N),
+        }
+    )
+
+    analysis = analyze(df)
+    bars = [
+        r
+        for r in analysis["recommendations"]
+        if r["chart"] == "bar" and "y" not in r and r["x"] in ("region", "region_code")
+    ]
+
+    assert len(bars) == 1
+    assert any(
+        alt["x"] in ("region", "region_code") for alt in bars[0]["alternative_charts"]
+    )
+
+
+def test_single_column_aliases_are_separate():
+    histogram = {"chart": "histogram", "x": "b"}
+    scatter = {"chart": "scatter", "x": "b", "y": "c"}
+    aliases = {"a": "a", "b": "a"}
+
+    assert candidate_signature(histogram, aliases) == ("b",)
+    assert candidate_signature(histogram, aliases, aliases) == ("a",)
+    assert candidate_signature(scatter, aliases) == ("a", "c")

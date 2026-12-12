@@ -167,7 +167,13 @@ def analyze(
     ranked = [c for c in scored if _chart_pair(c) not in pairs]
 
     aliases = duplicate_aliases(df, redundancies, target)
-    recommendations = diversify_recommendations(ranked, aliases)
+    # Numeric twins agree on ranks (Spearman), which says nothing about each
+    # column's own values, so only categorical twins (each determines the
+    # other) fold their single-column charts.
+    single_column_aliases = duplicate_aliases(
+        df, redundancies, target, kinds={"near_duplicate_categorical"}
+    )
+    recommendations = diversify_recommendations(ranked, aliases, single_column_aliases)
 
     report("Looking for Simpson's paradoxes", 0.95)
     paradoxes = find_paradoxes(df, profile, redundancies)
