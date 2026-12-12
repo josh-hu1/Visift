@@ -101,8 +101,9 @@ standard deviation below the smallest real value, which is inside 3 × IQR
 of where the partner's rank puts it, so by the rule's own definition it is
 not "far out". That is a real limit, not only a test artefact: the rule
 finds impossible values only when they are also statistically extreme.
-Diamonds' zeros were caught, but with little margin (a zero width sits
-about 3.1 IQRs below the typical value).
+Diamonds' 7 zero widths were all caught, two of them with little margin
+(3.15 to 4.62 IQRs from where `carat`'s rank puts them, against a cut-off
+of 3).
 
 **Side effects on Diamonds.** `x` and `z` are unfolded too (they also hold
 zeros, and `z` a 31.8 mm depth). Their histograms push `carat_distribution`
