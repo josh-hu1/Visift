@@ -104,4 +104,35 @@ reported too.
 
 ## Results
 
-To be added after the runs.
+Run on 12 December 2026 after the pre-registration (`4295b42`) and the
+change (`5a5ee9c`) were pushed. **Criterion 3 failed, so this change is not
+proposed for merging.** Nothing was adjusted after the runs.
+
+| | Criterion | Result |
+|---|---|---|
+| 1 | Twin's histogram ranked on its own | **Pass**: 358 of 358 flagged tables after, 0 before (74 of 432 tables excluded because contamination pushed Spearman below 0.97) |
+| 2 | Base–outcome chart moves at most one place, median unchanged | **Pass**: rank 1 in every table, before and after |
+| 3 | Original suite: R@k falls by at most one insight, MRR by at most 0.01 | **Fail**: without an outcome, R@10 falls from 55% to 45% (two insights) |
+| 4 | Held-out suite | **Pass**: Tips, Auto MPG and Pima identical; Diamonds' width insight goes from unranked to 6th without an outcome and 11th with one; MRR 0.254 → 0.258 and 0.349 → 0.352; R@10 with an outcome 80% → 75% (one insight, within the limit) |
+| 5 | Synthetic calibration suites unchanged | **Pass**: every column apart from runtimes identical |
+| 6 | Tests, ruff, mypy | **Pass**: 539 passed |
+
+**Why criterion 3 failed.** Bike Sharing's `atemp` and Bank Marketing's
+`previous` have clean twins (`temp`, `pdays`) whose histograms look alike.
+Unfolding them adds one histogram to each ranking, and that pushes one
+expected insight in each dataset from 10th to 11th: Bike's season vs
+rentals and Bank's previous outcome vs subscription. Full 45,211-row Bank
+file, no outcome: Visift R@10 55% → 45%, MRR 0.211 → 0.210 (Bike MRR
+0.152 → 0.149, Bank 0.045 → 0.042). With an outcome nothing moves. The
+5,000-row Bank sample gives the same picture.
+
+**Reported, not gated (synthetic check).** The twin's histogram reaches the
+top 10 in 65 to 93% of contaminated tables (median rank 3) and in 63 to 78%
+of clean ones, so the histogram scorer barely separates a twin with a few
+impossible values from a clean one: exposing the chart is not the same as
+flagging the values.
+
+**Conclusion.** Unfolding every numeric twin's histogram fixes Diamonds but
+costs clean twins too. A narrower rule, unfolding only a twin with values
+far from where its partner's ranks put them, is pre-registered and tested
+separately (PR #60).

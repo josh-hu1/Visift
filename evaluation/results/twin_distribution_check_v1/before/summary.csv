@@ -1,0 +1,7 @@
+contaminated,n,tables,twin_histogram_ranked,twin_histogram_top10,twin_histogram_median_rank,relationship_median_rank,relationship_worst_rank,base_histogram_median_rank
+False,300,32,0.0,0.0,,1.0,1.0,2.0
+False,2000,32,0.0,0.0,,1.0,1.0,2.0
+False,20000,32,0.0,0.0,,1.0,1.0,2.0
+True,300,70,0.0,0.0,,1.0,1.0,2.0
+True,2000,96,0.0,0.0,,1.0,1.0,2.0
+True,20000,96,0.0,0.0,,1.0,1.0,2.0
