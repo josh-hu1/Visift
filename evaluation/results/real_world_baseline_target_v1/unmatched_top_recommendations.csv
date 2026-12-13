@@ -38,4 +38,4 @@ uci_bank_marketing,9,9.32357727888769,9.32357727888769,box,,y,previous,box | y v
 uci_bank_marketing,10,7.3172006345866905,7.3172006345866905,bar,mean,y,campaign,bar | mean | y vs campaign
 uci_bank_marketing,11,7.3172006345866905,7.3172006345866905,box,,y,campaign,box | y vs campaign
 uci_bank_marketing,13,6.802339530461135,6.802339530461135,bar,mean,loan,y,bar | mean | loan vs y
-uci_bank_marketing,14,6.559005175017731,6.559005175017731,bar,mean,marital,y,bar | mean | marital vs y
+uci_bank_marketing,14,6.559005175017732,6.559005175017732,bar,mean,marital,y,bar | mean | marital vs y

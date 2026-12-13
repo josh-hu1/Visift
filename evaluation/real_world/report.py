@@ -1,12 +1,13 @@
 """
-Real-world comparison table: baseline vs Visift before Phase 2 vs Visift now.
+Real-world comparison table: baseline, Visift before Phase 2, Visift before
+unscored distributions, and Visift now.
 
     python -m evaluation.real_world.benchmark --ranker all   # runs everything
     python -m evaluation.real_world.report                   # table only
     python -m evaluation.real_world.report --suite holdout   # held-out set
 
 Reads the saved expected_insight_ranks.csv files (relationship insights
-only; see load) and writes
+only; see load) in two views and writes
 evaluation/results/real_world_comparison.csv (or, for the held-out suite,
 real_world_holdout_comparison.csv) plus Markdown tables.
 """
@@ -57,11 +58,22 @@ SUITE_LABELS = {
 SYSTEMS = (
     ("Baseline", "baseline", False),
     ("Visift before Phase 2", "legacy", False),
+    ("Visift before unscored distributions", "pre-distributions", False),
     ("Visift now", "visift", False),
     ("Baseline (target)", "baseline", True),
     ("Visift before Phase 2 (no target mode)", "legacy", False),
+    ("Visift before unscored distributions (target)", "pre-distributions", True),
     ("Visift now (target)", "visift", True),
 )
+
+# Two views of the same runs.
+# "listed": the rank in the list each system shows, which for the older
+#   systems includes the single-column charts ranked in between. Changes
+#   in what the list holds (a ranking change) show up here.
+# "two-column": the rank among two-column charts only, so every system is
+#   judged on the same kind of chart. Only a change in how charts are
+#   scored or ordered against each other shows up here.
+VIEWS = {"listed": "rank", "two-column": "pair_rank"}
 
 OUTPUT = Path("evaluation/results/real_world_comparison.csv")
 
@@ -108,33 +120,28 @@ def load(suite_name: str = "original") -> pd.DataFrame:
         )
         system = label.replace(" (target)", "").replace(" (no target mode)", "")
 
-        for dataset, part in ranks.groupby("dataset", sort=False):
-            rows.append(
-                {
-                    "mode": mode,
-                    "system": system,
-                    "dataset": dataset,
-                    "expected_insights": len(part),
-                    **_metrics(part["rank"].astype(float)),
-                }
-            )
-
-        rows.append(
-            {
-                "mode": mode,
-                "system": system,
-                "dataset": "all",
-                "expected_insights": len(ranks),
-                **_metrics(ranks["rank"].astype(float)),
-            }
-        )
+        for view, column in VIEWS.items():
+            parts = [*ranks.groupby("dataset", sort=False), ("all", ranks)]
+            for dataset, part in parts:
+                rows.append(
+                    {
+                        "view": view,
+                        "mode": mode,
+                        "system": system,
+                        "dataset": dataset,
+                        "expected_insights": len(part),
+                        **_metrics(part[column].astype(float)),
+                    }
+                )
 
     return pd.DataFrame(rows)
 
 
-def markdown(table: pd.DataFrame, mode: str, suite_name: str = "original") -> str:
+def markdown(
+    table: pd.DataFrame, mode: str, suite_name: str = "original", view: str = "listed"
+) -> str:
     labels = SUITE_LABELS[suite_name]
-    part = table[table["mode"] == mode]
+    part = table[(table["mode"] == mode) & (table["view"] == view)]
     systems = list(dict.fromkeys(part["system"]))
     header = "| Dataset | " + " | ".join(
         f"{system} {short}" for system in systems for short in METRICS.values()
@@ -165,9 +172,10 @@ def main(suite_name: str = "original") -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(output, index=False)
 
-    for mode in ("no-target", "target"):
-        print(f"\n{mode.upper()} MODE\n")
-        print(markdown(table, mode, suite_name))
+    for view in VIEWS:
+        for mode in ("no-target", "target"):
+            print(f"\n{mode.upper()} MODE, {view.upper()} VIEW\n")
+            print(markdown(table, mode, suite_name, view))
 
     print(f"\nSaved {output}")
 

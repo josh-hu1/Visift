@@ -133,8 +133,10 @@ From the repository root:
 ```bash
 python -m evaluation.real_world.download_datasets
 python -m evaluation.real_world.benchmark                 # Visift, no-target and target modes
-python -m evaluation.real_world.benchmark --ranker all    # + baseline + pre-Phase-2 engine + comparison
+python -m evaluation.real_world.benchmark --ranker all    # + baseline + archived engines + comparison
 ```
+
+The confirmation set (Cars93, US Economics, Black Cherry Trees, NYC Weather 2013; [`confirmation_expectations.py`](confirmation_expectations.py)) runs the same way with `--suite confirmation` after `python -m evaluation.real_world.download_confirmation`. All 12 datasets are now development data: every one has been used while developing a change, so none is a clean held-out test any more.
 
 The held-out set (Restaurant Tips, Diamonds, Auto MPG, Pima Diabetes; see [`holdout_expectations.py`](holdout_expectations.py), the [pre-registration](holdout_preregistration.md) and the [results](holdout_results.md)) is scored separately, so the original numbers never change because of it. Its download script checks each file's SHA-256:
 
@@ -152,12 +154,22 @@ evaluation/results/real_world_target_v1/       Visift, each dataset's pre-regist
 evaluation/results/real_world_baseline_v1/     effect-size baseline, no target
 evaluation/results/real_world_baseline_target_v1/  baseline, target
 evaluation/results/real_world_pre_phase2/      engine at 4aa4729 (end of Phase 1)
+evaluation/results/real_world_pre_distributions_v1/         engine at 864e15d (before unscored distributions)
+evaluation/results/real_world_pre_distributions_target_v1/  the same, target
 evaluation/results/real_world_comparison.csv   all of the above, per dataset and overall
 evaluation/results/real_world_holdout_*/       the same, for the held-out set
 evaluation/results/real_world_holdout_comparison.csv
+evaluation/results/real_world_confirmation_*/  the same, for the confirmation set
+evaluation/results/real_world_confirmation_comparison.csv
+evaluation/results/history/                    earlier result files, kept as they were
 ```
 
-The baseline ([`baseline.py`](baseline.py)) ranks the same candidate charts by one untuned effect size (|Spearman rho|, correlation ratio eta, or bias-corrected Cramer's V; single-variable charts last), with no significance testing, calibration, redundancy handling or diversity. Its definition was committed before it was run. In target mode it lists the charts involving the target first, then the rest in its no-target order (amended after first results; the pre-registered version, commit e392ea7, kept only the target's charts). `--ranker pre-phase2` exports `src/visift` at commit 4aa4729 to a temporary directory and scores it with the current harness and expectations.
+Ranking metrics cover relationship insights (two or more columns). Visift lists every column's distribution unscored, so a single-column insight is recorded as `listed` instead of ranked. The comparison table has two views of each run:
+
+- **listed**: the rank in the list the system shows. Older engines also ranked histograms and count bars in that list, so a change in what the list holds (a ranking change) shows up here.
+- **two-column**: the rank among two-column charts only (`pair_rank`). Every system is judged on the same kind of chart, so only a change in how charts are scored and ordered against each other shows up here.
+
+The baseline ([`baseline.py`](baseline.py)) ranks the same candidate charts by one untuned effect size (|Spearman rho|, correlation ratio eta, or bias-corrected Cramer's V; single-variable charts last), with no significance testing, calibration, redundancy handling or diversity. Its definition was committed before it was run. In target mode it lists the charts involving the target first, then the rest in its no-target order (amended after first results; the pre-registered version, commit e392ea7, kept only the target's charts). `--ranker pre-phase2` exports `src/visift` at commit 4aa4729 to a temporary directory and scores it with the current harness and expectations; `--ranker pre-distributions` does the same for commit 864e15d, in both modes.
 
 The benchmark tracks:
 

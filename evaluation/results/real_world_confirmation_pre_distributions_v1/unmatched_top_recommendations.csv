@@ -1,0 +1,35 @@
+dataset,rank,score,signal,chart,aggregation,x,y,label
+cars93,1,93.47,94.39,scatter,,MPG.city,MPG.highway,scatter | MPG.city vs MPG.highway
+cars93,2,92.12,92.26,scatter,,Min.Price,Max.Price,scatter | Min.Price vs Max.Price
+cars93,3,91.74,91.66,scatter,,EngineSize,Weight,scatter | EngineSize vs Weight
+cars93,4,90.56,89.79,scatter,,Fuel.tank.capacity,Weight,scatter | Fuel.tank.capacity vs Weight
+cars93,6,89.86,88.68,scatter,,EngineSize,Rev.per.mile,scatter | EngineSize vs Rev.per.mile
+cars93,7,89.66,88.36,scatter,,MPG.city,Fuel.tank.capacity,scatter | MPG.city vs Fuel.tank.capacity
+cars93,8,89.26,87.72,scatter,,Fuel.tank.capacity,Wheelbase,scatter | Fuel.tank.capacity vs Wheelbase
+cars93,9,88.92,87.19,scatter,,Wheelbase,Weight,scatter | Wheelbase vs Weight
+cars93,10,88.52,86.55,scatter,,Length,Wheelbase,scatter | Length vs Wheelbase
+cars93,12,88.32,86.24,scatter,,EngineSize,Horsepower,scatter | EngineSize vs Horsepower
+us_economics,1,99.38,99.05,scatter,,rownames,unemploy,scatter | rownames vs unemploy
+us_economics,2,98.53,97.75,scatter,,rownames,uempmed,scatter | rownames vs uempmed
+us_economics,3,98.25,97.31,scatter,,rownames,psavert,scatter | rownames vs psavert
+us_economics,5,95.43,92.97,scatter,,uempmed,unemploy,scatter | uempmed vs unemploy
+us_economics,6,90.51,85.39,scatter,,psavert,unemploy,scatter | psavert vs unemploy
+us_economics,8,84.94,76.83,scatter,,psavert,uempmed,scatter | psavert vs uempmed
+us_economics,9,80.4,69.85,histogram,,uempmed,,histogram | uempmed
+us_economics,12,70.23,54.2,histogram,,unemploy,,histogram | unemploy
+us_economics,13,69.29,52.76,histogram,,rownames,,histogram | rownames
+us_economics,14,64.81,45.86,histogram,,psavert,,histogram | psavert
+black_cherry_trees,2,75.18,71.19,histogram,,Volume,,histogram | Volume
+black_cherry_trees,4,52.2,32.97,scatter,,rownames,Height,scatter | rownames vs Height
+black_cherry_trees,5,45.64,22.06,histogram,,Height,,histogram | Height
+black_cherry_trees,6,32.38,0.0,histogram,,rownames,,histogram | rownames
+nyc_weather_2013,2,92.78,88.89,bar,mean,origin,rownames,bar | mean | origin vs rownames
+nyc_weather_2013,3,92.3,88.15,scatter,,rownames,temp,scatter | rownames vs temp
+nyc_weather_2013,4,91.01,92.0,histogram,,visib,,histogram | visib
+nyc_weather_2013,6,91.0,100.0,line,,time_hour,dewp,line | time_hour vs dewp
+nyc_weather_2013,7,90.82,99.69,line,,time_hour,rownames,line | time_hour vs rownames
+nyc_weather_2013,8,87.8,81.23,scatter,,rownames,dewp,scatter | rownames vs dewp
+nyc_weather_2013,9,77.63,88.18,scatter,,wind_speed,wind_gust,scatter | wind_speed vs wind_gust
+nyc_weather_2013,10,76.39,63.68,histogram,,rownames,,histogram | rownames
+nyc_weather_2013,11,75.31,62.43,histogram,,wind_dir,,histogram | wind_dir
+nyc_weather_2013,12,75.18,73.25,line,,time_hour,hour,line | time_hour vs hour

@@ -1,0 +1,5 @@
+dataset,domain,rows,columns,candidate_count,recommendation_count,expected_insights,found_anywhere,coverage_anywhere,mean_reciprocal_expected_rank,median_found_rank,semantic_expectations,semantic_matches,semantic_accuracy,elapsed_seconds,recall_at_3,recall_at_5,recall_at_10,target
+restaurant_tips,hospitality,244,7,37,37,4,3,0.75,0.28106060606060607,11.0,7,7,1.0,0.06417225899997447,0.25,0.25,0.25,tip
+diamonds,retail pricing,53940,10,73,73,6,6,1.0,0.14212828380706288,26.5,10,10,1.0,0.45616910400008237,0.16666666666666666,0.3333333333333333,0.5,price
+auto_mpg,automotive,398,9,43,43,6,6,1.0,0.3256613756613756,4.5,9,9,1.0,0.09685406100004457,0.3333333333333333,0.6666666666666666,0.8333333333333334,mpg
+pima_diabetes,health,768,9,53,53,4,4,1.0,0.38843537414965984,4.0,9,9,1.0,0.05845179300001746,0.5,0.75,0.75,Outcome

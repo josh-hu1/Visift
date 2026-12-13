@@ -1,31 +1,81 @@
-mode,system,dataset,expected_insights,recall_at_3,recall_at_5,recall_at_10,mean_reciprocal_expected_rank
-no-target,Baseline,restaurant_tips,4,0.5,0.5,0.5,0.38333333333333336
-no-target,Baseline,diamonds,6,0.0,0.0,0.16666666666666666,0.03784723408333523
-no-target,Baseline,auto_mpg,6,0.0,0.16666666666666666,0.5,0.09490740740740743
-no-target,Baseline,pima_diabetes,4,0.25,0.25,0.5,0.14241264687693259
-no-target,Baseline,all,20,0.15,0.2,0.4,0.144975588489276
-no-target,Visift before Phase 2,restaurant_tips,4,0.25,0.5,0.75,0.2125
-no-target,Visift before Phase 2,diamonds,6,0.0,0.0,0.16666666666666666,0.0559715821812596
-no-target,Visift before Phase 2,auto_mpg,6,0.0,0.16666666666666666,0.3333333333333333,0.10075472031993771
-no-target,Visift before Phase 2,pima_diabetes,4,0.25,0.25,0.25,0.2840029761904762
-no-target,Visift before Phase 2,all,20,0.1,0.2,0.35,0.14631848598845443
-no-target,Visift now,restaurant_tips,4,0.5,0.75,1.0,0.4083333333333333
-no-target,Visift now,diamonds,6,0.16666666666666666,0.16666666666666666,0.3333333333333333,0.226328138092844
-no-target,Visift now,auto_mpg,6,0.0,0.16666666666666666,0.3333333333333333,0.10075472031993771
-no-target,Visift now,pima_diabetes,4,0.25,0.5,1.0,0.3715277777777778
-no-target,Visift now,all,20,0.2,0.35,0.6,0.2540970797460568
-target,Baseline,restaurant_tips,4,0.25,0.25,0.25,0.28106060606060607
-target,Baseline,diamonds,6,0.16666666666666666,0.3333333333333333,0.5,0.14212828380706288
-target,Baseline,auto_mpg,6,0.3333333333333333,0.6666666666666666,0.8333333333333334,0.3256613756613756
-target,Baseline,pima_diabetes,4,0.5,0.75,0.75,0.38843537414965984
-target,Baseline,all,20,0.3,0.5,0.6,0.27423609388258474
-target,Visift before Phase 2,restaurant_tips,4,0.25,0.5,0.75,0.2125
-target,Visift before Phase 2,diamonds,6,0.0,0.0,0.16666666666666666,0.0559715821812596
-target,Visift before Phase 2,auto_mpg,6,0.0,0.16666666666666666,0.3333333333333333,0.10075472031993771
-target,Visift before Phase 2,pima_diabetes,4,0.25,0.25,0.25,0.2840029761904762
-target,Visift before Phase 2,all,20,0.1,0.2,0.35,0.14631848598845443
-target,Visift now,restaurant_tips,4,0.25,0.25,0.75,0.32857142857142857
-target,Visift now,diamonds,6,0.3333333333333333,0.5,0.6666666666666666,0.2888888888888889
-target,Visift now,auto_mpg,6,0.3333333333333333,0.6666666666666666,0.8333333333333334,0.33095238095238094
-target,Visift now,pima_diabetes,4,0.75,0.75,1.0,0.4861111111111111
-target,Visift now,all,20,0.4,0.55,0.8,0.3488888888888889
+view,mode,system,dataset,expected_insights,recall_at_3,recall_at_5,recall_at_10,mean_reciprocal_expected_rank
+listed,no-target,Baseline,restaurant_tips,3,0.6666666666666666,0.6666666666666666,0.6666666666666666,0.5
+listed,no-target,Baseline,diamonds,4,0.0,0.0,0.25,0.04939237890278062
+listed,no-target,Baseline,auto_mpg,5,0.0,0.2,0.6,0.10833333333333335
+listed,no-target,Baseline,pima_diabetes,3,0.3333333333333333,0.3333333333333333,0.6666666666666666,0.18308080808080807
+listed,no-target,Baseline,all,15,0.2,0.26666666666666666,0.5333333333333333,0.18589857376801422
+two-column,no-target,Baseline,restaurant_tips,3,0.6666666666666666,0.6666666666666666,0.6666666666666666,0.5
+two-column,no-target,Baseline,diamonds,4,0.0,0.0,0.25,0.04939237890278062
+two-column,no-target,Baseline,auto_mpg,5,0.0,0.2,0.6,0.10833333333333335
+two-column,no-target,Baseline,pima_diabetes,3,0.3333333333333333,0.3333333333333333,0.6666666666666666,0.18308080808080807
+two-column,no-target,Baseline,all,15,0.2,0.26666666666666666,0.5333333333333333,0.18589857376801422
+listed,no-target,Visift before Phase 2,restaurant_tips,3,0.3333333333333333,0.6666666666666666,0.6666666666666666,0.25
+listed,no-target,Visift before Phase 2,diamonds,4,0.0,0.0,0.25,0.053401817716333844
+listed,no-target,Visift before Phase 2,auto_mpg,5,0.0,0.2,0.4,0.1137628072410681
+listed,no-target,Visift before Phase 2,pima_diabetes,3,0.0,0.0,0.0,0.045337301587301586
+listed,no-target,Visift before Phase 2,all,15,0.06666666666666667,0.2,0.3333333333333333,0.1112288807888387
+two-column,no-target,Visift before Phase 2,restaurant_tips,3,0.6666666666666666,0.6666666666666666,0.6666666666666666,0.4444444444444444
+two-column,no-target,Visift before Phase 2,diamonds,4,0.0,0.0,0.25,0.06099420909203518
+two-column,no-target,Visift before Phase 2,auto_mpg,5,0.0,0.2,0.4,0.11826441102756893
+two-column,no-target,Visift before Phase 2,pima_diabetes,3,0.0,0.0,0.3333333333333333,0.07203243616287094
+two-column,no-target,Visift before Phase 2,all,15,0.13333333333333333,0.2,0.4,0.15898196888852878
+listed,no-target,Visift before unscored distributions,restaurant_tips,3,0.6666666666666666,1.0,1.0,0.5111111111111111
+listed,no-target,Visift before unscored distributions,diamonds,4,0.25,0.25,0.25,0.2978255404725993
+listed,no-target,Visift before unscored distributions,auto_mpg,5,0.0,0.2,0.4,0.1137628072410681
+listed,no-target,Visift before unscored distributions,pima_diabetes,3,0.0,0.3333333333333333,1.0,0.16203703703703703
+listed,no-target,Visift before unscored distributions,all,15,0.2,0.4,0.6,0.2519707095026788
+two-column,no-target,Visift before unscored distributions,restaurant_tips,3,0.6666666666666666,1.0,1.0,0.5833333333333334
+two-column,no-target,Visift before unscored distributions,diamonds,4,0.25,0.25,0.5,0.324810606060606
+two-column,no-target,Visift before unscored distributions,auto_mpg,5,0.0,0.2,0.4,0.11826441102756893
+two-column,no-target,Visift before unscored distributions,pima_diabetes,3,0.3333333333333333,1.0,1.0,0.48333333333333334
+two-column,no-target,Visift before unscored distributions,all,15,0.26666666666666666,0.5333333333333333,0.6666666666666666,0.33937096529201793
+listed,no-target,Visift now,restaurant_tips,3,0.6666666666666666,1.0,1.0,0.5833333333333334
+listed,no-target,Visift now,diamonds,4,0.25,0.25,0.5,0.324810606060606
+listed,no-target,Visift now,auto_mpg,5,0.0,0.2,0.4,0.11826441102756893
+listed,no-target,Visift now,pima_diabetes,3,0.3333333333333333,1.0,1.0,0.48333333333333334
+listed,no-target,Visift now,all,15,0.26666666666666666,0.5333333333333333,0.6666666666666666,0.33937096529201793
+two-column,no-target,Visift now,restaurant_tips,3,0.6666666666666666,1.0,1.0,0.5833333333333334
+two-column,no-target,Visift now,diamonds,4,0.25,0.25,0.5,0.324810606060606
+two-column,no-target,Visift now,auto_mpg,5,0.0,0.2,0.4,0.11826441102756893
+two-column,no-target,Visift now,pima_diabetes,3,0.3333333333333333,1.0,1.0,0.48333333333333334
+two-column,no-target,Visift now,all,15,0.26666666666666666,0.5333333333333333,0.6666666666666666,0.33937096529201793
+listed,target,Baseline,restaurant_tips,3,0.3333333333333333,0.3333333333333333,0.3333333333333333,0.3636363636363636
+listed,target,Baseline,diamonds,4,0.25,0.5,0.75,0.20581395348837211
+listed,target,Baseline,auto_mpg,5,0.4,0.8,1.0,0.3852380952380952
+listed,target,Baseline,pima_diabetes,3,0.6666666666666666,1.0,1.0,0.5111111111111111
+listed,target,Baseline,all,15,0.4,0.6666666666666666,0.8,0.3582459142924259
+two-column,target,Baseline,restaurant_tips,3,0.3333333333333333,0.3333333333333333,0.3333333333333333,0.3636363636363636
+two-column,target,Baseline,diamonds,4,0.25,0.5,0.75,0.20581395348837211
+two-column,target,Baseline,auto_mpg,5,0.4,0.8,1.0,0.3852380952380952
+two-column,target,Baseline,pima_diabetes,3,0.6666666666666666,1.0,1.0,0.5111111111111111
+two-column,target,Baseline,all,15,0.4,0.6666666666666666,0.8,0.3582459142924259
+listed,target,Visift before Phase 2,restaurant_tips,3,0.3333333333333333,0.6666666666666666,0.6666666666666666,0.25
+listed,target,Visift before Phase 2,diamonds,4,0.0,0.0,0.25,0.053401817716333844
+listed,target,Visift before Phase 2,auto_mpg,5,0.0,0.2,0.4,0.1137628072410681
+listed,target,Visift before Phase 2,pima_diabetes,3,0.0,0.0,0.0,0.045337301587301586
+listed,target,Visift before Phase 2,all,15,0.06666666666666667,0.2,0.3333333333333333,0.1112288807888387
+two-column,target,Visift before Phase 2,restaurant_tips,3,0.6666666666666666,0.6666666666666666,0.6666666666666666,0.4444444444444444
+two-column,target,Visift before Phase 2,diamonds,4,0.0,0.0,0.25,0.06099420909203518
+two-column,target,Visift before Phase 2,auto_mpg,5,0.0,0.2,0.4,0.11826441102756893
+two-column,target,Visift before Phase 2,pima_diabetes,3,0.0,0.0,0.3333333333333333,0.07203243616287094
+two-column,target,Visift before Phase 2,all,15,0.13333333333333333,0.2,0.4,0.15898196888852878
+listed,target,Visift before unscored distributions,restaurant_tips,3,0.3333333333333333,0.3333333333333333,1.0,0.4142857142857143
+listed,target,Visift before unscored distributions,diamonds,4,0.5,0.75,0.75,0.4083333333333333
+listed,target,Visift before unscored distributions,auto_mpg,5,0.4,0.8,1.0,0.39
+listed,target,Visift before unscored distributions,pima_diabetes,3,1.0,1.0,1.0,0.611111111111111
+listed,target,Visift before unscored distributions,all,15,0.5333333333333333,0.7333333333333333,0.9333333333333333,0.443968253968254
+two-column,target,Visift before unscored distributions,restaurant_tips,3,0.3333333333333333,0.3333333333333333,1.0,0.41798941798941797
+two-column,target,Visift before unscored distributions,diamonds,4,0.5,0.75,0.75,0.41369047619047616
+two-column,target,Visift before unscored distributions,auto_mpg,5,0.4,0.8,1.0,0.39
+two-column,target,Visift before unscored distributions,pima_diabetes,3,1.0,1.0,1.0,0.611111111111111
+two-column,target,Visift before unscored distributions,all,15,0.5333333333333333,0.7333333333333333,0.9333333333333333,0.44613756613756617
+listed,target,Visift now,restaurant_tips,3,0.3333333333333333,0.3333333333333333,1.0,0.41798941798941797
+listed,target,Visift now,diamonds,4,0.5,0.75,0.75,0.41369047619047616
+listed,target,Visift now,auto_mpg,5,0.4,0.8,1.0,0.39
+listed,target,Visift now,pima_diabetes,3,1.0,1.0,1.0,0.611111111111111
+listed,target,Visift now,all,15,0.5333333333333333,0.7333333333333333,0.9333333333333333,0.44613756613756617
+two-column,target,Visift now,restaurant_tips,3,0.3333333333333333,0.3333333333333333,1.0,0.41798941798941797
+two-column,target,Visift now,diamonds,4,0.5,0.75,0.75,0.41369047619047616
+two-column,target,Visift now,auto_mpg,5,0.4,0.8,1.0,0.39
+two-column,target,Visift now,pima_diabetes,3,1.0,1.0,1.0,0.611111111111111
+two-column,target,Visift now,all,15,0.5333333333333333,0.7333333333333333,0.9333333333333333,0.44613756613756617
