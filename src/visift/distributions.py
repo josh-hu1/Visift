@@ -79,11 +79,10 @@ def _numeric_takeaway(df: pd.DataFrame, column: str) -> str:
         sentences = [f"Every {name} value is {low}."]
     else:
         q1, q3 = pair(float(values.quantile(0.25)), float(values.quantile(0.75)))
-        median, mean = _values(
-            float(values.median()), float(values.mean()), currency=currency
-        )
-        if whole and values.median() == round(values.median()):
-            median = pair(float(values.median()), float(values.median()))[0]
+        # Each figure is rounded on its own, like the range: a median of 0
+        # next to a mean of 0.0045 reads "0.0", not "0.0000".
+        median = pair(float(values.median()), float(values.median()))[0]
+        mean = _values(float(values.mean()), float(values.mean()), currency=currency)[0]
         middle = (
             f"at least half of values are {q1}"
             if q1 == q3

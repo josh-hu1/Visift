@@ -80,6 +80,14 @@ def test_takeaway_numbers_match_the_data():
     )
 
 
+def test_each_figure_is_rounded_on_its_own():
+    # Mostly zeros: the median reads 0.0 even though the mean needs more digits.
+    df = pd.DataFrame({"rain": [0.0] * 95 + [0.09] * 5})
+    text = distribution_takeaway(df, {"chart": "histogram", "x": "rain"})
+    assert "with a median of 0.0 (mean 0.0045)" in text
+    assert "0.0 is the most common value (95% of rows)" in text
+
+
 @pytest.mark.parametrize("name", sorted(SAMPLES))
 def test_api_lists_distributions_regardless_of_top(name):
     df = load_sample(name)

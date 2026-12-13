@@ -88,4 +88,64 @@ If a gate fails, no pull request is opened, the change is not adjusted to
 pass on the same data, and the failure is reported.
 
 ## Results
-To be added after the runs.
+Run on this branch against the baseline, one after the other in the same
+container (5,000-row Bank sample). Every gate passed.
+
+1. **Ranking: pass.** 28 analyses (12 datasets with and without their
+   outcome, four samples): 0 differences in two-column scores and
+   components, notes, charts set aside, two-column alternatives or the
+   order of two-column recommendations.
+2. **Distributions: pass.** In every analysis the distributions are exactly
+   the columns that had a single-column candidate on the baseline, once
+   each, in column order (Diamonds keeps `x`, `y` and `z`), with no score.
+3. **API: pass.** `tests/test_distributions.py` (all four samples with
+   `top=2`, `figure()`, `code()`, `to_dict()`, CLI JSON, report section).
+4. **UI: pass.** `tests/test_web_app.py`: all four samples render; with and
+   without an outcome, Distributions follows the relationships, shows six
+   (Penguins), then all seven after "Show all"; no score on the cards.
+5. **Explanations: pass.** 162 takeaways (101 histograms, 61 count bars):
+   no listed judgement word; every median, minimum and maximum matches the
+   data to its printed rounding. NYC: "0.0 is the most common value (93% of
+   rows)" and "10.0 is the most common value (84% of rows)". The check
+   script first matched the literal text "10 is"; the takeaway prints the
+   column's one decimal ("10.0"), so the script was changed to accept
+   either form. The value and share are the pre-registered ones.
+   A formatting fix made before this run: a median of 0 next to a mean of
+   0.0045 had printed as "0.0000"; each figure is now rounded on its own.
+6. **Benchmarks: pass.** Real-world: 96 relationship insights over six
+   suite/mode runs, none ranked lower, 32 ranked higher (single-column
+   charts no longer take places above them); 16 distribution insights, all
+   listed. Synthetic: top-1 stays 100% for all 8 relationship types; null
+   rate of charts scoring >= 50 stays 0% (mean null scores fall slightly
+   because histograms no longer count); 15 of 15 single-column scenarios
+   listed.
+7. **Tests: pass** locally (full suite of 551 before the formatting fix,
+   then the affected test files; ruff; mypy); CI on the pull request.
+
+**Reported, not gated.**
+
+Relationship-only R@3 / R@5 / R@10 / MRR, baseline -> change:
+
+| Suite, mode | n | Baseline | Change |
+|---|---:|---|---|
+| Original, no outcome | 19 | .16 / .32 / .53 / .21 | .21 / .47 / .68 / .25 |
+| Original, outcome | 19 | .53 / .68 / .95 / .42 | .53 / .68 / .95 / .42 |
+| Held-out, no outcome | 15 | .20 / .40 / .60 / .25 | .27 / .53 / .67 / .34 |
+| Held-out, outcome | 15 | .53 / .73 / .93 / .44 | .53 / .73 / .93 / .45 |
+| Confirmation, no outcome | 14 | .21 / .43 / .57 / .25 | .21 / .43 / .64 / .27 |
+| Confirmation, outcome | 14 | .36 / .43 / .64 / .33 | .36 / .43 / .71 / .33 |
+
+Median `analyze()` time (three runs, no outcome), seconds, baseline ->
+change: Penguins 0.49 -> 0.44, Bike 0.81 -> 0.62, Titanic 1.00 -> 0.73,
+Bank (5,000 rows) 1.95 -> 1.16, Tips 0.37 -> 0.26, Diamonds 6.43 -> 5.25,
+Auto MPG 0.89 -> 0.84, Pima 0.90 -> 0.69, Cars93 6.80 -> 6.73, Economics
+1.23 -> 0.99, Trees 0.22 -> 0.21, NYC weather 4.13 -> 3.22; samples
+Penguins 0.56 -> 0.42, Titanic 0.85 -> 0.79, Bike 0.73 -> 0.69, Bank 1.33
+-> 1.25. Total 28.7 s -> 24.3 s (-15%). Single-column charts are no longer
+scored; the baseline was timed earlier in the same session, so small
+differences are within noise.
+
+Matcher fix alone (main's engine, old vs fixed matcher, original and
+held-out suites): one insight changes, Diamonds `width_unusual_values`,
+from not found to rank 6 (no outcome) and rank 10 (outcome). It is a
+distribution insight and is now listed.
