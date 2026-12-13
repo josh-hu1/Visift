@@ -1,0 +1,78 @@
+# Benchmark history
+
+Earlier README benchmark sections, kept as they were published. Newer sections go on top. Each records what was measured at the time; links are relative to the repository root.
+
+## Before unscored distributions (README at 864e15d)
+
+Measured on the full Bank file, over all insights (single-column ones ranked among the relationships), with the matcher that did not yet count a folded twin's alternative view. Result files: [`evaluation/results/history/before_unscored_distributions/`](../evaluation/results/history/before_unscored_distributions/).
+
+Four public datasets, each with **expected insights written down before running Visift on it** (pre-registered in [`expectations.py`](../evaluation/real_world/expectations.py); the rule is never to add an expectation because Visift ranked it highly). A recommendation counts if it shows the expected variables with an acceptable chart type. The insights and the outcome column for each dataset were chosen by the same person who built Visift, and there are only 20 of them, so treat these numbers as a small, honest sample rather than a definitive score.
+
+Three rankers see exactly the same candidate charts:
+
+- **Baseline**: sorts charts by one standard effect size (|Spearman ρ|, correlation ratio η, or Cramér's V; single-variable charts last), with no significance tests, calibration, redundancy handling or diversity ([definition](../evaluation/real_world/baseline.py), committed before it was run). In target mode it lists the charts involving the outcome first (like an analyst sorting by correlation with it), then the rest, mirroring how Visift's target mode is scored. That target-mode rule was amended after the first results: the pre-registered version kept only the outcome's charts, which made 3 of the 20 insights unreachable for the baseline; the fix can only raise its numbers.
+- **Visift before Phase 2**: the engine at the end of Phase 1 (commit `4aa4729`), scored against the same answer key. It had no target mode.
+- **Visift now**: target-aware ranking, redundancy handling and Simpson's paradox detection.
+
+Headline (all 20 insights; R@k = share of expected insights in the top k, MRR = mean reciprocal rank):
+
+| | Baseline | Visift before Phase 2 | Visift now |
+|---|---:|---:|---:|
+| No outcome selected: R@3 / R@5 / R@10 | 20% / 25% / 45% | 15% / 25% / 45% | 20% / 35% / 55% |
+| No outcome selected: MRR | 0.190 | 0.192 | 0.211 |
+| Outcome selected: R@3 / R@5 / R@10 | 40% / 50% / 75% | 15% / 25% / 45% | **50% / 65% / 100%** |
+| Outcome selected: MRR | 0.352 | 0.192 | **0.409** |
+
+**Where the baseline holds up:** without an outcome, Visift is only modestly ahead (R@10 55% vs 45%, MRR 0.211 vs 0.190), the two tie at R@3 (20%), and the baseline is better on Palmer Penguins (MRR 0.415 vs 0.394), where the expected insights are strong, simple correlations. With an outcome selected the baseline is also close on Titanic (it ties at R@3 and R@5 and has a slightly higher MRR, 0.343 vs 0.340), though Visift finds all five Titanic insights in its top 10 versus three. Most of Visift's gain comes from target-aware ranking, which turns the question into "what drives this outcome?".
+
+Per dataset (R@3 / R@5 / R@10, MRR):
+
+| Dataset (outcome) | Baseline | Visift before Phase 2 | Visift now |
+|---|---|---|---|
+| Palmer Penguins, no outcome | 50 / 75 / 100%, 0.415 | 25 / 75 / 100%, 0.394 | 25 / 75 / 100%, 0.394 |
+| Palmer Penguins (species) | 50 / 50 / 100%, 0.397 | 25 / 75 / 100%, 0.394* | 50 / 75 / 100%, 0.473 |
+| Bike Sharing, no outcome | 0 / 0 / 40%, 0.086 | 0 / 0 / 40%, 0.081 | 20 / 40 / 60%, 0.152 |
+| Bike Sharing (cnt) | 40 / 60 / 100%, 0.365 | 0 / 0 / 40%, 0.081* | 60 / 80 / 100%, 0.450 |
+| Titanic, no outcome | 40 / 40 / 60%, 0.298 | 40 / 40 / 60%, 0.324 | 40 / 40 / 60%, 0.324 |
+| Titanic (survived) | 40 / 40 / 60%, 0.343 | 40 / 40 / 60%, 0.324* | 40 / 40 / 100%, 0.340 |
+| Bank Marketing, no outcome | 0 / 0 / 0%, 0.037 | 0 / 0 / 0%, 0.041 | 0 / 0 / 17%, 0.045 |
+| Bank Marketing (y) | 33 / 50 / 50%, 0.317 | 0 / 0 / 0%, 0.041* | 50 / 67 / 100%, 0.390 |
+
+\* Before Phase 2 there was no target mode, so the plain ranking is shown for both rows.
+
+Reproduce every number with one command, which also writes [`real_world_comparison.csv`](../evaluation/results/real_world_comparison.csv) and the per-insight ranks under [`evaluation/results/`](../evaluation/results/):
+
+```bash
+python -m evaluation.real_world.download_datasets
+python -m evaluation.real_world.benchmark --ranker all
+```
+
+**Where it still misses:**
+
+- **Bank Marketing, age vs subscription** ranks 9th with the outcome selected, still outside the top 5. The effect is U-shaped (24% of under-25s and 42% of over-60s subscribe, but medians are nearly equal), so the box plot misses it; the binned-rate bar of subscription by age quintile catches it, but only lifts it from 11th to 9th.
+- **Palmer Penguins with species selected:** the body mass vs flipper length scatter ranks 7th. Target mode puts every chart involving the outcome first, and two species heatmaps now come before it: species × island (5th, a real association) and species × sex (6th, no signal). This is the one insight that category heatmaps cost ([#34](https://github.com/josh-hu1/Visift/pull/34)).
+- **Without an outcome, Bank Marketing** finds only 1 of 6 expected insights in the top 10: they are all about the subscription outcome and compete with every unrelated pair.
+- **Charts that do not involve the outcome drop in target mode** (Titanic fare by class falls from #1 to #8), by design.
+
+### Held-out check
+
+Every scoring change so far was checked on the four datasets above, so they are no longer a clean test. Four more public datasets (Restaurant Tips, Diamonds, Auto MPG, Pima Diabetes) with 20 more expected insights, taken from published analyses of each, were [pre-registered](../evaluation/real_world/holdout_preregistration.md) and pushed before Visift was run on them, along with what would count as the original numbers holding up. [Results](../evaluation/real_world/holdout_results.md):
+
+| | Baseline | Visift before Phase 2 | Visift now |
+|---|---:|---:|---:|
+| No outcome selected: R@3 / R@5 / R@10 | 15% / 20% / 40% | 10% / 20% / 35% | 20% / 35% / 60% |
+| No outcome selected: MRR | 0.145 | 0.146 | **0.254** |
+| Outcome selected: R@3 / R@5 / R@10 | 30% / 50% / 60% | 10% / 20% / 35% | 40% / 55% / 80% |
+| Outcome selected: MRR | 0.274 | 0.146 | **0.349** |
+
+- **All four pre-registered hypotheses held:** Visift beats the baseline with and without an outcome (it ranks 13 of the 20 insights higher in both modes, and lower on 6 and 2), the Phase 2 changes help on new data, and naming the outcome helps.
+- **With an outcome selected, the 100% above is too high.** Top-10 recall on the new data is 80%, which fails the pre-registered limit of a 15-point drop. The four misses: Visift folds Diamonds' `y` into `carat` because their ranks agree almost perfectly, which hides the impossible widths in `y`; a histogram of the outcome itself ranks low in target mode (tips 14th, mpg 28th); and target mode pushes Diamonds' carat by cut down to 20th, by design. MRR stays within its limit.
+- **Without an outcome the original numbers hold** (R@10 60% vs 55%, MRR 0.254 vs 0.211), and Visift's lead over the baseline is larger here than on the original four.
+
+These datasets stay held out: a future scoring change is developed on the original four and checked once here.
+
+```bash
+python -m evaluation.real_world.download_holdout
+python -m evaluation.real_world.benchmark --suite holdout --ranker all
+```
+

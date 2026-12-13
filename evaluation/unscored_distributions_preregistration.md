@@ -115,10 +115,13 @@ container (5,000-row Bank sample). Every gate passed.
 6. **Benchmarks: pass.** Real-world: 96 relationship insights over six
    suite/mode runs, none ranked lower, 32 ranked higher (single-column
    charts no longer take places above them); 16 distribution insights, all
-   listed. Synthetic: top-1 stays 100% for all 8 relationship types; null
-   rate of charts scoring >= 50 stays 0% (mean null scores fall slightly
-   because histograms no longer count); 15 of 15 single-column scenarios
-   listed.
+   listed. Synthetic: top-1 stays 100% for all 16 relationship types (80
+   datasets); null rate of charts scoring >= 50 stays 0% (mean null scores
+   fall slightly because histograms no longer count); 15 of 15
+   single-column scenarios listed. *Correction after merge:* the check
+   script first read an older top-level `positive_scenarios.csv` (8 types)
+   instead of the run's `hardened_v1_2b/` files; rechecked on the right
+   files (16 types, 30 null datasets), the result is the same.
 7. **Tests: pass** locally (full suite of 551 before the formatting fix,
    then the affected test files; ruff; mypy); CI on the pull request.
 

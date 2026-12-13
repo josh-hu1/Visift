@@ -1,0 +1,31 @@
+mode,system,dataset,expected_insights,recall_at_3,recall_at_5,recall_at_10,mean_reciprocal_expected_rank
+no-target,Baseline,restaurant_tips,4,0.5,0.5,0.5,0.38333333333333336
+no-target,Baseline,diamonds,6,0.0,0.0,0.16666666666666666,0.03784723408333523
+no-target,Baseline,auto_mpg,6,0.0,0.16666666666666666,0.5,0.09490740740740743
+no-target,Baseline,pima_diabetes,4,0.25,0.25,0.5,0.14241264687693259
+no-target,Baseline,all,20,0.15,0.2,0.4,0.144975588489276
+no-target,Visift before Phase 2,restaurant_tips,4,0.25,0.5,0.75,0.2125
+no-target,Visift before Phase 2,diamonds,6,0.0,0.0,0.16666666666666666,0.0559715821812596
+no-target,Visift before Phase 2,auto_mpg,6,0.0,0.16666666666666666,0.3333333333333333,0.10075472031993771
+no-target,Visift before Phase 2,pima_diabetes,4,0.25,0.25,0.25,0.2840029761904762
+no-target,Visift before Phase 2,all,20,0.1,0.2,0.35,0.14631848598845443
+no-target,Visift now,restaurant_tips,4,0.5,0.75,1.0,0.4083333333333333
+no-target,Visift now,diamonds,6,0.16666666666666666,0.16666666666666666,0.3333333333333333,0.226328138092844
+no-target,Visift now,auto_mpg,6,0.0,0.16666666666666666,0.3333333333333333,0.10075472031993771
+no-target,Visift now,pima_diabetes,4,0.25,0.5,1.0,0.3715277777777778
+no-target,Visift now,all,20,0.2,0.35,0.6,0.2540970797460568
+target,Baseline,restaurant_tips,4,0.25,0.25,0.25,0.28106060606060607
+target,Baseline,diamonds,6,0.16666666666666666,0.3333333333333333,0.5,0.14212828380706288
+target,Baseline,auto_mpg,6,0.3333333333333333,0.6666666666666666,0.8333333333333334,0.3256613756613756
+target,Baseline,pima_diabetes,4,0.5,0.75,0.75,0.38843537414965984
+target,Baseline,all,20,0.3,0.5,0.6,0.27423609388258474
+target,Visift before Phase 2,restaurant_tips,4,0.25,0.5,0.75,0.2125
+target,Visift before Phase 2,diamonds,6,0.0,0.0,0.16666666666666666,0.0559715821812596
+target,Visift before Phase 2,auto_mpg,6,0.0,0.16666666666666666,0.3333333333333333,0.10075472031993771
+target,Visift before Phase 2,pima_diabetes,4,0.25,0.25,0.25,0.2840029761904762
+target,Visift before Phase 2,all,20,0.1,0.2,0.35,0.14631848598845443
+target,Visift now,restaurant_tips,4,0.25,0.25,0.75,0.32857142857142857
+target,Visift now,diamonds,6,0.3333333333333333,0.5,0.6666666666666666,0.2888888888888889
+target,Visift now,auto_mpg,6,0.3333333333333333,0.6666666666666666,0.8333333333333334,0.33095238095238094
+target,Visift now,pima_diabetes,4,0.75,0.75,1.0,0.4861111111111111
+target,Visift now,all,20,0.4,0.55,0.8,0.3488888888888889

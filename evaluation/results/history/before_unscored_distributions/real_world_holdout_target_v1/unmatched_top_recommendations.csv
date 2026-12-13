@@ -1,0 +1,41 @@
+dataset,rank,score,signal,chart,aggregation,x,y,label
+restaurant_tips,2,60.79,48.93,scatter,,tip,size,scatter | tip vs size
+restaurant_tips,3,36.33,2.05,bar,mean,day,tip,bar | mean | day vs tip
+restaurant_tips,4,35.96,1.48,bar,mean,time,tip,bar | mean | time vs tip
+restaurant_tips,5,35.51,0.79,bar,mean,sex,tip,bar | mean | sex vs tip
+restaurant_tips,6,34.47,0.0,bar,binned_rate,tip,smoker,bar | binned_rate | tip vs smoker
+restaurant_tips,8,81.53,92.0,histogram,,size,,histogram | size
+restaurant_tips,9,72.08,57.05,bar,mean,day,smoker,bar | mean | day vs smoker
+restaurant_tips,11,61.35,40.54,histogram,,total_bill,,histogram | total_bill
+restaurant_tips,12,59.87,38.25,bar,count,time,,bar | count | time
+restaurant_tips,13,53.17,27.96,bar,count,day,,bar | count | day
+diamonds,2,66.59,50.7,box,,clarity,price,box | clarity vs price
+diamonds,5,46.17,17.18,scatter,,table,price,scatter | table vs price
+diamonds,6,35.44,0.67,scatter,,depth,price,scatter | depth vs price
+diamonds,7,83.42,74.5,histogram,,price,,histogram | price
+diamonds,8,69.56,53.17,box,,cut,depth,box | cut vs depth
+diamonds,9,65.52,46.96,box,,cut,table,box | cut vs table
+diamonds,11,62.55,44.35,box,,clarity,depth,box | clarity vs depth
+diamonds,12,59.9,38.31,bar,count,cut,,bar | count | cut
+diamonds,13,59.82,40.07,box,,clarity,carat,box | clarity vs carat
+diamonds,14,57.61,34.79,histogram,,depth,,histogram | depth
+auto_mpg,2,91.34,86.68,scatter,,mpg,displacement,scatter | mpg vs displacement
+auto_mpg,7,63.51,43.87,scatter,,mpg,acceleration,scatter | mpg vs acceleration
+auto_mpg,8,97.09,95.98,scatter,,displacement,horsepower,scatter | displacement vs horsepower
+auto_mpg,9,96.49,94.6,scatter,,displacement,weight,scatter | displacement vs weight
+auto_mpg,10,92.88,89.04,box,,origin,displacement,box | origin vs displacement
+auto_mpg,11,91.85,87.88,scatter,,horsepower,weight,scatter | horsepower vs weight
+auto_mpg,12,86.15,95.07,scatter,,cylinders,displacement,scatter | cylinders vs displacement
+auto_mpg,13,82.98,89.6,scatter,,cylinders,weight,scatter | cylinders vs weight
+auto_mpg,14,80.5,70.0,histogram,,displacement,,histogram | displacement
+auto_mpg,15,79.65,84.3,scatter,,cylinders,horsepower,scatter | cylinders vs horsepower
+pima_diabetes,4,63.55,45.42,bar,binned_rate,Pregnancies,Outcome,bar | binned_rate | Pregnancies vs Outcome
+pima_diabetes,5,56.59,34.54,bar,binned_rate,DiabetesPedigreeFunction,Outcome,bar | binned_rate | DiabetesPedigreeFunction vs Outcome
+pima_diabetes,6,54.19,30.79,bar,binned_rate,Insulin,Outcome,bar | binned_rate | Insulin vs Outcome
+pima_diabetes,7,52.84,28.69,bar,binned_rate,BloodPressure,Outcome,bar | binned_rate | BloodPressure vs Outcome
+pima_diabetes,8,51.27,26.23,bar,binned_rate,SkinThickness,Outcome,bar | binned_rate | SkinThickness vs Outcome
+pima_diabetes,10,78.95,67.62,histogram,,Age,,histogram | Age
+pima_diabetes,11,78.37,66.73,histogram,,SkinThickness,,histogram | SkinThickness
+pima_diabetes,12,71.65,56.38,scatter,,SkinThickness,Insulin,scatter | SkinThickness vs Insulin
+pima_diabetes,13,70.06,53.94,histogram,,DiabetesPedigreeFunction,,histogram | DiabetesPedigreeFunction
+pima_diabetes,14,70.0,60.72,scatter,,Pregnancies,Age,scatter | Pregnancies vs Age
