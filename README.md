@@ -112,6 +112,8 @@ Visift examines:
 
 These signals are used to infer how each column should be interpreted.
 
+A row number written out as a column (`rownames`, `Unnamed: 0`, `...1`, or `index`/`X` holding exactly 1..n) is treated as an identifier and left out of the charts, so it cannot take a top slot or stand in for a real column that happens to be sorted the same way. Other columns holding 1..n, such as `trial`, `day` or `year`, are kept ([rule and checks](evaluation/row_number_preregistration.md)).
+
 ### 2. Generate
 
 Candidate generation is intentionally permissive. If a visualization is semantically reasonable, Visift creates it as a candidate.

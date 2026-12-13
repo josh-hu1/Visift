@@ -914,6 +914,7 @@ def build_column_profile_table(profile):
                 "Column": (column["name"]),
                 "Semantic Type": (
                     format_semantic_type(column["semantic_type"])
+                    + (f" ({column['type_note']})" if "type_note" in column else "")
                     + (
                         f" (set by you; inferred {format_semantic_type(column['inferred_type'])})"
                         if "inferred_type" in column
