@@ -10,7 +10,7 @@ palmer_penguins,year,temporal,int64,3,0,0.0
 uci_bike_sharing_day,dteday,datetime,str,731,0,0.0
 uci_bike_sharing_day,season,categorical,int64,4,0,0.0
 uci_bike_sharing_day,yr,temporal,int64,2,0,0.0
-uci_bike_sharing_day,mnth,temporal,int64,12,0,0.0
+uci_bike_sharing_day,mnth,ordinal,int64,12,0,0.0
 uci_bike_sharing_day,holiday,boolean,int64,2,0,0.0
 uci_bike_sharing_day,weekday,categorical,int64,7,0,0.0
 uci_bike_sharing_day,workingday,boolean,int64,2,0,0.0
@@ -37,7 +37,7 @@ uci_bank_marketing,balance,numeric_continuous,int64,7168,0,0.0
 uci_bank_marketing,housing,boolean,str,2,0,0.0
 uci_bank_marketing,loan,boolean,str,2,0,0.0
 uci_bank_marketing,contact,categorical,str,3,0,0.0
-uci_bank_marketing,day,temporal,int64,31,0,0.0
+uci_bank_marketing,day,ordinal,int64,31,0,0.0
 uci_bank_marketing,month,categorical,str,12,0,0.0
 uci_bank_marketing,campaign,numeric_continuous,int64,48,0,0.0
 uci_bank_marketing,pdays,numeric_continuous,int64,559,0,0.0

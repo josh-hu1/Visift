@@ -1,0 +1,17 @@
+dataset,domain,expected_insight,variables,acceptable_charts,required_x,required_y,required_aggregation,kind,rank,pair_rank,listed,score,matched_chart,matched_aggregation,in_dataset_notes,rationale
+cars93,automotive,price_vs_horsepower,Horsepower | Price,scatter,,,,relationship,11.0,11.0,,88.38,scatter,,False,More powerful cars cost more; Lock's (1993) suggested regression.
+cars93,automotive,mpg_city_vs_weight,Weight | MPG.city,scatter,,,,relationship,5.0,5.0,,90.24,scatter,,False,"Heavier cars use more fuel: a strong negative, curved relationship."
+cars93,automotive,mpg_city_vs_horsepower,Horsepower | MPG.city,scatter,,,,relationship,28.0,28.0,,83.72,scatter,,False,More powerful cars get fewer miles per gallon.
+cars93,automotive,price_by_type,Type | Price,box | bar,Type,Price,,relationship,56.0,56.0,,77.19,box,,False,"Price differs by car type (small cars cheapest, midsize most spread)."
+cars93,automotive,mpg_city_by_type,Type | MPG.city,box | bar,Type,MPG.city,,relationship,68.0,68.0,,75.16,bar,mean,False,Small cars get far better city mileage than vans and large cars.
+cars93,automotive,price_distribution,Price,histogram,Price,,,distribution,,,True,,,,False,Prices are right-skewed with a few expensive models; the usual first look.
+us_economics,macroeconomics,unemployment_over_time,date | unemploy,line,,,,relationship,10.0,10.0,,74.72,line,,False,Unemployment rises in each recession; the ggplot2 book's first time series.
+us_economics,macroeconomics,savings_rate_over_time,date | psavert,line,,,,relationship,7.0,7.0,,86.91,line,,False,The personal savings rate falls from the 1970s to the mid-2000s.
+us_economics,macroeconomics,unemployment_duration_over_time,date | uempmed,line,,,,relationship,9.0,9.0,,79.85,line,,False,Median unemployment duration jumps after 2008.
+us_economics,macroeconomics,spending_over_time,date | pce,line,,,,relationship,4.0,4.0,,97.0,line,,False,Consumer spending grows steadily over the period.
+black_cherry_trees,forestry,volume_vs_girth,Girth | Volume,scatter,,,,relationship,1.0,1.0,,90.52,scatter,,False,Volume rises steeply with girth; the main predictor.
+black_cherry_trees,forestry,volume_vs_height,Height | Volume,scatter,,,,relationship,2.0,2.0,,68.34,scatter,,False,"Taller trees hold more volume, more weakly than girth."
+nyc_weather_2013,weather,temperature_over_time,time_hour | temp,line,,,,relationship,2.0,2.0,,91.0,line,,False,Temperature follows the seasons across 2013.
+nyc_weather_2013,weather,temperature_by_month,month | temp,box | bar | line | scatter,,,,relationship,,,,,,,False,"The same seasonal cycle, month by month."
+nyc_weather_2013,weather,dew_point_vs_temperature,temp | dewp,scatter,,,,relationship,1.0,1.0,,93.42,scatter,,False,Dew point tracks temperature closely; it can never exceed it.
+nyc_weather_2013,weather,precipitation_distribution,precip,histogram,precip,,,distribution,,,True,,,,False,"Precipitation is zero in almost every hour, with a long tail of rain."

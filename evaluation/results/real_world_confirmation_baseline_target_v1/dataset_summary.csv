@@ -1,5 +1,5 @@
 dataset,domain,rows,columns,candidate_count,recommendation_count,expected_insights,distribution_insights,distributions_listed,found_anywhere,coverage_anywhere,mean_reciprocal_expected_rank,median_found_rank,semantic_expectations,semantic_matches,semantic_accuracy,elapsed_seconds,recall_at_3,recall_at_5,recall_at_10,target
-cars93,automotive,93,28,436,436,5,1,,5,1.0,0.0905525131400875,40.0,0,0,,0.9432629069999621,0.2,0.2,0.2,Price
-us_economics,macroeconomics,574,7,20,20,4,0,,4,1.0,0.20427489177489178,9.0,0,0,,0.046767908999981955,0.25,0.25,0.5,unemploy
-black_cherry_trees,forestry,31,4,6,6,2,0,,2,1.0,0.75,1.5,0,0,,0.011328197000011642,1.0,1.0,1.0,Volume
-nyc_weather_2013,weather,26115,16,96,96,3,1,,2,0.6666666666666666,0.4444444444444444,2.0,0,0,,1.2332406020000235,0.6666666666666666,0.6666666666666666,0.6666666666666666,temp
+cars93,automotive,93,28,436,436,5,1,,5,1.0,0.0905525131400875,40.0,0,0,,0.725213364999945,0.2,0.2,0.2,Price
+us_economics,macroeconomics,574,7,20,20,4,0,,4,1.0,0.20427489177489178,9.0,0,0,,0.05810921500005861,0.25,0.25,0.5,unemploy
+black_cherry_trees,forestry,31,4,6,6,2,0,,2,1.0,0.75,1.5,0,0,,0.012150256000040827,1.0,1.0,1.0,Volume
+nyc_weather_2013,weather,26115,16,138,138,3,1,,3,1.0,0.5666666666666667,2.0,0,0,,2.3315200700000105,0.6666666666666666,1.0,1.0,temp

@@ -1,0 +1,35 @@
+dataset,rank,score,signal,chart,aggregation,x,y,label
+cars93,1,98.38538795362552,98.38538795362552,scatter,,Price,Max.Price,scatter | Price vs Max.Price
+cars93,2,97.37032561444612,97.37032561444612,scatter,,Min.Price,Price,scatter | Min.Price vs Price
+cars93,3,93.58534967207001,93.58534967207001,scatter,,MPG.city,MPG.highway,scatter | MPG.city vs MPG.highway
+cars93,4,92.25847610410632,92.25847610410632,scatter,,Min.Price,Max.Price,scatter | Min.Price vs Max.Price
+cars93,5,90.53568293241096,90.53568293241096,bar,mean,Type,Wheelbase,bar | mean | Type vs Wheelbase
+cars93,6,90.53568293241096,90.53568293241096,box,,Type,Wheelbase,box | Type vs Wheelbase
+cars93,7,89.76190704561913,89.76190704561913,scatter,,EngineSize,Weight,scatter | EngineSize vs Weight
+cars93,8,89.42405701988342,89.42405701988342,scatter,,Fuel.tank.capacity,Weight,scatter | Fuel.tank.capacity vs Weight
+cars93,9,89.41028359986487,89.41028359986487,bar,mean,Cylinders,EngineSize,bar | mean | Cylinders vs EngineSize
+cars93,10,89.41028359986487,89.41028359986487,box,,Cylinders,EngineSize,box | Cylinders vs EngineSize
+us_economics,1,99.99999365477704,99.99999365477704,line,,date,pop,line | date vs pop
+us_economics,3,99.98381333623098,99.98381333623098,scatter,,pce,pop,scatter | pce vs pop
+us_economics,4,85.20677086556904,85.20677086556904,scatter,,uempmed,unemploy,scatter | uempmed vs unemploy
+us_economics,5,84.10868498461971,84.10868498461971,scatter,,pce,psavert,scatter | pce vs psavert
+us_economics,6,83.98970849800737,83.98970849800737,scatter,,pop,psavert,scatter | pop vs psavert
+us_economics,9,72.79281956924892,72.79281956924892,scatter,,pop,uempmed,scatter | pop vs uempmed
+us_economics,10,72.67303667052458,72.67303667052458,scatter,,pce,uempmed,scatter | pce vs uempmed
+us_economics,12,59.52303004309187,59.52303004309187,scatter,,pop,unemploy,scatter | pop vs unemploy
+us_economics,13,59.30603919833203,59.30603919833203,scatter,,pce,unemploy,scatter | pce vs unemploy
+us_economics,14,46.34635013381615,46.34635013381615,scatter,,psavert,uempmed,scatter | psavert vs uempmed
+black_cherry_trees,3,44.08386771824819,44.08386771824819,scatter,,Girth,Height,scatter | Girth vs Height
+black_cherry_trees,4,0.0,0.0,histogram,,Girth,,histogram | Girth
+black_cherry_trees,5,0.0,0.0,histogram,,Height,,histogram | Height
+black_cherry_trees,6,0.0,0.0,histogram,,Volume,,histogram | Volume
+nyc_weather_2013,2,87.41672325225468,87.41672325225468,scatter,,wind_speed,wind_gust,scatter | wind_speed vs wind_gust
+nyc_weather_2013,3,54.6814568370366,54.6814568370366,scatter,,humid,visib,scatter | humid vs visib
+nyc_weather_2013,4,51.02883864352972,51.02883864352972,scatter,,dewp,humid,scatter | dewp vs humid
+nyc_weather_2013,5,46.70331122298327,46.70331122298327,scatter,,precip,visib,scatter | precip vs visib
+nyc_weather_2013,6,36.41408637888463,36.41408637888463,scatter,,wind_dir,wind_speed,scatter | wind_dir vs wind_speed
+nyc_weather_2013,7,36.11420405971005,36.11420405971005,scatter,,humid,precip,scatter | humid vs precip
+nyc_weather_2013,8,34.541630051424235,34.541630051424235,scatter,,humid,wind_dir,scatter | humid vs wind_dir
+nyc_weather_2013,9,32.11846661373972,32.11846661373972,scatter,,temp,wind_gust,scatter | temp vs wind_gust
+nyc_weather_2013,10,29.1444685421424,29.1444685421424,scatter,,dewp,wind_dir,scatter | dewp vs wind_dir
+nyc_weather_2013,11,27.52526320141534,27.52526320141534,scatter,,dewp,pressure,scatter | dewp vs pressure

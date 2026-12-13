@@ -23,13 +23,13 @@ black_cherry_trees,3,44.08386771824819,44.08386771824819,scatter,,Girth,Height,s
 black_cherry_trees,4,0.0,0.0,histogram,,Girth,,histogram | Girth
 black_cherry_trees,5,0.0,0.0,histogram,,Height,,histogram | Height
 black_cherry_trees,6,0.0,0.0,histogram,,Volume,,histogram | Volume
-nyc_weather_2013,2,87.41672325225468,87.41672325225468,scatter,,wind_speed,wind_gust,scatter | wind_speed vs wind_gust
-nyc_weather_2013,3,54.6814568370366,54.6814568370366,scatter,,humid,visib,scatter | humid vs visib
-nyc_weather_2013,4,51.02883864352972,51.02883864352972,scatter,,dewp,humid,scatter | dewp vs humid
-nyc_weather_2013,5,46.70331122298327,46.70331122298327,scatter,,precip,visib,scatter | precip vs visib
-nyc_weather_2013,6,36.41408637888463,36.41408637888463,scatter,,wind_dir,wind_speed,scatter | wind_dir vs wind_speed
-nyc_weather_2013,7,36.11420405971005,36.11420405971005,scatter,,humid,precip,scatter | humid vs precip
-nyc_weather_2013,8,34.541630051424235,34.541630051424235,scatter,,humid,wind_dir,scatter | humid vs wind_dir
-nyc_weather_2013,9,32.11846661373972,32.11846661373972,scatter,,temp,wind_gust,scatter | temp vs wind_gust
-nyc_weather_2013,10,29.1444685421424,29.1444685421424,scatter,,dewp,wind_dir,scatter | dewp vs wind_dir
-nyc_weather_2013,11,27.52526320141534,27.52526320141534,scatter,,dewp,pressure,scatter | dewp vs pressure
+nyc_weather_2013,3,88.00410399449846,88.00410399449846,box,,month,temp,box | month vs temp
+nyc_weather_2013,4,87.41672325225468,87.41672325225468,scatter,,wind_speed,wind_gust,scatter | wind_speed vs wind_gust
+nyc_weather_2013,5,81.60645146919803,81.60645146919803,bar,mean,month,dewp,bar | mean | month vs dewp
+nyc_weather_2013,6,81.60645146919803,81.60645146919803,box,,month,dewp,box | month vs dewp
+nyc_weather_2013,7,54.6814568370366,54.6814568370366,scatter,,humid,visib,scatter | humid vs visib
+nyc_weather_2013,8,51.02883864352972,51.02883864352972,scatter,,dewp,humid,scatter | dewp vs humid
+nyc_weather_2013,9,46.70331122298327,46.70331122298327,scatter,,precip,visib,scatter | precip vs visib
+nyc_weather_2013,10,36.530258636140964,36.530258636140964,bar,mean,month,pressure,bar | mean | month vs pressure
+nyc_weather_2013,11,36.530258636140964,36.530258636140964,box,,month,pressure,box | month vs pressure
+nyc_weather_2013,12,36.41408637888463,36.41408637888463,scatter,,wind_dir,wind_speed,scatter | wind_dir vs wind_speed

@@ -1,0 +1,474 @@
+
+Running real-world benchmark [baseline, original suite]...
+[01/04] palmer_penguins
+
+PALMER_PENGUINS
+--------------------------------------------------------------------------------
+Rows:                              344
+Columns:                           8
+Candidates generated:              41
+Diversified recommendations:       41
+Expected insights:                 4
+Recall@3:                          50.0%
+Recall@5:                          75.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.415
+Median found rank:                 4.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.98s
+
+SEMANTIC INFERENCE
+           column      inferred_type   acceptable_types matches
+          species        categorical        categorical    PASS
+           island        categorical        categorical    PASS
+   bill_length_mm numeric_continuous numeric_continuous    PASS
+    bill_depth_mm numeric_continuous numeric_continuous    PASS
+flipper_length_mm numeric_continuous numeric_continuous    PASS
+      body_mass_g numeric_continuous numeric_continuous    PASS
+              sex        categorical        categorical    PASS
+             year           temporal           temporal    PASS
+
+EXPECTED INSIGHT RANKS
+           expected_insight                       variables rank score matched_chart
+body_mass_vs_flipper_length body_mass_g | flipper_length_mm    5 84.00       scatter
+       species_vs_body_mass           species | body_mass_g    8 81.83           bar
+  species_vs_flipper_length     species | flipper_length_mm    1 88.22           bar
+     species_vs_bill_length        species | bill_length_mm    3 84.13           bar
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                         label
+    2 88.22  88.22            box | species vs flipper_length_mm
+    4 84.13  84.13               box | species vs bill_length_mm
+    6 82.45  82.45         bar | mean | species vs bill_depth_mm
+    7 82.45  82.45                box | species vs bill_depth_mm
+    9 81.83  81.83                  box | species vs body_mass_g
+   10 67.28  67.28 scatter | bill_length_mm vs flipper_length_mm
+   11 63.24  63.24          bar | mean | island vs bill_depth_mm
+   12 63.24  63.24                 box | island vs bill_depth_mm
+   13 62.74  62.74            bar | mean | island vs body_mass_g
+   14 62.74  62.74                   box | island vs body_mass_g
+[02/04] uci_bike_sharing_day
+
+UCI_BIKE_SHARING_DAY
+--------------------------------------------------------------------------------
+Rows:                              731
+Columns:                           13
+Candidates generated:              99
+Diversified recommendations:       99
+Expected insights:                 5
+Recall@3:                          0.0%
+Recall@5:                          0.0%
+Recall@10:                         0.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.055
+Median found rank:                 18.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.15s
+
+SEMANTIC INFERENCE
+    column      inferred_type                      acceptable_types matches
+    dteday           datetime                              datetime    PASS
+    season        categorical                 categorical | ordinal    PASS
+   holiday            boolean                               boolean    PASS
+   weekday        categorical                           categorical    PASS
+workingday            boolean                               boolean    PASS
+weathersit        categorical                 categorical | ordinal    PASS
+      temp numeric_continuous                    numeric_continuous    PASS
+     atemp numeric_continuous                    numeric_continuous    PASS
+       hum numeric_continuous                    numeric_continuous    PASS
+ windspeed numeric_continuous                    numeric_continuous    PASS
+       cnt numeric_continuous numeric_continuous | numeric_discrete    PASS
+
+EXPECTED INSIGHT RANKS
+                  expected_insight        variables rank score matched_chart
+             date_vs_total_rentals     dteday | cnt   11 63.02          line
+      temperature_vs_total_rentals       temp | cnt   15 62.20       scatter
+         humidity_vs_total_rentals        hum | cnt   48  9.81       scatter
+           season_vs_total_rentals     season | cnt   18 58.91           bar
+weather_situation_vs_total_rentals weathersit | cnt   23 31.49           bar
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                              label
+    1 99.26  99.26            scatter | temp vs atemp
+    2 93.50  93.50 bar | mean | weekday vs workingday
+    3 91.53  91.53          bar | mean | mnth vs temp
+    4 91.53  91.53                 box | mnth vs temp
+    5 90.14  90.14         bar | mean | mnth vs atemp
+    6 90.14  90.14                box | mnth vs atemp
+    7 82.90  82.90        bar | mean | season vs temp
+    8 82.90  82.90               box | season vs temp
+    9 81.57  81.57       bar | mean | season vs atemp
+   10 81.57  81.57              box | season vs atemp
+[03/04] titanic3
+
+TITANIC3
+--------------------------------------------------------------------------------
+Rows:                              1309
+Columns:                           8
+Candidates generated:              49
+Diversified recommendations:       49
+Expected insights:                 4
+Recall@3:                          50.0%
+Recall@5:                          50.0%
+Recall@10:                         75.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.368
+Median found rank:                 6.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.08s
+
+SEMANTIC INFERENCE
+  column      inferred_type      acceptable_types matches
+  pclass        categorical categorical | ordinal    PASS
+survived            boolean               boolean    PASS
+     sex        categorical           categorical    PASS
+     age numeric_continuous    numeric_continuous    PASS
+   sibsp   numeric_discrete      numeric_discrete    PASS
+   parch   numeric_discrete      numeric_discrete    PASS
+    fare numeric_continuous    numeric_continuous    PASS
+embarked        categorical           categorical    PASS
+
+EXPECTED INSIGHT RANKS
+                expected_insight         variables rank score matched_chart
+            survival_rate_by_sex    sex | survived    3 52.82           bar
+survival_rate_by_passenger_class pclass | survived    9 31.02           bar
+          age_by_survival_status    survived | age   37  5.55           box
+         fare_by_passenger_class     pclass | fare    1 60.30           bar
+               fare_distribution              fare   48  0.00     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                         label
+    2 60.30  60.30          box | pclass vs fare
+    4 44.56  44.56       scatter | sibsp vs fare
+    5 43.84  43.84      scatter | sibsp vs parch
+    6 41.47  41.47    bar | mean | pclass vs age
+    7 41.47  41.47           box | pclass vs age
+    8 40.03  40.03       scatter | parch vs fare
+   10 29.91  29.91 bar | mean | embarked vs fare
+   11 29.91  29.91        box | embarked vs fare
+   12 24.43  24.43 bar | mean | survived vs fare
+   13 24.43  24.43        box | survived vs fare
+[04/04] uci_bank_marketing
+
+UCI_BANK_MARKETING
+--------------------------------------------------------------------------------
+Rows:                              45211
+Columns:                           16
+Candidates generated:              164
+Diversified recommendations:       164
+Expected insights:                 6
+Recall@3:                          0.0%
+Recall@5:                          0.0%
+Recall@10:                         0.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.036
+Median found rank:                 58.5
+Semantic expectation accuracy:     100.0%
+Runtime:                           1.45s
+
+SEMANTIC INFERENCE
+   column      inferred_type                      acceptable_types matches
+      age numeric_continuous                    numeric_continuous    PASS
+      job        categorical                           categorical    PASS
+  marital        categorical                           categorical    PASS
+education        categorical                 categorical | ordinal    PASS
+  default            boolean                               boolean    PASS
+  balance numeric_continuous                    numeric_continuous    PASS
+  housing            boolean                               boolean    PASS
+     loan            boolean                               boolean    PASS
+  contact        categorical                           categorical    PASS
+      day            ordinal temporal | numeric_discrete | ordinal    PASS
+    month        categorical      categorical | temporal | ordinal    PASS
+ campaign numeric_continuous numeric_discrete | numeric_continuous    PASS
+    pdays numeric_continuous numeric_discrete | numeric_continuous    PASS
+ previous numeric_continuous numeric_discrete | numeric_continuous    PASS
+ poutcome        categorical                           categorical    PASS
+        y            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+                     expected_insight     variables rank score matched_chart
+previous_outcome_vs_subscription_rate  poutcome | y   11 31.16           bar
+             job_vs_subscription_rate       job | y   43 13.51           bar
+       education_vs_subscription_rate education | y   74  7.22           bar
+           month_vs_subscription_rate     month | y   15 25.98           bar
+       balance_by_subscription_status   y | balance   91  5.28           box
+           age_by_subscription_status       y | age  118  2.52           box
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                             label
+    1 98.56  98.56       scatter | pdays vs previous
+    2 87.90  87.90    bar | mean | poutcome vs pdays
+    3 87.90  87.90           box | poutcome vs pdays
+    4 53.93  53.93 bar | mean | poutcome vs previous
+    5 53.93  53.93        box | poutcome vs previous
+    6 50.40  50.40     bar | mean | month vs housing
+    7 50.11  50.11           bar | mean | job vs age
+    8 50.11  50.11                  box | job vs age
+    9 43.34  43.34       bar | mean | marital vs age
+   10 43.34  43.34              box | marital vs age
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           19
+Overall Recall@3:                     21.1%
+Overall Recall@5:                     26.3%
+Overall Recall@10:                    36.8%
+Mean reciprocal expected rank:     0.191
+Semantic expectation accuracy:     100.0%
+Total runtime:                     2.67s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+             dataset             domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+     palmer_penguins            ecology   344        8                  4       50.0%       75.0%       100.0%                         0.415            100.0%           0.98s
+uci_bike_sharing_day     transportation   731       13                  5        0.0%        0.0%         0.0%                         0.055            100.0%           0.15s
+            titanic3 passenger survival  1309        8                  4       50.0%       50.0%        75.0%                         0.368            100.0%           0.08s
+  uci_bank_marketing          marketing 45211       16                  6        0.0%        0.0%         0.0%                         0.036            100.0%           1.45s
+
+Raw results saved to evaluation/results/real_world_baseline_v1/
+
+
+Running real-world benchmark [baseline, original suite] (target mode)...
+[01/04] palmer_penguins (target: species)
+
+PALMER_PENGUINS
+--------------------------------------------------------------------------------
+Rows:                              344
+Columns:                           8
+Candidates generated:              41
+Diversified recommendations:       41
+Expected insights:                 4
+Recall@3:                          50.0%
+Recall@5:                          50.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.397
+Median found rank:                 5.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.08s
+
+SEMANTIC INFERENCE
+           column      inferred_type   acceptable_types matches
+          species        categorical        categorical    PASS
+           island        categorical        categorical    PASS
+   bill_length_mm numeric_continuous numeric_continuous    PASS
+    bill_depth_mm numeric_continuous numeric_continuous    PASS
+flipper_length_mm numeric_continuous numeric_continuous    PASS
+      body_mass_g numeric_continuous numeric_continuous    PASS
+              sex        categorical        categorical    PASS
+             year           temporal           temporal    PASS
+
+EXPECTED INSIGHT RANKS
+           expected_insight                       variables rank score matched_chart
+body_mass_vs_flipper_length body_mass_g | flipper_length_mm    9 84.00       scatter
+       species_vs_body_mass           species | body_mass_g    7 81.83           bar
+  species_vs_flipper_length     species | flipper_length_mm    1 88.22           bar
+     species_vs_bill_length        species | bill_length_mm    3 84.13           bar
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                         label
+    2 88.22  88.22            box | species vs flipper_length_mm
+    4 84.13  84.13               box | species vs bill_length_mm
+    5 82.45  82.45         bar | mean | species vs bill_depth_mm
+    6 82.45  82.45                box | species vs bill_depth_mm
+    8 81.83  81.83                  box | species vs body_mass_g
+   10 67.28  67.28 scatter | bill_length_mm vs flipper_length_mm
+   11 63.24  63.24          bar | mean | island vs bill_depth_mm
+   12 63.24  63.24                 box | island vs bill_depth_mm
+   13 62.74  62.74            bar | mean | island vs body_mass_g
+   14 62.74  62.74                   box | island vs body_mass_g
+[02/04] uci_bike_sharing_day (target: cnt)
+
+UCI_BIKE_SHARING_DAY
+--------------------------------------------------------------------------------
+Rows:                              731
+Columns:                           13
+Candidates generated:              99
+Diversified recommendations:       99
+Expected insights:                 5
+Recall@3:                          20.0%
+Recall@5:                          40.0%
+Recall@10:                         80.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.312
+Median found rank:                 6.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.17s
+
+SEMANTIC INFERENCE
+    column      inferred_type                      acceptable_types matches
+    dteday           datetime                              datetime    PASS
+    season        categorical                 categorical | ordinal    PASS
+   holiday            boolean                               boolean    PASS
+   weekday        categorical                           categorical    PASS
+workingday            boolean                               boolean    PASS
+weathersit        categorical                 categorical | ordinal    PASS
+      temp numeric_continuous                    numeric_continuous    PASS
+     atemp numeric_continuous                    numeric_continuous    PASS
+       hum numeric_continuous                    numeric_continuous    PASS
+ windspeed numeric_continuous                    numeric_continuous    PASS
+       cnt numeric_continuous numeric_continuous | numeric_discrete    PASS
+
+EXPECTED INSIGHT RANKS
+                  expected_insight        variables rank score matched_chart
+             date_vs_total_rentals     dteday | cnt    1 63.02          line
+      temperature_vs_total_rentals       temp | cnt    5 62.20       scatter
+         humidity_vs_total_rentals        hum | cnt   12  9.81       scatter
+           season_vs_total_rentals     season | cnt    6 58.91           bar
+weather_situation_vs_total_rentals weathersit | cnt    9 31.49           bar
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                       label
+    2 62.50  62.50    bar | mean | mnth vs cnt
+    3 62.50  62.50           box | mnth vs cnt
+    4 62.28  62.28      scatter | atemp vs cnt
+    7 58.91  58.91         box | season vs cnt
+    8 57.20  57.20            line | yr vs cnt
+   10 31.49  31.49     box | weathersit vs cnt
+   11 21.72  21.72  scatter | windspeed vs cnt
+   13  8.03   8.03 bar | mean | weekday vs cnt
+   14  8.03   8.03        box | weekday vs cnt
+   15  6.83   6.83 bar | mean | holiday vs cnt
+[03/04] titanic3 (target: survived)
+
+TITANIC3
+--------------------------------------------------------------------------------
+Rows:                              1309
+Columns:                           8
+Candidates generated:              49
+Diversified recommendations:       49
+Expected insights:                 4
+Recall@3:                          50.0%
+Recall@5:                          50.0%
+Recall@10:                         75.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.424
+Median found rank:                 5.5
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.09s
+
+SEMANTIC INFERENCE
+  column      inferred_type      acceptable_types matches
+  pclass        categorical categorical | ordinal    PASS
+survived            boolean               boolean    PASS
+     sex        categorical           categorical    PASS
+     age numeric_continuous    numeric_continuous    PASS
+   sibsp   numeric_discrete      numeric_discrete    PASS
+   parch   numeric_discrete      numeric_discrete    PASS
+    fare numeric_continuous    numeric_continuous    PASS
+embarked        categorical           categorical    PASS
+
+EXPECTED INSIGHT RANKS
+                expected_insight         variables rank score matched_chart
+            survival_rate_by_sex    sex | survived    1 52.82           bar
+survival_rate_by_passenger_class pclass | survived    2 31.02           bar
+          age_by_survival_status    survived | age    9  5.55           box
+         fare_by_passenger_class     pclass | fare   12 60.30           bar
+               fare_distribution              fare   48  0.00     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                             label
+    3 24.43  24.43     bar | mean | survived vs fare
+    4 24.43  24.43            box | survived vs fare
+    5 17.98  17.98 bar | mean | embarked vs survived
+    6  8.27   8.27    bar | mean | survived vs parch
+    7  8.27   8.27           box | survived vs parch
+    8  5.55   5.55      bar | mean | survived vs age
+   10  2.78   2.78    bar | mean | survived vs sibsp
+   11  2.78   2.78           box | survived vs sibsp
+   13 60.30  60.30              box | pclass vs fare
+   14 44.56  44.56           scatter | sibsp vs fare
+[04/04] uci_bank_marketing (target: y)
+
+UCI_BANK_MARKETING
+--------------------------------------------------------------------------------
+Rows:                              45211
+Columns:                           16
+Candidates generated:              167
+Diversified recommendations:       167
+Expected insights:                 6
+Recall@3:                          33.3%
+Recall@5:                          50.0%
+Recall@10:                         50.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.315
+Median found rank:                 9.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           1.50s
+
+SEMANTIC INFERENCE
+   column      inferred_type                      acceptable_types matches
+      age numeric_continuous                    numeric_continuous    PASS
+      job        categorical                           categorical    PASS
+  marital        categorical                           categorical    PASS
+education        categorical                 categorical | ordinal    PASS
+  default            boolean                               boolean    PASS
+  balance numeric_continuous                    numeric_continuous    PASS
+  housing            boolean                               boolean    PASS
+     loan            boolean                               boolean    PASS
+  contact        categorical                           categorical    PASS
+      day            ordinal temporal | numeric_discrete | ordinal    PASS
+    month        categorical      categorical | temporal | ordinal    PASS
+ campaign numeric_continuous numeric_discrete | numeric_continuous    PASS
+    pdays numeric_continuous numeric_discrete | numeric_continuous    PASS
+ previous numeric_continuous numeric_discrete | numeric_continuous    PASS
+ poutcome        categorical                           categorical    PASS
+        y            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+                     expected_insight     variables rank score matched_chart
+previous_outcome_vs_subscription_rate  poutcome | y    1 31.16           bar
+             job_vs_subscription_rate       job | y    5 13.51           bar
+       education_vs_subscription_rate education | y   13  7.22           bar
+           month_vs_subscription_rate     month | y    2 25.98           bar
+       balance_by_subscription_status   y | balance   17  5.28           box
+           age_by_subscription_status       y | age   19  2.52           box
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                      label
+    3 15.12  15.12  bar | mean | contact vs y
+    4 13.91  13.91  bar | mean | housing vs y
+    6 10.97  10.97      bar | mean | day vs y
+    7 10.36  10.36    bar | mean | y vs pdays
+    8 10.36  10.36           box | y vs pdays
+    9  9.32   9.32 bar | mean | y vs previous
+   10  9.32   9.32        box | y vs previous
+   11  7.32   7.32 bar | mean | y vs campaign
+   12  7.32   7.32        box | y vs campaign
+   14  6.80   6.80     bar | mean | loan vs y
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           19
+Overall Recall@3:                     36.8%
+Overall Recall@5:                     47.4%
+Overall Recall@10:                    73.7%
+Mean reciprocal expected rank:     0.354
+Semantic expectation accuracy:     100.0%
+Total runtime:                     1.83s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+             dataset             domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+     palmer_penguins            ecology   344        8                  4       50.0%       50.0%       100.0%                         0.397            100.0%           0.08s
+uci_bike_sharing_day     transportation   731       13                  5       20.0%       40.0%        80.0%                         0.312            100.0%           0.17s
+            titanic3 passenger survival  1309        8                  4       50.0%       50.0%        75.0%                         0.424            100.0%           0.09s
+  uci_bank_marketing          marketing 45211       16                  6       33.3%       50.0%        50.0%                         0.315            100.0%           1.50s
+
+Raw results saved to evaluation/results/real_world_baseline_target_v1/
+

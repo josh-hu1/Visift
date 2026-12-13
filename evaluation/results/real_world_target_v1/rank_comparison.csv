@@ -3,11 +3,11 @@ palmer_penguins,body_mass_vs_flipper_length,1.0,7.0
 palmer_penguins,species_vs_body_mass,8.0,4.0
 palmer_penguins,species_vs_flipper_length,4.0,1.0
 palmer_penguins,species_vs_bill_length,5.0,2.0
-uci_bike_sharing_day,date_vs_total_rentals,2.0,1.0
-uci_bike_sharing_day,temperature_vs_total_rentals,4.0,2.0
-uci_bike_sharing_day,humidity_vs_total_rentals,17.0,6.0
-uci_bike_sharing_day,season_vs_total_rentals,7.0,3.0
-uci_bike_sharing_day,weather_situation_vs_total_rentals,9.0,4.0
+uci_bike_sharing_day,date_vs_total_rentals,3.0,1.0
+uci_bike_sharing_day,temperature_vs_total_rentals,6.0,2.0
+uci_bike_sharing_day,humidity_vs_total_rentals,22.0,7.0
+uci_bike_sharing_day,season_vs_total_rentals,9.0,3.0
+uci_bike_sharing_day,weather_situation_vs_total_rentals,12.0,5.0
 titanic3,survival_rate_by_sex,3.0,1.0
 titanic3,survival_rate_by_passenger_class,7.0,3.0
 titanic3,age_by_survival_status,28.0,7.0
@@ -15,7 +15,7 @@ titanic3,fare_by_passenger_class,1.0,8.0
 titanic3,fare_distribution,,
 uci_bank_marketing,previous_outcome_vs_subscription_rate,4.0,1.0
 uci_bank_marketing,job_vs_subscription_rate,14.0,3.0
-uci_bank_marketing,education_vs_subscription_rate,44.0,7.0
+uci_bank_marketing,education_vs_subscription_rate,49.0,8.0
 uci_bank_marketing,month_vs_subscription_rate,6.0,2.0
-uci_bank_marketing,balance_by_subscription_status,31.0,4.0
-uci_bank_marketing,age_by_subscription_status,50.0,9.0
+uci_bank_marketing,balance_by_subscription_status,35.0,5.0
+uci_bank_marketing,age_by_subscription_status,55.0,10.0

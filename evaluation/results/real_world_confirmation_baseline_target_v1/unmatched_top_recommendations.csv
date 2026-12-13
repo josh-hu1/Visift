@@ -23,13 +23,13 @@ black_cherry_trees,3,44.08386771824819,44.08386771824819,scatter,,Girth,Height,s
 black_cherry_trees,4,0.0,0.0,histogram,,Girth,,histogram | Girth
 black_cherry_trees,5,0.0,0.0,histogram,,Height,,histogram | Height
 black_cherry_trees,6,0.0,0.0,histogram,,Volume,,histogram | Volume
-nyc_weather_2013,2,32.11846661373972,32.11846661373972,scatter,,temp,wind_gust,scatter | temp vs wind_gust
-nyc_weather_2013,4,24.03491487705451,24.03491487705451,scatter,,temp,pressure,scatter | temp vs pressure
-nyc_weather_2013,5,17.40367382581133,17.40367382581133,scatter,,temp,wind_dir,scatter | temp vs wind_dir
-nyc_weather_2013,6,14.37840238670644,14.37840238670644,scatter,,temp,wind_speed,scatter | temp vs wind_speed
-nyc_weather_2013,7,9.76429413806333,9.76429413806333,scatter,,hour,temp,scatter | hour vs temp
-nyc_weather_2013,8,9.652813434666957,9.652813434666957,scatter,,temp,humid,scatter | temp vs humid
-nyc_weather_2013,9,5.5146897417422265,5.5146897417422265,scatter,,temp,precip,scatter | temp vs precip
-nyc_weather_2013,10,3.7646984830454957,3.7646984830454957,scatter,,temp,visib,scatter | temp vs visib
-nyc_weather_2013,11,3.172842594128664,3.172842594128664,bar,mean,origin,temp,bar | mean | origin vs temp
-nyc_weather_2013,12,3.172842594128664,3.172842594128664,box,,origin,temp,box | origin vs temp
+nyc_weather_2013,3,88.00410399449846,88.00410399449846,box,,month,temp,box | month vs temp
+nyc_weather_2013,4,32.11846661373972,32.11846661373972,scatter,,temp,wind_gust,scatter | temp vs wind_gust
+nyc_weather_2013,6,24.03491487705451,24.03491487705451,scatter,,temp,pressure,scatter | temp vs pressure
+nyc_weather_2013,7,17.40367382581133,17.40367382581133,scatter,,temp,wind_dir,scatter | temp vs wind_dir
+nyc_weather_2013,8,14.37840238670644,14.37840238670644,scatter,,temp,wind_speed,scatter | temp vs wind_speed
+nyc_weather_2013,9,13.17086865060197,13.17086865060197,bar,mean,day,temp,bar | mean | day vs temp
+nyc_weather_2013,10,13.17086865060197,13.17086865060197,box,,day,temp,box | day vs temp
+nyc_weather_2013,11,9.76429413806333,9.76429413806333,scatter,,hour,temp,scatter | hour vs temp
+nyc_weather_2013,12,9.652813434666957,9.652813434666957,scatter,,temp,humid,scatter | temp vs humid
+nyc_weather_2013,13,5.5146897417422265,5.5146897417422265,scatter,,temp,precip,scatter | temp vs precip

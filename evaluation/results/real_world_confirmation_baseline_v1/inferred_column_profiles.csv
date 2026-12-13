@@ -41,8 +41,8 @@ black_cherry_trees,Volume,numeric_continuous,float64,30,0,0.0
 nyc_weather_2013,rownames,identifier,int64,26115,0,0.0
 nyc_weather_2013,origin,categorical,str,3,0,0.0
 nyc_weather_2013,year,temporal,int64,1,0,0.0
-nyc_weather_2013,month,temporal,int64,12,0,0.0
-nyc_weather_2013,day,temporal,int64,31,0,0.0
+nyc_weather_2013,month,ordinal,int64,12,0,0.0
+nyc_weather_2013,day,ordinal,int64,31,0,0.0
 nyc_weather_2013,hour,numeric_continuous,int64,24,0,0.0
 nyc_weather_2013,temp,numeric_continuous,float64,173,1,0.0
 nyc_weather_2013,dewp,numeric_continuous,float64,153,1,0.0

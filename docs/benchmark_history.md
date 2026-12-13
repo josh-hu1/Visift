@@ -2,6 +2,50 @@
 
 Earlier README benchmark sections, kept as they were published. Newer sections go on top. Each records what was measured at the time; links are relative to the repository root.
 
+## Before cyclical calendar fields (README at d039da0, with row-number columns left out)
+
+Measured on the full Bank file before whole-number month and day columns (Bike Sharing `mnth`, Bank `day`, NYC Weather `month` and `day`) became ordered groups; until then they had no charts. The original and confirmation suites and the baseline changed; their result files are in [`evaluation/results/history/before_cyclical_fields/`](../evaluation/results/history/before_cyclical_fields/). The held-out suite and the archived engines did not change.
+
+All 12 datasets, 48 relationship insights (R@3 / R@5 / R@10, MRR):
+
+| System | No outcome, as listed | No outcome, two-column only | Outcome, as listed | Outcome, two-column only |
+|---|---|---|---|---|
+| Baseline | 23 / 27 / 48%, 0.212 | 23 / 27 / 48%, 0.212 | 42 / 54 / 71%, 0.343 | 42 / 54 / 71%, 0.343 |
+| Visift before Phase 2 | 10 / 23 / 38%, 0.157 | 15 / 29 / 46%, 0.186 | (no target mode) | (no target mode) |
+| Visift before unscored distributions | 19 / 38 / 56%, 0.232 | 23 / 46 / 67%, 0.282 | 48 / 62 / 88%, 0.404 | 48 / 62 / 90%, 0.405 |
+| Visift before row-number columns | 23 / 46 / 67%, 0.282 | 23 / 46 / 67%, 0.282 | 48 / 62 / 90%, 0.405 | 48 / 62 / 90%, 0.405 |
+| **Visift now** | **25 / 46 / 67%, 0.287** | 25 / 46 / 67%, 0.287 | **48 / 62 / 90%, 0.408** | 48 / 62 / 90%, 0.408 |
+
+Capacity-adjusted recall for the same runs (as listed; CR@3 / CR@5; at most 35 of the 48 insights fit in a top 3 and 47 in a top 5):
+
+| System | No outcome | Outcome |
+|---|---|---|
+| Baseline | 31 / 28% | 57 / 55% |
+| Visift before Phase 2 | 14 / 23% | (no target mode) |
+| Visift before unscored distributions | 26 / 38% | 66 / 64% |
+| Visift before row-number columns | 31 / 47% | 66 / 64% |
+| **Visift now** | **34 / 47%** | **66 / 64%** |
+
+CR@10 equals R@10 here, because no dataset has more than 10 expected insights.
+
+How to read it:
+
+- **Ranking gain from unscored distributions.** The scorer did not change: in the two-column view, "before unscored distributions" and "before row-number columns" match on every insight, in both modes and all three suites. The whole gain comes from taking single-column charts out of the ranked list. Without an outcome, R@10 rises from 56% to 67% and MRR from 0.232 to 0.282. With an outcome the gain is small (88% to 90%), because there target mode already put the outcome's relationships first.
+- **Candidate gain from leaving row numbers out.** No score changed; the four `rownames` columns simply stopped being charted. Without an outcome, NYC temperature over time moves from 4th to 2nd, lifting R@3 from 23% to 25% and CR@3 from 31% to 34%. With an outcome, R@3 and R@10 are unchanged and MRR rises from 0.405 to 0.408.
+- **Scorer gain over the baseline.** On two-column charts only, Visift beats plain effect size by 19 points of R@10 without an outcome (67% vs 48%) and by 19 points with one (90% vs 71%). The baseline lists single-column charts last, so its two views are the same.
+- **Scorer gain over Phase 1.** On two-column charts only, R@10 is 46% before Phase 2 and 67% now without an outcome. The listed view (38%) also includes the cost of the histograms it ranked in between.
+- **Where the baseline holds up.** Without an outcome it has the higher MRR on Palmer Penguins (0.415 vs 0.394), where the insights are strong, simple correlations. On US Economics it has the higher MRR in both modes (0.215 vs 0.151 without an outcome, 0.204 vs 0.154 with one), because Visift ranks personal consumption against the other trending series ahead of the expected charts. With an outcome it is ahead on Titanic (0.424 vs 0.400). At R@3 with an outcome, Visift leads by only 6 points (48% vs 42%).
+
+By suite (as listed; R@3 / R@5 / R@10, MRR):
+
+| Suite (insights) | Baseline, no outcome | Visift now, no outcome | Baseline, outcome | Visift now, outcome |
+|---|---|---|---|---|
+| Original: Penguins, Bike Sharing, Titanic, Bank (19) | 21 / 26 / 47%, 0.199 | 21 / 42 / 68%, 0.248 | 42 / 53 / 79%, 0.369 | 53 / 68 / 100%, 0.425 |
+| Held-out: Tips, Diamonds, Auto MPG, Pima (15) | 20 / 27 / 53%, 0.186 | 27 / 53 / 67%, 0.339 | 40 / 67 / 80%, 0.358 | 53 / 73 / 93%, 0.446 |
+| Confirmation: Cars93, Economics, Trees, NYC Weather (14) | 29 / 29 / 43%, 0.258 | 29 / 43 / 64%, 0.283 | 43 / 43 / 50%, 0.293 | 36 / 43 / 71%, 0.345 |
+
+On the confirmation suite with an outcome, the baseline is ahead at R@3 (43% vs 36%). Per-dataset numbers for every system and both views are in [`real_world_comparison.csv`](../evaluation/results/real_world_comparison.csv), [`real_world_holdout_comparison.csv`](../evaluation/results/real_world_holdout_comparison.csv) and [`real_world_confirmation_comparison.csv`](../evaluation/results/real_world_confirmation_comparison.csv). The per-insight ranks are under [`evaluation/results/`](../evaluation/results/).
+
 ## Before row-number columns (README at 4d6508f, with capacity-adjusted recall)
 
 Measured on the full Bank file before a row number written out as a column was left out of the charts. Only the confirmation suite and the baseline changed; the confirmation result files are in [`evaluation/results/history/before_row_numbers/`](../evaluation/results/history/before_row_numbers/). The other systems' rows are the same as in the current README.

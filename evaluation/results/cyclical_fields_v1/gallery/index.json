@@ -1,0 +1,164 @@
+[
+ {
+  "pair": 1,
+  "dataset": "uci_bike_sharing_day",
+  "outcome": null,
+  "charts": [
+   {
+    "role": "new",
+    "chart": "heatmap|season|mnth|",
+    "file": "1_new_heatmap_season_mnth.png",
+    "score": 89.4,
+    "rank_today": null,
+    "rank_with_rule": 2,
+    "title": "Mnth by Season",
+    "takeaway": "35% of rows with Season 4 have Mnth 10, against 8% of all rows (strong association, Cram\u00e9r's V 0.89)."
+   },
+   {
+    "role": "displaced",
+    "chart": "scatter|temp|cnt|",
+    "file": "1_displaced_scatter_temp_cnt.png",
+    "score": 78.08,
+    "rank_today": 4,
+    "rank_with_rule": 6,
+    "title": "Cnt vs Temp",
+    "takeaway": "Higher Temp tends to be associated with higher Cnt (correlation 0.63), and a curve fits the pattern better than a straight line (moderate relationship)."
+   }
+  ]
+ },
+ {
+  "pair": 2,
+  "dataset": "uci_bike_sharing_day",
+  "outcome": null,
+  "charts": [
+   {
+    "role": "new",
+    "chart": "bar|mnth|temp|mean",
+    "file": "2_new_bar_mnth_temp_mean.png",
+    "score": 85.43,
+    "rank_today": null,
+    "rank_with_rule": 4,
+    "title": "Average Temp by Mnth",
+    "takeaway": "Average Temp is highest for Mnth 7 (0.76) and lowest for Mnth 1 (0.24)."
+   },
+   {
+    "role": "displaced",
+    "chart": "box|weathersit|hum|",
+    "file": "2_displaced_box_weathersit_hum.png",
+    "score": 69.83,
+    "rank_today": 5,
+    "rank_with_rule": 7,
+    "title": "Hum by Weathersit",
+    "takeaway": "Group medians for Hum vary across Weathersit, ranging from about 0.57 for Weathersit 1 to 0.89 for Weathersit 3."
+   }
+  ]
+ },
+ {
+  "pair": 3,
+  "dataset": "uci_bike_sharing_day",
+  "outcome": "cnt",
+  "charts": [
+   {
+    "role": "new",
+    "chart": "box|mnth|cnt|",
+    "file": "3_new_box_mnth_cnt.png",
+    "score": 62.62,
+    "rank_today": null,
+    "rank_with_rule": 4,
+    "title": "Cnt by Mnth",
+    "takeaway": "Group medians for Cnt vary across Mnth, ranging from about 1,939.0 for Mnth 1 to 5,446.5 for Mnth 7."
+   },
+   {
+    "role": "displaced",
+    "chart": "scatter|windspeed|cnt|",
+    "file": "3_displaced_scatter_windspeed_cnt.png",
+    "score": 50.25,
+    "rank_today": 5,
+    "rank_with_rule": 6,
+    "title": "Cnt vs Windspeed",
+    "takeaway": "Higher Windspeed tends to be associated with lower Cnt, with a weak negative relationship (correlation -0.23)."
+   }
+  ]
+ },
+ {
+  "pair": 4,
+  "dataset": "uci_bank_marketing",
+  "outcome": "y",
+  "charts": [
+   {
+    "role": "new",
+    "chart": "bar|day|y|mean",
+    "file": "4_new_bar_day_y_mean.png",
+    "score": 48.56,
+    "rank_today": null,
+    "rank_with_rule": 4,
+    "title": "Average Y by Day",
+    "takeaway": "Y is highest for Day 1 (28%) and lowest for Day 19 (7%), against 12% overall."
+   },
+   {
+    "role": "displaced",
+    "chart": "bar|contact|y|mean",
+    "file": "4_displaced_bar_contact_y_mean.png",
+    "score": 45.74,
+    "rank_today": 5,
+    "rank_with_rule": 6,
+    "title": "Average Y by Contact",
+    "takeaway": "Y is highest for cellular (15%) and lowest for unknown (4%), against 12% overall."
+   }
+  ]
+ },
+ {
+  "pair": 5,
+  "dataset": "nyc_weather_2013",
+  "outcome": null,
+  "charts": [
+   {
+    "role": "new",
+    "chart": "bar|month|temp|mean",
+    "file": "5_new_bar_month_temp_mean.png",
+    "score": 81.5,
+    "rank_today": null,
+    "rank_with_rule": 4,
+    "title": "Average Temp by Month",
+    "takeaway": "Average Temp is highest for Month 7 (80.1) and lowest for Month 2 (34.3)."
+   },
+   {
+    "role": "displaced",
+    "chart": "line|time_hour|hour|",
+    "file": "5_displaced_line_time_hour_hour.png",
+    "score": 75.18,
+    "rank_today": 5,
+    "rank_with_rule": 6,
+    "title": "Hour Over Time Hour",
+    "takeaway": "Hour shows a moderate repeating pattern over Time Hour, recurring roughly daily (every 24 hours, autocorrelation 0.99)."
+   }
+  ]
+ },
+ {
+  "pair": 6,
+  "dataset": "nyc_weather_2013",
+  "outcome": "temp",
+  "charts": [
+   {
+    "role": "new",
+    "chart": "bar|month|temp|mean",
+    "file": "6_new_bar_month_temp_mean.png",
+    "score": 81.5,
+    "rank_today": null,
+    "rank_with_rule": 3,
+    "title": "Average Temp by Month",
+    "takeaway": "Average Temp is highest for Month 7 (80.1) and lowest for Month 2 (34.3)."
+   },
+   {
+    "role": "displaced",
+    "chart": "scatter|temp|pressure|",
+    "file": "6_displaced_scatter_temp_pressure.png",
+    "score": 52.29,
+    "rank_today": 5,
+    "rank_with_rule": 6,
+    "title": "Pressure vs Temp",
+    "takeaway": "Higher Temp tends to be associated with lower Pressure (correlation -0.25), and a curve fits the pattern better than a straight line (weak relationship)."
+   }
+  ]
+ }
+]

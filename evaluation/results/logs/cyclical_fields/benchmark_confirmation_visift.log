@@ -1,0 +1,381 @@
+
+Running real-world benchmark [visift, confirmation suite]...
+[01/04] cars93
+
+CARS93
+--------------------------------------------------------------------------------
+Rows:                              93
+Columns:                           28
+Candidates generated:              443
+Diversified recommendations:       254
+Expected insights:                 5
+Recall@3:                          0.0%
+Recall@5:                          20.0%
+Recall@10:                         20.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.072
+Median found rank:                 28.0
+Semantic expectation accuracy:     N/A
+Runtime:                           9.39s
+
+SEMANTIC INFERENCE
+No semantic expectations registered.
+
+EXPECTED INSIGHT RANKS
+      expected_insight             variables      rank score matched_chart
+   price_vs_horsepower    Horsepower | Price        11 88.38       scatter
+    mpg_city_vs_weight     Weight | MPG.city         5 90.24       scatter
+mpg_city_vs_horsepower Horsepower | MPG.city        28 83.72       scatter
+         price_by_type          Type | Price        56 77.19           box
+      mpg_city_by_type       Type | MPG.city        68 75.16           bar
+    price_distribution                 Price NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                     label
+    1 93.47  94.39         scatter | MPG.city vs MPG.highway
+    2 92.12  92.26          scatter | Min.Price vs Max.Price
+    3 91.74  91.66            scatter | EngineSize vs Weight
+    4 90.56  89.79    scatter | Fuel.tank.capacity vs Weight
+    6 89.86  88.68      scatter | EngineSize vs Rev.per.mile
+    7 89.66  88.36  scatter | MPG.city vs Fuel.tank.capacity
+    8 89.26  87.72 scatter | Fuel.tank.capacity vs Wheelbase
+    9 88.92  87.19             scatter | Wheelbase vs Weight
+   10 88.52  86.55             scatter | Length vs Wheelbase
+   12 88.32  86.24        scatter | EngineSize vs Horsepower
+[02/04] us_economics
+
+US_ECONOMICS
+--------------------------------------------------------------------------------
+Rows:                              574
+Columns:                           7
+Candidates generated:              15
+Diversified recommendations:       10
+Expected insights:                 4
+Recall@3:                          0.0%
+Recall@5:                          25.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.151
+Median found rank:                 8.0
+Semantic expectation accuracy:     N/A
+Runtime:                           0.77s
+
+SEMANTIC INFERENCE
+No semantic expectations registered.
+
+EXPECTED INSIGHT RANKS
+               expected_insight       variables rank score matched_chart
+         unemployment_over_time date | unemploy   10 74.72          line
+         savings_rate_over_time  date | psavert    7 86.91          line
+unemployment_duration_over_time  date | uempmed    9 79.85          line
+             spending_over_time      date | pce    4 97.00          line
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                         label
+    1 99.22  98.79     scatter | pce vs unemploy
+    2 98.28  97.35      scatter | pce vs uempmed
+    3 97.93  96.81      scatter | pce vs psavert
+    5 95.43  92.97 scatter | uempmed vs unemploy
+    6 90.51  85.39 scatter | psavert vs unemploy
+    8 84.94  76.83  scatter | psavert vs uempmed
+[03/04] black_cherry_trees
+
+BLACK_CHERRY_TREES
+--------------------------------------------------------------------------------
+Rows:                              31
+Columns:                           4
+Candidates generated:              3
+Diversified recommendations:       3
+Expected insights:                 2
+Recall@3:                          100.0%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.750
+Median found rank:                 1.5
+Semantic expectation accuracy:     N/A
+Runtime:                           0.11s
+
+SEMANTIC INFERENCE
+No semantic expectations registered.
+
+EXPECTED INSIGHT RANKS
+expected_insight       variables rank score matched_chart
+ volume_vs_girth  Girth | Volume    1 90.52       scatter
+volume_vs_height Height | Volume    2 68.34       scatter
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                     label
+    3 59.13  44.49 scatter | Girth vs Height
+[04/04] nyc_weather_2013
+
+NYC_WEATHER_2013
+--------------------------------------------------------------------------------
+Rows:                              26115
+Columns:                           16
+Candidates generated:              128
+Diversified recommendations:       98
+Expected insights:                 3
+Recall@3:                          66.7%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.583
+Median found rank:                 2.0
+Semantic expectation accuracy:     N/A
+Runtime:                           10.87s
+
+SEMANTIC INFERENCE
+No semantic expectations registered.
+
+EXPECTED INSIGHT RANKS
+          expected_insight        variables      rank score matched_chart
+     temperature_over_time time_hour | temp         2 91.00          line
+      temperature_by_month     month | temp         4 81.50           bar
+  dew_point_vs_temperature      temp | dewp         1 93.42       scatter
+precipitation_distribution           precip NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                             label
+    3 91.00 100.00          line | time_hour vs dewp
+    5 77.63  88.18 scatter | wind_speed vs wind_gust
+    6 75.18  73.25          line | time_hour vs hour
+    7 74.76  66.60        bar | mean | month vs dewp
+    8 71.24  55.75           scatter | dewp vs humid
+    9 70.54  54.68          scatter | humid vs visib
+   10 67.61  50.54  scatter | wind_dir vs wind_speed
+   11 65.36  46.70         scatter | precip vs visib
+   12 62.74  42.68           scatter | temp vs humid
+   13 61.40  49.96         line | time_hour vs visib
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           14
+Overall Recall@3:                     28.6%
+Overall Recall@5:                     50.0%
+Overall Recall@10:                    71.4%
+Mean reciprocal expected rank:     0.301
+Semantic expectation accuracy:     N/A
+Total runtime:                     21.14s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+           dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+            cars93     automotive    93       28                  5        0.0%       20.0%        20.0%                         0.072               N/A           9.39s
+      us_economics macroeconomics   574        7                  4        0.0%       25.0%       100.0%                         0.151               N/A           0.77s
+black_cherry_trees       forestry    31        4                  2      100.0%      100.0%       100.0%                         0.750               N/A           0.11s
+  nyc_weather_2013        weather 26115       16                  3       66.7%      100.0%       100.0%                         0.583               N/A          10.87s
+
+Raw results saved to evaluation/results/real_world_confirmation_v1/
+
+
+Running real-world benchmark [visift, confirmation suite] (target mode)...
+[01/04] cars93 (target: Price)
+
+CARS93
+--------------------------------------------------------------------------------
+Rows:                              93
+Columns:                           28
+Candidates generated:              443
+Diversified recommendations:       254
+Expected insights:                 5
+Recall@3:                          20.0%
+Recall@5:                          20.0%
+Recall@10:                         40.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.243
+Median found rank:                 27.0
+Semantic expectation accuracy:     N/A
+Runtime:                           8.69s
+
+SEMANTIC INFERENCE
+No semantic expectations registered.
+
+EXPECTED INSIGHT RANKS
+      expected_insight             variables      rank score matched_chart
+   price_vs_horsepower    Horsepower | Price         1 88.07       scatter
+    mpg_city_vs_weight     Weight | MPG.city        27 90.24       scatter
+mpg_city_vs_horsepower Horsepower | MPG.city        46 83.72       scatter
+         price_by_type          Type | Price         7 77.19           box
+      mpg_city_by_type       Type | MPG.city        80 75.16           bar
+    price_distribution                 Price NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                 label
+    2 83.80  79.06 scatter | Price vs Fuel.tank.capacity
+    3 83.51  78.61           scatter | Price vs MPG.city
+    4 83.21  78.14             scatter | Price vs Weight
+    5 79.79  72.70         scatter | Price vs EngineSize
+    6 79.55  72.32        scatter | Price vs MPG.highway
+    8 75.99  66.68          scatter | Price vs Wheelbase
+    9 72.97  61.89             scatter | Price vs Length
+   10 70.74  65.74              scatter | Price vs Width
+   11 68.83  55.33       scatter | Price vs Rev.per.mile
+   12 66.80  59.08        scatter | Price vs Turn.circle
+[02/04] us_economics (target: unemploy)
+
+US_ECONOMICS
+--------------------------------------------------------------------------------
+Rows:                              574
+Columns:                           7
+Candidates generated:              15
+Diversified recommendations:       10
+Expected insights:                 4
+Recall@3:                          0.0%
+Recall@5:                          25.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.154
+Median found rank:                 7.5
+Semantic expectation accuracy:     N/A
+Runtime:                           0.80s
+
+SEMANTIC INFERENCE
+No semantic expectations registered.
+
+EXPECTED INSIGHT RANKS
+               expected_insight       variables rank score matched_chart
+         unemployment_over_time date | unemploy    4 74.72          line
+         savings_rate_over_time  date | psavert    8 86.91          line
+unemployment_duration_over_time  date | uempmed   10 79.85          line
+             spending_over_time      date | pce    7 97.00          line
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                         label
+    1 99.22  98.79     scatter | pce vs unemploy
+    2 95.43  92.97 scatter | uempmed vs unemploy
+    3 90.51  85.39 scatter | psavert vs unemploy
+    5 98.28  97.35      scatter | pce vs uempmed
+    6 97.93  96.81      scatter | pce vs psavert
+    9 84.94  76.83  scatter | psavert vs uempmed
+[03/04] black_cherry_trees (target: Volume)
+
+BLACK_CHERRY_TREES
+--------------------------------------------------------------------------------
+Rows:                              31
+Columns:                           4
+Candidates generated:              3
+Diversified recommendations:       3
+Expected insights:                 2
+Recall@3:                          100.0%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.750
+Median found rank:                 1.5
+Semantic expectation accuracy:     N/A
+Runtime:                           0.15s
+
+SEMANTIC INFERENCE
+No semantic expectations registered.
+
+EXPECTED INSIGHT RANKS
+expected_insight       variables rank score matched_chart
+ volume_vs_girth  Girth | Volume    1 90.52       scatter
+volume_vs_height Height | Volume    2 68.34       scatter
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                     label
+    3 59.13  44.49 scatter | Girth vs Height
+[04/04] nyc_weather_2013 (target: temp)
+
+NYC_WEATHER_2013
+--------------------------------------------------------------------------------
+Rows:                              26115
+Columns:                           16
+Candidates generated:              128
+Diversified recommendations:       98
+Expected insights:                 3
+Recall@3:                          100.0%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.611
+Median found rank:                 2.0
+Semantic expectation accuracy:     N/A
+Runtime:                           8.32s
+
+SEMANTIC INFERENCE
+No semantic expectations registered.
+
+EXPECTED INSIGHT RANKS
+          expected_insight        variables      rank score matched_chart
+     temperature_over_time time_hour | temp         2 91.00          line
+      temperature_by_month     month | temp         3 81.50           bar
+  dew_point_vs_temperature      temp | dewp         1 93.42       scatter
+precipitation_distribution           precip NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                        label
+    4 62.74  42.68      scatter | temp vs humid
+    5 55.28  31.51   scatter | temp vs wind_dir
+    6 52.29  28.31   scatter | temp vs pressure
+    7 46.99  32.12  scatter | temp vs wind_gust
+    8 44.34  14.38 scatter | temp vs wind_speed
+    9 41.53  10.05       scatter | hour vs temp
+   10 40.33   8.20      scatter | temp vs visib
+   11 38.58   5.51     scatter | temp vs precip
+   12 36.88  14.43            box | day vs temp
+   13 36.00   1.54         box | origin vs temp
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           14
+Overall Recall@3:                     42.9%
+Overall Recall@5:                     50.0%
+Overall Recall@10:                    78.6%
+Mean reciprocal expected rank:     0.369
+Semantic expectation accuracy:     N/A
+Total runtime:                     17.95s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+           dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+            cars93     automotive    93       28                  5       20.0%       20.0%        40.0%                         0.243               N/A           8.69s
+      us_economics macroeconomics   574        7                  4        0.0%       25.0%       100.0%                         0.154               N/A           0.80s
+black_cherry_trees       forestry    31        4                  2      100.0%      100.0%       100.0%                         0.750               N/A           0.15s
+  nyc_weather_2013        weather 26115       16                  3      100.0%      100.0%       100.0%                         0.611               N/A           8.32s
+
+Raw results saved to evaluation/results/real_world_confirmation_target_v1/
+
+================================================================================
+NO-TARGET VS TARGET MODE
+================================================================================
+           dataset  expected_insights recall_at_3_no_target recall_at_5_no_target recall_at_10_no_target mean_reciprocal_expected_rank_no_target   target recall_at_3_target recall_at_5_target recall_at_10_target mean_reciprocal_expected_rank_target
+            cars93                  5                  0.0%                 20.0%                  20.0%                                   0.072    Price              20.0%              20.0%               40.0%                                0.243
+      us_economics                  4                  0.0%                 25.0%                 100.0%                                   0.151 unemploy               0.0%              25.0%              100.0%                                0.154
+black_cherry_trees                  2                100.0%                100.0%                 100.0%                                   0.750   Volume             100.0%             100.0%              100.0%                                0.750
+  nyc_weather_2013                  3                 66.7%                100.0%                 100.0%                                   0.583     temp             100.0%             100.0%              100.0%                                0.611
+
+           dataset                expected_insight  rank_no_target  rank_target
+            cars93             price_vs_horsepower            11.0          1.0
+            cars93              mpg_city_vs_weight             5.0         27.0
+            cars93          mpg_city_vs_horsepower            28.0         46.0
+            cars93                   price_by_type            56.0          7.0
+            cars93                mpg_city_by_type            68.0         80.0
+            cars93              price_distribution             NaN          NaN
+      us_economics          unemployment_over_time            10.0          4.0
+      us_economics          savings_rate_over_time             7.0          8.0
+      us_economics unemployment_duration_over_time             9.0         10.0
+      us_economics              spending_over_time             4.0          7.0
+black_cherry_trees                 volume_vs_girth             1.0          1.0
+black_cherry_trees                volume_vs_height             2.0          2.0
+  nyc_weather_2013           temperature_over_time             2.0          2.0
+  nyc_weather_2013            temperature_by_month             4.0          3.0
+  nyc_weather_2013        dew_point_vs_temperature             1.0          1.0
+  nyc_weather_2013      precipitation_distribution             NaN          NaN
+

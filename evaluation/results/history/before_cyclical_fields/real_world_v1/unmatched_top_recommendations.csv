@@ -1,0 +1,41 @@
+dataset,rank,score,signal,chart,aggregation,x,y,label
+palmer_penguins,2,89.07,83.34,scatter,,bill_depth_mm,flipper_length_mm,scatter | bill_depth_mm vs flipper_length_mm
+palmer_penguins,3,86.72,79.73,scatter,,bill_depth_mm,body_mass_g,scatter | bill_depth_mm vs body_mass_g
+palmer_penguins,6,80.15,69.61,scatter,,bill_length_mm,flipper_length_mm,scatter | bill_length_mm vs flipper_length_mm
+palmer_penguins,7,79.09,67.98,bar,mean,species,bill_depth_mm,bar | mean | species vs bill_depth_mm
+palmer_penguins,9,78.0,66.29,scatter,,bill_length_mm,body_mass_g,scatter | bill_length_mm vs body_mass_g
+palmer_penguins,10,77.73,65.73,heatmap,,species,island,heatmap | species vs island
+palmer_penguins,11,72.29,57.49,scatter,,bill_length_mm,bill_depth_mm,scatter | bill_length_mm vs bill_depth_mm
+palmer_penguins,12,70.54,80.0,line,,year,flipper_length_mm,line | year vs flipper_length_mm
+palmer_penguins,13,70.06,54.06,box,,island,flipper_length_mm,box | island vs flipper_length_mm
+palmer_penguins,14,67.49,50.11,box,,island,bill_length_mm,box | island vs bill_length_mm
+uci_bike_sharing_day,1,97.0,100.0,line,,dteday,temp,line | dteday vs temp
+uci_bike_sharing_day,3,79.67,68.73,bar,mean,season,temp,bar | mean | season vs temp
+uci_bike_sharing_day,5,69.83,53.59,box,,weathersit,hum,box | weathersit vs hum
+uci_bike_sharing_day,6,66.11,47.87,box,,weathersit,temp,box | weathersit vs temp
+uci_bike_sharing_day,8,60.19,41.61,line,,dteday,hum,line | dteday vs hum
+uci_bike_sharing_day,10,51.15,24.85,scatter,,hum,windspeed,scatter | hum vs windspeed
+uci_bike_sharing_day,11,50.25,23.45,scatter,,windspeed,cnt,scatter | windspeed vs cnt
+uci_bike_sharing_day,12,49.48,22.27,box,,season,windspeed,box | season vs windspeed
+uci_bike_sharing_day,13,47.77,21.92,line,,dteday,windspeed,line | dteday vs windspeed
+uci_bike_sharing_day,14,45.27,15.79,scatter,,temp,windspeed,scatter | temp vs windspeed
+titanic3,2,96.71,95.0,box,,embarked,fare,box | embarked vs fare
+titanic3,4,68.27,54.11,box,,survived,fare,box | survived vs fare
+titanic3,5,67.5,50.01,box,,sex,fare,box | sex vs fare
+titanic3,6,67.4,60.11,scatter,,sibsp,fare,scatter | sibsp vs fare
+titanic3,8,61.95,50.91,scatter,,parch,fare,scatter | parch vs fare
+titanic3,9,55.87,43.84,scatter,,sibsp,parch,scatter | sibsp vs parch
+titanic3,10,54.77,30.45,bar,mean,embarked,survived,bar | mean | embarked vs survived
+titanic3,11,53.06,27.81,heatmap,,pclass,embarked,heatmap | pclass vs embarked
+titanic3,12,51.19,28.21,box,,pclass,age,box | pclass vs age
+titanic3,13,46.8,21.17,scatter,,age,fare,scatter | age vs fare
+uci_bank_marketing,1,85.22,77.26,bar,mean,poutcome,pdays,bar | mean | poutcome vs pdays
+uci_bank_marketing,2,83.64,78.4,box,,default,balance,box | default vs balance
+uci_bank_marketing,3,77.38,68.88,bar,mean,month,housing,bar | mean | month vs housing
+uci_bank_marketing,5,75.04,65.18,bar,mean,job,housing,bar | mean | job vs housing
+uci_bank_marketing,7,68.83,58.81,box,,job,age,box | job vs age
+uci_bank_marketing,8,66.39,48.29,bar,mean,poutcome,housing,bar | mean | poutcome vs housing
+uci_bank_marketing,9,66.23,51.19,heatmap,,contact,month,heatmap | contact vs month
+uci_bank_marketing,10,62.83,45.8,heatmap,,job,education,heatmap | job vs education
+uci_bank_marketing,11,61.61,40.93,bar,mean,contact,housing,bar | mean | contact vs housing
+uci_bank_marketing,12,61.0,40.0,box,,marital,age,box | marital vs age
