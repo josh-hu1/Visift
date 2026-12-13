@@ -1,0 +1,5 @@
+items in rater 1 HTML: 36 | in rater 2 text packet: 36 | same ids: True
+items whose chart bytes, dataset line, column descriptions or n/effect differ: []
+rubric identical: True
+rater 2's isolated copy identical to generated text packet: True
+Josh's copy in project files identical to generated HTML: True

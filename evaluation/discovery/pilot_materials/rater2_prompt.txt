@@ -1,0 +1,13 @@
+Model: Claude Opus 5.5 (claude-opus-5-5), run as a general-purpose subagent of the session that built the packet, at 2026-12-13 ~18:58 UTC. Prompt, verbatim:
+
+You are an independent, blinded rater in a data-analysis study. Your only materials are in the directory /tmp/claude-0/rater2_isolated/ : a file packet.md (rubric, 3 practice items with reference labels, then 33 items to rate) and one PNG chart per item.
+
+Strict rules for blinding:
+- Read ONLY files inside /tmp/claude-0/rater2_isolated/. Do not open, list, search or run anything anywhere else (no repository, no other /tmp paths, no web). Do not run code that reads data files. Use the Read tool on packet.md and on each PNG image.
+- Judge each item only from its chart image, the dataset line, the column descriptions, n and the effect size given, plus your general knowledge.
+
+Task:
+1. Read packet.md fully. Study the rubric and the 3 practice items (view their PNGs) with their reference labels.
+2. For each of the 33 items, view its PNG and assign exactly one label, applying the rubric in order (first that applies): "artifact", "no real relationship", "valid but trivial", "valid finding". Mark unsure=1 if you hesitated, else 0. Give a one-line reason (under 25 words).
+3. Write /tmp/claude-0/rater2_isolated/labels_rater2.csv with header: item,label,unsure,reason  — one row per item, item = the item code (e.g. AF62), reason in double quotes. Write it with the Write tool.
+4. Reply with only: the number of rows written, and one short paragraph on anything in the packet that made labelling hard (missing information, ambiguous rubric wording, charts that were hard to read). Do not summarise your labels.
