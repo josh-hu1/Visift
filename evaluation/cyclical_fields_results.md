@@ -6,7 +6,7 @@ listed with its result, and nothing in the pre-registration was changed after
 it was committed. All runs were in a 4-core Linux container, on main d039da0
 and on this branch, with the full 45,211-row Bank Marketing file.
 
-**Summary: 9 of 10 requirements pass; requirement 8 waits on CI. One
+**Summary: all 10 requirements pass (all six CI checks green on ea15cd0). One
 deviation, disclosed below: the override the pre-registration names did not
 exist, so it was added.** The new charts' value is not measured by any metric
 (requirement 10 is a by-eye review).
@@ -29,7 +29,7 @@ suite or benchmark table has a calendar-named column.
 | 5 | Candidates | **Pass.** Every new chart involves a reclassified column (Bike +15, Bank +20, NYC +43, the samples alike), and each reclassified column gains exactly one distribution. |
 | 6 | Benchmarks | **Pass.** Every value below equals its pre-registered value, MRR included, and every rank move matches the pre-registered table, with no other move. NYC temperature by month is generated in both modes. |
 | 7 | Synthetic suites | **Pass.** All 15 suites were run fresh on main and on the branch. Every result CSV and console log is identical apart from timing columns, except the time-semantics suite. There, only `inferred_type` changes, only for its month, day, quarter and week scenarios, and every line decision and the 100% desired-match rate stay the same. The red-noise seasonality suite reports FAILED on both main and the branch, with identical output; that is an existing criterion, not a change ([`diff_suites.py`](results/cyclical_fields_v1/diff_suites.py), [output](results/cyclical_fields_v1/synthetic_suites_diff.txt)). |
-| 8 | CI | Tests, ruff check, ruff format and mypy pass locally. The six CI checks are reported on the PR. |
+| 8 | CI | **Pass.** Tests, ruff check, ruff format and mypy pass locally, and all six CI checks are green (PR 66, head ea15cd0). |
 | 9 | Explanations | **Pass.** Bar, box, count bar and heatmap list months and days 1, 2, ..., 31 in order, whatever the row order (unit tests and the gallery). Takeaways name a level with its column, as for other numeric groups: "Average Temp is highest for Month 7 (80.1) and lowest for Month 2 (34.3)". For Bike Sharing the column is called `mnth`, so it reads "Mnth 7"; months are not turned into names such as "July". |
 | 10 | By-eye review | Delivered: the [gallery](results/cyclical_fields_v1/gallery/README.md) shows the 6 new top-5 charts, each beside the chart it pushed out of that top 5. It is for Josh to judge. |
 
