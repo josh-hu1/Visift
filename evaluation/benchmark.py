@@ -46,10 +46,28 @@ def run_scenario(scenario):
 
     elapsed = time.perf_counter() - start
 
+    single_column = bool(scenario.expected) and all(
+        expected.y is None for expected in scenario.expected
+    )
+
     if scenario.is_null:
         result = evaluate_null_scenario(
             scenario=scenario, scored_candidates=scored, elapsed_seconds=elapsed
         )
+
+    elif single_column:
+        # Distributions are listed unscored in column order, not ranked: a
+        # planted single-column pattern only needs its column's chart listed.
+        listed = any(
+            chart["chart"] == expected.chart and chart["x"] == expected.x
+            for chart in analysis["distributions"]
+            for expected in scenario.expected
+        )
+        result = {
+            "scenario": scenario.name,
+            "relationship_type": scenario.relationship_type,
+            "listed": listed,
+        }
 
     else:
         result = evaluate_positive_scenario(
@@ -312,6 +330,8 @@ def run_benchmark(seeds=None):
     positive_results = []
     null_results = []
 
+    listed_results = []
+
     total_candidates = 0
 
     suite_start = time.perf_counter()
@@ -325,6 +345,9 @@ def run_benchmark(seeds=None):
 
         if scenario.is_null:
             null_results.append(result)
+
+        elif "listed" in result:
+            listed_results.append(result)
 
         else:
             positive_results.append(result)
@@ -360,6 +383,16 @@ def run_benchmark(seeds=None):
     # -----------------------------------
     # Terminal report
     # -----------------------------------
+
+    if listed_results:
+        listed = sum(bool(r["listed"]) for r in listed_results)
+        print(
+            f"\nSingle-column scenarios listed under Distributions: "
+            f"{listed}/{len(listed_results)}"
+        )
+        pd.DataFrame(listed_results).to_csv(
+            RESULTS_DIR / "single_column_scenarios.csv", index=False
+        )
 
     print_report(
         positive_results=positive_results,

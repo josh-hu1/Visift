@@ -11,11 +11,12 @@ Command line: visift analyze data.csv --target churned --html report.html
 
 __version__ = "0.1.0"
 
-from visift.api import Recommendation, Recommendations, recommend, report  # noqa: E402
+from visift.api import Distribution, Recommendation, Recommendations, recommend, report  # noqa: E402
 from visift.datasets import load_sample  # noqa: E402
 from visift.pipeline import analyze  # noqa: E402
 
 __all__ = [
+    "Distribution",
     "Recommendation",
     "Recommendations",
     "__version__",

@@ -1,0 +1,84 @@
+idx,label,feature
+0,W,two humps
+1,W,two humps
+2,S,two modes
+3,K,
+4,P,
+5,P,
+6,P,
+7,K,
+8,P,
+9,W,child bump
+10,K,
+11,K,
+12,K,
+13,W,drop at 60
+14,K,
+15,K,
+16,S,spike (-1)
+17,S,zero spike
+18,K,
+19,K,
+20,S,spike at 2
+21,S,heaping
+22,P,
+23,P,
+24,K,
+25,S,several peaks
+26,S,several peaks
+27,S,several peaks
+28,K,
+29,S,separate peaks with empty values
+30,W,left peak and shoulder
+31,W,second bump
+32,K,
+33,P,
+34,P,
+35,K,
+36,S,isolated zeros
+37,S,isolated zeros
+38,S,zero spike
+39,S,zero spike
+40,S,isolated zeros
+41,K,
+42,K,
+43,P,
+44,K,
+45,K,
+46,K,
+47,K,
+48,K,
+49,K,
+50,K,
+51,P,
+52,P,
+53,P,
+54,P,
+55,P,
+56,P,
+57,P,
+58,P,
+59,P,
+60,P,
+61,P,
+62,P,
+63,K,
+64,P,
+65,P,
+66,S,second cluster
+67,P,
+68,P,
+69,K,
+70,P,
+71,K,
+72,P,
+73,P,
+74,P,
+75,P,
+76,P,
+77,S,two modes
+78,P,resolution gaps only
+79,K,
+80,S,zero spike
+81,P,
+82,S,ceiling spike

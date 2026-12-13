@@ -214,9 +214,11 @@ def test_without_redundancies_analyze_matches_the_plain_pipeline(rng):
     analysis = analyze(df)
     assert analysis["notes"] == []
     # json comparison: skipped MI null statistics are NaN, and NaN != NaN.
+    # Single-column charts are not scored: they are listed as distributions.
     assert json.dumps(analysis["recommendations"], default=str) == json.dumps(
-        plain, default=str
+        [c for c in plain if c.get("y") is not None], default=str
     )
+    assert [d["x"] for d in analysis["distributions"]] == ["x", "y", "group"]
 
 
 # --------------------------------------------------

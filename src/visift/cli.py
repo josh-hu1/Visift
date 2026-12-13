@@ -174,6 +174,17 @@ def _print_report(
     else:
         print("No recommendations.", file=out)
 
+    if recs.distributions:
+        print(
+            "\nDistributions (one chart per column, in file order; not scored):",
+            file=out,
+        )
+        width = shutil.get_terminal_size((100, 20)).columns
+        for d in recs.distributions:
+            print(f"  {d.title} ({d.chart_name.lower()})", file=out)
+            for line in textwrap.wrap(d.takeaway, max(40, width - 4)):
+                print("    " + line, file=out)
+
     if recs.paradoxes and not args.no_paradoxes:
         print("\nWorth a closer look (Simpson's paradox):", file=out)
         for paradox in recs.paradoxes:
@@ -195,6 +206,7 @@ def _write_json(recs: Recommendations, destination: str) -> None:
         "source": recs.source_name,
         "target": recs.target,
         "recommendations": [r.to_dict() for r in recs],
+        "distributions": [d.to_dict() for d in recs.distributions],
         "summary": recs.summary,
         "paradoxes": recs.paradoxes,
         "notes": recs.notes,

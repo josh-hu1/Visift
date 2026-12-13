@@ -5,7 +5,6 @@ import pandas as pd
 
 from visift.datasets import load_sample
 from visift.insight import plain_english_insight
-from visift.pipeline import analyze
 
 
 def _histogram(statistics, signal=60.0, x="value"):
@@ -62,10 +61,19 @@ def test_skew_without_outliers():
     )
 
 
+def _scored_histogram(df, column):
+    # The histogram scorer is no longer part of the pipeline (distributions
+    # are listed unscored); it is kept, and tested, as research history.
+    from visift.profiler import profile_dataset
+    from visift.scoring.histogram import score_histogram
+
+    candidate = {"chart": "histogram", "x": column}
+    return {**candidate, **score_histogram(df, candidate, profile_dataset(df))}
+
+
 def test_centers_come_from_the_scorer_in_the_column_units():
     df = load_sample("penguins")
-    histograms = {r["x"]: r for r in analyze(df)["scored"] if r["chart"] == "histogram"}
-    flipper = histograms["flipper_length_mm"]
+    flipper = _scored_histogram(df, "flipper_length_mm")
     statistics = flipper["statistics"]
     assert 185 < statistics["multimodality_lower_center"] < 195
     assert 210 < statistics["multimodality_upper_center"] < 220
@@ -77,7 +85,5 @@ def test_centers_come_from_the_scorer_in_the_column_units():
 
 def test_columns_without_a_mixture_fit_record_no_centers():
     df = pd.DataFrame({"value": np.arange(50, dtype=float)})
-    histograms = [r for r in analyze(df)["scored"] if r["chart"] == "histogram"]
-    assert histograms
-    for candidate in histograms:
-        assert candidate["statistics"]["multimodality_lower_center"] is None
+    candidate = _scored_histogram(df, "value")
+    assert candidate["statistics"]["multimodality_lower_center"] is None

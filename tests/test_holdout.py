@@ -33,7 +33,7 @@ def test_holdout_is_separate_from_original():
     original = {d.name for d in REAL_WORLD_DATASETS}
     assert not original & {d.name for d in HOLDOUT_DATASETS}
     assert not set(RESULTS_DIRS.values()) & set(HOLDOUT_RESULTS_DIRS.values())
-    assert set(SUITES) == {"original", "holdout"}
+    assert set(SUITES) == {"original", "holdout", "confirmation"}
 
 
 @pytest.mark.parametrize("dataset", HOLDOUT_DATASETS, ids=lambda d: d.name)
@@ -81,3 +81,24 @@ def test_download_checks_shape_and_saves(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="expected 3 rows"):
         download_holdout_file(wrong_rows)
     assert not (tmp_path / "u.csv").exists()
+
+
+def test_folded_twin_counts_through_its_alternative_view():
+    from evaluation.real_world.benchmark import recommendation_matches_expectation
+    from evaluation.real_world.expectations import ExpectedInsight
+
+    price = ExpectedInsight(
+        name="price_distribution",
+        variables=("Price",),
+        acceptable_charts=("histogram",),
+        rationale="",
+    )
+    folded = {
+        "chart": "histogram",
+        "x": "Min.Price",
+        "alternative_charts": [{"chart": "histogram", "x": "Price"}],
+    }
+    assert recommendation_matches_expectation(folded, price)
+    assert not recommendation_matches_expectation(
+        {**folded, "alternative_charts": []}, price
+    )

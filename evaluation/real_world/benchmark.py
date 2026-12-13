@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from evaluation.real_world.confirmation_expectations import build_confirmation_suite
 from evaluation.real_world.expectations import DATASET_DIR, build_real_world_suite
 from evaluation.real_world.holdout_expectations import build_holdout_suite
 
@@ -54,9 +55,22 @@ HOLDOUT_RESULTS_DIRS = {
     ("legacy", False): Path("evaluation/results/real_world_holdout_pre_phase2"),
 }
 
+# Confirmation suite (confirmation_expectations.py): four datasets kept for
+# checking a pre-registered change once (distributions_preregistration.md).
+CONFIRMATION_RESULTS_DIRS = {
+    ("visift", False): Path("evaluation/results/real_world_confirmation_v1"),
+    ("visift", True): Path("evaluation/results/real_world_confirmation_target_v1"),
+    ("baseline", False): Path("evaluation/results/real_world_confirmation_baseline_v1"),
+    ("baseline", True): Path(
+        "evaluation/results/real_world_confirmation_baseline_target_v1"
+    ),
+    ("legacy", False): Path("evaluation/results/real_world_confirmation_pre_phase2"),
+}
+
 SUITES = {
     "original": (build_real_world_suite, RESULTS_DIRS),
     "holdout": (build_holdout_suite, HOLDOUT_RESULTS_DIRS),
+    "confirmation": (build_confirmation_suite, CONFIRMATION_RESULTS_DIRS),
 }
 
 TOP_K_VALUES = (3, 5, 10)
@@ -147,14 +161,30 @@ def recommendation_matches_expectation(candidate, expectation):
     """
     Check whether a diversified recommendation surfaces one
     pre-registered real-world insight.
+
+    A folded near-duplicate keeps its own chart as an alternative view
+    with its own columns (Cars93's Price histogram under Min.Price), so each
+    alternative is matched on its own variables as well as the primary's.
     """
 
     expected_variables = frozenset(expectation.variables)
 
-    if candidate_variables(candidate) != expected_variables:
-        return False
+    if candidate_variables(candidate) == expected_variables and (
+        acceptable_chart_present(candidate, expectation)
+    ):
+        return True
 
-    return acceptable_chart_present(candidate, expectation)
+    for alternative in candidate.get("alternative_charts", []):
+        variant = dict(candidate)
+
+        variant.update(alternative)
+
+        if candidate_variables(variant) == expected_variables and (
+            chart_variant_matches(variant, expectation)
+        ):
+            return True
+
+    return False
 
 
 def find_expectation_rank(recommendations, expectation):
@@ -327,6 +357,11 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
 
     recommendations = analysis["recommendations"]
 
+    # Visift lists every column's distribution unscored, in column order;
+    # a single-column insight is then "listed" rather than ranked. Rankers
+    # without that list (baseline, pre-Phase-2) rank it as before.
+    distributions = analysis.get("distributions")
+
     noted_pairs = {
         frozenset((c["x"], c["y"])) for c in analysis["noted_charts"] if "y" in c
     }
@@ -339,7 +374,18 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
     matched_recommendation_indices = set()
 
     for expectation in dataset_spec.expected_insights:
-        rank, matched = find_expectation_rank(recommendations, expectation)
+        kind = "distribution" if len(expectation.variables) == 1 else "relationship"
+        listed = None
+
+        if kind == "distribution" and distributions is not None:
+            rank, matched = (None, None)
+            listed = any(
+                chart["x"] == expectation.variables[0]
+                and chart_variant_matches(chart, expectation)
+                for chart in distributions
+            )
+        else:
+            rank, matched = find_expectation_rank(recommendations, expectation)
 
         if rank is not None:
             matched_recommendation_indices.add(rank - 1)
@@ -354,7 +400,9 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
                 "required_x": expectation.required_x,
                 "required_y": expectation.required_y,
                 "required_aggregation": expectation.aggregation,
+                "kind": kind,
                 "rank": rank,
+                "listed": listed,
                 "score": (matched.get("score") if matched is not None else np.nan),
                 "matched_chart": (
                     matched.get("chart") if matched is not None else None
@@ -429,6 +477,13 @@ def summarize_dataset(
     Compute dataset-level real-world retrieval metrics.
     """
 
+    # Ranking metrics cover relationship insights, for every ranker, so
+    # systems stay comparable now that Visift lists distributions unranked.
+    distribution_df = expectation_df[expectation_df["kind"] == "distribution"]
+    listed = distribution_df["listed"].dropna()
+
+    expectation_df = expectation_df[expectation_df["kind"] == "relationship"]
+
     total_expected = len(expectation_df)
 
     found_mask = expectation_df["rank"].notna()
@@ -445,6 +500,8 @@ def summarize_dataset(
         "candidate_count": len(candidates),
         "recommendation_count": len(recommendations),
         "expected_insights": total_expected,
+        "distribution_insights": len(distribution_df),
+        "distributions_listed": (int(listed.sum()) if not listed.empty else np.nan),
         "found_anywhere": found_count,
         "coverage_anywhere": (
             found_count / total_expected if total_expected else np.nan
