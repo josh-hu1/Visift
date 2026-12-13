@@ -9,26 +9,26 @@ restaurant_tips,8,8.886206109073628,8.886206109073628,box,,sex,tip,box | sex vs 
 restaurant_tips,9,0.5928539527806694,0.5928539527806694,bar,mean,smoker,tip,bar | mean | smoker vs tip
 restaurant_tips,10,0.5928539527806694,0.5928539527806694,box,,smoker,tip,box | smoker vs tip
 restaurant_tips,12,30.614593936677487,30.614593936677487,bar,mean,day,smoker,bar | mean | day vs smoker
-diamonds,1,96.31961087113346,96.31961087113346,scatter,,price,x,scatter | price vs x
-diamonds,3,96.27188193892312,96.27188193892312,scatter,,price,y,scatter | price vs y
-diamonds,4,95.7232268612069,95.7232268612069,scatter,,price,z,scatter | price vs z
+diamonds,1,96.31961087113405,96.31961087113405,scatter,,price,x,scatter | price vs x
+diamonds,3,96.27188193892299,96.27188193892299,scatter,,price,y,scatter | price vs y
+diamonds,4,95.72322686120737,95.72322686120737,scatter,,price,z,scatter | price vs z
 diamonds,6,17.684858907809218,17.684858907809218,box,,color,price,box | color vs price
-diamonds,7,17.17844779376479,17.17844779376479,scatter,,table,price,scatter | table vs price
+diamonds,7,17.178447793764963,17.178447793764963,scatter,,table,price,scatter | table vs price
 diamonds,8,16.47734798518881,16.47734798518881,bar,mean,clarity,price,bar | mean | clarity vs price
 diamonds,9,16.47734798518881,16.47734798518881,box,,clarity,price,box | clarity vs price
 diamonds,11,11.341108597664537,11.341108597664537,box,,cut,price,box | cut vs price
-diamonds,12,1.0019669634551536,1.0019669634551536,scatter,,depth,price,scatter | depth vs price
-diamonds,13,99.78949275849378,99.78949275849378,scatter,,x,y,scatter | x vs y
-auto_mpg,2,85.56920118178746,85.56920118178746,scatter,,mpg,displacement,scatter | mpg vs displacement
+diamonds,12,1.0019669634551527,1.0019669634551527,scatter,,depth,price,scatter | depth vs price
+diamonds,13,99.78949275849344,99.78949275849344,scatter,,x,y,scatter | x vs y
+auto_mpg,2,85.56920118178748,85.56920118178748,scatter,,mpg,displacement,scatter | mpg vs displacement
 auto_mpg,6,57.6944078013912,57.6944078013912,box,,origin,mpg,box | origin vs mpg
-auto_mpg,8,43.86774795708622,43.86774795708622,scatter,,mpg,acceleration,scatter | mpg vs acceleration
-auto_mpg,9,94.5985564180179,94.5985564180179,scatter,,displacement,weight,scatter | displacement vs weight
-auto_mpg,10,91.18759147045384,91.18759147045384,scatter,,cylinders,displacement,scatter | cylinders vs displacement
-auto_mpg,11,87.88193253461962,87.88193253461962,scatter,,horsepower,weight,scatter | horsepower vs weight
-auto_mpg,12,87.61707908903551,87.61707908903551,scatter,,displacement,horsepower,scatter | displacement vs horsepower
-auto_mpg,13,87.33135587408111,87.33135587408111,scatter,,cylinders,weight,scatter | cylinders vs weight
-auto_mpg,14,81.61884518191121,81.61884518191121,scatter,,cylinders,horsepower,scatter | cylinders vs horsepower
-auto_mpg,15,65.81423040218368,65.81423040218368,scatter,,horsepower,acceleration,scatter | horsepower vs acceleration
+auto_mpg,8,43.86774795708624,43.86774795708624,scatter,,mpg,acceleration,scatter | mpg vs acceleration
+auto_mpg,9,94.59855641801798,94.59855641801798,scatter,,displacement,weight,scatter | displacement vs weight
+auto_mpg,10,91.18759147045388,91.18759147045388,scatter,,cylinders,displacement,scatter | cylinders vs displacement
+auto_mpg,11,87.8819325346196,87.8819325346196,scatter,,horsepower,weight,scatter | horsepower vs weight
+auto_mpg,12,87.61707908903553,87.61707908903553,scatter,,displacement,horsepower,scatter | displacement vs horsepower
+auto_mpg,13,87.33135587408114,87.33135587408114,scatter,,cylinders,weight,scatter | cylinders vs weight
+auto_mpg,14,81.61884518191113,81.61884518191113,scatter,,cylinders,horsepower,scatter | cylinders vs horsepower
+auto_mpg,15,65.8142304021837,65.8142304021837,scatter,,horsepower,acceleration,scatter | horsepower vs acceleration
 pima_diabetes,2,46.65813983068739,46.65813983068739,box,,Outcome,Glucose,box | Outcome vs Glucose
 pima_diabetes,4,29.269466264444567,29.269466264444567,box,,Outcome,BMI,box | Outcome vs BMI
 pima_diabetes,6,23.835598302719784,23.835598302719784,box,,Outcome,Age,box | Outcome vs Age
