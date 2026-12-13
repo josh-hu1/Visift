@@ -1,0 +1,42 @@
+
+NO-TARGET MODE, LISTED VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline CR@3 | Baseline CR@5 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 CR@3 | Visift before Phase 2 CR@5 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions CR@3 | Visift before unscored distributions CR@5 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now CR@3 | Visift now CR@5 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cars93 | 0% | 0% | 0% | 0% | 0% | 0.035 | 0% | 0% | 20% | 0% | 0% | 0.052 | 0% | 20% | 20% | 0% | 20% | 0.072 | 0% | 20% | 20% | 0% | 20% | 0.072 |
+| US Economics | 25% | 25% | 75% | 33% | 25% | 0.215 | 0% | 0% | 0% | 0% | 0% | 0.055 | 0% | 25% | 75% | 0% | 25% | 0.146 | 0% | 25% | 100% | 0% | 25% | 0.151 |
+| Black Cherry Trees | 100% | 100% | 100% | 100% | 100% | 0.750 | 50% | 100% | 100% | 50% | 100% | 0.350 | 100% | 100% | 100% | 100% | 100% | 0.667 | 100% | 100% | 100% | 100% | 100% | 0.750 |
+| NYC Weather 2013 | 67% | 67% | 67% | 67% | 67% | 0.514 | 33% | 67% | 67% | 33% | 67% | 0.400 | 33% | 67% | 67% | 33% | 67% | 0.400 | 67% | 100% | 100% | 67% | 100% | 0.583 |
+| **All 14 insights** | 36% | 36% | 50% | 45% | 36% | 0.291 | 14% | 29% | 36% | 18% | 29% | 0.170 | 21% | 43% | 57% | 27% | 43% | 0.248 | 29% | 50% | 71% | 36% | 50% | 0.301 |
+
+TARGET MODE, LISTED VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline CR@3 | Baseline CR@5 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 CR@3 | Visift before Phase 2 CR@5 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions CR@3 | Visift before unscored distributions CR@5 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now CR@3 | Visift now CR@5 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cars93 | 20% | 20% | 20% | 33% | 20% | 0.091 | 0% | 0% | 20% | 0% | 0% | 0.052 | 20% | 20% | 40% | 33% | 20% | 0.242 | 20% | 20% | 40% | 33% | 20% | 0.243 |
+| US Economics | 25% | 25% | 50% | 33% | 25% | 0.204 | 0% | 0% | 0% | 0% | 0% | 0.055 | 0% | 25% | 75% | 0% | 25% | 0.152 | 0% | 25% | 100% | 0% | 25% | 0.154 |
+| Black Cherry Trees | 100% | 100% | 100% | 100% | 100% | 0.750 | 50% | 100% | 100% | 50% | 100% | 0.350 | 100% | 100% | 100% | 100% | 100% | 0.750 | 100% | 100% | 100% | 100% | 100% | 0.750 |
+| NYC Weather 2013 | 67% | 100% | 100% | 67% | 100% | 0.567 | 33% | 67% | 67% | 33% | 67% | 0.400 | 67% | 67% | 67% | 67% | 67% | 0.444 | 100% | 100% | 100% | 100% | 100% | 0.611 |
+| **All 14 insights** | 43% | 50% | 57% | 55% | 50% | 0.319 | 14% | 29% | 36% | 18% | 29% | 0.170 | 36% | 43% | 64% | 45% | 43% | 0.332 | 43% | 50% | 79% | 55% | 50% | 0.369 |
+
+NO-TARGET MODE, TWO-COLUMN VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline CR@3 | Baseline CR@5 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 CR@3 | Visift before Phase 2 CR@5 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions CR@3 | Visift before unscored distributions CR@5 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now CR@3 | Visift now CR@5 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cars93 | 0% | 0% | 0% | 0% | 0% | 0.035 | 0% | 0% | 20% | 0% | 0% | 0.052 | 0% | 20% | 20% | 0% | 20% | 0.072 | 0% | 20% | 20% | 0% | 20% | 0.072 |
+| US Economics | 25% | 25% | 75% | 33% | 25% | 0.215 | 0% | 0% | 0% | 0% | 0% | 0.056 | 0% | 25% | 100% | 0% | 25% | 0.151 | 0% | 25% | 100% | 0% | 25% | 0.151 |
+| Black Cherry Trees | 100% | 100% | 100% | 100% | 100% | 0.750 | 50% | 100% | 100% | 50% | 100% | 0.375 | 100% | 100% | 100% | 100% | 100% | 0.750 | 100% | 100% | 100% | 100% | 100% | 0.750 |
+| NYC Weather 2013 | 67% | 67% | 67% | 67% | 67% | 0.514 | 33% | 67% | 67% | 33% | 67% | 0.417 | 33% | 67% | 67% | 33% | 67% | 0.417 | 67% | 100% | 100% | 67% | 100% | 0.583 |
+| **All 14 insights** | 36% | 36% | 50% | 45% | 36% | 0.291 | 14% | 29% | 36% | 18% | 29% | 0.177 | 21% | 43% | 64% | 27% | 43% | 0.265 | 29% | 50% | 71% | 36% | 50% | 0.301 |
+
+TARGET MODE, TWO-COLUMN VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline CR@3 | Baseline CR@5 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 CR@3 | Visift before Phase 2 CR@5 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions CR@3 | Visift before unscored distributions CR@5 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now CR@3 | Visift now CR@5 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cars93 | 20% | 20% | 20% | 33% | 20% | 0.091 | 0% | 0% | 20% | 0% | 0% | 0.052 | 20% | 20% | 40% | 33% | 20% | 0.242 | 20% | 20% | 40% | 33% | 20% | 0.243 |
+| US Economics | 25% | 25% | 50% | 33% | 25% | 0.204 | 0% | 0% | 0% | 0% | 0% | 0.056 | 0% | 25% | 100% | 0% | 25% | 0.154 | 0% | 25% | 100% | 0% | 25% | 0.154 |
+| Black Cherry Trees | 100% | 100% | 100% | 100% | 100% | 0.750 | 50% | 100% | 100% | 50% | 100% | 0.375 | 100% | 100% | 100% | 100% | 100% | 0.750 | 100% | 100% | 100% | 100% | 100% | 0.750 |
+| NYC Weather 2013 | 67% | 100% | 100% | 67% | 100% | 0.567 | 33% | 67% | 67% | 33% | 67% | 0.417 | 67% | 67% | 67% | 67% | 67% | 0.444 | 100% | 100% | 100% | 100% | 100% | 0.611 |
+| **All 14 insights** | 43% | 50% | 57% | 55% | 50% | 0.319 | 14% | 29% | 36% | 18% | 29% | 0.177 | 36% | 43% | 71% | 45% | 43% | 0.333 | 43% | 50% | 79% | 55% | 50% | 0.369 |
+
+Saved evaluation/results/real_world_confirmation_comparison.csv

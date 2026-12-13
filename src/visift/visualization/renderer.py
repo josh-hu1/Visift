@@ -8,6 +8,7 @@ import plotly.graph_objects as go
 
 from visift.binning import binned_rate_table
 from visift.scoring.heatmap import contingency_table
+from visift.semantic_types import calendar_levels
 from visift.value_normalization import coerce_numeric_or_boolean
 
 # ==================================================
@@ -994,6 +995,46 @@ def prepare_histogram(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figu
 
 
 # ==================================================
+# CALENDAR AXES
+# ==================================================
+
+
+def apply_calendar_axis(fig: go.Figure, series: pd.Series) -> None:
+    """
+    Give a month, quarter or day-of-month axis one labelled tick per level,
+    in calendar order (1, 2, ..., 31), rather than a numeric scale that
+    labels only some of them.
+    """
+
+    levels = calendar_levels(series)
+
+    if levels is None:
+        return
+
+    fig.update_xaxes(
+        type="category",
+        categoryorder="array",
+        categoryarray=levels,
+        tickmode="array",
+        tickvals=levels,
+        ticktext=[format_group_tick(level) for level in levels],
+        tickangle=0,
+        tickfont=dict(size=10 if len(levels) > 12 else 12),
+    )
+
+
+def format_group_tick(value: Any) -> str:
+    """A whole number without a trailing .0 (7, not 7.0)."""
+
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+
+    return str(int(number)) if number.is_integer() else str(value)
+
+
+# ==================================================
 # BOX PLOT
 # ==================================================
 
@@ -1055,6 +1096,8 @@ def prepare_box(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
     )
 
     apply_numeric_axis_format(fig, "y", y, clean[y])
+
+    apply_calendar_axis(fig, clean[x])
 
     return fig
 
@@ -1120,6 +1163,8 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
 
         fig.update_yaxes(tickformat=",d")
 
+        apply_calendar_axis(fig, df[x])
+
         return fig
 
     # -----------------------------------
@@ -1182,6 +1227,8 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
     )
 
     apply_numeric_axis_format(fig, "y", y, grouped[y])
+
+    apply_calendar_axis(fig, clean[x])
 
     return fig
 

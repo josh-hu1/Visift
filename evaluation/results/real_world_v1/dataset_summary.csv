@@ -1,5 +1,5 @@
 dataset,domain,rows,columns,candidate_count,recommendation_count,expected_insights,distribution_insights,distributions_listed,found_anywhere,coverage_anywhere,mean_reciprocal_expected_rank,median_found_rank,semantic_expectations,semantic_matches,semantic_accuracy,elapsed_seconds,recall_at_3,recall_at_5,recall_at_10
-palmer_penguins,ecology,344,8,37,25,4,0,,4,1.0,0.39375,4.5,8,8,1.0,2.14755766702001,0.25,0.75,1.0
-uci_bike_sharing_day,transportation,731,13,90,41,5,0,,5,1.0,0.21255835667600373,7.0,11,11,1.0,0.3576157079951372,0.2,0.4,0.8
-titanic3,passenger survival,1309,8,46,28,4,1,1.0,4,1.0,0.37797619047619047,5.0,8,8,1.0,0.5206621660036035,0.5,0.5,0.75
-uci_bank_marketing,marketing,45211,16,175,91,6,0,,6,1.0,0.09384676255643996,22.5,16,16,1.0,2.9434319159772713,0.0,0.16666666666666666,0.3333333333333333
+palmer_penguins,ecology,344,8,37,25,4,0,,4,1.0,0.39375,4.5,8,8,1.0,1.3950136780000548,0.25,0.75,1.0
+uci_bike_sharing_day,transportation,731,13,105,50,5,0,,5,1.0,0.147979797979798,9.0,11,11,1.0,0.7835715559999699,0.2,0.2,0.6
+titanic3,passenger survival,1309,8,46,28,4,1,1.0,4,1.0,0.37797619047619047,5.0,8,8,1.0,0.9834480700000086,0.5,0.5,0.75
+uci_bank_marketing,marketing,45211,16,195,105,6,0,,6,1.0,0.09254277468563182,24.5,16,16,1.0,7.6535098699999935,0.0,0.16666666666666666,0.3333333333333333

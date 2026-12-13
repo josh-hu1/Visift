@@ -10,15 +10,15 @@ palmer_penguins,12,70.54,80.0,line,,year,flipper_length_mm,line | year vs flippe
 palmer_penguins,13,70.06,54.06,box,,island,flipper_length_mm,box | island vs flipper_length_mm
 palmer_penguins,14,67.49,50.11,box,,island,bill_length_mm,box | island vs bill_length_mm
 uci_bike_sharing_day,1,97.0,100.0,line,,dteday,temp,line | dteday vs temp
-uci_bike_sharing_day,3,79.67,68.73,bar,mean,season,temp,bar | mean | season vs temp
-uci_bike_sharing_day,5,69.83,53.59,box,,weathersit,hum,box | weathersit vs hum
-uci_bike_sharing_day,6,66.11,47.87,box,,weathersit,temp,box | weathersit vs temp
-uci_bike_sharing_day,8,60.19,41.61,line,,dteday,hum,line | dteday vs hum
-uci_bike_sharing_day,10,51.15,24.85,scatter,,hum,windspeed,scatter | hum vs windspeed
-uci_bike_sharing_day,11,50.25,23.45,scatter,,windspeed,cnt,scatter | windspeed vs cnt
-uci_bike_sharing_day,12,49.48,22.27,box,,season,windspeed,box | season vs windspeed
-uci_bike_sharing_day,13,47.77,21.92,line,,dteday,windspeed,line | dteday vs windspeed
-uci_bike_sharing_day,14,45.27,15.79,scatter,,temp,windspeed,scatter | temp vs windspeed
+uci_bike_sharing_day,2,89.4,89.05,heatmap,,season,mnth,heatmap | season vs mnth
+uci_bike_sharing_day,4,85.43,83.78,bar,mean,mnth,temp,bar | mean | mnth vs temp
+uci_bike_sharing_day,5,79.67,68.73,bar,mean,season,temp,bar | mean | season vs temp
+uci_bike_sharing_day,7,69.83,53.59,box,,weathersit,hum,box | weathersit vs hum
+uci_bike_sharing_day,8,66.11,47.87,box,,weathersit,temp,box | weathersit vs temp
+uci_bike_sharing_day,10,62.62,49.63,box,,mnth,cnt,box | mnth vs cnt
+uci_bike_sharing_day,11,60.19,41.61,line,,dteday,hum,line | dteday vs hum
+uci_bike_sharing_day,13,51.15,24.85,scatter,,hum,windspeed,scatter | hum vs windspeed
+uci_bike_sharing_day,14,50.33,29.33,box,,mnth,windspeed,box | mnth vs windspeed
 titanic3,2,96.71,95.0,box,,embarked,fare,box | embarked vs fare
 titanic3,4,68.27,54.11,box,,survived,fare,box | survived vs fare
 titanic3,5,67.5,50.01,box,,sex,fare,box | sex vs fare

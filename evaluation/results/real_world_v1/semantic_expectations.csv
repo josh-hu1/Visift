@@ -35,7 +35,7 @@ uci_bank_marketing,balance,numeric_continuous,numeric_continuous,True,Average ye
 uci_bank_marketing,housing,boolean,boolean,True,Housing-loan status is represented as yes/no.
 uci_bank_marketing,loan,boolean,boolean,True,Personal-loan status is represented as yes/no.
 uci_bank_marketing,contact,categorical,categorical,True,Contact communication type is categorical.
-uci_bank_marketing,day,temporal,temporal | numeric_discrete | ordinal,True,Day of month is a discrete calendar field. Temporal or ordered-discrete treatment is reasonable within Visift's current taxonomy.
+uci_bank_marketing,day,ordinal,temporal | numeric_discrete | ordinal,True,Day of month is a discrete calendar field. Temporal or ordered-discrete treatment is reasonable within Visift's current taxonomy.
 uci_bank_marketing,month,categorical,categorical | temporal | ordinal,True,Month is a cyclical calendar field encoded with month abbreviations.
 uci_bank_marketing,campaign,numeric_continuous,numeric_discrete | numeric_continuous,True,Campaign is a count of contacts; both discrete and general numeric treatment preserve the intended visualization family.
 uci_bank_marketing,pdays,numeric_continuous,numeric_discrete | numeric_continuous,True,"Pdays is an integer count of elapsed days, with -1 indicating no previous contact."

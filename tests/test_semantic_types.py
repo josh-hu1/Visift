@@ -41,7 +41,7 @@ CASES = [
         "identifier",
     ),
     ("year", _ints(2010, 2024, "year"), "temporal"),
-    ("numeric month", _ints(1, 13, "mnth"), "temporal"),
+    ("numeric month", _ints(1, 13, "mnth"), "ordinal"),
     (
         "month abbreviations",
         _choice(["Jan", "Feb", "Mar", "Apr", "May", "Jun"], "month"),

@@ -1,0 +1,42 @@
+
+NO-TARGET MODE, LISTED VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline CR@3 | Baseline CR@5 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 CR@3 | Visift before Phase 2 CR@5 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions CR@3 | Visift before unscored distributions CR@5 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now CR@3 | Visift now CR@5 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Palmer Penguins | 50% | 75% | 100% | 67% | 75% | 0.415 | 25% | 75% | 100% | 33% | 75% | 0.394 | 25% | 75% | 100% | 33% | 75% | 0.394 | 25% | 75% | 100% | 33% | 75% | 0.394 |
+| Bike Sharing | 0% | 0% | 0% | 0% | 0% | 0.055 | 0% | 0% | 40% | 0% | 0% | 0.081 | 20% | 40% | 60% | 33% | 40% | 0.152 | 20% | 20% | 60% | 33% | 20% | 0.148 |
+| Titanic | 50% | 50% | 75% | 67% | 50% | 0.368 | 25% | 25% | 50% | 33% | 25% | 0.322 | 25% | 25% | 50% | 33% | 25% | 0.321 | 50% | 50% | 75% | 67% | 50% | 0.378 |
+| Bank Marketing | 0% | 0% | 0% | 0% | 0% | 0.036 | 0% | 0% | 0% | 0% | 0% | 0.041 | 0% | 0% | 17% | 0% | 0% | 0.045 | 0% | 17% | 33% | 0% | 20% | 0.093 |
+| **All 19 insights** | 21% | 26% | 37% | 33% | 28% | 0.191 | 11% | 21% | 42% | 17% | 22% | 0.185 | 16% | 32% | 53% | 25% | 33% | 0.205 | 21% | 37% | 63% | 33% | 39% | 0.231 |
+
+TARGET MODE, LISTED VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline CR@3 | Baseline CR@5 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 CR@3 | Visift before Phase 2 CR@5 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions CR@3 | Visift before unscored distributions CR@5 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now CR@3 | Visift now CR@5 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Palmer Penguins | 50% | 50% | 100% | 67% | 50% | 0.397 | 25% | 75% | 100% | 33% | 75% | 0.394 | 50% | 75% | 100% | 67% | 75% | 0.473 | 50% | 75% | 100% | 67% | 75% | 0.473 |
+| Bike Sharing | 20% | 40% | 80% | 33% | 40% | 0.312 | 0% | 0% | 40% | 0% | 0% | 0.081 | 60% | 80% | 100% | 100% | 80% | 0.450 | 60% | 80% | 100% | 100% | 80% | 0.435 |
+| Titanic | 50% | 50% | 75% | 67% | 50% | 0.424 | 25% | 25% | 50% | 33% | 25% | 0.322 | 50% | 50% | 100% | 67% | 50% | 0.400 | 50% | 50% | 100% | 67% | 50% | 0.400 |
+| Bank Marketing | 33% | 50% | 50% | 67% | 60% | 0.315 | 0% | 0% | 0% | 0% | 0% | 0.041 | 50% | 67% | 100% | 100% | 80% | 0.390 | 50% | 67% | 100% | 100% | 80% | 0.376 |
+| **All 19 insights** | 37% | 47% | 74% | 58% | 50% | 0.354 | 11% | 21% | 42% | 17% | 22% | 0.185 | 53% | 68% | 100% | 83% | 72% | 0.425 | 53% | 68% | 100% | 83% | 72% | 0.417 |
+
+NO-TARGET MODE, TWO-COLUMN VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline CR@3 | Baseline CR@5 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 CR@3 | Visift before Phase 2 CR@5 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions CR@3 | Visift before unscored distributions CR@5 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now CR@3 | Visift now CR@5 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Palmer Penguins | 50% | 75% | 100% | 67% | 75% | 0.415 | 25% | 75% | 100% | 33% | 75% | 0.394 | 25% | 75% | 100% | 33% | 75% | 0.394 | 25% | 75% | 100% | 33% | 75% | 0.394 |
+| Bike Sharing | 0% | 0% | 0% | 0% | 0% | 0.055 | 0% | 20% | 40% | 0% | 20% | 0.098 | 20% | 40% | 80% | 33% | 40% | 0.213 | 20% | 20% | 60% | 33% | 20% | 0.148 |
+| Titanic | 50% | 50% | 75% | 67% | 50% | 0.368 | 50% | 50% | 75% | 67% | 50% | 0.379 | 50% | 50% | 75% | 67% | 50% | 0.378 | 50% | 50% | 75% | 67% | 50% | 0.378 |
+| Bank Marketing | 0% | 0% | 0% | 0% | 0% | 0.036 | 0% | 17% | 33% | 0% | 20% | 0.083 | 0% | 17% | 33% | 0% | 20% | 0.094 | 0% | 17% | 33% | 0% | 20% | 0.093 |
+| **All 19 insights** | 21% | 26% | 37% | 33% | 28% | 0.191 | 16% | 37% | 58% | 25% | 39% | 0.215 | 21% | 42% | 68% | 33% | 44% | 0.248 | 21% | 37% | 63% | 33% | 39% | 0.231 |
+
+TARGET MODE, TWO-COLUMN VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline CR@3 | Baseline CR@5 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 CR@3 | Visift before Phase 2 CR@5 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions CR@3 | Visift before unscored distributions CR@5 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now CR@3 | Visift now CR@5 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Palmer Penguins | 50% | 50% | 100% | 67% | 50% | 0.397 | 25% | 75% | 100% | 33% | 75% | 0.394 | 50% | 75% | 100% | 67% | 75% | 0.473 | 50% | 75% | 100% | 67% | 75% | 0.473 |
+| Bike Sharing | 20% | 40% | 80% | 33% | 40% | 0.312 | 0% | 20% | 40% | 0% | 20% | 0.098 | 60% | 80% | 100% | 100% | 80% | 0.450 | 60% | 80% | 100% | 100% | 80% | 0.435 |
+| Titanic | 50% | 50% | 75% | 67% | 50% | 0.424 | 50% | 50% | 75% | 67% | 50% | 0.379 | 50% | 50% | 100% | 67% | 50% | 0.400 | 50% | 50% | 100% | 67% | 50% | 0.400 |
+| Bank Marketing | 33% | 50% | 50% | 67% | 60% | 0.315 | 0% | 17% | 33% | 0% | 20% | 0.083 | 50% | 67% | 100% | 100% | 80% | 0.390 | 50% | 67% | 100% | 100% | 80% | 0.376 |
+| **All 19 insights** | 37% | 47% | 74% | 58% | 50% | 0.354 | 16% | 37% | 58% | 25% | 39% | 0.215 | 53% | 68% | 100% | 83% | 72% | 0.425 | 53% | 68% | 100% | 83% | 72% | 0.417 |
+
+Saved evaluation/results/real_world_comparison.csv

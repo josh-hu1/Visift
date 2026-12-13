@@ -12,6 +12,6 @@ us_economics,spending_over_time,4.0,7.0
 black_cherry_trees,volume_vs_girth,1.0,1.0
 black_cherry_trees,volume_vs_height,2.0,2.0
 nyc_weather_2013,temperature_over_time,2.0,2.0
-nyc_weather_2013,temperature_by_month,,
+nyc_weather_2013,temperature_by_month,4.0,3.0
 nyc_weather_2013,dew_point_vs_temperature,1.0,1.0
 nyc_weather_2013,precipitation_distribution,,

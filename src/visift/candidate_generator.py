@@ -3,6 +3,7 @@ from itertools import combinations
 import pandas as pd
 
 from visift.binning import MIN_DISTINCT_VALUES
+from visift.semantic_types import is_calendar_position_axis
 from visift.types import Candidate, DatasetProfile
 
 NUMERIC_TYPES = {"numeric_continuous", "numeric_discrete"}
@@ -179,7 +180,9 @@ def generate_candidates(
         if (
             candidate.get("chart") != "line"
             or is_line_eligible_time_axis(
-                candidate.get("x"), get_semantic_type(profile, candidate.get("x"))
+                candidate.get("x"),
+                get_semantic_type(profile, candidate.get("x")),
+                df[candidate["x"]] if candidate.get("x") in df.columns else None,
             )
         )
     ]
@@ -234,10 +237,16 @@ def target_candidates(
 
 
 def is_line_eligible_time_axis(
-    column_name: str | None, semantic_type: str | None
+    column_name: str | None, semantic_type: str | None, values: pd.Series | None = None
 ) -> bool:
-    # Datetimes and non-cyclical temporal fields remain eligible.
-    # Standalone cyclical calendar positions do not.
+    """
+    Datetimes and non-cyclical temporal fields can be a line axis; positions
+    in a cycle cannot. A temporal month, quarter, week or day field is a
+    position only while its values lie in that calendar range (given values;
+    without them the name decides), so a day counter running 1..400 is
+    elapsed time and stays eligible.
+    """
+
     if semantic_type == "datetime":
         return True
 
@@ -246,34 +255,21 @@ def is_line_eligible_time_axis(
 
     normalized = str(column_name).strip().lower().replace("-", "_").replace(" ", "_")
 
-    cyclical_names = {
-        "month",
-        "mnth",
-        "month_num",
-        "month_number",
-        "month_of_year",
-        "quarter",
-        "qtr",
-        "quarter_num",
-        "quarter_number",
-        "quarter_of_year",
-        "week",
-        "wk",
-        "week_num",
-        "week_number",
-        "week_of_year",
-        "day",
-        "day_num",
-        "day_number",
-        "day_of_month",
-        "dom",
-        "weekday",
-        "dayofweek",
-        "day_of_week",
-        "dow",
-        "hour",
-        "hr",
-        "hour_of_day",
-    }
+    if normalized in CYCLICAL_NAMES:
+        return False
 
-    return normalized not in cyclical_names
+    return not is_calendar_position_axis(column_name, values)
+
+
+# Cycles whose position is never a time axis, whatever the values: the day
+# of the week and the hour of the day. Month, quarter, week and day of month
+# are decided by their range (is_calendar_position_axis).
+CYCLICAL_NAMES = {
+    "weekday",
+    "dayofweek",
+    "day_of_week",
+    "dow",
+    "hour",
+    "hr",
+    "hour_of_day",
+}
