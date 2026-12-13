@@ -38,7 +38,18 @@ HOLDOUT_DATASET_LABELS = {
     "pima_diabetes": "Pima Diabetes",
 }
 
-SUITE_LABELS = {"original": DATASET_LABELS, "holdout": HOLDOUT_DATASET_LABELS}
+CONFIRMATION_DATASET_LABELS = {
+    "cars93": "Cars93",
+    "us_economics": "US Economics",
+    "black_cherry_trees": "Black Cherry Trees",
+    "nyc_weather_2013": "NYC Weather 2013",
+}
+
+SUITE_LABELS = {
+    "original": DATASET_LABELS,
+    "holdout": HOLDOUT_DATASET_LABELS,
+    "confirmation": CONFIRMATION_DATASET_LABELS,
+}
 
 # (column label, ranker, target mode). The Phase 1 engine had no target
 # mode, so its plain ranking is the 'before' number in both modes.
@@ -56,6 +67,7 @@ OUTPUT = Path("evaluation/results/real_world_comparison.csv")
 OUTPUTS = {
     "original": OUTPUT,
     "holdout": Path("evaluation/results/real_world_holdout_comparison.csv"),
+    "confirmation": Path("evaluation/results/real_world_confirmation_comparison.csv"),
 }
 
 

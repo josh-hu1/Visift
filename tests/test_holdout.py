@@ -33,7 +33,7 @@ def test_holdout_is_separate_from_original():
     original = {d.name for d in REAL_WORLD_DATASETS}
     assert not original & {d.name for d in HOLDOUT_DATASETS}
     assert not set(RESULTS_DIRS.values()) & set(HOLDOUT_RESULTS_DIRS.values())
-    assert set(SUITES) == {"original", "holdout"}
+    assert set(SUITES) == {"original", "holdout", "confirmation"}
 
 
 @pytest.mark.parametrize("dataset", HOLDOUT_DATASETS, ids=lambda d: d.name)
