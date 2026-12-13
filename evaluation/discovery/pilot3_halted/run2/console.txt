@@ -1,0 +1,32 @@
+log: chance decoy rejected: auto_mpg weight vs model_year: mpg (|rho| 0.87 with weight) appears beside model_year
+log: trend decoy rejected: seatbelts drivers vs kms: shared trend 0.72, decoy raw 0.29, looks real False
+log: trend decoy rejected: seatbelts DriversKilled vs drivers: shared trend 0.96, decoy raw 0.28, looks real False
+log: trend decoy rejected: seatbelts front vs rear: shared trend 0.59, decoy raw 0.19, looks real False
+log: trend decoy rejected: seatbelts rear vs VanKilled: shared trend 0.47, decoy raw 0.11, looks real False
+log: trend decoy rejected: seatbelts front vs VanKilled: shared trend 0.82, decoy raw 0.40, looks real False
+log: trend decoy rejected: seatbelts front vs kms: shared trend 0.80, decoy raw 0.49, looks real False
+log: trend decoy rejected: seatbelts kms vs PetrolPrice: shared trend 0.48, decoy raw 0.40, looks real False
+log: trend decoy rejected: seatbelts kms vs VanKilled: shared trend 0.93, decoy raw 0.35, looks real False
+decoy chance decoy-chance|auto_mpg|acceleration|model_year|scatter| -0.1091 None {'validity': 'not supported', 'novelty': None} bootstrap
+decoy null decoy-null|auto_mpg|origin|weight|box| 0.0027 None {'validity': 'not supported', 'novelty': None} within-group bootstrap
+decoy chance decoy-chance|palmer_penguins|bill_depth_mm|bill_length_mm|scatter| 0.1286 None {'validity': 'not supported', 'novelty': None} bootstrap
+decoy null decoy-null|palmer_penguins|bill_length_mm|body_mass_g|scatter| 0.0311 None {'validity': 'not supported', 'novelty': None} bootstrap
+decoy null decoy-null|restaurant_tips|smoker|tip|box| 0.0 None {'validity': 'not supported', 'novelty': None} within-group bootstrap
+decoy null decoy-null|titanic3|age|sex|box| 0.0 None {'validity': 'not supported', 'novelty': None} within-group bootstrap
+decoy trend decoy-trend|seatbelts|DriversKilled|PetrolPrice|scatter| -0.4106 -0.1901 {'validity': None, 'novelty': None} block bootstrap (13-row blocks)
+decoy trend decoy-trend|seatbelts|PetrolPrice|front|scatter| -0.5012 0.1784 {'validity': 'shared trend only', 'novelty': None} block bootstrap (13-row blocks)
+decoy trend decoy-trend|seatbelts|drivers|front|scatter| 0.4957 0.1524 {'validity': 'shared trend only', 'novelty': None} block bootstrap (13-row blocks)
+ts_control  seatbelts|drivers|kms|scatter| -0.4234 -0.2307 {'validity': 'not supported', 'novelty': None} block bootstrap (13-row blocks)
+ts_control  seatbelts|DriversKilled|drivers|scatter| 0.858 0.8184 {'validity': None, 'novelty': None} block bootstrap (13-row blocks)
+ts_control  seatbelts|front|rear|scatter| 0.6086 0.7841 {'validity': None, 'novelty': None} block bootstrap (13-row blocks)
+ts_control  seatbelts|VanKilled|rear|scatter| 0.1201 0.0285 {'validity': 'not supported', 'novelty': None} block bootstrap (13-row blocks)
+ts_control  seatbelts|VanKilled|front|scatter| 0.4625 0.1341 {'validity': 'not supported', 'novelty': None} block bootstrap (13-row blocks)
+ts_control  seatbelts|front|kms|scatter| -0.3511 0.3706 {'validity': 'not supported', 'novelty': None} block bootstrap (13-row blocks)
+ts_control  seatbelts|PetrolPrice|kms|scatter| 0.4327 0.0744 {'validity': 'not supported', 'novelty': None} block bootstrap (13-row blocks)
+ts_control  seatbelts|VanKilled|kms|scatter| -0.5023 -0.1386 {'validity': 'shared trend only', 'novelty': None} block bootstrap (13-row blocks)
+decoy trend decoy-trend|airquality|Ozone|Wind|scatter| -0.3728 -0.2454 {'validity': 'shared trend only', 'novelty': None} block bootstrap (31-row blocks)
+ts_control  airquality|Temp|Wind|scatter| -0.4465 -0.3856 {'validity': None, 'novelty': None} block bootstrap (31-row blocks)
+ts_control  airquality|Ozone|Solar.R|scatter| 0.3482 0.2906 {'validity': 'shared trend only', 'novelty': None} block bootstrap (31-row blocks)
+ts_control  airquality|Solar.R|Wind|scatter| -0.001 -0.0228 {'validity': 'not supported', 'novelty': None} block bootstrap (31-row blocks)
+
+[exited with code 0]

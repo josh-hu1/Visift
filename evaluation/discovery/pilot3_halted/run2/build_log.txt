@@ -1,0 +1,9 @@
+chance decoy rejected: auto_mpg weight vs model_year: mpg (|rho| 0.87 with weight) appears beside model_year
+trend decoy rejected: seatbelts drivers vs kms: shared trend 0.72, decoy raw 0.29, looks real False
+trend decoy rejected: seatbelts DriversKilled vs drivers: shared trend 0.96, decoy raw 0.28, looks real False
+trend decoy rejected: seatbelts front vs rear: shared trend 0.59, decoy raw 0.19, looks real False
+trend decoy rejected: seatbelts rear vs VanKilled: shared trend 0.47, decoy raw 0.11, looks real False
+trend decoy rejected: seatbelts front vs VanKilled: shared trend 0.82, decoy raw 0.40, looks real False
+trend decoy rejected: seatbelts front vs kms: shared trend 0.80, decoy raw 0.49, looks real False
+trend decoy rejected: seatbelts kms vs PetrolPrice: shared trend 0.48, decoy raw 0.40, looks real False
+trend decoy rejected: seatbelts kms vs VanKilled: shared trend 0.93, decoy raw 0.35, looks real False

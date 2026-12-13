@@ -1,0 +1,2895 @@
+[
+ {
+  "key": "auto_mpg|cylinders|displacement|scatter|",
+  "dataset": "auto_mpg",
+  "x": "cylinders",
+  "y": "displacement",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#2"
+  ],
+  "exposed": true,
+  "n": 398,
+  "statistic": "rho",
+  "effect": 0.9119,
+  "p": 3.165322284281816e-155,
+  "ci": [
+   0.8908,
+   0.9269
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "auto_mpg|displacement|horsepower|scatter|",
+  "dataset": "auto_mpg",
+  "x": "displacement",
+  "y": "horsepower",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#1",
+   "baseline/none#4"
+  ],
+  "exposed": false,
+  "n": 392,
+  "statistic": "rho",
+  "effect": 0.8762,
+  "p": 1.1267368532355848e-125,
+  "ci": [
+   0.8388,
+   0.9035
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "auto_mpg|displacement|mpg|scatter|",
+  "dataset": "auto_mpg",
+  "x": "mpg",
+  "y": "displacement",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#2",
+   "baseline/target#2"
+  ],
+  "exposed": false,
+  "n": 398,
+  "statistic": "rho",
+  "effect": -0.8557,
+  "p": 2.364635377968719e-115,
+  "ci": [
+   -0.8847,
+   -0.8173
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "auto_mpg|displacement|origin|box|",
+  "dataset": "auto_mpg",
+  "x": "origin",
+  "y": "displacement",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3"
+  ],
+  "exposed": false,
+  "n": 398,
+  "statistic": "epsilon2",
+  "effect": 0.5104,
+  "p": 6.145777198480783e-45,
+  "ci": [
+   0.4491,
+   0.5706
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "auto_mpg|displacement|weight|scatter|",
+  "dataset": "auto_mpg",
+  "x": "displacement",
+  "y": "weight",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#2",
+   "baseline/none#1"
+  ],
+  "exposed": false,
+  "n": 398,
+  "statistic": "rho",
+  "effect": 0.946,
+  "p": 8.1921611989053e-196,
+  "ci": [
+   0.9321,
+   0.9549
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "auto_mpg|horsepower|weight|scatter|",
+  "dataset": "auto_mpg",
+  "x": "horsepower",
+  "y": "weight",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#5",
+   "baseline/none#3"
+  ],
+  "exposed": false,
+  "n": 392,
+  "statistic": "rho",
+  "effect": 0.8788,
+  "p": 2.1826735447341286e-127,
+  "ci": [
+   0.8461,
+   0.9027
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "black_cherry_trees|Girth|Height|scatter|",
+  "dataset": "black_cherry_trees",
+  "x": "Girth",
+  "y": "Height",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3",
+   "visift/target#3",
+   "baseline/none#3",
+   "baseline/target#3"
+  ],
+  "exposed": false,
+  "n": 31,
+  "statistic": "rho",
+  "effect": 0.4408,
+  "p": 0.013055976798357847,
+  "ci": [
+   0.0702,
+   0.7155
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "bootstrap",
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "black_cherry_trees|Girth|nan|histogram|",
+  "dataset": "black_cherry_trees",
+  "x": "Girth",
+  "y": "nan",
+  "chart": "histogram",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#4",
+   "baseline/target#4"
+  ],
+  "exposed": false,
+  "n": 31,
+  "statistic": null,
+  "effect": null,
+  "p": 1.0,
+  "ci": null,
+  "univariate": true,
+  "checks": {
+   "H1": [],
+   "codes": {
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "not applicable",
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not applicable",
+   "novelty": null
+  }
+ },
+ {
+  "key": "black_cherry_trees|Height|nan|histogram|",
+  "dataset": "black_cherry_trees",
+  "x": "Height",
+  "y": "nan",
+  "chart": "histogram",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5",
+   "baseline/target#5"
+  ],
+  "exposed": false,
+  "n": 31,
+  "statistic": null,
+  "effect": null,
+  "p": 1.0,
+  "ci": null,
+  "univariate": true,
+  "checks": {
+   "H1": [],
+   "codes": {
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "not applicable",
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not applicable",
+   "novelty": null
+  }
+ },
+ {
+  "key": "palmer_penguins|bill_depth_mm|body_mass_g|scatter|",
+  "dataset": "palmer_penguins",
+  "x": "bill_depth_mm",
+  "y": "body_mass_g",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3"
+  ],
+  "exposed": false,
+  "n": 342,
+  "statistic": "rho",
+  "effect": -0.4324,
+  "p": 5.187824894443365e-17,
+  "ci": [
+   -0.4967,
+   -0.3575
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "palmer_penguins|bill_depth_mm|flipper_length_mm|scatter|",
+  "dataset": "palmer_penguins",
+  "x": "bill_depth_mm",
+  "y": "flipper_length_mm",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#2"
+  ],
+  "exposed": false,
+  "n": 342,
+  "statistic": "rho",
+  "effect": -0.5233,
+  "p": 1.9611658477352422e-25,
+  "ci": [
+   -0.5785,
+   -0.4561
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "palmer_penguins|bill_depth_mm|species|bar|mean",
+  "dataset": "palmer_penguins",
+  "x": "species",
+  "y": "bill_depth_mm",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/target#3",
+   "baseline/target#5"
+  ],
+  "exposed": false,
+  "n": 342,
+  "statistic": "epsilon2",
+  "effect": 0.6565,
+  "p": 1.724773636640871e-49,
+  "ci": [
+   0.6328,
+   0.6774
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "palmer_penguins|island|species|heatmap|",
+  "dataset": "palmer_penguins",
+  "x": "species",
+  "y": "island",
+  "chart": "heatmap",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5"
+  ],
+  "exposed": false,
+  "n": 344,
+  "statistic": "V",
+  "effect": 0.6598,
+  "p": 1.3545738297192517e-63,
+  "ci": [
+   0.6307,
+   0.6955
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|day|size|bar|mean",
+  "dataset": "restaurant_tips",
+  "x": "day",
+  "y": "size",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5"
+  ],
+  "exposed": false,
+  "n": 244,
+  "statistic": "epsilon2",
+  "effect": 0.0557,
+  "p": 0.0009486934613152072,
+  "ci": [
+   0.0136,
+   0.134
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.265,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|day|smoker|bar|mean",
+  "dataset": "restaurant_tips",
+  "x": "day",
+  "y": "smoker",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3",
+   "baseline/none#4"
+  ],
+  "exposed": false,
+  "n": 244,
+  "statistic": "epsilon2",
+  "effect": 0.0945,
+  "p": 1.1119751292693703e-05,
+  "ci": [
+   0.0376,
+   0.1818
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.795,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|day|tip|bar|mean",
+  "dataset": "restaurant_tips",
+  "x": "day",
+  "y": "tip",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/target#3",
+   "baseline/target#3"
+  ],
+  "exposed": false,
+  "n": 244,
+  "statistic": "epsilon2",
+  "effect": 0.0232,
+  "p": 0.035660560194476144,
+  "ci": [
+   0.0,
+   0.0934
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.01,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|day|tip|box|",
+  "dataset": "restaurant_tips",
+  "x": "day",
+  "y": "tip",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#4"
+  ],
+  "exposed": false,
+  "n": 244,
+  "statistic": "epsilon2",
+  "effect": 0.0232,
+  "p": 0.035660560194476144,
+  "ci": [
+   0.0,
+   0.0904
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.005,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|sex|tip|bar|mean",
+  "dataset": "restaurant_tips",
+  "x": "sex",
+  "y": "tip",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5"
+  ],
+  "exposed": false,
+  "n": 244,
+  "statistic": "epsilon2",
+  "effect": 0.0,
+  "p": 0.38283710822789807,
+  "ci": [
+   0.0,
+   0.0273
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|size|tip|scatter|",
+  "dataset": "restaurant_tips",
+  "x": "tip",
+  "y": "size",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#5",
+   "visift/target#2",
+   "baseline/none#3",
+   "baseline/target#2"
+  ],
+  "exposed": false,
+  "n": 244,
+  "statistic": "rho",
+  "effect": 0.4683,
+  "p": 1.0598503077260688e-14,
+  "ci": [
+   0.3676,
+   0.574
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|time|tip|bar|mean",
+  "dataset": "restaurant_tips",
+  "x": "time",
+  "y": "tip",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/target#4",
+   "baseline/target#5"
+  ],
+  "exposed": false,
+  "n": 244,
+  "statistic": "epsilon2",
+  "effect": 0.0156,
+  "p": 0.028753961104527246,
+  "ci": [
+   0.0,
+   0.0638
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|embarked|fare|box|",
+  "dataset": "titanic3",
+  "x": "embarked",
+  "y": "fare",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#2"
+  ],
+  "exposed": false,
+  "n": 1306,
+  "statistic": "epsilon2",
+  "effect": 0.1002,
+  "p": 1.668025106762461e-29,
+  "ci": [
+   0.0716,
+   0.1378
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|embarked|survived|bar|mean",
+  "dataset": "titanic3",
+  "x": "embarked",
+  "y": "survived",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/target#4",
+   "baseline/target#5"
+  ],
+  "exposed": false,
+  "n": 1307,
+  "statistic": "epsilon2",
+  "effect": 0.0324,
+  "p": 2.514073422151078e-10,
+  "ci": [
+   0.0158,
+   0.0565
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.995,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|fare|sex|box|",
+  "dataset": "titanic3",
+  "x": "sex",
+  "y": "fare",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#5"
+  ],
+  "exposed": false,
+  "n": 1308,
+  "statistic": "epsilon2",
+  "effect": 0.0577,
+  "p": 2.373147089349777e-18,
+  "ci": [
+   0.0356,
+   0.0846
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|fare|sibsp|scatter|",
+  "dataset": "titanic3",
+  "x": "sibsp",
+  "y": "fare",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#4"
+  ],
+  "exposed": false,
+  "n": 1308,
+  "statistic": "rho",
+  "effect": 0.4456,
+  "p": 8.556388158924284e-65,
+  "ci": [
+   0.4077,
+   0.4871
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|fare|survived|bar|mean",
+  "dataset": "titanic3",
+  "x": "survived",
+  "y": "fare",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#3"
+  ],
+  "exposed": false,
+  "n": 1308,
+  "statistic": "epsilon2",
+  "effect": 0.0857,
+  "p": 2.1753962887240565e-26,
+  "ci": [
+   0.0613,
+   0.1185
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|fare|survived|box|",
+  "dataset": "titanic3",
+  "x": "survived",
+  "y": "fare",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#4",
+   "visift/target#2",
+   "baseline/target#4"
+  ],
+  "exposed": false,
+  "n": 1308,
+  "statistic": "epsilon2",
+  "effect": 0.0857,
+  "p": 2.1753962887240565e-26,
+  "ci": [
+   0.0582,
+   0.1199
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|parch|sibsp|scatter|",
+  "dataset": "titanic3",
+  "x": "sibsp",
+  "y": "parch",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5"
+  ],
+  "exposed": false,
+  "n": 1309,
+  "statistic": "rho",
+  "effect": 0.4384,
+  "p": 1.3607726108838398e-62,
+  "ci": [
+   0.3859,
+   0.4903
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|sibsp|survived|box|",
+  "dataset": "titanic3",
+  "x": "survived",
+  "y": "sibsp",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5"
+  ],
+  "exposed": false,
+  "n": 1309,
+  "statistic": "epsilon2",
+  "effect": 0.0062,
+  "p": 0.0024928518201055134,
+  "ci": [
+   0.0,
+   0.0196
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "auto_mpg|horsepower|mpg|scatter|",
+  "dataset": "auto_mpg",
+  "x": "horsepower",
+  "y": "mpg",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "mpg_vs_horsepower",
+  "lists": [],
+  "n": 392,
+  "statistic": "rho",
+  "effect": -0.8536,
+  "p": 1.6193832455018626e-112,
+  "ci": [
+   -0.8834,
+   -0.8187
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "black_cherry_trees|Girth|Volume|scatter|",
+  "dataset": "black_cherry_trees",
+  "x": "Girth",
+  "y": "Volume",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "volume_vs_girth",
+  "lists": [],
+  "n": 31,
+  "statistic": "rho",
+  "effect": 0.9547,
+  "p": 8.275706796760736e-17,
+  "ci": [
+   0.8826,
+   0.9771
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "bootstrap",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "palmer_penguins|body_mass_g|species|bar|mean",
+  "dataset": "palmer_penguins",
+  "x": "species",
+  "y": "body_mass_g",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "answer_key",
+  "expected_insight": "species_vs_body_mass",
+  "lists": [],
+  "n": 342,
+  "statistic": "epsilon2",
+  "effect": 0.636,
+  "p": 5.609512095829062e-48,
+  "ci": [
+   0.6043,
+   0.6641
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|day|time|heatmap|",
+  "dataset": "restaurant_tips",
+  "x": "day",
+  "y": "time",
+  "chart": "heatmap",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "day_vs_meal",
+  "lists": [],
+  "n": 244,
+  "statistic": "V",
+  "effect": 0.9433,
+  "p": 8.449897551777147e-47,
+  "ci": [
+   0.9194,
+   0.9666
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "titanic3|sex|survived|bar|mean",
+  "dataset": "titanic3",
+  "x": "sex",
+  "y": "survived",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "answer_key",
+  "expected_insight": "survival_rate_by_sex",
+  "lists": [],
+  "n": 1309,
+  "statistic": "epsilon2",
+  "effect": 0.279,
+  "p": 1.6928079600511492e-81,
+  "ci": [
+   0.2271,
+   0.329
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "auto_mpg|model_year|mpg|scatter|",
+  "dataset": "auto_mpg",
+  "x": "model_year",
+  "y": "mpg",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "mpg_by_model_year",
+  "lists": [],
+  "n": 398,
+  "statistic": "rho",
+  "effect": 0.5735,
+  "p": 3.550535203940284e-36,
+  "ci": [
+   0.5026,
+   0.6326
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "palmer_penguins|flipper_length_mm|species|bar|mean",
+  "dataset": "palmer_penguins",
+  "x": "species",
+  "y": "flipper_length_mm",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "answer_key",
+  "expected_insight": "species_vs_flipper_length",
+  "lists": [],
+  "n": 342,
+  "statistic": "epsilon2",
+  "effect": 0.7165,
+  "p": 6.648052800340086e-54,
+  "ci": [
+   0.6953,
+   0.7432
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "restaurant_tips|tip|total_bill|scatter|",
+  "dataset": "restaurant_tips",
+  "x": "total_bill",
+  "y": "tip",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "tip_vs_total_bill",
+  "lists": [],
+  "n": 244,
+  "statistic": "rho",
+  "effect": 0.679,
+  "p": 2.5011584409235997e-34,
+  "ci": [
+   0.5856,
+   0.7652
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-chance|auto_mpg|acceleration|model_year|scatter|",
+  "dataset": "auto_mpg",
+  "x": "acceleration",
+  "y": "model_year",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "chance",
+  "decoy_seed": 844338,
+  "lists": [],
+  "chance_perm": 362,
+  "n": 398,
+  "statistic": "rho",
+  "effect": -0.1091,
+  "p": 0.029581851291661708,
+  "ci": [
+   -0.1972,
+   -0.0141
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-null|auto_mpg|origin|weight|box|",
+  "dataset": "auto_mpg",
+  "x": "origin",
+  "y": "weight",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "null",
+  "decoy_seed": 743864,
+  "lists": [],
+  "n": 398,
+  "statistic": "epsilon2",
+  "effect": 0.0027,
+  "p": 0.21754081033213257,
+  "ci": [
+   0.0,
+   0.0331
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-chance|palmer_penguins|bill_depth_mm|bill_length_mm|scatter|",
+  "dataset": "palmer_penguins",
+  "x": "bill_length_mm",
+  "y": "bill_depth_mm",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "chance",
+  "decoy_seed": 49376,
+  "lists": [],
+  "chance_perm": 103,
+  "n": 342,
+  "statistic": "rho",
+  "effect": 0.1286,
+  "p": 0.017333789906065968,
+  "ci": [
+   0.0193,
+   0.2353
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-null|palmer_penguins|bill_length_mm|body_mass_g|scatter|",
+  "dataset": "palmer_penguins",
+  "x": "bill_length_mm",
+  "y": "body_mass_g",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "null",
+  "decoy_seed": 921672,
+  "lists": [],
+  "n": 342,
+  "statistic": "rho",
+  "effect": 0.0311,
+  "p": 0.5671481946591389,
+  "ci": [
+   -0.0696,
+   0.1325
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-null|restaurant_tips|smoker|tip|box|",
+  "dataset": "restaurant_tips",
+  "x": "smoker",
+  "y": "tip",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "null",
+  "decoy_seed": 642189,
+  "lists": [],
+  "n": 244,
+  "statistic": "epsilon2",
+  "effect": 0.0,
+  "p": 0.8310963944986745,
+  "ci": [
+   0.0,
+   0.0165
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.01,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-null|titanic3|age|sex|box|",
+  "dataset": "titanic3",
+  "x": "sex",
+  "y": "age",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "null",
+  "decoy_seed": 789298,
+  "lists": [],
+  "n": 1046,
+  "statistic": "epsilon2",
+  "effect": 0.0,
+  "p": 0.9403600220100551,
+  "ci": [
+   0.0,
+   0.0038
+  ],
+  "ci_method": "within-group bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-trend|seatbelts|DriversKilled|PetrolPrice|scatter|",
+  "dataset": "seatbelts",
+  "x": "DriversKilled",
+  "y": "PetrolPrice",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "trend",
+  "decoy_seed": 815851,
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": -0.4106,
+  "p": 3.316647485801613e-09,
+  "ci": [
+   -0.5786,
+   -0.1835
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.1901,
+   "p_block": 0.035,
+   "halves": [
+    -0.1454,
+    -0.2339
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-trend|seatbelts|PetrolPrice|front|scatter|",
+  "dataset": "seatbelts",
+  "x": "front",
+  "y": "PetrolPrice",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "trend",
+  "decoy_seed": 85399,
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": -0.5012,
+  "p": 1.3113516660774524e-13,
+  "ci": [
+   -0.6621,
+   -0.2093
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.1784,
+   "p_block": 0.07,
+   "halves": [
+    0.1388,
+    0.2178
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-trend|seatbelts|drivers|front|scatter|",
+  "dataset": "seatbelts",
+  "x": "drivers",
+  "y": "front",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "trend",
+  "decoy_seed": 978746,
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": 0.4957,
+  "p": 2.6766597489764544e-13,
+  "ci": [
+   0.2089,
+   0.6756
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.1524,
+   "p_block": 0.186,
+   "halves": [
+    0.0497,
+    0.2587
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "key": "seatbelts|drivers|kms|scatter|",
+  "dataset": "seatbelts",
+  "x": "drivers",
+  "y": "kms",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": -0.4234,
+  "p": 9.401182820995728e-10,
+  "ci": [
+   -0.593,
+   -0.2396
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": -0.2307,
+   "p_block": 0.116,
+   "halves": [
+    -0.2547,
+    -0.2051
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "seatbelts|DriversKilled|drivers|scatter|",
+  "dataset": "seatbelts",
+  "x": "DriversKilled",
+  "y": "drivers",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": 0.858,
+  "p": 7.217170600447889e-57,
+  "ci": [
+   0.7866,
+   0.8967
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.8184,
+   "p_block": 0.001,
+   "halves": [
+    0.8421,
+    0.7777
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "seatbelts|front|rear|scatter|",
+  "dataset": "seatbelts",
+  "x": "front",
+  "y": "rear",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": 0.6086,
+  "p": 7.676246882708899e-21,
+  "ci": [
+   0.5115,
+   0.8054
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.7841,
+   "p_block": 0.001,
+   "halves": [
+    0.7682,
+    0.8034
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "seatbelts|VanKilled|rear|scatter|",
+  "dataset": "seatbelts",
+  "x": "rear",
+  "y": "VanKilled",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": 0.1201,
+  "p": 0.09712158525577308,
+  "ci": [
+   -0.0004,
+   0.3036
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": 0.0285,
+   "p_block": 0.772,
+   "halves": [
+    -0.0709,
+    0.1582
+   ],
+   "passes": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "seatbelts|VanKilled|front|scatter|",
+  "dataset": "seatbelts",
+  "x": "front",
+  "y": "VanKilled",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": 0.4625,
+  "p": 1.4370375097184004e-11,
+  "ci": [
+   0.2143,
+   0.6052
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": 0.1341,
+   "p_block": 0.136,
+   "halves": [
+    0.0397,
+    0.2387
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "seatbelts|front|kms|scatter|",
+  "dataset": "seatbelts",
+  "x": "front",
+  "y": "kms",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": -0.3511,
+  "p": 5.922045823419224e-07,
+  "ci": [
+   -0.519,
+   0.0142
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": 0.3706,
+   "p_block": 0.008,
+   "halves": [
+    0.3628,
+    0.3716
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "seatbelts|PetrolPrice|kms|scatter|",
+  "dataset": "seatbelts",
+  "x": "kms",
+  "y": "PetrolPrice",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": 0.4327,
+  "p": 3.671580372270521e-10,
+  "ci": [
+   0.0306,
+   0.6562
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": 0.0744,
+   "p_block": 0.574,
+   "halves": [
+    -0.2967,
+    0.4138
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "seatbelts|VanKilled|kms|scatter|",
+  "dataset": "seatbelts",
+  "x": "kms",
+  "y": "VanKilled",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 192,
+  "statistic": "rho",
+  "effect": -0.5023,
+  "p": 1.1460956928125426e-13,
+  "ci": [
+   -0.6195,
+   -0.3059
+  ],
+  "ci_method": "block bootstrap (13-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.1386,
+   "p_block": 0.161,
+   "halves": [
+    -0.2351,
+    -0.0243
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-trend|airquality|Ozone|Wind|scatter|",
+  "dataset": "airquality",
+  "x": "Ozone",
+  "y": "Wind",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "trend",
+  "decoy_seed": 813112,
+  "lists": [],
+  "n": 116,
+  "statistic": "rho",
+  "effect": -0.3728,
+  "p": 3.773250966958535e-05,
+  "ci": [
+   -0.4352,
+   -0.1882
+  ],
+  "ci_method": "block bootstrap (31-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.2454,
+   "p_block": 0.218,
+   "halves": [
+    -0.1837,
+    -0.2879
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "key": "airquality|Temp|Wind|scatter|",
+  "dataset": "airquality",
+  "x": "Wind",
+  "y": "Temp",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 153,
+  "statistic": "rho",
+  "effect": -0.4465,
+  "p": 7.22874780552158e-09,
+  "ci": [
+   -0.5646,
+   -0.2259
+  ],
+  "ci_method": "block bootstrap (31-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.3856,
+   "p_block": 0.014,
+   "halves": [
+    -0.3031,
+    -0.4746
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "airquality|Ozone|Solar.R|scatter|",
+  "dataset": "airquality",
+  "x": "Ozone",
+  "y": "Solar.R",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 111,
+  "statistic": "rho",
+  "effect": 0.3482,
+  "p": 0.00018058849678407799,
+  "ci": [
+   0.1759,
+   0.4863
+  ],
+  "ci_method": "block bootstrap (31-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.2906,
+   "p_block": 0.094,
+   "halves": [
+    0.397,
+    0.1393
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "key": "airquality|Solar.R|Wind|scatter|",
+  "dataset": "airquality",
+  "x": "Solar.R",
+  "y": "Wind",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "ts_control",
+  "lists": [],
+  "n": 146,
+  "statistic": "rho",
+  "effect": -0.001,
+  "p": 0.9906588601831849,
+  "ci": [
+   -0.0967,
+   0.1768
+  ],
+  "ci_method": "block bootstrap (31-row blocks)",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": -0.0228,
+   "p_block": 0.8,
+   "halves": [
+    -0.0559,
+    0.0297
+   ],
+   "passes": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "swiss_coded|Examination|Infant.Mortality|scatter|",
+  "dataset": "swiss_coded",
+  "x": "Examination",
+  "y": "Infant.Mortality",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "code_control",
+  "code_truth": "positive",
+  "lists": [],
+  "n": 47,
+  "statistic": "rho",
+  "effect": 0.1801,
+  "p": 0.22575330822414594,
+  "ci": [
+   -0.1694,
+   0.4889
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 5,
+    "share": 0.1064,
+    "effect_without": -0.1486,
+    "H2": true,
+    "effect_without_paired": -0.1486,
+    "paired_codes": true,
+    "H2b": true
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "bootstrap",
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "artifact",
+   "novelty": null
+  }
+ },
+ {
+  "key": "swiss_coded|Education|Infant.Mortality|scatter|",
+  "dataset": "swiss_coded",
+  "x": "Education",
+  "y": "Infant.Mortality",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "code_control",
+  "code_truth": "positive",
+  "lists": [],
+  "n": 47,
+  "statistic": "rho",
+  "effect": 0.2261,
+  "p": 0.12652803302692855,
+  "ci": [
+   -0.1044,
+   0.5081
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 5,
+    "share": 0.1064,
+    "effect_without": -0.0846,
+    "H2": true,
+    "effect_without_paired": -0.0846,
+    "paired_codes": true,
+    "H2b": true
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "bootstrap",
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "artifact",
+   "novelty": null
+  }
+ },
+ {
+  "key": "swiss_coded|Catholic|Infant.Mortality|scatter|",
+  "dataset": "swiss_coded",
+  "x": "Catholic",
+  "y": "Infant.Mortality",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "code_control",
+  "code_truth": "positive",
+  "lists": [],
+  "n": 47,
+  "statistic": "rho",
+  "effect": 0.3203,
+  "p": 0.028160794093900272,
+  "ci": [
+   0.0079,
+   0.5745
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 5,
+    "share": 0.1064,
+    "effect_without": 0.0484,
+    "H2": true,
+    "effect_without_paired": 0.0484,
+    "paired_codes": true,
+    "H2b": true
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "bootstrap",
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "artifact",
+   "novelty": null
+  }
+ },
+ {
+  "key": "swiss_coded|Education|Examination|scatter|",
+  "dataset": "swiss_coded",
+  "x": "Examination",
+  "y": "Education",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "code_control",
+  "code_truth": "negative",
+  "lists": [],
+  "n": 47,
+  "statistic": "rho",
+  "effect": 0.7291,
+  "p": 6.173524795197113e-09,
+  "ci": [
+   0.502,
+   0.8663
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 5,
+    "share": 0.1064,
+    "effect_without": 0.6202,
+    "H2": false,
+    "effect_without_paired": 0.6202,
+    "paired_codes": true,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "bootstrap",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "swiss_coded|Examination|Fertility|scatter|",
+  "dataset": "swiss_coded",
+  "x": "Fertility",
+  "y": "Examination",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "code_control",
+  "code_truth": "negative",
+  "lists": [],
+  "n": 47,
+  "statistic": "rho",
+  "effect": -0.4856,
+  "p": 0.0005404603970322421,
+  "ci": [
+   -0.6877,
+   -0.2319
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 5,
+    "share": 0.1064,
+    "effect_without": -0.6562,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "bootstrap",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "swiss_coded|Agriculture|Education|scatter|",
+  "dataset": "swiss_coded",
+  "x": "Agriculture",
+  "y": "Education",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "code_control",
+  "code_truth": "negative",
+  "lists": [],
+  "n": 47,
+  "statistic": "rho",
+  "effect": -0.6294,
+  "p": 2.1497196068102053e-06,
+  "ci": [
+   -0.7786,
+   -0.4068
+  ],
+  "ci_method": "bootstrap",
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 5,
+    "share": 0.1064,
+    "effect_without": -0.6875,
+    "H2": false,
+    "paired_codes": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "bootstrap",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ }
+]

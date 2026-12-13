@@ -1,0 +1,3 @@
+chance decoy rejected: auto_mpg weight vs model_year: mpg (|rho| 0.87 with weight) appears beside model_year
+chance decoy NOT FILLED for restaurant_tips
+chance decoy NOT FILLED for restaurant_tips

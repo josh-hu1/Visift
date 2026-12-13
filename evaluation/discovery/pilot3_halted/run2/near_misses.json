@@ -1,0 +1,40 @@
+[
+ {
+  "key": "palmer_penguins|bill_length_mm|species|box|",
+  "dataset": "palmer_penguins",
+  "x": "species",
+  "y": "bill_length_mm",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#4",
+   "baseline/target#4"
+  ]
+ },
+ {
+  "key": "palmer_penguins|flipper_length_mm|species|box|",
+  "dataset": "palmer_penguins",
+  "x": "species",
+  "y": "flipper_length_mm",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#2",
+   "baseline/target#2"
+  ]
+ },
+ {
+  "key": "titanic3|fare|pclass|box|",
+  "dataset": "titanic3",
+  "x": "pclass",
+  "y": "fare",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#2"
+  ]
+ }
+]
