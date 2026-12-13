@@ -1,0 +1,14 @@
+[
+ {
+  "key": "uci_bike_sharing_day|cnt|season|box|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "season",
+  "y": "cnt",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#5"
+  ]
+ }
+]

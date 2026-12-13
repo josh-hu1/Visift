@@ -1,0 +1,417 @@
+Discovery labelling protocol, version 2
+ · 
+Version 2 rates each chart on three separate scales: validity, novelty and usefulness. It adds a rule for series that only share a time trend, a stronger missing-code check, collection timing, readable charts and decoys with a real-looking nonzero effect. Two context-free AI raters label a second pilot of 63 fresh items from four datasets the first pilot did not use. This is a proposal: nothing is implemented, and version 1 and the first pilot's results stay as they are. All ratings are by AI, and every result is reported as AI-rated.
+Changes from version 1
+Every change answers a finding from the first pilot (ChatGPT with prior project context, and a blinded Claude, 33 items). The first pilot's results stay frozen on branch claude/discovery-pilot.
+
+Change
+ | Pilot finding behind it
+ | 
+
+Validity, novelty and usefulness are rated on separate scales
+ | 8 of the 9 disagreements mixed "is it real" with "is it obvious". One rater put trivial relationships under valid finding, the other under trivial.
+ | 
+
+An explicit rule for time-ordered data, with a detrended panel beside each scatter of two time series
+ | 4 disagreements came from series that only share a trend (pce against other US series), and the rubric had no rule for them
+ | 
+
+The missing-code check fires when the codes carry at least half the effect
+ | Both raters called 3 code-driven items artifacts that the old check missed (Pima insulin vs skin thickness; Bank pdays by poutcome, twice)
+ | 
+
+A sentinel screen before the data dictionary is frozen
+ | Codes were taken only from documentation
+ | 
+
+Collection timing and row order in the data dictionary
+ | Rater 2 could not tell whether Bank's month reflected campaign waves
+ | 
+
+Readable charts: density plots for large n, log axes for skewed values
+ | The overplotted 45,211-row scatters, and box plots squashed by skewed y-axes, could not be read
+ | 
+
+Decoys with a real-looking nonzero effect, alongside a few null decoys
+ | Every decoy showed an effect of about zero, so a rater could reject it just by reading the number
+ | 
+
+Two context-free AI raters, given identical packets and prompts
+ | Rater 1 had prior project context, so blinding was contaminated
+ | 
+
+A question asking raters to name the items they suspect are decoys
+ | A decoy that can be spotted does not test judgment
+ | 
+Three separate ratings
+Raters answer three independent questions about each chart. Whether a relationship is real no longer depends on whether it is obvious or worth showing.
+Validity: is the relationship in the chart real? Raters pick one answer, in this order:
+Artifact. The pattern comes from how the file was built or coded: a row number or row order, a missing-value code, a column recorded after the outcome, or a unit mix-up.
+No visible relationship. Neither the chart nor the detrended panel shows a relationship.
+Shared trend only. This applies only to two time series. The raw scatter shows a relationship, but the detrended panel does not.
+Real relationship. The relationship is visible, and for two time series it is still visible after detrending. A single series plotted against time with a consistent change counts as real: it is a temporal trend.
+Novelty: would a typical analyst expect it? Asked only when validity is "real relationship".
+Implied by definition, units, accounting or construction. Examples: minimum vs maximum price, carat vs the x dimension, a cumulative count vs age, a nominal total over time.
+Expected from common domain knowledge. Examples: heavier cars use more fuel; temperature is higher in summer.
+Not obvious. A reader would probably learn something from it.
+Usefulness: is it worth a top-5 slot? Asked for every chart, judged for someone exploring this dataset for the first time with no outcome chosen.
+Not worth a slot.
+Worth seeing.
+Belongs near the top.
+Mechanical rules feed these scales without overriding the raters:
+Hard artifact checks (row number, missing codes, recorded after the outcome) set validity to artifact.
+Failing replication or the effect floor sets validity to "not supported". For two time series, it is "shared trend only" when the detrended test fails.
+The determined and near-duplicate checks set novelty to 1. They no longer touch validity, because a near-duplicate is real, just not news.
+Metrics, reported separately and labelled AI-rated:
+Valid@k: the share of the top k that is an expected insight or a real relationship.
+Novel-valid@k: the share that is real with novelty 2 or 3.
+Useful-valid@k: the share that is real with usefulness 2 or 3.
+Artifact@k and SharedTrend@k: the shares labelled artifact, and shared trend only.
+Time-ordered data
+A trend over time is a finding. A link between two series that only share a trend is not. The rule tells them apart mechanically, and the packet shows raters the same evidence.
+Which datasets are time-ordered. US Economics (monthly), Bike Sharing (daily, 2011 to 2012) and NYC Weather 2013 (hourly). The data dictionary records this for each dataset before the pool is drawn.
+Three cases:
+
+Case
+ | Example
+ | How validity is decided
+ | 
+
+Temporal trend: one axis is time, or a calendar field such as season, month or hour
+ | Population over time; temperature by season
+ | Raters judge whether a consistent trend or cycle is visible. The mechanical checks look only for artifacts. Novelty is rated separately, so "population rises" can be real and expected at the same time.
+ | 
+
+Shared trend only: two series that each follow time, where the link goes away once time is removed
+ | Consumer spending against unemployment duration
+ | The detrended test fails, so validity is "shared trend only".
+ | 
+
+Association beyond trend: two series still linked after time is removed
+ | Daily temperature against humidity, beyond the season
+ | The detrended test passes, so validity is "real relationship".
+ | 
+Detrending, fixed before any data is seen:
+Subtract a centered rolling mean over about a month from each series: 13 observations for monthly data, 31 for daily data, 744 for hourly data.
+For hourly data, first subtract the hour-of-day mean, so a shared daily cycle is treated as time too.
+Detrended test. Spearman ρ on the two residual series must reach the effect floor (|ρ| ≥ 0.10) and keep the raw sign. The p-value comes from a block permutation (999 permutations, blocks one month long), because residuals are autocorrelated and ordinary p-values would be too small. The test must also hold in both contiguous halves of the series.
+When the test runs. It runs for every scatter of two non-time columns in a time-ordered dataset, not only when both series trend. That covers seasonal co-movement such as temperature and dew point.
+What raters see. Every such scatter has a second panel beside it: the same pair after detrending, with its ρ. The packet never says whether the test passed.
+Missing-value codes
+A chart is an artifact when coded rows carry at least half of its effect, not only when removing them leaves nothing. A screen also finds codes that the documentation leaves out.
+Revised check (H2). It runs when coded values make up at least 1% of the rows. It drops the coded rows, or for a category axis the coded category (such as Bank's 'unknown'), and fires if any of these holds:
+the effect falls below the floor;
+the effect changes sign;
+the effect falls by at least half, relative to the full effect.
+Paired codes (H2b). This fires when both columns are coded in largely the same rows: at least 80% of one column's coded rows are coded in the other. Bank's never-contacted clients are an example, with pdays = −1, previous = 0 and poutcome = 'unknown'. The chart then shows the coding scheme, not a relationship.
+Sentinel screen, run before the dictionary is frozen. For every column, a value is listed as a candidate code if either holds:
+It is numeric and takes up at least 1% of rows, and it is an impossible zero, a value from {−1, 9, 99, 999, 9999}, or an extreme value standing apart from the rest. "Standing apart" means a gap from the next value of more than three times the interquartile range.
+It is text such as 'unknown', '?', 'none', 'NA' or 'missing'.
+Each candidate is checked against the source documentation. It is then frozen into the dictionary as a code, or as a real value, with the reason. Diamonds' x, y and z dimensions equal to 0 are an expected example.
+Disclosure. These rules were written after seeing the three pilot items that the old check missed. They are judged only on fresh items, and are not tuned on the pilot.
+Packet: collection timing and readable charts
+Raters get the context the first pilot lacked, and the chart type adapts to the data so every chart can be read.
+Data dictionary, written from the source documentation and frozen before the pool is drawn. Each dataset gets a collection block:
+what one row is;
+the period covered;
+what the row order means (time, sorted by a column, or unknown);
+how rows were selected or sampled;
+whether any column was recorded after the outcome.
+Each column gets its units and any codes from the sentinel screen. Every fact cites its source. Where a source says nothing, for example when the Diamonds data were collected, the dictionary says "not documented" rather than guessing.
+Chart rules, fixed in advance:
+
+Situation
+ | Chart
+ | 
+
+Scatter with more than 2,000 points
+ | Hexagonal density plot on a log colour scale, with a 2,000-point sample drawn over it
+ | 
+
+Numeric axis with skew above 2 and all values positive
+ | Log axis, labelled as log
+ | 
+
+Numeric axis with skew above 2 that includes zero or negatives
+ | Symmetric-log axis, labelled
+ | 
+
+Box plot with fewer than 200 rows per group
+ | Box plot with the points jittered over it
+ | 
+
+Category axis with more than 12 levels
+ | The 12 largest levels plus "other", with level counts shown
+ | 
+
+Two series from a time-ordered dataset
+ | Raw scatter and detrended scatter side by side (see Time-ordered data)
+ | 
+
+Bar of means or rates
+ | 95% interval on each bar, with each bar's n under it
+ | 
+Readability check, before freezing. Every rendered chart is checked at the packet's display size, for overlapping labels, empty panels or more than 95% of points piled in one cell. A chart that fails is fixed by these rules, never by hand.
+Per item, raters also answer:
+Is any information missing that you need to judge this chart?
+Could you read the chart?
+Both answers are yes or no, with a reason.
+Decoys
+Most decoys now show a real-looking effect, so rejecting them takes judgment or the pipeline's tests, not just reading a number. Each type has a known true answer and tests a different part of the protocol.
+
+Type
+ | How it is made
+ | True answer
+ | What it tests
+ | Pilot 2 count
+ | 
+
+Null
+ | One column of an unused pair is shuffled (block-shuffled for time-ordered data)
+ | No visible relationship
+ | That raters reject a chart with no pattern
+ | 4 (one per dataset)
+ | 
+
+Chance association
+ | One column of an unused pair in a small table is shuffled 1,000 times, and the shuffle at the 97.5th percentile of |ρ| is kept. The effect looks just significant (about |ρ| = 0.2 at n = 93) but is pure chance.
+ | No real relationship
+ | That replication catches chance findings. Raters cannot be expected to spot these from the chart, so the gate is on the pipeline.
+ | 2 (Cars93)
+ | 
+
+Shared trend only
+ | For two series that share a trend or season, one series keeps its own smooth trend, but its residuals around the trend are block-shuffled. The raw scatter still shows the shared trend; the link beyond trend is gone.
+ | Shared trend only
+ | The detrending rule, for raters and pipeline alike
+ | 4 (Bike Sharing 2, NYC Weather 2)
+ | 
+Not a repeat. A decoy never reuses a column pair that appears elsewhere in the packet.
+Effect matching. The chance-association and shared-trend decoys are kept only if their shown effect lies within the range of the pool's effects for that dataset.
+Suspected decoys. At the end, raters are told the packet contains some decoys and asked to list the items they suspect, with a reason. If a rater spots most of the nonzero decoys, they can be told apart from real items, and that gate fails (see Gates).
+Raters, blinding and AI-only limitations
+Two AI raters with no project context label identical packets, given identical prompts. All results are reported as AI-rated, and none is presented as human judgment.
+Raters:
+Rater A: Claude. A fresh session with no repository, no memory and no project history. It sees only an isolated folder holding the packet.
+Rater B: a model from a different family, recommended to reduce shared blind spots. For example, ChatGPT in a temporary chat with memory and custom instructions off. It gets the same packet as a single PDF and the same prompt, pasted unedited. Josh relays it, and the transcript is saved.
+Same materials. Both packets are built from one source and checked byte for byte, as in the first pilot. Each rater gets its own item order.
+Blinding.
+The packet names neither system and shows no rank, score, mode or check result.
+Raters have no project context, so the system-guessing check from the first pilot does not apply. The suspected-decoy question takes its place.
+The builder (Claude, this session) knows which items are decoys and sees the check results. The builder neither rates nor adjudicates.
+AI-only limitations, stated in every report:
+AI agreement is not human agreement. Two models can agree because they share training data and habits, so κ between them can overstate how reliably a person would apply the rubric.
+These are well-known public datasets, so a model may recall published analyses rather than judge the chart in front of it. That inflates validity and deflates novelty.
+Usefulness is a judgment about people. AI ratings of it are at best a proxy, and the results never claim that real users would find a chart useful.
+Any claim that matters, such as a headline Valid@k number, needs a human-rated subset before it is published. That subset is not part of this pilot.
+Revised gates and decision rule
+Pilot 2 passes only if the raters are calibrated, agree with each other, the pipeline handles the decoys, and the packet is complete. Time per item is no longer gated, because the raters are AI. The thresholds below are fixed in the pre-registration and never lowered.
+
+#
+ | Gate
+ | Measured on
+ | Go if
+ | 
+
+C1
+ | Null decoys labelled "no visible relationship"
+ | 4 null decoys, per rater
+ | 4 of 4
+ | 
+
+C2
+ | Shared-trend decoys labelled "shared trend only"
+ | 4 decoys, per rater
+ | ≥ 3 of 4
+ | 
+
+C3
+ | Answer-key items labelled "real relationship"
+ | 8 items, per rater
+ | ≥ 7 of 8
+ | 
+
+C4
+ | The rater's validity label agrees with the detrended test (shared trend only vs real)
+ | 15 scatters of two time series (11 pool items, 4 decoys), per rater
+ | ≥ 12 of 15
+ | 
+
+C5
+ | Nonzero decoys correctly named as suspected decoys
+ | 6 decoys, per rater
+ | ≤ 3 of 6
+ | 
+
+A1
+ | Agreement on validity, "real relationship" against the rest
+ | all 63 items
+ | κ ≥ 0.60 and lower 95% bound ≥ 0.30
+ | 
+
+A2
+ | Agreement on novelty (quadratic-weighted κ)
+ | items both raters call real
+ | ≥ 0.50
+ | 
+
+A3
+ | Agreement on usefulness (quadratic-weighted κ)
+ | all 63 items
+ | ≥ 0.40
+ | 
+
+P1
+ | Chance-association decoys not labelled real in the final label
+ | 2 decoys
+ | 2 of 2
+ | 
+
+P2
+ | Shared-trend decoys labelled "shared trend only" in the final label
+ | 4 decoys
+ | 4 of 4
+ | 
+
+P3
+ | Missing-code checks agree with the raters
+ | items either rater calls a code artifact, and items H2 or H2b flags
+ | ≥ 80% each way, with every miss listed
+ | 
+
+K1
+ | Information gaps
+ | items where both raters say information is missing
+ | 0
+ | 
+
+K2
+ | Readability
+ | items either rater could not read
+ | 0
+ | 
+Also reported, without thresholds:
+κ on all four validity labels;
+Gwet's AC1;
+unsure rates;
+every disagreement, with both reasons;
+Valid@5, Novel-valid@5 and Useful-valid@5 for Visift and the baseline, marked as AI-rated and descriptive only.
+Decision rule:
+Go: every gate is met. The main run is then pre-registered with this version frozen.
+Stop: any of these:
+C1 fails for either rater;
+A1 κ is below 0.30;
+C3 is 5 of 8 or worse;
+P1 or P2 misses more than one decoy.
+Any of these would mean the protocol cannot tell real from spurious.
+Revise: anything in between. A revision becomes version 3, tested on items neither pilot has used. Nothing is relabelled.
+Pilot 2
+Pilot 2 labels 63 items from four datasets that neither rater has seen. The four were chosen because together they exercise every change.
+
+Dataset
+ | Pool items (top 5, not in the key)
+ | Answer-key items
+ | Decoys
+ | What it tests
+ | 
+
+Bike Sharing (daily)
+ | 9
+ | 2
+ | 1 null, 2 shared trend
+ | Shared trends and seasons; calendar fields
+ | 
+
+NYC Weather 2013 (hourly)
+ | 10
+ | 2
+ | 1 null, 2 shared trend
+ | Shared seasonal and daily cycles; missing gusts; dense scatters
+ | 
+
+Diamonds
+ | 13
+ | 2
+ | 1 null
+ | Relationships implied by physics (carat vs x, y, z); zero dimensions as codes; 53,940 rows
+ | 
+
+Cars93
+ | 13
+ | 2
+ | 1 null, 2 chance association
+ | Accounting relationships (minimum vs maximum price); small n
+ | 
+
+Total
+ | 45
+ | 8
+ | 10
+ | 63 items
+ | 
+Practice. Four practice items come from seaborn tables outside the benchmark, each with a reference answer on all three scales. They cover a shared trend, a trivial relationship, a code artifact and a real finding.
+Kept back. 28 fresh items stay unused for a version 3 if one is needed: Auto MPG 6, Titanic 8, Tips 7, Penguins 4, Trees 3. The first pilot's 25 items are labelled again only in the main run, as its planned test–retest.
+Precision. With 63 items, a κ near 0.6 has a 95% interval about ±0.2 wide, so A1 also requires the lower bound to clear 0.30.
+Effort:
+
+Work
+ | Who
+ | Estimate
+ | 
+
+Data dictionary with collection timing for four datasets, and the sentinel screen
+ | Claude
+ | 2.5 h
+ | 
+
+Revised missing-code checks, detrending and block-permutation tests
+ | Claude
+ | 2 h
+ | 
+
+Decoy generators
+ | Claude
+ | 1.5 h
+ | 
+
+Chart rules, two-panel time-series charts, readability check
+ | Claude
+ | 2 h
+ | 
+
+Three-scale packet as HTML, PDF and text, with the suspected-decoy question
+ | Claude
+ | 1.5 h
+ | 
+
+Scoring for the new gates (weighted κ and the rest)
+ | Claude
+ | 1.5 h
+ | 
+
+Pre-registration and freeze
+ | Claude
+ | 1 h
+ | 
+
+Rater A (Claude, context-free)
+ | Claude
+ | minutes
+ | 
+
+Rater B: paste the prompt, upload the PDF, return the answers
+ | Josh
+ | 15–20 min
+ | 
+That comes to about 12 hours of my work. Compute and disk are small: the PDF packet is a few MB, and nothing large lands on the Mac.
+What is preserved, and what needs Josh
+Nothing from version 1 or the first pilot is changed or relabelled.
+Preserved. The version 1 protocol doc stays as written. The first pilot's frozen materials, sealed results, rater labels, scoring and write-up stay on branch claude/discovery-pilot, with their hashes. Version 2's pre-registration will link to them and list each change against them, as in the first table here.
+Disclosed.
+The first pilot's results are exploratory AI-to-AI agreement figures. One rater had prior project context, and blinding was contaminated.
+Version 2's missing-code and shared-trend rules were written after seeing pilot items, and they are tested only on fresh ones.
+The builder has seen which fresh charts are in the pool (dataset, columns and chart type), but no labels.
+Decisions for Josh:
+Approve the build. Nothing is implemented until you say so.
+Rater B. I recommend ChatGPT in a temporary chat with memory off, so the two raters come from different model families. The alternative is a second fresh Claude, which needs nothing from you but makes the two raters more alike.
+Pilot datasets. Bike Sharing, NYC Weather, Diamonds and Cars93, as proposed, unless you want to swap one for Titanic or Auto MPG.

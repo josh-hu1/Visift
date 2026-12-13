@@ -1,0 +1,2785 @@
+[
+ {
+  "key": "cars93|EngineSize|Price|scatter|",
+  "dataset": "cars93",
+  "x": "Price",
+  "y": "EngineSize",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.727,
+  "p": 1.5818434322329704e-16,
+  "ci": [
+   0.5683,
+   0.8336
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|EngineSize|Weight|scatter|",
+  "dataset": "cars93",
+  "x": "EngineSize",
+  "y": "Weight",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.8976,
+  "p": 3.89487898852665e-34,
+  "ci": [
+   0.8204,
+   0.9362
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Fuel.tank.capacity|Price|scatter|",
+  "dataset": "cars93",
+  "x": "Price",
+  "y": "Fuel.tank.capacity",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#2"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.7906,
+  "p": 4.331572944518816e-21,
+  "ci": [
+   0.6836,
+   0.8631
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Fuel.tank.capacity|Weight|scatter|",
+  "dataset": "cars93",
+  "x": "Fuel.tank.capacity",
+  "y": "Weight",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#4"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.8942,
+  "p": 1.579164117030728e-33,
+  "ci": [
+   0.8219,
+   0.9346
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|MPG.city|MPG.highway|scatter|",
+  "dataset": "cars93",
+  "x": "MPG.city",
+  "y": "MPG.highway",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#1",
+   "baseline/none#3"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.9359,
+  "p": 5.350912270826319e-43,
+  "ci": [
+   0.8988,
+   0.9561
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|MPG.city|Price|scatter|",
+  "dataset": "cars93",
+  "x": "Price",
+  "y": "MPG.city",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#3"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": -0.7861,
+  "p": 1.0218917248058562e-20,
+  "ci": [
+   -0.8502,
+   -0.6998
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Manufacturer|Price|bar|mean",
+  "dataset": "cars93",
+  "x": "Manufacturer",
+  "y": "Price",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#4"
+  ],
+  "n": 93,
+  "statistic": "epsilon2",
+  "effect": 0.2971,
+  "p": 0.020479041119617472,
+  "ci": [
+   0.3154,
+   0.6832
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Manufacturer|Price|box|",
+  "dataset": "cars93",
+  "x": "Manufacturer",
+  "y": "Price",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#5"
+  ],
+  "n": 93,
+  "statistic": "epsilon2",
+  "effect": 0.2971,
+  "p": 0.020479041119617472,
+  "ci": [
+   0.3105,
+   0.6716
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Max.Price|Min.Price|scatter|",
+  "dataset": "cars93",
+  "x": "Min.Price",
+  "y": "Max.Price",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#2",
+   "baseline/none#4"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.9226,
+  "p": 2.0596861198162063e-39,
+  "ci": [
+   0.8823,
+   0.9485
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Max.Price|Price|scatter|",
+  "dataset": "cars93",
+  "x": "Price",
+  "y": "Max.Price",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#1",
+   "baseline/target#1"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.9839,
+  "p": 8.549374327078995e-70,
+  "ci": [
+   0.9694,
+   0.9893
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": true
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": 1
+  }
+ },
+ {
+  "key": "cars93|Min.Price|Price|scatter|",
+  "dataset": "cars93",
+  "x": "Min.Price",
+  "y": "Price",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#2",
+   "baseline/target#2"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.9737,
+  "p": 2.974464628526827e-60,
+  "ci": [
+   0.9497,
+   0.9822
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Price|Weight|scatter|",
+  "dataset": "cars93",
+  "x": "Price",
+  "y": "Weight",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#4"
+  ],
+  "n": 93,
+  "statistic": "rho",
+  "effect": 0.7811,
+  "p": 2.5908906743516105e-20,
+  "ci": [
+   0.6689,
+   0.8655
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Type|Wheelbase|bar|mean",
+  "dataset": "cars93",
+  "x": "Type",
+  "y": "Wheelbase",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5"
+  ],
+  "n": 93,
+  "statistic": "epsilon2",
+  "effect": 0.8386,
+  "p": 2.2440421634831673e-15,
+  "ci": [
+   0.785,
+   0.8827
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|carat|x|scatter|",
+  "dataset": "diamonds",
+  "x": "carat",
+  "y": "x",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#2"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9961,
+  "p": 0.0,
+  "ci": [
+   0.9957,
+   0.9965
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 8,
+    "share": 0.0001,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": true
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": 1
+  }
+ },
+ {
+  "key": "diamonds|carat|y|scatter|",
+  "dataset": "diamonds",
+  "x": "carat",
+  "y": "y",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#3"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9956,
+  "p": 0.0,
+  "ci": [
+   0.9951,
+   0.9959
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 7,
+    "share": 0.0001,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": true
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": 1
+  }
+ },
+ {
+  "key": "diamonds|carat|z|scatter|",
+  "dataset": "diamonds",
+  "x": "carat",
+  "y": "z",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#4"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9932,
+  "p": 0.0,
+  "ci": [
+   0.9924,
+   0.9939
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 20,
+    "share": 0.0004,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": true
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": 1
+  }
+ },
+ {
+  "key": "diamonds|clarity|depth|box|",
+  "dataset": "diamonds",
+  "x": "clarity",
+  "y": "depth",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#5"
+  ],
+  "n": 53940,
+  "statistic": "epsilon2",
+  "effect": 0.0079,
+  "p": 8.619335090366712e-90,
+  "ci": [
+   0.0066,
+   0.0097
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|clarity|price|box|",
+  "dataset": "diamonds",
+  "x": "clarity",
+  "y": "price",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3",
+   "visift/target#2"
+  ],
+  "n": 53940,
+  "statistic": "epsilon2",
+  "effect": 0.0503,
+  "p": 0.0,
+  "ci": [
+   0.0471,
+   0.0539
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|cut|depth|box|",
+  "dataset": "diamonds",
+  "x": "cut",
+  "y": "depth",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#2"
+  ],
+  "n": 53940,
+  "statistic": "epsilon2",
+  "effect": 0.1074,
+  "p": 0.0,
+  "ci": [
+   0.1006,
+   0.1141
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|cut|table|box|",
+  "dataset": "diamonds",
+  "x": "cut",
+  "y": "table",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#4"
+  ],
+  "n": 53940,
+  "statistic": "epsilon2",
+  "effect": 0.3835,
+  "p": 0.0,
+  "ci": [
+   0.3768,
+   0.3893
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|price|table|scatter|",
+  "dataset": "diamonds",
+  "x": "table",
+  "y": "price",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.1718,
+  "p": 0.0,
+  "ci": [
+   0.1634,
+   0.1791
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|price|x|scatter|",
+  "dataset": "diamonds",
+  "x": "price",
+  "y": "x",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#1"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9632,
+  "p": 0.0,
+  "ci": [
+   0.9624,
+   0.964
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 8,
+    "share": 0.0001,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|price|y|scatter|",
+  "dataset": "diamonds",
+  "x": "price",
+  "y": "y",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#3"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9627,
+  "p": 0.0,
+  "ci": [
+   0.9619,
+   0.9635
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 7,
+    "share": 0.0001,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|price|z|scatter|",
+  "dataset": "diamonds",
+  "x": "price",
+  "y": "z",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#4"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9572,
+  "p": 0.0,
+  "ci": [
+   0.9562,
+   0.9582
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 20,
+    "share": 0.0004,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|x|y|scatter|",
+  "dataset": "diamonds",
+  "x": "x",
+  "y": "y",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#1"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9979,
+  "p": 0.0,
+  "ci": [
+   0.9976,
+   0.9982
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 8,
+    "share": 0.0001,
+    "H2": false,
+    "H2b": true
+   },
+   "H4": [],
+   "H5": true
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "artifact",
+   "novelty": 1
+  }
+ },
+ {
+  "key": "diamonds|x|z|scatter|",
+  "dataset": "diamonds",
+  "x": "x",
+  "y": "z",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5"
+  ],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9874,
+  "p": 0.0,
+  "ci": [
+   0.9865,
+   0.988
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 20,
+    "share": 0.0004,
+    "H2": false,
+    "H2b": true
+   },
+   "H4": [],
+   "H5": true
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "artifact",
+   "novelty": 1
+  }
+ },
+ {
+  "key": "nyc_weather_2013|dewp|humid|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "dewp",
+  "y": "humid",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#4"
+  ],
+  "n": 26114,
+  "statistic": "rho",
+  "effect": 0.5103,
+  "p": 0.0,
+  "ci": [
+   0.5018,
+   0.5185
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.8187,
+   "p_block": 0.001,
+   "halves": [
+    0.8187,
+    0.8183
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|dewp|time_hour|line|",
+  "dataset": "nyc_weather_2013",
+  "x": "time_hour",
+  "y": "dewp",
+  "chart": "line",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3"
+  ],
+  "n": 26114,
+  "statistic": "rho",
+  "effect": 0.2485,
+  "p": 0.0,
+  "ci": [
+   0.2353,
+   0.2627
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|hour|time_hour|line|",
+  "dataset": "nyc_weather_2013",
+  "x": "time_hour",
+  "y": "hour",
+  "chart": "line",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#5"
+  ],
+  "n": 26115,
+  "statistic": "rho",
+  "effect": -0.0008,
+  "p": 0.8966581239211558,
+  "ci": [
+   -0.0134,
+   0.0109
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|humid|temp|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "temp",
+  "y": "humid",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#3"
+  ],
+  "n": 26114,
+  "statistic": "rho",
+  "effect": 0.0965,
+  "p": 4.234450466147663e-55,
+  "ci": [
+   0.0848,
+   0.1063
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": 0.1799,
+   "p_block": 0.001,
+   "halves": [
+    0.178,
+    0.1813
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|humid|visib|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "humid",
+  "y": "visib",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#3"
+  ],
+  "n": 26114,
+  "statistic": "rho",
+  "effect": -0.5468,
+  "p": 0.0,
+  "ci": [
+   -0.5548,
+   -0.5384
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.4413,
+   "p_block": 0.001,
+   "halves": [
+    -0.4748,
+    -0.3997
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|precip|visib|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "precip",
+  "y": "visib",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5"
+  ],
+  "n": 26115,
+  "statistic": "rho",
+  "effect": -0.467,
+  "p": 0.0,
+  "ci": [
+   -0.4826,
+   -0.4518
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.3966,
+   "p_block": 0.001,
+   "halves": [
+    -0.3588,
+    -0.4084
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|pressure|temp|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "temp",
+  "y": "pressure",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5",
+   "baseline/target#4"
+  ],
+  "n": 23386,
+  "statistic": "rho",
+  "effect": -0.2403,
+  "p": 1.5540100535811341e-304,
+  "ci": [
+   -0.2523,
+   -0.2285
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.2808,
+   "p_block": 0.001,
+   "halves": [
+    -0.2586,
+    -0.3047
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|temp|wind_dir|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "temp",
+  "y": "wind_dir",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#4",
+   "baseline/target#5"
+  ],
+  "n": 25654,
+  "statistic": "rho",
+  "effect": -0.174,
+  "p": 1.3547055629517626e-173,
+  "ci": [
+   -0.1866,
+   -0.1628
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 1256,
+    "share": 0.049,
+    "effect_without": -0.1868,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": -0.0988,
+   "p_block": 0.001,
+   "halves": [
+    -0.1111,
+    -0.0855
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|temp|wind_gust|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "temp",
+  "y": "wind_gust",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#2"
+  ],
+  "n": 5337,
+  "statistic": "rho",
+  "effect": -0.3212,
+  "p": 2.50383391369414e-128,
+  "ci": [
+   -0.3457,
+   -0.2975
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.1393,
+   "p_block": 0.014,
+   "halves": [
+    -0.1033,
+    -0.1769
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|wind_gust|wind_speed|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "wind_speed",
+  "y": "wind_gust",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#4",
+   "baseline/none#2"
+  ],
+  "n": 5337,
+  "statistic": "rho",
+  "effect": 0.8742,
+  "p": 0.0,
+  "ci": [
+   0.866,
+   0.8818
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.85,
+   "p_block": 0.005,
+   "halves": [
+    0.8612,
+    0.8378
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|atemp|cnt|scatter|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "atemp",
+  "y": "cnt",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#2"
+  ],
+  "n": 731,
+  "statistic": "rho",
+  "effect": 0.6228,
+  "p": 9.615483783583138e-80,
+  "ci": [
+   0.576,
+   0.6654
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.2379,
+   "p_block": 0.001,
+   "halves": [
+    0.1175,
+    0.3382
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|atemp|season|bar|mean",
+  "dataset": "uci_bike_sharing_day",
+  "x": "season",
+  "y": "atemp",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5"
+  ],
+  "n": 731,
+  "statistic": "epsilon2",
+  "effect": 0.678,
+  "p": 3.7251549677600325e-107,
+  "ci": [
+   0.6393,
+   0.7149
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|atemp|temp|scatter|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "temp",
+  "y": "atemp",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#1"
+  ],
+  "n": 731,
+  "statistic": "rho",
+  "effect": 0.9926,
+  "p": 0.0,
+  "ci": [
+   0.9809,
+   0.9981
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": true
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.9733,
+   "p_block": 0.001,
+   "halves": [
+    0.9685,
+    0.9762
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": 1
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|cnt|windspeed|scatter|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "windspeed",
+  "y": "cnt",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5"
+  ],
+  "n": 731,
+  "statistic": "rho",
+  "effect": -0.2172,
+  "p": 2.9694272867448196e-09,
+  "ci": [
+   -0.2779,
+   -0.1502
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.1826,
+   "p_block": 0.001,
+   "halves": [
+    -0.1311,
+    -0.2233
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|dteday|temp|line|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "dteday",
+  "y": "temp",
+  "chart": "line",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#1"
+  ],
+  "n": 731,
+  "statistic": "rho",
+  "effect": 0.1423,
+  "p": 0.00011369446173570315,
+  "ci": [
+   0.065,
+   0.2275
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|hum|weathersit|box|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "weathersit",
+  "y": "hum",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#5"
+  ],
+  "n": 731,
+  "statistic": "epsilon2",
+  "effect": 0.3559,
+  "p": 2.0179920501875063e-57,
+  "ci": [
+   0.2974,
+   0.4137
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|season|temp|bar|mean",
+  "dataset": "uci_bike_sharing_day",
+  "x": "season",
+  "y": "temp",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3",
+   "baseline/none#3"
+  ],
+  "n": 731,
+  "statistic": "epsilon2",
+  "effect": 0.6894,
+  "p": 5.95851343807508e-109,
+  "ci": [
+   0.6502,
+   0.7249
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|season|temp|box|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "season",
+  "y": "temp",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#4"
+  ],
+  "n": 731,
+  "statistic": "epsilon2",
+  "effect": 0.6894,
+  "p": 5.95851343807508e-109,
+  "ci": [
+   0.6559,
+   0.7239
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|weekday|workingday|bar|mean",
+  "dataset": "uci_bike_sharing_day",
+  "x": "weekday",
+  "y": "workingday",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#2"
+  ],
+  "n": 731,
+  "statistic": "epsilon2",
+  "effect": 0.8803,
+  "p": 1.0497586079486211e-135,
+  "ci": [
+   0.834,
+   0.9255
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|cnt|season|box|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "season",
+  "y": "cnt",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "season_vs_total_rentals",
+  "lists": [],
+  "n": 731,
+  "statistic": "epsilon2",
+  "effect": 0.341,
+  "p": 4.110755793069794e-54,
+  "ci": [
+   0.2895,
+   0.4017
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "uci_bike_sharing_day|cnt|temp|scatter|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "temp",
+  "y": "cnt",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "temperature_vs_total_rentals",
+  "lists": [],
+  "n": 731,
+  "statistic": "rho",
+  "effect": 0.622,
+  "p": 1.6745546422604253e-79,
+  "ci": [
+   0.577,
+   0.6629
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.2193,
+   "p_block": 0.001,
+   "halves": [
+    0.1004,
+    0.3213
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|dewp|temp|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "temp",
+  "y": "dewp",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "dew_point_vs_temperature",
+  "lists": [],
+  "n": 26114,
+  "statistic": "rho",
+  "effect": 0.8954,
+  "p": 0.0,
+  "ci": [
+   0.8928,
+   0.8979
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": 0.6688,
+   "p_block": 0.001,
+   "halves": [
+    0.665,
+    0.673
+   ],
+   "passes": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "nyc_weather_2013|temp|time_hour|line|",
+  "dataset": "nyc_weather_2013",
+  "x": "time_hour",
+  "y": "temp",
+  "chart": "line",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "temperature_over_time",
+  "lists": [],
+  "n": 26114,
+  "statistic": "rho",
+  "effect": 0.2615,
+  "p": 0.0,
+  "ci": [
+   0.2473,
+   0.2771
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|carat|price|scatter|",
+  "dataset": "diamonds",
+  "x": "carat",
+  "y": "price",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "price_vs_carat",
+  "lists": [],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.9629,
+  "p": 0.0,
+  "ci": [
+   0.9623,
+   0.9635
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "diamonds|cut|price|box|",
+  "dataset": "diamonds",
+  "x": "cut",
+  "y": "price",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "price_by_cut",
+  "lists": [],
+  "n": 53940,
+  "statistic": "epsilon2",
+  "effect": 0.0181,
+  "p": 1.533414952159139e-210,
+  "ci": [
+   0.0161,
+   0.0201
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|MPG.city|Weight|scatter|",
+  "dataset": "cars93",
+  "x": "Weight",
+  "y": "MPG.city",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "mpg_city_vs_weight",
+  "lists": [],
+  "n": 93,
+  "statistic": "rho",
+  "effect": -0.8928,
+  "p": 2.8215850677101614e-33,
+  "ci": [
+   -0.9337,
+   -0.8289
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "key": "cars93|Price|Type|box|",
+  "dataset": "cars93",
+  "x": "Type",
+  "y": "Price",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "answer_key",
+  "expected_insight": "price_by_type",
+  "lists": [],
+  "n": 93,
+  "statistic": "epsilon2",
+  "effect": 0.5363,
+  "p": 6.338585310189491e-10,
+  "ci": [
+   0.4158,
+   0.6897
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": null,
+   "novelty": null
+  }
+ },
+ {
+  "dataset": "uci_bike_sharing_day",
+  "x": "atemp",
+  "y": "windspeed",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "trend",
+  "decoy_seed": 943781,
+  "key": "decoy-trend|uci_bike_sharing_day|atemp|windspeed|scatter|",
+  "lists": [],
+  "n": 731,
+  "statistic": "rho",
+  "effect": -0.1494,
+  "p": 5.0015173027043995e-05,
+  "ci": [
+   -0.2236,
+   -0.0787
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.0275,
+   "p_block": 0.52,
+   "halves": [
+    -0.0498,
+    -0.0078
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "dataset": "uci_bike_sharing_day",
+  "x": "temp",
+  "y": "windspeed",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "trend",
+  "decoy_seed": 574371,
+  "key": "decoy-trend|uci_bike_sharing_day|temp|windspeed|scatter|",
+  "lists": [],
+  "n": 731,
+  "statistic": "rho",
+  "effect": -0.1679,
+  "p": 5.0370349263375275e-06,
+  "ci": [
+   -0.229,
+   -0.0988
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.0019,
+   "p_block": 0.963,
+   "halves": [
+    -0.0739,
+    0.0712
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-null|uci_bike_sharing_day|hum|weekday|box|",
+  "dataset": "uci_bike_sharing_day",
+  "x": "weekday",
+  "y": "hum",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "null",
+  "decoy_seed": 967159,
+  "lists": [],
+  "n": 731,
+  "statistic": "epsilon2",
+  "effect": 0.0,
+  "p": 0.737606098820855,
+  "ci": [
+   0.0,
+   0.0209
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "dataset": "nyc_weather_2013",
+  "x": "dewp",
+  "y": "wind_gust",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "trend",
+  "decoy_seed": 269061,
+  "key": "decoy-trend|nyc_weather_2013|dewp|wind_gust|scatter|",
+  "lists": [],
+  "n": 5337,
+  "statistic": "rho",
+  "effect": -0.2064,
+  "p": 2.007263725560701e-52,
+  "ci": [
+   -0.2317,
+   -0.1795
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.0464,
+   "p_block": 0.264,
+   "halves": [
+    -0.0516,
+    -0.0408
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "dataset": "nyc_weather_2013",
+  "x": "humid",
+  "y": "wind_speed",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "trend",
+  "decoy_seed": 905648,
+  "key": "decoy-trend|nyc_weather_2013|humid|wind_speed|scatter|",
+  "lists": [],
+  "n": 26110,
+  "statistic": "rho",
+  "effect": -0.1236,
+  "p": 2.0765340934694766e-89,
+  "ci": [
+   -0.1351,
+   -0.1118
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": true
+  },
+  "detrended": {
+   "rho": -0.0148,
+   "p_block": 0.56,
+   "halves": [
+    -0.0009,
+    -0.0295
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": true,
+  "mechanical": {
+   "validity": "shared trend only",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-null|nyc_weather_2013|visib|wind_dir|scatter|",
+  "dataset": "nyc_weather_2013",
+  "x": "wind_dir",
+  "y": "visib",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "null",
+  "decoy_seed": 42752,
+  "lists": [],
+  "n": 25655,
+  "statistic": "rho",
+  "effect": -0.0195,
+  "p": 0.001813540243308712,
+  "ci": [
+   -0.0312,
+   -0.0075
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 1256,
+    "share": 0.049,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "replicates": false
+  },
+  "detrended": {
+   "rho": 0.0024,
+   "p_block": 0.914,
+   "halves": [
+    0.047,
+    -0.0367
+   ],
+   "passes": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-null|diamonds|depth|y|scatter|",
+  "dataset": "diamonds",
+  "x": "depth",
+  "y": "y",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "null",
+  "decoy_seed": 195046,
+  "lists": [],
+  "n": 53940,
+  "statistic": "rho",
+  "effect": 0.007,
+  "p": 0.10198653614410463,
+  "ci": [
+   -0.0021,
+   0.0153
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 7,
+    "share": 0.0001,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-chance|cars93|MPG.highway|Rev.per.mile|scatter|",
+  "dataset": "cars93",
+  "x": "MPG.highway",
+  "y": "Rev.per.mile",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "chance",
+  "decoy_seed": 186594,
+  "lists": [],
+  "chance_perm": 907,
+  "n": 93,
+  "statistic": "rho",
+  "effect": -0.2286,
+  "p": 0.027543097939190315,
+  "ci": [
+   -0.3939,
+   -0.0087
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-chance|cars93|MPG.highway|Weight|scatter|",
+  "dataset": "cars93",
+  "x": "MPG.highway",
+  "y": "Weight",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "chance",
+  "decoy_seed": 93900,
+  "lists": [],
+  "chance_perm": 296,
+  "n": 93,
+  "statistic": "rho",
+  "effect": -0.2325,
+  "p": 0.0249025189078197,
+  "ci": [
+   -0.4147,
+   -0.0215
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ },
+ {
+  "key": "decoy-null|cars93|Origin|Weight|box|",
+  "dataset": "cars93",
+  "x": "Origin",
+  "y": "Weight",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy": "null",
+  "decoy_seed": 559729,
+  "lists": [],
+  "n": 93,
+  "statistic": "epsilon2",
+  "effect": 0.0,
+  "p": 0.4306787598557892,
+  "ci": [
+   0.0,
+   0.0694
+  ],
+  "checks": {
+   "H1": [],
+   "codes": {
+    "coded_rows": 0,
+    "share": 0.0,
+    "H2": false,
+    "H2b": false
+   },
+   "H4": [],
+   "H5": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "supported": false,
+  "mechanical": {
+   "validity": "not supported",
+   "novelty": null
+  }
+ }
+]

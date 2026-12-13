@@ -1,0 +1,351 @@
+{
+ "ids": {
+  "cars93|EngineSize|Price|scatter|": "XV61",
+  "cars93|EngineSize|Weight|scatter|": "QV82",
+  "cars93|Fuel.tank.capacity|Price|scatter|": "ZH71",
+  "cars93|Fuel.tank.capacity|Weight|scatter|": "NX18",
+  "cars93|MPG.city|MPG.highway|scatter|": "JX16",
+  "cars93|MPG.city|Price|scatter|": "CK73",
+  "cars93|Manufacturer|Price|bar|mean": "UR72",
+  "cars93|Manufacturer|Price|box|": "NT37",
+  "cars93|Max.Price|Min.Price|scatter|": "LK26",
+  "cars93|Max.Price|Price|scatter|": "WL34",
+  "cars93|Min.Price|Price|scatter|": "WJ54",
+  "cars93|Price|Weight|scatter|": "SK63",
+  "cars93|Type|Wheelbase|bar|mean": "CX51",
+  "diamonds|carat|x|scatter|": "EQ80",
+  "diamonds|carat|y|scatter|": "WZ25",
+  "diamonds|carat|z|scatter|": "UQ43",
+  "diamonds|clarity|depth|box|": "QJ42",
+  "diamonds|clarity|price|box|": "QM83",
+  "diamonds|cut|depth|box|": "TG75",
+  "diamonds|cut|table|box|": "JS45",
+  "diamonds|price|table|scatter|": "JP64",
+  "diamonds|price|x|scatter|": "HU57",
+  "diamonds|price|y|scatter|": "NZ92",
+  "diamonds|price|z|scatter|": "VK47",
+  "diamonds|x|y|scatter|": "ZR25",
+  "diamonds|x|z|scatter|": "QX31",
+  "nyc_weather_2013|dewp|humid|scatter|": "SQ93",
+  "nyc_weather_2013|dewp|time_hour|line|": "CJ14",
+  "nyc_weather_2013|hour|time_hour|line|": "YB62",
+  "nyc_weather_2013|humid|temp|scatter|": "XT62",
+  "nyc_weather_2013|humid|visib|scatter|": "YB19",
+  "nyc_weather_2013|precip|visib|scatter|": "CD63",
+  "nyc_weather_2013|pressure|temp|scatter|": "WL81",
+  "nyc_weather_2013|temp|wind_dir|scatter|": "BX30",
+  "nyc_weather_2013|temp|wind_gust|scatter|": "JH40",
+  "nyc_weather_2013|wind_gust|wind_speed|scatter|": "ZY46",
+  "uci_bike_sharing_day|atemp|cnt|scatter|": "SG23",
+  "uci_bike_sharing_day|atemp|season|bar|mean": "NF54",
+  "uci_bike_sharing_day|atemp|temp|scatter|": "VB21",
+  "uci_bike_sharing_day|cnt|windspeed|scatter|": "NL45",
+  "uci_bike_sharing_day|dteday|temp|line|": "RN72",
+  "uci_bike_sharing_day|hum|weathersit|box|": "RL91",
+  "uci_bike_sharing_day|season|temp|bar|mean": "KS50",
+  "uci_bike_sharing_day|season|temp|box|": "LQ61",
+  "uci_bike_sharing_day|weekday|workingday|bar|mean": "YF72",
+  "uci_bike_sharing_day|cnt|season|box|": "BF43",
+  "uci_bike_sharing_day|cnt|temp|scatter|": "GT25",
+  "nyc_weather_2013|dewp|temp|scatter|": "MN93",
+  "nyc_weather_2013|temp|time_hour|line|": "TU66",
+  "diamonds|carat|price|scatter|": "HG42",
+  "diamonds|cut|price|box|": "XY75",
+  "cars93|MPG.city|Weight|scatter|": "UA41",
+  "cars93|Price|Type|box|": "QP92",
+  "decoy-trend|uci_bike_sharing_day|atemp|windspeed|scatter|": "HP71",
+  "decoy-trend|uci_bike_sharing_day|temp|windspeed|scatter|": "FC16",
+  "decoy-null|uci_bike_sharing_day|hum|weekday|box|": "CW92",
+  "decoy-trend|nyc_weather_2013|dewp|wind_gust|scatter|": "KT27",
+  "decoy-trend|nyc_weather_2013|humid|wind_speed|scatter|": "PF19",
+  "decoy-null|nyc_weather_2013|visib|wind_dir|scatter|": "WJ44",
+  "decoy-null|diamonds|depth|y|scatter|": "NX91",
+  "decoy-chance|cars93|MPG.highway|Rev.per.mile|scatter|": "FP83",
+  "decoy-chance|cars93|MPG.highway|Weight|scatter|": "WV84",
+  "decoy-null|cars93|Origin|Weight|box|": "YR29"
+ },
+ "readability": {
+  "XV61": {
+   "ink_share": 0.0189,
+   "ok": true
+  },
+  "QV82": {
+   "ink_share": 0.0199,
+   "ok": true
+  },
+  "ZH71": {
+   "ink_share": 0.0224,
+   "ok": true
+  },
+  "NX18": {
+   "ink_share": 0.0236,
+   "ok": true
+  },
+  "JX16": {
+   "ink_share": 0.0198,
+   "ok": true
+  },
+  "CK73": {
+   "ink_share": 0.0201,
+   "ok": true
+  },
+  "UR72": {
+   "ink_share": 0.3262,
+   "ok": true
+  },
+  "NT37": {
+   "ink_share": 0.0428,
+   "ok": true
+  },
+  "LK26": {
+   "ink_share": 0.0229,
+   "ok": true
+  },
+  "WL34": {
+   "ink_share": 0.0212,
+   "ok": true
+  },
+  "WJ54": {
+   "ink_share": 0.0206,
+   "ok": true
+  },
+  "SK63": {
+   "ink_share": 0.021,
+   "ok": true
+  },
+  "CX51": {
+   "ink_share": 0.4668,
+   "ok": true
+  },
+  "EQ80": {
+   "ink_share": 0.0368,
+   "ok": true
+  },
+  "WZ25": {
+   "ink_share": 0.0894,
+   "ok": true
+  },
+  "UQ43": {
+   "ink_share": 0.0252,
+   "ok": true
+  },
+  "QJ42": {
+   "ink_share": 0.04,
+   "ok": true
+  },
+  "QM83": {
+   "ink_share": 0.0573,
+   "ok": true
+  },
+  "TG75": {
+   "ink_share": 0.0312,
+   "ok": true
+  },
+  "JS45": {
+   "ink_share": 0.0286,
+   "ok": true
+  },
+  "JP64": {
+   "ink_share": 0.1413,
+   "ok": true
+  },
+  "HU57": {
+   "ink_share": 0.1265,
+   "ok": true
+  },
+  "NZ92": {
+   "ink_share": 0.2132,
+   "ok": true
+  },
+  "VK47": {
+   "ink_share": 0.0542,
+   "ok": true
+  },
+  "ZR25": {
+   "ink_share": 0.0836,
+   "ok": true
+  },
+  "QX31": {
+   "ink_share": 0.0271,
+   "ok": true
+  },
+  "SQ93": {
+   "ink_share": 0.277,
+   "ok": true
+  },
+  "CJ14": {
+   "ink_share": 0.1282,
+   "ok": true
+  },
+  "YB62": {
+   "ink_share": 0.608,
+   "ok": true
+  },
+  "XT62": {
+   "ink_share": 0.2843,
+   "ok": true
+  },
+  "YB19": {
+   "ink_share": 0.2324,
+   "ok": true
+  },
+  "CD63": {
+   "ink_share": 0.089,
+   "ok": true
+  },
+  "WL81": {
+   "ink_share": 0.2135,
+   "ok": true
+  },
+  "BX30": {
+   "ink_share": 0.291,
+   "ok": true
+  },
+  "JH40": {
+   "ink_share": 0.1774,
+   "ok": true
+  },
+  "ZY46": {
+   "ink_share": 0.09,
+   "ok": true
+  },
+  "SG23": {
+   "ink_share": 0.068,
+   "ok": true
+  },
+  "NF54": {
+   "ink_share": 0.3768,
+   "ok": true
+  },
+  "VB21": {
+   "ink_share": 0.0473,
+   "ok": true
+  },
+  "NL45": {
+   "ink_share": 0.0711,
+   "ok": true
+  },
+  "RN72": {
+   "ink_share": 0.0945,
+   "ok": true
+  },
+  "RL91": {
+   "ink_share": 0.023,
+   "ok": true
+  },
+  "KS50": {
+   "ink_share": 0.3661,
+   "ok": true
+  },
+  "LQ61": {
+   "ink_share": 0.0501,
+   "ok": true
+  },
+  "YF72": {
+   "ink_share": 0.356,
+   "ok": true
+  },
+  "BF43": {
+   "ink_share": 0.0528,
+   "ok": true
+  },
+  "GT25": {
+   "ink_share": 0.0705,
+   "ok": true
+  },
+  "MN93": {
+   "ink_share": 0.1866,
+   "ok": true
+  },
+  "TU66": {
+   "ink_share": 0.1354,
+   "ok": true
+  },
+  "HG42": {
+   "ink_share": 0.1219,
+   "ok": true
+  },
+  "XY75": {
+   "ink_share": 0.0449,
+   "ok": true
+  },
+  "UA41": {
+   "ink_share": 0.0215,
+   "ok": true
+  },
+  "QP92": {
+   "ink_share": 0.0319,
+   "ok": true
+  },
+  "HP71": {
+   "ink_share": 0.0724,
+   "ok": true
+  },
+  "FC16": {
+   "ink_share": 0.0746,
+   "ok": true
+  },
+  "CW92": {
+   "ink_share": 0.0577,
+   "ok": true
+  },
+  "KT27": {
+   "ink_share": 0.1848,
+   "ok": true
+  },
+  "PF19": {
+   "ink_share": 0.2092,
+   "ok": true
+  },
+  "WJ44": {
+   "ink_share": 0.3013,
+   "ok": true
+  },
+  "NX91": {
+   "ink_share": 0.1533,
+   "ok": true
+  },
+  "FP83": {
+   "ink_share": 0.0227,
+   "ok": true
+  },
+  "WV84": {
+   "ink_share": 0.0223,
+   "ok": true
+  },
+  "YR29": {
+   "ink_share": 0.026,
+   "ok": true
+  }
+ },
+ "practice_answers": [
+  {
+   "dataset": "exercise",
+   "validity": "artifact",
+   "novelty": "",
+   "usefulness": 1,
+   "why": "x is the saved row index; it tracks pulse only because rows are sorted by kind of exercise."
+  },
+  {
+   "dataset": "flights",
+   "validity": "real relationship",
+   "novelty": 2,
+   "usefulness": 3,
+   "why": "A temporal trend with a yearly cycle: real. Growth in air travel is expected, so novelty 2."
+  },
+  {
+   "dataset": "healthexp",
+   "validity": "shared trend only",
+   "novelty": "",
+   "usefulness": 1,
+   "why": "Both series rise over the years. After the 5-year trend is removed, rho = -0.04: the link is gone, so it is a shared trend only."
+  },
+  {
+   "dataset": "mpg",
+   "validity": "real relationship",
+   "novelty": 1,
+   "usefulness": 1,
+   "why": "Displacement is the cylinders' combined volume, so more cylinders means more displacement by construction: novelty 1."
+  }
+ ]
+}

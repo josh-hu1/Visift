@@ -1,0 +1,15 @@
+pool 45, near-misses 1, key 8, decoys 8, total 61
+decoy trend decoy-trend|uci_bike_sharing_day|atemp|windspeed|scatter| -0.1494 -0.0275 {'validity': 'shared trend only', 'novelty': None}
+decoy trend decoy-trend|uci_bike_sharing_day|temp|windspeed|scatter| -0.1679 -0.0019 {'validity': 'shared trend only', 'novelty': None}
+decoy null decoy-null|uci_bike_sharing_day|hum|weekday|box| 0.0 None {'validity': 'not supported', 'novelty': None}
+decoy trend decoy-trend|nyc_weather_2013|dewp|wind_gust|scatter| -0.2064 -0.0464 {'validity': 'shared trend only', 'novelty': None}
+decoy trend decoy-trend|nyc_weather_2013|humid|wind_speed|scatter| -0.1236 -0.0148 {'validity': 'shared trend only', 'novelty': None}
+decoy null decoy-null|nyc_weather_2013|visib|wind_dir|scatter| -0.0195 0.0024 {'validity': 'not supported', 'novelty': None}
+decoy null decoy-null|diamonds|depth|y|scatter| 0.007 None {'validity': 'not supported', 'novelty': None}
+decoy null decoy-null|cars93|Origin|Price|box| 0.0 None {'validity': 'not supported', 'novelty': None}
+
+real	6m45.571s
+user	6m45.308s
+sys	0m5.826s
+
+[exited with code 0]
