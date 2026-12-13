@@ -23,6 +23,8 @@ METRICS = {
     "recall_at_3": "R@3",
     "recall_at_5": "R@5",
     "recall_at_10": "R@10",
+    "capacity_recall_at_3": "CR@3",
+    "capacity_recall_at_5": "CR@5",
     "mean_reciprocal_expected_rank": "MRR",
 }
 
@@ -96,6 +98,32 @@ def _metrics(ranks: pd.Series) -> dict[str, float]:
     }
 
 
+CAPACITY_KS = (3, 5, 10)
+
+
+def _capacity_recall(ranks: pd.DataFrame, column: str) -> dict[str, float]:
+    """
+    Capacity-adjusted recall: hits in the top k over the most that could be
+    there. A dataset with n expected insights can place at most min(k, n)
+    of them in a top k, so CR@k = sum of hits@k / sum of min(k, n), summed
+    over the datasets in `ranks`. It is 100% when every dataset's top k is
+    as full of expected insights as its answer key allows. Reported next to
+    R@k, not instead of it.
+    """
+
+    result = {}
+    for k in CAPACITY_KS:
+        hits = capacity = 0
+        for _, part in ranks.groupby("dataset", sort=False):
+            values = part[column].astype(float)
+            hits += int((values.notna() & (values <= k)).sum())
+            capacity += min(k, len(part))
+        result[f"capacity_recall_at_{k}"] = (
+            hits / capacity if capacity else float("nan")
+        )
+    return result
+
+
 def load(suite_name: str = "original") -> pd.DataFrame:
     """
     Ranking metrics over the relationship insights (two or more columns),
@@ -103,6 +131,8 @@ def load(suite_name: str = "original") -> pd.DataFrame:
     result files and the current ones use the same definition. Visift lists
     single-column (distribution) insights unranked since the unscored
     distributions change, so they are not part of these metrics.
+    Capacity-adjusted recall (CR@k, see _capacity_recall) is added next to
+    R@k.
     """
 
     rows = []
@@ -131,6 +161,7 @@ def load(suite_name: str = "original") -> pd.DataFrame:
                         "dataset": dataset,
                         "expected_insights": len(part),
                         **_metrics(part[column].astype(float)),
+                        **_capacity_recall(part, column),
                     }
                 )
 
