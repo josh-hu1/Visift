@@ -2,6 +2,7 @@ import math
 import secrets
 import time
 import uuid
+import zlib
 from html import escape as html_escape
 from pathlib import Path
 
@@ -1082,8 +1083,12 @@ def alternative_views(candidate):
             for key in ("chart", "x", "y", "aggregation", "group")
             if key in alternative
         }
+        # The aggregation tells apart two bars of the same columns (a mean
+        # bar and a binned-rate bar share a title).
+        aggregation = alternative.get("aggregation")
+        detail = f", {aggregation.replace('_', ' ')}" if aggregation else ""
         label = (
-            f"{alternative['chart_name']}: {alternative['title']} "
+            f"{alternative['chart_name']}: {alternative['title']}{detail} "
             f"({alternative['score']:.1f}/100)"
         )
         views.append((label, chart))
@@ -1364,16 +1369,22 @@ def display_recommendation(df, candidate, rank):
                         st.write("• Grouped view (see Worth a closer look)")
 
                     if views:
-                        labels = [label for label, _ in views]
+                        # Pick by position, not label, and key the picker on
+                        # its options so a stale choice never carries over to
+                        # a different set of views.
+                        options = "\n".join(label for label, _ in views)
                         choice = st.selectbox(
                             "Show an alternative view",
-                            [None, *labels],
-                            format_func=lambda label: label or "None",
-                            key=f"alternative_{rank}_{chart_key(candidate)}",
+                            [None, *range(len(views))],
+                            format_func=lambda i: "None" if i is None else views[i][0],
+                            key=(
+                                f"alternative_{rank}_{chart_key(candidate)}_"
+                                f"{zlib.crc32(options.encode())}"
+                            ),
                         )
 
                         if choice is not None:
-                            view = views[labels.index(choice)][1]
+                            view = views[choice][1]
                             st.plotly_chart(
                                 render_candidate(df, view),
                                 width="stretch",

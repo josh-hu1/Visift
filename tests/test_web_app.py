@@ -385,7 +385,28 @@ def test_folded_twin_histogram_can_be_shown_on_demand():
     assert picker.value is None
     assert picker.options[1].startswith("Histogram: width distribution")
 
-    picker.select(picker.options[1])
+    picker.set_value(0)
     _run(app)
 
     assert len(app.get("plotly_chart")) == charts + 1
+
+
+def test_bars_with_the_same_title_are_told_apart():
+    def bar(aggregation, score):
+        return {
+            "chart": "bar",
+            "chart_name": "Bar chart",
+            "title": "y by age",
+            "score": score,
+            "x": "age",
+            "y": "y",
+            "aggregation": aggregation,
+        }
+
+    candidate = {"alternative_charts": [bar("mean", 40.0), bar("binned_rate", 42.7)]}
+    labels = [label for label, _ in web_app.alternative_views(candidate)]
+
+    assert labels == [
+        "Bar chart: y by age, mean (40.0/100)",
+        "Bar chart: y by age, binned rate (42.7/100)",
+    ]
