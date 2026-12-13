@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from visift.distributions import distribution_takeaway
 from visift.explain import SUITABILITY_WEIGHTS, score_breakdown
 from visift.export import chart_code, html_report
 from visift.feedback import REASONS, default_store, feedback_enabled, make_event
@@ -837,6 +838,7 @@ def analyze_dataset(df, target=None, progress=None, types=None):
         analysis["noted_charts"],
         elapsed,
         analysis["paradoxes"],
+        analysis["distributions"],
     )
 
     while len(cache) >= ANALYSIS_CACHE_SIZE:
@@ -1636,6 +1638,9 @@ def display_board_tab(df, source_name, stats_line, target, notes):
             if pin["kind"] == "paradox":
                 title = f"{chart['x']} vs {chart['y']} by {chart['group']}"
                 st.markdown(f"**{title}**  \n:orange-badge[Simpson's paradox]")
+            elif pin["kind"] == "distribution":
+                title = visualization_title(chart)
+                st.markdown(f"**{title}** · distribution (not scored)")
             else:
                 title = visualization_title(chart)
                 st.markdown(f"**{title}** · score {chart['score']:.1f}")
@@ -1655,6 +1660,8 @@ def display_board_tab(df, source_name, stats_line, target, notes):
 
             if pin["kind"] == "paradox":
                 st.caption(pin["paradox"]["sentence"])
+            elif pin["kind"] == "distribution":
+                st.caption(distribution_takeaway(df, chart).replace("$", "\\$"))
             else:
                 st.caption(score_breakdown(chart)["formula"])
 
@@ -1677,6 +1684,9 @@ def display_board_tab(df, source_name, stats_line, target, notes):
             ],
             notes=notes,
             insight=plain_english_insight,
+            distributions=[
+                pin["chart"] for pin in pins if pin["kind"] == "distribution"
+            ],
         )
 
     st.download_button(
@@ -1696,15 +1706,38 @@ def display_recommendations_tab(
     top_n,
     target=None,
     paradoxes=(),
+    distributions=(),
+    dataset_key="",
 ):
     """
     Display globally ranked recommendations.
 
     Simpson's paradox findings come first ("Worth a closer look"); with a
-    target, its drivers are shown next in their own section.
+    target, its drivers are shown next in their own section. Every column's
+    own distribution follows the relationships, unscored, in column order.
     """
 
     display_paradoxes(df, list(paradoxes))
+
+    display_relationships(
+        df,
+        candidates,
+        recommendations,
+        selected_chart_types,
+        minimum_score,
+        top_n,
+        target,
+    )
+
+    if distributions:
+        st.divider()
+        display_distributions(df, list(distributions), dataset_key)
+
+
+def display_relationships(
+    df, candidates, recommendations, selected_chart_types, minimum_score, top_n, target
+):
+    """The ranked two-column charts: drivers then the rest with a target."""
 
     if target is not None:
         drivers, recommendations = split_by_target(recommendations, target)
@@ -1740,6 +1773,77 @@ def display_recommendations_tab(
     display_recommendation_list(
         df, recommendations, selected_chart_types, minimum_score, top_n
     )
+
+
+DISTRIBUTIONS_SHOWN_FIRST = 6
+
+DISTRIBUTION_COLUMNS = 3
+
+
+def show_all_key(dataset_key):
+    return f"show_all_distributions::{dataset_key}"
+
+
+def shown_distributions(distributions, dataset_key):
+    """The distributions the tab shows: the first six, or all after Show all."""
+
+    if st.session_state.get(show_all_key(dataset_key)):
+        return list(distributions)
+    return list(distributions)[:DISTRIBUTIONS_SHOWN_FIRST]
+
+
+def display_distributions(df, distributions, dataset_key):
+    """
+    Every eligible column's own chart (histogram or count bar), unscored, in
+    the dataset's column order, as a compact grid: the first six, then all.
+    """
+
+    st.subheader("Distributions")
+
+    st.caption(
+        "One chart per column, in the order of your file. Distributions are "
+        "not scored or ranked: Visift makes no claim about which are more "
+        "interesting."
+    )
+
+    shown = shown_distributions(distributions, dataset_key)
+
+    for start in range(0, len(shown), DISTRIBUTION_COLUMNS):
+        row = st.columns(DISTRIBUTION_COLUMNS)
+        for offset, chart in enumerate(shown[start : start + DISTRIBUTION_COLUMNS]):
+            with row[offset], st.container(border=True):
+                display_distribution(df, chart)
+
+    hidden = len(distributions) - len(shown)
+    if hidden > 0:
+        st.button(
+            f"Show all {len(distributions)} distributions",
+            key=f"show-all::{dataset_key}",
+            on_click=lambda: st.session_state.update({show_all_key(dataset_key): True}),
+        )
+
+
+def display_distribution(df, chart):
+    """One compact distribution card: title, takeaway, chart, pin."""
+
+    title = visualization_title(chart)
+
+    st.markdown(f"**{title}**")
+
+    st.caption(distribution_takeaway(df, chart).replace("$", "\\$"))
+
+    fig = render_candidate(df, chart)
+
+    fig.update_layout(title_text="", height=260, margin={"t": 10, "b": 10})
+
+    st.plotly_chart(
+        fig,
+        width="stretch",
+        config=plotly_config(title),
+        key=f"distribution-chart::{chart_key(chart)}",
+    )
+
+    pin_button({"kind": "distribution", "chart": dict(chart)}, "distribution")
 
 
 def filter_recommendations(recommendations, selected_chart_types, minimum_score, top_n):
@@ -1861,9 +1965,10 @@ def display_dataset_notes(notes, noted_charts):
         "These columns are related by construction rather than by anything "
         "worth discovering. Visift treats near-duplicates as one variable and "
         "does not rank charts between related columns; their scores are "
-        "unchanged. A near-duplicate's own charts, its histogram included, are "
-        "kept as alternative views of the matching chart: open **Recommendation "
-        "details** on that chart to list them and show any of them."
+        "unchanged. A near-duplicate's own two-column charts are kept as "
+        "alternative views of the matching chart: open **Recommendation "
+        "details** on that chart to list them and show any of them. Every "
+        "column keeps its own distribution under **Distributions**."
     )
 
     for note in notes:
@@ -2069,9 +2174,9 @@ def display_method_tab():
             2,
             "Generate",
             (
-                "Create semantically valid bar, "
-                "scatter, line, histogram, box-plot "
-                "and heatmap candidates."
+                "Create semantically valid two-column bar, scatter, line, "
+                "box-plot and heatmap candidates. Each column's own histogram "
+                "or count bar is listed under Distributions, unscored."
             ),
         )
 
@@ -2210,6 +2315,7 @@ def main():
             noted_charts,
             elapsed,
             paradoxes,
+            distributions,
         ) = analyze_dataset(df, target, progress=show_progress, types=overrides)
 
         progress_bar.empty()
@@ -2258,6 +2364,7 @@ def main():
             notes=notes,
             insight=plain_english_insight,
             findings=findings,
+            distributions=shown_distributions(distributions, source_name),
         )
 
     findings = key_findings(
@@ -2306,6 +2413,8 @@ def main():
             top_n,
             target=target,
             paradoxes=paradoxes,
+            distributions=distributions,
+            dataset_key=source_name,
         )
 
     with board_tab:

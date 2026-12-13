@@ -56,7 +56,8 @@ The result is a short, explainable list of recommended visualizations rather tha
 
 - **Automatic semantic type inference** for numeric, categorical, ordinal, boolean, geographic, identifier, temporal, datetime, text, and empty fields
 - **Six chart types:** scatterplots, line charts, histograms, bar charts, box plots, and heatmaps of two category columns, plus a dedicated **binary-rate scorer** for outcome-rate bar charts (e.g. survival rate by passenger class) and **binned-rate bars** that show a yes/no column's rate across quintiles of a numeric column, for effects that are high at both ends
-- **Chart-specific statistical scoring** instead of one generic heuristic
+- **Chart-specific statistical scoring** of relationships between columns instead of one generic heuristic
+- **Distributions, unscored:** every numeric column's histogram and every category column's count bar, listed after the ranked relationships in the order of the file, with a factual takeaway ("Precip ranges from 0.0 to 1.2 … 0.0 is the most common value (93% of rows)"). Visift does not rank distributions: two attempts to score how interesting a distribution is failed their pre-registered checks ([research notes](docs/research/histogram_scoring/README.md))
 - **Global 0–100 recommendation scores** calibrated across visualization types
 - **Pattern-aware explanations** describing why a chart was recommended
 - **Alternative-view detection** to avoid ranking redundant charts separately
@@ -117,8 +118,7 @@ Candidate generation is intentionally permissive. If a visualization is semantic
 
 Examples:
 
-- numeric → histogram
-- categorical → count bar chart
+- numeric → histogram, categorical → count bar chart (listed as distributions, not scored)
 - numeric + numeric → scatterplot
 - temporal + numeric → line chart
 - categorical + numeric → mean bar chart and box plot
@@ -185,19 +185,11 @@ Line charts can detect:
 
 The temporal scorer also accounts for sample size, missingness, temporal support, and statistical reliability.
 
-### Histograms
+### Distributions (histograms and count bars)
 
-Histograms evaluate:
-
-- robust distribution asymmetry
-- unusual tail observations
-- multimodality
-
-Multimodality is estimated using one- vs. two-component Gaussian mixture models with separation and component-balance checks.
+Not scored. Each eligible column gets its own chart, in the order of the file, with plain facts (range, median, mean, middle half, missing share, and the most common value when at least 10% of rows hold it). The earlier histogram scorer measured distance from a normal curve, so uniform columns, row indexes and skewed amounts reached Strong while 93% zeros scored as ordinary; two replacements were tested and failed. See [docs/research/histogram_scoring](docs/research/histogram_scoring/README.md).
 
 ### Bar Charts
-
-Count bars measure meaningful category-frequency imbalance.
 
 Mean bars measure how strongly group membership explains differences in a numeric variable.
 
@@ -242,6 +234,8 @@ Worked example (synthetic sales, #1, Units vs Revenue): chart suitability 99.6 a
 ## Evaluation
 
 ### Real-world benchmark
+
+> **Since distributions became unscored (December 2026):** Visift lists every column's histogram or count bar in column order instead of ranking it, so a single-column expected insight is now reported as *listed* and the ranking metrics cover relationship insights only (`python -m evaluation.real_world.report` recomputes every system that way from the saved per-insight ranks). A folded near-duplicate's alternative view now also counts as a match. The tables below were measured before both changes, over all insights; [the pre-registration](evaluation/unscored_distributions_preregistration.md) has the before/after numbers.
 
 Four public datasets, each with **expected insights written down before running Visift on it** (pre-registered in [`expectations.py`](evaluation/real_world/expectations.py); the rule is never to add an expectation because Visift ranked it highly). A recommendation counts if it shows the expected variables with an acceptable chart type. The insights and the outcome column for each dataset were chosen by the same person who built Visift, and there are only 20 of them, so treat these numbers as a small, honest sample rather than a definitive score.
 
@@ -479,6 +473,7 @@ recs[0].figure()  # Plotly figure, as in the app
 recs[0].takeaway
 print(recs[0].code())  # pandas + Plotly snippet that rebuilds the chart
 recs.paradoxes, recs.notes
+recs.distributions  # every column's histogram or count bar, in column order (unscored)
 visift.recommend(df, types={"zip": "categorical"})  # override an inferred type
 recs.correlation_overview()  # Spearman heatmap of the numeric columns
 visift.report(df, "report.html", target="churned")

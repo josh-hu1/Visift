@@ -57,8 +57,8 @@ def test_identifier_takes_a_column_out_of_every_chart(titanic):
 
 
 def test_categorical_override_changes_the_charts(titanic):
-    before = analyze(titanic)["candidates"]
-    after = analyze(titanic, types={"sibsp": "categorical"})["candidates"]
+    before = analyze(titanic)["distributions"]
+    after = analyze(titanic, types={"sibsp": "categorical"})["distributions"]
     assert not any(c["chart"] == "histogram" and c["x"] == "sibsp" for c in after)
     assert any(c["chart"] == "bar" and c["x"] == "sibsp" for c in after)
     assert any(c["chart"] == "histogram" and c["x"] == "sibsp" for c in before)

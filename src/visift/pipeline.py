@@ -23,6 +23,7 @@ from typing import TypedDict
 import pandas as pd
 
 from visift.candidate_generator import generate_candidates
+from visift.distributions import distribution_charts
 from visift.paradox import Paradox, find_paradoxes
 from visift.profiler import profile_dataset
 from visift.redundancy import (
@@ -34,7 +35,13 @@ from visift.redundancy import (
 )
 from visift.scoring.engine import diversify_recommendations, score_all_candidates
 from visift.target import split_by_target
-from visift.types import Candidate, DatasetProfile, Recommendation, ScoredCandidate
+from visift.types import (
+    Candidate,
+    DatasetProfile,
+    DistributionChart,
+    Recommendation,
+    ScoredCandidate,
+)
 
 
 class DatasetNote(Redundancy):
@@ -43,11 +50,16 @@ class DatasetNote(Redundancy):
 
 class Analysis(TypedDict):
     profile: DatasetProfile
+    # Two-column chart candidates (the ones that are scored and ranked).
     candidates: list[Candidate]
     # Every scored candidate, including noted charts, in score order.
     scored: list[ScoredCandidate]
-    # Final ranking: drivers then others with a target, else all ranked.
+    # Final ranking of two-column charts: drivers then others with a
+    # target, else all ranked.
     recommendations: list[Recommendation]
+    # One unscored chart per eligible column (histogram or count bar), in
+    # the dataset's column order, never folded (visift.distributions).
+    distributions: list[DistributionChart]
     drivers: list[Recommendation]
     others: list[Recommendation]
     notes: list[DatasetNote]
@@ -149,7 +161,12 @@ def analyze(
         profile = profile_dataset(df, types)
 
     report("Generating chart candidates", 0.05)
-    candidates = generate_candidates(df, profile, target=target)
+    # Single-column charts are not scored: they are listed as distributions.
+    candidates = [
+        c
+        for c in generate_candidates(df, profile, target=target)
+        if c.get("y") is not None
+    ]
 
     # Scoring dominates the runtime: map it onto 10%-90% of the bar.
     def scoring_progress(done: int, total: int) -> None:
@@ -187,6 +204,7 @@ def analyze(
         "candidates": candidates,
         "scored": scored,
         "recommendations": recommendations,
+        "distributions": distribution_charts(df, profile),
         "drivers": drivers,
         "others": others,
         "notes": [_note(r, target) for r in redundancies],

@@ -93,6 +93,18 @@ class ScoredCandidate(Candidate, ScoreResult):
     """A candidate merged with its score result."""
 
 
+class _DistributionChartRequired(TypedDict):
+    chart: str
+    x: str
+
+
+class DistributionChart(_DistributionChartRequired, total=False):
+    """One column's own chart (histogram or count bar); never scored."""
+
+    # "count" for count bars
+    aggregation: str
+
+
 class _AlternativeChartRequired(TypedDict):
     chart: str
     chart_name: str

@@ -10,6 +10,9 @@ The first packaged version. Install it with
 
 ### Ranking and explanations
 
+- Distributions are listed, not ranked: every numeric column's histogram and every category column's count bar appears after the ranked relationships, in the order of the file, as a compact grid (the first six, then **Show all**), with a factual takeaway (range, median, mean, middle half, missing share, and the most common value when at least 10% of rows hold it). They are no longer scored or folded into near-duplicates, and two-column scores and order are unchanged. The notebook API returns them as `recs.distributions`, a list of the new `visift.Distribution` (no score, band or breakdown); `recs` and `top` now cover two-column charts only, so code that read histograms or count bars from `recs` must use `recs.distributions`. The CLI prints a Distributions list and its JSON has a `distributions` key; the HTML report has a Distributions grid. The old histogram scorer rated uniform columns, row indexes and skewed amounts Strong and 93% zeros as ordinary; two replacements failed their pre-registered checks ([research notes](docs/research/histogram_scoring/README.md)).
+- Real-world evaluation: a folded near-duplicate's alternative view now counts as a match, single-column insights are reported as listed, and ranking metrics cover relationship insights for every system. The Cars93 / US economics / black cherry trees / NYC weather suite is included as development data.
+
 - Target-aware ranking: pick an outcome column to get a "Drivers of <outcome>" section first [#7].
 - Dataset notes for redundant columns: near-duplicates and near-deterministic pairs [#8], and columns determined by two others together, such as `workingday` from `weekday` and `holiday` [#22].
 - Simpson's paradox detection, shown under "Worth a closer look" [#10].

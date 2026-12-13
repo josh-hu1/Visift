@@ -352,43 +352,55 @@ def test_alternative_views_name_their_columns_and_skip_grouped_views():
     ]
 
 
-def _folded_twin_script():
+def _twins():
     import numpy as np
     import pandas as pd
 
-    import web_app
-    from visift.pipeline import analyze
-
     rng = np.random.default_rng(0)
     size = rng.gamma(2.0, 1.0, 400) + 0.1
-    df = pd.DataFrame(
+    return pd.DataFrame(
         {
             "size": size,
             "width": 2 * size + rng.normal(0, 0.01, 400),
             "noise": rng.normal(size=400),
         }
     )
+
+
+def _folded_twin_script():
+    import web_app
+    from tests.test_web_app import _twins
+    from visift.pipeline import analyze
+
+    df = _twins()
     recommendation = next(
         r
         for r in analyze(df)["recommendations"]
-        if r["chart"] == "histogram" and r["x"] == "size"
+        if r["chart"] == "scatter" and {r["x"], r["y"]} == {"size", "noise"}
     )
     web_app.display_recommendation(df, recommendation, 1)
 
 
-def test_folded_twin_histogram_can_be_shown_on_demand():
+def test_folded_twin_chart_can_be_shown_on_demand():
     app = AppTest.from_function(_folded_twin_script, default_timeout=120)
     _run(app)
     charts = len(app.get("plotly_chart"))
 
     (picker,) = [s for s in app.selectbox if s.label == "Show an alternative view"]
     assert picker.value is None
-    assert picker.options[1].startswith("Histogram: width distribution")
+    assert any("width" in option for option in picker.options[1:])
 
     picker.set_value(0)
     _run(app)
 
     assert len(app.get("plotly_chart")) == charts + 1
+
+
+def test_every_column_keeps_its_own_distribution():
+    from visift.pipeline import analyze
+
+    distributions = analyze(_twins())["distributions"]
+    assert [d["x"] for d in distributions] == ["size", "width", "noise"]
 
 
 def test_bars_with_the_same_title_are_told_apart():
@@ -410,3 +422,38 @@ def test_bars_with_the_same_title_are_told_apart():
         "Bar chart: y by age, mean (40.0/100)",
         "Bar chart: y by age, binned rate (42.7/100)",
     ]
+
+
+def _distribution_pins(app):
+    return [b for b in app.button if (b.key or "").startswith("pin::distribution::")]
+
+
+def test_distributions_follow_relationships_six_first_then_all():
+    app = _run()
+    headers = [s.value for s in app.subheader]
+    assert headers.index("Distributions") > headers.index("Other Recommendations")
+    assert len(_distribution_pins(app)) == 6  # Penguins has 7 columns to show
+
+    (show_all,) = [b for b in app.button if b.label.startswith("Show all")]
+    assert show_all.label == "Show all 7 distributions"
+    show_all.click()
+    app = _run(app)
+    assert len(_distribution_pins(app)) == 7
+    assert not [b for b in app.button if b.label.startswith("Show all")]
+
+    # Distribution cards carry no score.
+    titles = [m.value for m in app.markdown if m.value.startswith("**")]
+    assert not [t for t in titles if "istribution" in t and "score" in t]
+
+
+def test_distributions_without_an_outcome_and_on_every_sample():
+    app = _run()
+    _selectbox(app, "Focus on an outcome (optional)").select_index(0)
+    app = _run(app)
+    headers = [s.value for s in app.subheader]
+    assert headers.index("Distributions") > headers.index("Recommended Visualizations")
+    for sample in ("Titanic", "Bike Sharing (daily)", "Synthetic sales"):
+        _selectbox(app, "Choose a dataset").set_value(sample)
+        app = _run(app)
+        assert "Distributions" in [s.value for s in app.subheader]
+        assert 1 <= len(_distribution_pins(app)) <= 6

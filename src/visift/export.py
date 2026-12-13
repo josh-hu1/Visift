@@ -20,6 +20,7 @@ from typing import Any
 import pandas as pd
 
 import visift
+from visift.distributions import distribution_takeaway
 from visift.explain import score_breakdown
 from visift.scoring.engine import (
     chart_display_name,
@@ -356,6 +357,9 @@ body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem au
 h1 { margin-bottom: 0.2rem; } .stats { color: #555; margin-top: 0; }
 .card { border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.2rem;
         margin: 1.2rem 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 1rem; }
+.grid .card { margin: 0.6rem 0; padding: 0.6rem 0.8rem; }
 .badge { display: inline-block; border-radius: 6px; padding: 0 0.45rem;
          font-size: 0.85rem; background: #eef; margin-right: 0.3rem; }
 .badge.paradox { background: #fde7c8; } .score { float: right; font-weight: 700; }
@@ -383,11 +387,13 @@ def html_report(
     insight: Callable[[pd.DataFrame, Mapping[str, Any]], str] | None = None,
     findings: Sequence[str] = (),
     now: datetime | None = None,
+    distributions: Sequence[Mapping[str, Any]] = (),
 ) -> str:
     """
     One self-contained HTML page: dataset stats, the selected outcome,
-    "Worth a closer look", the given recommendations (in order, as shown) and
-    the dataset notes. Works offline.
+    "Worth a closer look", the given recommendations (in order, as shown),
+    the given column distributions (unscored, in column order, as a compact
+    grid) and the dataset notes. Works offline.
     """
 
     esc = html.escape
@@ -461,6 +467,27 @@ def html_report(
                 "<ul>" + "".join(f"<li>{esc(r)}</li>" for r in reasons) + "</ul>"
             )
         add_figure(render_candidate(df, candidate))
+        parts.append("</div>")
+
+    if distributions:
+        parts.append("<h2>Distributions</h2>")
+        parts.append(
+            "<p class='stats'>One chart per column, in the order of the file. "
+            "Not scored or ranked.</p><div class='grid'>"
+        )
+        for chart in distributions:
+            parts.append("<div class='card'>")
+            parts.append(
+                f"<h3>{esc(visualization_title(chart))}</h3>"
+                f"<span class='badge'>{esc(chart_display_name(chart['chart']))}</span>"
+            )
+            parts.append(
+                f"<p class='insight'>{esc(distribution_takeaway(df, chart))}</p>"
+            )
+            fig = render_candidate(df, chart)
+            fig.update_layout(height=300, title=None, margin={"t": 20})
+            add_figure(fig)
+            parts.append("</div>")
         parts.append("</div>")
 
     if notes:

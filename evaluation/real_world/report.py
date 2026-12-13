@@ -5,7 +5,8 @@ Real-world comparison table: baseline vs Visift before Phase 2 vs Visift now.
     python -m evaluation.real_world.report                   # table only
     python -m evaluation.real_world.report --suite holdout   # held-out set
 
-Reads the saved dataset_summary.csv files and writes
+Reads the saved expected_insight_ranks.csv files (relationship insights
+only; see load) and writes
 evaluation/results/real_world_comparison.csv (or, for the held-out suite,
 real_world_holdout_comparison.csv) plus Markdown tables.
 """
@@ -71,46 +72,60 @@ OUTPUTS = {
 }
 
 
+def _metrics(ranks: pd.Series) -> dict[str, float]:
+    found = ranks.notna()
+    return {
+        "recall_at_3": float((found & (ranks <= 3)).mean()),
+        "recall_at_5": float((found & (ranks <= 5)).mean()),
+        "recall_at_10": float((found & (ranks <= 10)).mean()),
+        "mean_reciprocal_expected_rank": float(
+            ranks.map(lambda r: 1.0 / r if pd.notna(r) else 0.0).mean()
+        ),
+    }
+
+
 def load(suite_name: str = "original") -> pd.DataFrame:
+    """
+    Ranking metrics over the relationship insights (two or more columns),
+    recomputed from each system's expected_insight_ranks.csv so that older
+    result files and the current ones use the same definition. Visift lists
+    single-column (distribution) insights unranked since the unscored
+    distributions change, so they are not part of these metrics.
+    """
+
     rows = []
     results_dirs = SUITES[suite_name][1]
 
     for label, ranker, target_mode in SYSTEMS:
-        summary = pd.read_csv(
-            results_dirs[(ranker, target_mode)] / "dataset_summary.csv"
+        ranks = pd.read_csv(
+            results_dirs[(ranker, target_mode)] / "expected_insight_ranks.csv"
         )
+        ranks = ranks[ranks["variables"].astype(str).str.contains(r"\|")]
         mode = (
             "target"
             if label.endswith("(target)") or "target mode" in label
             else "no-target"
         )
+        system = label.replace(" (target)", "").replace(" (no target mode)", "")
 
-        for _, row in summary.iterrows():
+        for dataset, part in ranks.groupby("dataset", sort=False):
             rows.append(
                 {
                     "mode": mode,
-                    "system": label.replace(" (target)", "").replace(
-                        " (no target mode)", ""
-                    ),
-                    "dataset": row["dataset"],
-                    "expected_insights": int(row["expected_insights"]),
-                    **{metric: float(row[metric]) for metric in METRICS},
+                    "system": system,
+                    "dataset": dataset,
+                    "expected_insights": len(part),
+                    **_metrics(part["rank"].astype(float)),
                 }
             )
 
-        weights = summary["expected_insights"]
         rows.append(
             {
                 "mode": mode,
-                "system": label.replace(" (target)", "").replace(
-                    " (no target mode)", ""
-                ),
+                "system": system,
                 "dataset": "all",
-                "expected_insights": int(weights.sum()),
-                **{
-                    metric: float((summary[metric] * weights).sum() / weights.sum())
-                    for metric in METRICS
-                },
+                "expected_insights": len(ranks),
+                **_metrics(ranks["rank"].astype(float)),
             }
         )
 

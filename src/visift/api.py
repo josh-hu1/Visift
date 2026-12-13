@@ -6,6 +6,7 @@ The notebook API: from a DataFrame to ranked, explained charts in one call.
     recs = visift.recommend(df, target="species")
     recs                    # a ranked table in Jupyter
     recs[0].figure()        # the Plotly figure
+    recs.distributions      # every column's own chart, in column order
     recs[0].takeaway        # "Average ... is highest for ..."
     print(recs[0].code())   # a pandas + Plotly snippet that rebuilds it
     visift.report(df, "report.html", target="species")
@@ -23,6 +24,7 @@ from typing import Any, SupportsIndex, overload
 import pandas as pd
 import plotly.graph_objects as go
 
+from visift.distributions import distribution_takeaway
 from visift.explain import ScoreBreakdown, score_breakdown
 from visift.export import chart_code, html_report
 from visift.insight import plain_english_insight
@@ -31,6 +33,7 @@ from visift.paradox import Paradox
 from visift.pipeline import Analysis, DatasetNote, analyze
 from visift.scoring.engine import chart_display_name, recommendation_strength
 from visift.summary import key_findings
+from visift.types import DistributionChart
 from visift.types import Recommendation as RankedChart
 from visift.visualization.renderer import (
     render_candidate,
@@ -38,7 +41,14 @@ from visift.visualization.renderer import (
     visualization_title,
 )
 
-__all__ = ["Recommendation", "Recommendations", "recommend", "report", "stats_line"]
+__all__ = [
+    "Distribution",
+    "Recommendation",
+    "Recommendations",
+    "recommend",
+    "report",
+    "stats_line",
+]
 
 
 @dataclass(frozen=True, eq=False)
@@ -106,10 +116,61 @@ class Recommendation:
         )
 
 
+@dataclass(frozen=True, eq=False)
+class Distribution:
+    """
+    One column's own chart (a histogram or a count bar), listed in the
+    dataset's column order. Distributions are not scored or ranked: Visift
+    makes no claim about which are more interesting.
+    """
+
+    position: int
+    title: str
+    chart: str
+    x: str
+    takeaway: str
+    raw: DistributionChart = field(repr=False)
+    data: pd.DataFrame = field(repr=False)
+    source_name: str = field(repr=False, default="data.csv")
+
+    @property
+    def chart_name(self) -> str:
+        return chart_display_name(self.chart)
+
+    def figure(self) -> go.Figure:
+        """The Plotly figure, as the app draws it."""
+
+        return render_candidate(self.data, self.raw)
+
+    def code(self) -> str:
+        """A pandas + Plotly snippet that rebuilds the chart from source_name."""
+
+        return chart_code(self.raw, self.source_name, self.data)
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-friendly summary: identity and takeaway (no score)."""
+
+        return {
+            "position": self.position,
+            "title": self.title,
+            "chart": self.chart,
+            "x": self.x,
+            "aggregation": self.raw.get("aggregation"),
+            "takeaway": self.takeaway,
+        }
+
+    def _repr_html_(self) -> str:
+        return (
+            f"<p><b>{escape(self.title)}</b> · {escape(self.chart_name)}<br>"
+            f"{escape(self.takeaway)}</p>"
+        )
+
+
 class Recommendations(list[Recommendation]):
     """
-    The ranked recommendations (a plain list), plus what the app shows
-    around them: Simpson's paradoxes and dataset notes.
+    The ranked recommendations (a plain list of two-column charts), plus
+    what the app shows around them: every column's distribution (unscored,
+    in column order), Simpson's paradoxes and dataset notes.
     """
 
     def __init__(
@@ -120,8 +181,10 @@ class Recommendations(list[Recommendation]):
         analysis: Analysis,
         data: pd.DataFrame,
         source_name: str,
+        distributions: list[Distribution] | None = None,
     ) -> None:
         super().__init__(items)
+        self.distributions: list[Distribution] = list(distributions or [])
         self.target = target
         self.analysis = analysis
         self.data = data
@@ -184,6 +247,10 @@ class Recommendations(list[Recommendation]):
         )
         if self.paradoxes:
             heading += f"; {len(self.paradoxes)} Simpson's paradox finding(s)"
+        if self.distributions:
+            heading += (
+                f"; {len(self.distributions)} column distributions in .distributions"
+            )
         return (
             f"<p>{heading}</p><table><thead><tr><th>#</th><th>Chart</th>"
             "<th>Type</th><th>Score</th><th>Band</th><th>Takeaway</th></tr>"
@@ -236,8 +303,27 @@ def _wrap(
         for rank, r in enumerate(ranked, start=1)
     ]
 
+    distributions = [
+        Distribution(
+            position=position,
+            title=visualization_title(d),
+            chart=d["chart"],
+            x=d["x"],
+            takeaway=distribution_takeaway(df, d),
+            raw=d,
+            data=df,
+            source_name=source_name,
+        )
+        for position, d in enumerate(analysis["distributions"], start=1)
+    ]
+
     return Recommendations(
-        items, target=target, analysis=analysis, data=df, source_name=source_name
+        items,
+        target=target,
+        analysis=analysis,
+        data=df,
+        source_name=source_name,
+        distributions=distributions,
     )
 
 
@@ -251,10 +337,12 @@ def recommend(
     n_jobs: int | None = 1,
 ) -> Recommendations:
     """
-    Rank the charts worth looking at first in df.
+    Rank the two-column charts worth looking at first in df, and list every
+    column's own distribution (recs.distributions, unscored, in column order).
 
     target: an outcome column to explain; charts involving it ("drivers")
-    come first. top: how many to return (None for all). types overrides
+    come first. top: how many ranked charts to return (None for all); it
+    does not limit the distributions. types overrides
     inferred column types, e.g. {"zip": "categorical", "id": "identifier"}
     (see visift.semantic_types.OVERRIDE_TYPES; ValueError if a column can't
     take the type). source_name is the file name the code snippets read
@@ -280,7 +368,8 @@ def report(
 ) -> Path:
     """
     Write the offline HTML report (paradoxes, the top recommendations with
-    takeaways and score breakdowns, dataset notes) to path and return it.
+    takeaways and score breakdowns, every column's distribution, dataset
+    notes) to path and return it.
     """
 
     recs = recommend(
@@ -298,6 +387,7 @@ def write_report(recs: Recommendations, path: str | Path) -> Path:
         paradoxes=recs.paradoxes,
         recommendations=[r.raw for r in recs],
         notes=recs.notes,
+        distributions=[d.raw for d in recs.distributions],
         insight=plain_english_insight,
         findings=recs.summary,
     )
