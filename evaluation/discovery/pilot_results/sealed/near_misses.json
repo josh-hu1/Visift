@@ -1,0 +1,27 @@
+[
+ {
+  "key": "pima_diabetes|Glucose|Outcome|box|",
+  "dataset": "pima_diabetes",
+  "x": "Outcome",
+  "y": "Glucose",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#4",
+   "baseline/target#2"
+  ]
+ },
+ {
+  "key": "pima_diabetes|BMI|Outcome|box|",
+  "dataset": "pima_diabetes",
+  "x": "Outcome",
+  "y": "BMI",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#4"
+  ]
+ }
+]

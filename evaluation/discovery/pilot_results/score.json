@@ -1,0 +1,448 @@
+{
+ "n_items": 33,
+ "median_seconds_per_item": null,
+ "gaps_used": 0,
+ "decoys_rejected": {
+  "rater1": "5 of 5",
+  "rater2": "5 of 5"
+ },
+ "answer_key_valid": {
+  "rater1": "4 of 5",
+  "rater2": "5 of 5"
+ },
+ "kappa_valid_finding": 0.476,
+ "kappa_valid_finding_ci": [
+  0.221,
+  0.75
+ ],
+ "kappa_four_labels": 0.6,
+ "kappa_four_labels_ci": [
+  0.38,
+  0.803
+ ],
+ "ac1_valid_finding": 0.457,
+ "ac1_valid_finding_ci": [
+  0.158,
+  0.76
+ ],
+ "raw_agreement_four_labels": 0.727,
+ "confusion": {
+  "artifact": {
+   "artifact": 7,
+   "no real relationship": 0,
+   "valid finding": 0
+  },
+  "no real relationship": {
+   "artifact": 0,
+   "no real relationship": 6,
+   "valid finding": 4
+  },
+  "valid but trivial": {
+   "artifact": 0,
+   "no real relationship": 0,
+   "valid finding": 4
+  },
+  "valid finding": {
+   "artifact": 0,
+   "no real relationship": 1,
+   "valid finding": 11
+  }
+ },
+ "unsure_share": {
+  "rater1": 0.242,
+  "rater2": 0.424
+ },
+ "auto_check_audit": {
+  "artifact": {
+   "items": 4,
+   "rater1_matches": 4,
+   "rater2_matches": 4
+  },
+  "valid but trivial": {
+   "items": 1,
+   "rater1_matches": 0,
+   "rater2_matches": 0
+  },
+  "not supported": {
+   "items": 5,
+   "rater1_matches": 2,
+   "rater2_matches": 2
+  }
+ },
+ "disagreements": [
+  {
+   "item": "AD24",
+   "kind": "answer_key",
+   "chart": "us_economics: line date vs pce",
+   "rater1": "valid finding",
+   "rater1_reason": "",
+   "rater2": "valid but trivial",
+   "rater2_reason": "Nominal spending rises with date largely through inflation and growth; expected by units.",
+   "auto": null
+  },
+  {
+   "item": "HP93",
+   "kind": "pool",
+   "chart": "us_economics: scatter pce vs pop",
+   "rater1": "valid finding",
+   "rater1_reason": "",
+   "rater2": "no real relationship",
+   "rater2_reason": "Both series rise monotonically with time; rho=1 is a shared trend, not a relationship to act on.",
+   "auto": "valid but trivial"
+  },
+  {
+   "item": "JS28",
+   "kind": "pool",
+   "chart": "us_economics: scatter pce vs unemploy",
+   "rater1": "valid finding",
+   "rater1_reason": "",
+   "rater2": "no real relationship",
+   "rater2_reason": "pce acts as a time index; chart just replays the unemployment time series.",
+   "auto": null
+  },
+  {
+   "item": "JZ78",
+   "kind": "pool",
+   "chart": "pima_diabetes: scatter Pregnancies vs Age",
+   "rater1": "valid finding",
+   "rater1_reason": "",
+   "rater2": "valid but trivial",
+   "rater2_reason": "Cumulative pregnancy count necessarily grows with age; expected by construction.",
+   "auto": null
+  },
+  {
+   "item": "PX68",
+   "kind": "pool",
+   "chart": "us_economics: scatter pce vs psavert",
+   "rater1": "valid finding",
+   "rater1_reason": "",
+   "rater2": "no real relationship",
+   "rater2_reason": "Nominal pce is effectively a time index; correlation reflects a shared trend, with a V-shape reversal after 2005.",
+   "auto": null
+  },
+  {
+   "item": "PY85",
+   "kind": "answer_key",
+   "chart": "uci_bank_marketing: box y vs balance",
+   "rater1": "no real relationship",
+   "rater1_reason": "",
+   "rater2": "valid finding",
+   "rater2_reason": "Subscribers have slightly higher balances; real but very small effect.",
+   "auto": "not supported"
+  },
+  {
+   "item": "QV70",
+   "kind": "pool",
+   "chart": "us_economics: scatter pop vs unemploy",
+   "rater1": "valid finding",
+   "rater1_reason": "",
+   "rater2": "valid but trivial",
+   "rater2_reason": "Unemployed count is a subset of a growing population; trend is by units, cycles dominate.",
+   "auto": null
+  },
+  {
+   "item": "TG81",
+   "kind": "pool",
+   "chart": "us_economics: line date vs pop",
+   "rater1": "valid finding",
+   "rater1_reason": "",
+   "rater2": "valid but trivial",
+   "rater2_reason": "Population rising smoothly with date is expected; nothing a reader would learn from it.",
+   "auto": null
+  },
+  {
+   "item": "UY73",
+   "kind": "pool",
+   "chart": "us_economics: scatter pce vs uempmed",
+   "rater1": "valid finding",
+   "rater1_reason": "",
+   "rater2": "no real relationship",
+   "rater2_reason": "pce works as a time index; chart replays unemployment duration over time, including the 2009 spike.",
+   "auto": "not supported"
+  }
+ ],
+ "blinding": {
+  "answered": 15,
+  "of": 15,
+  "correct": 9,
+  "share": 0.6,
+  "p_vs_chance": 0.607,
+  "pure_guess_marked": 5,
+  "clues": {}
+ },
+ "missing_info_mentions": {
+  "rater1": [],
+  "rater2": [
+   "AF62",
+   "GD71",
+   "JX51",
+   "PY12"
+  ]
+ },
+ "labels": [
+  {
+   "item": "AD24",
+   "kind": "answer_key",
+   "key": "us_economics|date|pce|line|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid but trivial"
+  },
+  {
+   "item": "AF62",
+   "kind": "pool",
+   "key": "pima_diabetes|Insulin|SkinThickness|scatter|",
+   "auto": null,
+   "rater1": "artifact",
+   "rater2": "artifact"
+  },
+  {
+   "item": "AU12",
+   "kind": "pool",
+   "key": "uci_bank_marketing|pdays|poutcome|box|",
+   "auto": null,
+   "rater1": "artifact",
+   "rater2": "artifact"
+  },
+  {
+   "item": "BR20",
+   "kind": "decoy",
+   "key": "decoy|uci_bank_marketing|age|default|box|",
+   "auto": "not supported",
+   "rater1": "no real relationship",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "BV73",
+   "kind": "pool",
+   "key": "uci_bank_marketing|housing|month|bar|mean",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "FA33",
+   "kind": "pool",
+   "key": "pima_diabetes|Outcome|Pregnancies|bar|binned_rate",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "FG10",
+   "kind": "pool",
+   "key": "uci_bank_marketing|housing|y|bar|mean",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "GD71",
+   "kind": "pool",
+   "key": "uci_bank_marketing|contact|y|bar|mean",
+   "auto": "artifact",
+   "rater1": "artifact",
+   "rater2": "artifact"
+  },
+  {
+   "item": "GG79",
+   "kind": "pool",
+   "key": "uci_bank_marketing|pdays|previous|scatter|",
+   "auto": "artifact",
+   "rater1": "artifact",
+   "rater2": "artifact"
+  },
+  {
+   "item": "GJ11",
+   "kind": "decoy",
+   "key": "decoy|uci_bank_marketing|campaign|contact|box|",
+   "auto": "not supported",
+   "rater1": "no real relationship",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "GN88",
+   "kind": "decoy",
+   "key": "decoy|pima_diabetes|BloodPressure|Outcome|box|",
+   "auto": "not supported",
+   "rater1": "no real relationship",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "HP93",
+   "kind": "pool",
+   "key": "us_economics|pce|pop|scatter|",
+   "auto": "valid but trivial",
+   "rater1": "valid finding",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "JR91",
+   "kind": "answer_key",
+   "key": "pima_diabetes|Age|Outcome|bar|binned_rate",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "JS28",
+   "kind": "pool",
+   "key": "us_economics|pce|unemploy|scatter|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "JX51",
+   "kind": "pool",
+   "key": "uci_bank_marketing|poutcome|previous|bar|mean",
+   "auto": "artifact",
+   "rater1": "artifact",
+   "rater2": "artifact"
+  },
+  {
+   "item": "JZ78",
+   "kind": "pool",
+   "key": "pima_diabetes|Age|Pregnancies|scatter|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid but trivial"
+  },
+  {
+   "item": "KF87",
+   "kind": "decoy",
+   "key": "decoy|pima_diabetes|DiabetesPedigreeFunction|Pregnancies|scatter|",
+   "auto": "not supported",
+   "rater1": "no real relationship",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "LM81",
+   "kind": "answer_key",
+   "key": "us_economics|date|unemploy|line|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "MD23",
+   "kind": "pool",
+   "key": "uci_bank_marketing|housing|job|bar|mean",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "PH11",
+   "kind": "answer_key",
+   "key": "uci_bank_marketing|education|y|bar|mean",
+   "auto": "not supported",
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "PH94",
+   "kind": "pool",
+   "key": "us_economics|psavert|unemploy|scatter|",
+   "auto": "not supported",
+   "rater1": "no real relationship",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "PX68",
+   "kind": "pool",
+   "key": "us_economics|pce|psavert|scatter|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "PY12",
+   "kind": "pool",
+   "key": "uci_bank_marketing|pdays|poutcome|bar|mean",
+   "auto": null,
+   "rater1": "artifact",
+   "rater2": "artifact"
+  },
+  {
+   "item": "PY85",
+   "kind": "answer_key",
+   "key": "uci_bank_marketing|balance|y|box|",
+   "auto": "not supported",
+   "rater1": "no real relationship",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "QV70",
+   "kind": "pool",
+   "key": "us_economics|pop|unemploy|scatter|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid but trivial"
+  },
+  {
+   "item": "RL89",
+   "kind": "pool",
+   "key": "pima_diabetes|DiabetesPedigreeFunction|Outcome|bar|binned_rate",
+   "auto": "not supported",
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "TG81",
+   "kind": "pool",
+   "key": "us_economics|date|pop|line|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid but trivial"
+  },
+  {
+   "item": "TM81",
+   "kind": "pool",
+   "key": "pima_diabetes|BMI|SkinThickness|scatter|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "TT79",
+   "kind": "pool",
+   "key": "us_economics|uempmed|unemploy|scatter|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "TY52",
+   "kind": "pool",
+   "key": "uci_bank_marketing|balance|default|box|",
+   "auto": null,
+   "rater1": "valid finding",
+   "rater2": "valid finding"
+  },
+  {
+   "item": "UY73",
+   "kind": "pool",
+   "key": "us_economics|pce|uempmed|scatter|",
+   "auto": "not supported",
+   "rater1": "valid finding",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "VZ19",
+   "kind": "decoy",
+   "key": "decoy|uci_bank_marketing|age|previous|scatter|",
+   "auto": "not supported",
+   "rater1": "no real relationship",
+   "rater2": "no real relationship"
+  },
+  {
+   "item": "WL27",
+   "kind": "pool",
+   "key": "uci_bank_marketing|poutcome|previous|box|",
+   "auto": "artifact",
+   "rater1": "artifact",
+   "rater2": "artifact"
+  }
+ ]
+}
