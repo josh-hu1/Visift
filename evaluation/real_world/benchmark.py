@@ -34,12 +34,25 @@ BASELINE_TARGET_RESULTS_DIR = Path("evaluation/results/real_world_baseline_targe
 PRE_PHASE2_COMMIT = "4aa4729"
 PRE_PHASE2_RESULTS_DIR = Path("evaluation/results/real_world_pre_phase2")
 
+# The engine just before distributions became unscored (main at 864e15d):
+# the same two-column scorer as now, with histograms and count bars still
+# scored and ranked among the relationships. Run with this harness, it
+# separates the gain from listing distributions apart (a ranking change)
+# from any change in how charts are scored.
+PRE_DISTRIBUTIONS_COMMIT = "864e15d"
+
 RESULTS_DIRS = {
     ("visift", False): RESULTS_DIR,
     ("visift", True): TARGET_RESULTS_DIR,
     ("baseline", False): BASELINE_RESULTS_DIR,
     ("baseline", True): BASELINE_TARGET_RESULTS_DIR,
     ("legacy", False): PRE_PHASE2_RESULTS_DIR,
+    ("pre-distributions", False): Path(
+        "evaluation/results/real_world_pre_distributions_v1"
+    ),
+    ("pre-distributions", True): Path(
+        "evaluation/results/real_world_pre_distributions_target_v1"
+    ),
 }
 
 # The held-out suite (holdout_expectations.py, holdout_preregistration.md):
@@ -53,6 +66,12 @@ HOLDOUT_RESULTS_DIRS = {
         "evaluation/results/real_world_holdout_baseline_target_v1"
     ),
     ("legacy", False): Path("evaluation/results/real_world_holdout_pre_phase2"),
+    ("pre-distributions", False): Path(
+        "evaluation/results/real_world_holdout_pre_distributions_v1"
+    ),
+    ("pre-distributions", True): Path(
+        "evaluation/results/real_world_holdout_pre_distributions_target_v1"
+    ),
 }
 
 # Confirmation suite (confirmation_expectations.py): four datasets kept for
@@ -65,6 +84,12 @@ CONFIRMATION_RESULTS_DIRS = {
         "evaluation/results/real_world_confirmation_baseline_target_v1"
     ),
     ("legacy", False): Path("evaluation/results/real_world_confirmation_pre_phase2"),
+    ("pre-distributions", False): Path(
+        "evaluation/results/real_world_confirmation_pre_distributions_v1"
+    ),
+    ("pre-distributions", True): Path(
+        "evaluation/results/real_world_confirmation_pre_distributions_target_v1"
+    ),
 }
 
 SUITES = {
@@ -335,7 +360,7 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
 
     # Imports are local so the 'legacy' ranker can run against an older
     # visift package that has no pipeline module.
-    if ranker == "visift":
+    if ranker in ("visift", "pre-distributions"):
         from visift.pipeline import analyze
 
         analysis = analyze(df, target=target)
@@ -362,6 +387,11 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
     # without that list (baseline, pre-Phase-2) rank it as before.
     distributions = analysis.get("distributions")
 
+    # Ranks among two-column charts only: the same scorer judged without the
+    # single-column charts a system may list in between. For Visift now it
+    # equals the rank, since its list holds two-column charts only.
+    pair_charts = [c for c in recommendations if c.get("y") is not None]
+
     noted_pairs = {
         frozenset((c["x"], c["y"])) for c in analysis["noted_charts"] if "y" in c
     }
@@ -376,6 +406,7 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
     for expectation in dataset_spec.expected_insights:
         kind = "distribution" if len(expectation.variables) == 1 else "relationship"
         listed = None
+        pair_rank = None
 
         if kind == "distribution" and distributions is not None:
             rank, matched = (None, None)
@@ -386,6 +417,7 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
             )
         else:
             rank, matched = find_expectation_rank(recommendations, expectation)
+            pair_rank, _ = find_expectation_rank(pair_charts, expectation)
 
         if rank is not None:
             matched_recommendation_indices.add(rank - 1)
@@ -402,6 +434,7 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
                 "required_aggregation": expectation.aggregation,
                 "kind": kind,
                 "rank": rank,
+                "pair_rank": pair_rank if kind == "relationship" else None,
                 "listed": listed,
                 "score": (matched.get("score") if matched is not None else np.nan),
                 "matched_chart": (
@@ -839,8 +872,9 @@ def run_benchmark(target_mode=False, ranker="visift", suite_name="original"):
 
     target_mode=False reproduces the original benchmark exactly.
     target_mode=True gives each dataset its pre-registered target.
-    ranker: "visift" (default), "baseline" (effect size only), or "legacy"
-    (whatever visift package is importable; used by run_pre_phase2).
+    ranker: "visift" (default), "baseline" (effect size only), "legacy"
+    (whatever visift package is importable; used by run_pre_phase2) or
+    "pre-distributions" (likewise; used by run_pre_distributions).
     suite_name: "original" (default) or "holdout".
     """
 
@@ -965,18 +999,15 @@ def compare_modes(suite_name="original"):
     return summary, ranks
 
 
-def run_pre_phase2(suite_name="original"):
+def run_archived(commit, ranker, suite_name="original", target_modes=(False,)):
     """
-    Score the Phase 1 engine (PRE_PHASE2_COMMIT) with this harness and the
-    current expectations: export that commit's src/visift to a temporary
-    directory and run the 'legacy' ranker in a subprocess that imports it
-    first.
+    Score an archived engine with this harness and the current expectations:
+    export that commit's src/visift to a temporary directory and run the
+    benchmark in a subprocess that imports it first.
     """
 
     archive = subprocess.run(
-        ["git", "archive", PRE_PHASE2_COMMIT, "src/visift"],
-        check=True,
-        capture_output=True,
+        ["git", "archive", commit, "src/visift"], check=True, capture_output=True
     ).stdout
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -991,18 +1022,32 @@ def run_pre_phase2(suite_name="original"):
             "PYTHONPATH": os.pathsep.join([str(Path(tmp) / "src"), os.getcwd()]),
         }
 
-        subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                "import visift, evaluation.real_world.benchmark as b; "
-                f"assert visift.__file__.startswith({tmp!r}); "
-                "b.run_benchmark(target_mode=False, ranker='legacy', "
-                f"suite_name={suite_name!r})",
-            ],
-            check=True,
-            env=env,
-        )
+        for target_mode in target_modes:
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "import visift, evaluation.real_world.benchmark as b; "
+                    f"assert visift.__file__.startswith({tmp!r}); "
+                    f"b.run_benchmark(target_mode={target_mode!r}, "
+                    f"ranker={ranker!r}, suite_name={suite_name!r})",
+                ],
+                check=True,
+                env=env,
+            )
+
+
+def run_pre_phase2(suite_name="original"):
+    """The Phase 1 engine (PRE_PHASE2_COMMIT); it had no target mode."""
+
+    run_archived(PRE_PHASE2_COMMIT, "legacy", suite_name)
+
+
+def run_pre_distributions(suite_name="original", mode="both"):
+    """The engine before distributions became unscored (PRE_DISTRIBUTIONS_COMMIT)."""
+
+    modes = {"no-target": (False,), "target": (True,), "both": (False, True)}
+    run_archived(PRE_DISTRIBUTIONS_COMMIT, "pre-distributions", suite_name, modes[mode])
 
 
 def main():
@@ -1018,11 +1063,13 @@ def main():
 
     parser.add_argument(
         "--ranker",
-        choices=("visift", "baseline", "pre-phase2", "all"),
+        choices=("visift", "baseline", "pre-phase2", "pre-distributions", "all"),
         default="visift",
         help="visift (default); baseline: effect size only; pre-phase2: the "
-        f"engine at {PRE_PHASE2_COMMIT}; all: everything, then the comparison "
-        "table (python -m evaluation.real_world.report).",
+        f"engine at {PRE_PHASE2_COMMIT}; pre-distributions: the engine at "
+        f"{PRE_DISTRIBUTIONS_COMMIT}, before distributions became unscored; "
+        "all: everything, then the comparison table "
+        "(python -m evaluation.real_world.report).",
     )
 
     parser.add_argument(
@@ -1039,12 +1086,18 @@ def main():
     suite_name = args.suite
 
     rankers = (
-        ("visift", "baseline", "pre-phase2") if args.ranker == "all" else (args.ranker,)
+        ("visift", "baseline", "pre-phase2", "pre-distributions")
+        if args.ranker == "all"
+        else (args.ranker,)
     )
 
     for ranker in rankers:
         if ranker == "pre-phase2":
             run_pre_phase2(suite_name)
+            continue
+
+        if ranker == "pre-distributions":
+            run_pre_distributions(suite_name, mode)
             continue
 
         if mode in ("no-target", "both"):

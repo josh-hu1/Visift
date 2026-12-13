@@ -102,3 +102,39 @@ def test_folded_twin_counts_through_its_alternative_view():
     assert not recommendation_matches_expectation(
         {**folded, "alternative_charts": []}, price
     )
+
+
+def test_report_separates_listed_and_two_column_views(tmp_path, monkeypatch):
+    # Two systems over one relationship and one distribution insight: the
+    # older one listed a histogram above the relationship (rank 2, pair rank 1).
+    import pandas as pd
+
+    from evaluation.real_world import report
+
+    columns = ["dataset", "expected_insight", "variables", "rank", "pair_rank"]
+    rows = {
+        "old": [["d", "rel", "a | b", 2, 1], ["d", "dist", "a", 1, None]],
+        "new": [["d", "rel", "a | b", 1, 1], ["d", "dist", "a", None, None]],
+    }
+    dirs = {}
+    for name, data in rows.items():
+        (tmp_path / name).mkdir()
+        pd.DataFrame(data, columns=columns).to_csv(
+            tmp_path / name / "expected_insight_ranks.csv", index=False
+        )
+    for _, ranker, target_mode in report.SYSTEMS:
+        dirs[(ranker, target_mode)] = tmp_path / (
+            "new" if ranker == "visift" else "old"
+        )
+    monkeypatch.setitem(report.SUITES, "original", (None, dirs))
+
+    table = report.load("original").set_index(["view", "mode", "system", "dataset"])
+    mrr = table["mean_reciprocal_expected_rank"]
+    assert mrr["listed", "no-target", "Baseline", "all"] == 0.5
+    assert mrr["two-column", "no-target", "Baseline", "all"] == 1.0
+    assert mrr["listed", "no-target", "Visift now", "all"] == 1.0
+    # Distribution insights are not part of either view.
+    assert (
+        table.loc[("listed", "no-target", "Visift now", "all"), "expected_insights"]
+        == 1
+    )
