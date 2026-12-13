@@ -161,14 +161,30 @@ def recommendation_matches_expectation(candidate, expectation):
     """
     Check whether a diversified recommendation surfaces one
     pre-registered real-world insight.
+
+    A folded near-duplicate keeps its own chart as an alternative view
+    with its own columns (Cars93's Price histogram under Min.Price), so each
+    alternative is matched on its own variables as well as the primary's.
     """
 
     expected_variables = frozenset(expectation.variables)
 
-    if candidate_variables(candidate) != expected_variables:
-        return False
+    if candidate_variables(candidate) == expected_variables and (
+        acceptable_chart_present(candidate, expectation)
+    ):
+        return True
 
-    return acceptable_chart_present(candidate, expectation)
+    for alternative in candidate.get("alternative_charts", []):
+        variant = dict(candidate)
+
+        variant.update(alternative)
+
+        if candidate_variables(variant) == expected_variables and (
+            chart_variant_matches(variant, expectation)
+        ):
+            return True
+
+    return False
 
 
 def find_expectation_rank(recommendations, expectation):
