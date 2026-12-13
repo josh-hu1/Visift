@@ -1,0 +1,1676 @@
+
+Running real-world benchmark [visift, holdout suite]...
+[01/04] restaurant_tips
+
+RESTAURANT_TIPS
+--------------------------------------------------------------------------------
+Rows:                              244
+Columns:                           7
+Candidates generated:              35
+Diversified recommendations:       21
+Expected insights:                 3
+Recall@3:                          66.7%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.583
+Median found rank:                 2.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           2.13s
+
+SEMANTIC INFERENCE
+    column      inferred_type                         acceptable_types matches
+total_bill numeric_continuous                       numeric_continuous    PASS
+       tip numeric_continuous                       numeric_continuous    PASS
+       sex        categorical                    categorical | boolean    PASS
+    smoker            boolean                    boolean | categorical    PASS
+       day        categorical         categorical | ordinal | temporal    PASS
+      time        categorical                    categorical | boolean    PASS
+      size   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+        expected_insight         variables      rank score matched_chart
+       tip_vs_total_bill  total_bill | tip         2 79.13       scatter
+        tip_distribution               tip NOT FOUND   N/A           NaN
+party_size_vs_total_bill size | total_bill         4 67.62       scatter
+             day_vs_meal        day | time         1 96.01       heatmap
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                          label
+    3 72.08  57.05     bar | mean | day vs smoker
+    5 60.79  48.93          scatter | tip vs size
+    6 46.88  18.27          heatmap | sex vs time
+    7 44.19  14.13           heatmap | sex vs day
+    8 38.26   5.01       box | time vs total_bill
+    9 38.21   4.93       bar | mean | day vs size
+   10 37.17   3.34 bar | mean | day vs total_bill
+   11 36.36   2.10 bar | mean | sex vs total_bill
+   12 36.33   2.05        bar | mean | day vs tip
+   13 35.96   1.48       bar | mean | time vs tip
+[02/04] diamonds
+
+DIAMONDS
+--------------------------------------------------------------------------------
+Rows:                              53940
+Columns:                           10
+Candidates generated:              66
+Diversified recommendations:       21
+Expected insights:                 4
+Recall@3:                          25.0%
+Recall@5:                          25.0%
+Recall@10:                         50.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.325
+Median found rank:                 9.5
+Semantic expectation accuracy:     100.0%
+Runtime:                           4.13s
+
+SEMANTIC INFERENCE
+ column      inferred_type                      acceptable_types matches
+  carat numeric_continuous                    numeric_continuous    PASS
+    cut        categorical                 ordinal | categorical    PASS
+  color        categorical                 ordinal | categorical    PASS
+clarity        categorical                 ordinal | categorical    PASS
+  depth numeric_continuous                    numeric_continuous    PASS
+  table numeric_continuous                    numeric_continuous    PASS
+  price numeric_continuous numeric_continuous | numeric_discrete    PASS
+      x numeric_continuous                    numeric_continuous    PASS
+      y numeric_continuous                    numeric_continuous    PASS
+      z numeric_continuous                    numeric_continuous    PASS
+
+EXPECTED INSIGHT RANKS
+    expected_insight     variables      rank score matched_chart
+      price_vs_carat carat | price         1 97.59       scatter
+  carat_distribution         carat NOT FOUND   N/A           NaN
+        price_by_cut   cut | price        11 50.44           box
+      price_by_color color | price         8 52.57           box
+        carat_by_cut   cut | carat        12 48.49           box
+width_unusual_values             y NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                    label
+    2 69.56  53.17       box | cut vs depth
+    3 66.59  50.70   box | clarity vs price
+    4 65.52  46.96       box | cut vs table
+    5 62.55  44.35   box | clarity vs depth
+    6 59.82  40.07   box | clarity vs carat
+    7 54.23  29.58 scatter | depth vs table
+    9 52.32  28.28   box | clarity vs table
+   10 50.57  25.54     box | color vs carat
+   13 47.67  19.50 scatter | carat vs table
+   14 46.17  17.18 scatter | table vs price
+[03/04] auto_mpg
+
+AUTO_MPG
+--------------------------------------------------------------------------------
+Rows:                              398
+Columns:                           9
+Candidates generated:              35
+Diversified recommendations:       28
+Expected insights:                 5
+Recall@3:                          0.0%
+Recall@5:                          20.0%
+Recall@10:                         40.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.118
+Median found rank:                 12.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.46s
+
+SEMANTIC INFERENCE
+      column      inferred_type                         acceptable_types matches
+         mpg numeric_continuous                       numeric_continuous    PASS
+   cylinders   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+displacement numeric_continuous                       numeric_continuous    PASS
+  horsepower numeric_continuous    numeric_continuous | numeric_discrete    PASS
+      weight numeric_continuous    numeric_continuous | numeric_discrete    PASS
+acceleration numeric_continuous                       numeric_continuous    PASS
+  model_year   numeric_discrete    temporal | numeric_discrete | ordinal    PASS
+      origin        categorical                              categorical    PASS
+        name               text          identifier | text | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+ expected_insight        variables      rank score matched_chart
+    mpg_vs_weight     weight | mpg         4 91.87       scatter
+mpg_vs_horsepower horsepower | mpg         7 90.21       scatter
+ mpg_by_cylinders  cylinders | mpg        12 78.69       scatter
+    mpg_by_origin     origin | mpg        19 63.56           box
+mpg_by_model_year model_year | mpg        16 69.63       scatter
+ mpg_distribution              mpg NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                label
+    1 97.09  95.98 scatter | displacement vs horsepower
+    2 96.49  94.60     scatter | displacement vs weight
+    3 92.88  89.04         box | origin vs displacement
+    5 91.85  87.88       scatter | horsepower vs weight
+    6 91.34  86.68        scatter | mpg vs displacement
+    8 86.15  95.07  scatter | cylinders vs displacement
+    9 82.98  89.60        scatter | cylinders vs weight
+   10 79.65  84.30    scatter | cylinders vs horsepower
+   11 79.56  68.92 scatter | horsepower vs acceleration
+   13 78.42  66.81               box | origin vs weight
+[04/04] pima_diabetes
+
+PIMA_DIABETES
+--------------------------------------------------------------------------------
+Rows:                              768
+Columns:                           9
+Candidates generated:              52
+Diversified recommendations:       36
+Expected insights:                 3
+Recall@3:                          33.3%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.483
+Median found rank:                 4.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.38s
+
+SEMANTIC INFERENCE
+                  column      inferred_type                      acceptable_types matches
+             Pregnancies   numeric_discrete numeric_discrete | numeric_continuous    PASS
+                 Glucose numeric_continuous numeric_continuous | numeric_discrete    PASS
+           BloodPressure numeric_continuous numeric_continuous | numeric_discrete    PASS
+           SkinThickness numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Insulin numeric_continuous numeric_continuous | numeric_discrete    PASS
+                     BMI numeric_continuous                    numeric_continuous    PASS
+DiabetesPedigreeFunction numeric_continuous                    numeric_continuous    PASS
+                     Age numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Outcome            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+   expected_insight         variables      rank score matched_chart
+ glucose_by_outcome Outcome | Glucose         1 76.76           bar
+     bmi_by_outcome     Outcome | BMI         4 66.28           bar
+     age_by_outcome     Outcome | Age         5 65.03           bar
+insulin_zero_values           Insulin NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                                   label
+    2 71.65  56.38                      scatter | SkinThickness vs Insulin
+    3 70.00  60.72                            scatter | Pregnancies vs Age
+    6 64.00  44.62                          scatter | SkinThickness vs BMI
+    7 63.55  45.42              bar | binned_rate | Pregnancies vs Outcome
+    8 57.81  35.09                          scatter | BloodPressure vs Age
+    9 56.59  34.54 bar | binned_rate | DiabetesPedigreeFunction vs Outcome
+   10 56.54  33.14                            scatter | Glucose vs Insulin
+   11 54.19  30.79                  bar | binned_rate | Insulin vs Outcome
+   12 54.04  29.29                          scatter | BloodPressure vs BMI
+   13 53.53  28.50                                scatter | Glucose vs Age
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           15
+Overall Recall@3:                     26.7%
+Overall Recall@5:                     53.3%
+Overall Recall@10:                    66.7%
+Mean reciprocal expected rank:     0.339
+Semantic expectation accuracy:     100.0%
+Total runtime:                     7.11s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+        dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+restaurant_tips    hospitality   244        7                  3       66.7%      100.0%       100.0%                         0.583            100.0%           2.13s
+       diamonds retail pricing 53940       10                  4       25.0%       25.0%        50.0%                         0.325            100.0%           4.13s
+       auto_mpg     automotive   398        9                  5        0.0%       20.0%        40.0%                         0.118            100.0%           0.46s
+  pima_diabetes         health   768        9                  3       33.3%      100.0%       100.0%                         0.483            100.0%           0.38s
+
+Raw results saved to evaluation/results/real_world_holdout_v1/
+
+
+Running real-world benchmark [visift, holdout suite] (target mode)...
+[01/04] restaurant_tips (target: tip)
+
+RESTAURANT_TIPS
+--------------------------------------------------------------------------------
+Rows:                              244
+Columns:                           7
+Candidates generated:              35
+Diversified recommendations:       21
+Expected insights:                 3
+Recall@3:                          33.3%
+Recall@5:                          33.3%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.418
+Median found rank:                 7.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.13s
+
+SEMANTIC INFERENCE
+    column      inferred_type                         acceptable_types matches
+total_bill numeric_continuous                       numeric_continuous    PASS
+       tip numeric_continuous                       numeric_continuous    PASS
+       sex        categorical                    categorical | boolean    PASS
+    smoker            boolean                    boolean | categorical    PASS
+       day        categorical         categorical | ordinal | temporal    PASS
+      time        categorical                    categorical | boolean    PASS
+      size   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+        expected_insight         variables      rank score matched_chart
+       tip_vs_total_bill  total_bill | tip         1 79.13       scatter
+        tip_distribution               tip NOT FOUND   N/A           NaN
+party_size_vs_total_bill size | total_bill         9 67.62       scatter
+             day_vs_meal        day | time         7 96.01       heatmap
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                             label
+    2 60.79  48.93             scatter | tip vs size
+    3 36.33   2.05           bar | mean | day vs tip
+    4 35.96   1.48          bar | mean | time vs tip
+    5 35.51   0.79           bar | mean | sex vs tip
+    6 34.47   0.00 bar | binned_rate | tip vs smoker
+    8 72.08  57.05        bar | mean | day vs smoker
+   10 46.88  18.27             heatmap | sex vs time
+   11 44.19  14.13              heatmap | sex vs day
+   12 38.26   5.01          box | time vs total_bill
+   13 38.21   4.93          bar | mean | day vs size
+[02/04] diamonds (target: price)
+
+DIAMONDS
+--------------------------------------------------------------------------------
+Rows:                              53940
+Columns:                           10
+Candidates generated:              66
+Diversified recommendations:       21
+Expected insights:                 4
+Recall@3:                          50.0%
+Recall@5:                          75.0%
+Recall@10:                         75.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.414
+Median found rank:                 3.5
+Semantic expectation accuracy:     100.0%
+Runtime:                           4.17s
+
+SEMANTIC INFERENCE
+ column      inferred_type                      acceptable_types matches
+  carat numeric_continuous                    numeric_continuous    PASS
+    cut        categorical                 ordinal | categorical    PASS
+  color        categorical                 ordinal | categorical    PASS
+clarity        categorical                 ordinal | categorical    PASS
+  depth numeric_continuous                    numeric_continuous    PASS
+  table numeric_continuous                    numeric_continuous    PASS
+  price numeric_continuous numeric_continuous | numeric_discrete    PASS
+      x numeric_continuous                    numeric_continuous    PASS
+      y numeric_continuous                    numeric_continuous    PASS
+      z numeric_continuous                    numeric_continuous    PASS
+
+EXPECTED INSIGHT RANKS
+    expected_insight     variables      rank score matched_chart
+      price_vs_carat carat | price         1 97.59       scatter
+  carat_distribution         carat NOT FOUND   N/A           NaN
+        price_by_cut   cut | price         4 50.44           box
+      price_by_color color | price         3 52.57           box
+        carat_by_cut   cut | carat        14 48.49           box
+width_unusual_values             y NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                    label
+    2 66.59  50.70   box | clarity vs price
+    5 46.17  17.18 scatter | table vs price
+    6 35.44   0.67 scatter | depth vs price
+    7 69.56  53.17       box | cut vs depth
+    8 65.52  46.96       box | cut vs table
+    9 62.55  44.35   box | clarity vs depth
+   10 59.82  40.07   box | clarity vs carat
+   11 54.23  29.58 scatter | depth vs table
+   12 52.32  28.28   box | clarity vs table
+   13 50.57  25.54     box | color vs carat
+[03/04] auto_mpg (target: mpg)
+
+AUTO_MPG
+--------------------------------------------------------------------------------
+Rows:                              398
+Columns:                           9
+Candidates generated:              35
+Diversified recommendations:       28
+Expected insights:                 5
+Recall@3:                          40.0%
+Recall@5:                          80.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.390
+Median found rank:                 4.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.47s
+
+SEMANTIC INFERENCE
+      column      inferred_type                         acceptable_types matches
+         mpg numeric_continuous                       numeric_continuous    PASS
+   cylinders   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+displacement numeric_continuous                       numeric_continuous    PASS
+  horsepower numeric_continuous    numeric_continuous | numeric_discrete    PASS
+      weight numeric_continuous    numeric_continuous | numeric_discrete    PASS
+acceleration numeric_continuous                       numeric_continuous    PASS
+  model_year   numeric_discrete    temporal | numeric_discrete | ordinal    PASS
+      origin        categorical                              categorical    PASS
+        name               text          identifier | text | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+ expected_insight        variables      rank score matched_chart
+    mpg_vs_weight     weight | mpg         1 91.87       scatter
+mpg_vs_horsepower horsepower | mpg         3 90.21       scatter
+ mpg_by_cylinders  cylinders | mpg         4 78.69       scatter
+    mpg_by_origin     origin | mpg         6 63.56           box
+mpg_by_model_year model_year | mpg         5 69.63       scatter
+ mpg_distribution              mpg NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                label
+    2 91.34  86.68        scatter | mpg vs displacement
+    7 63.51  43.87        scatter | mpg vs acceleration
+    8 97.09  95.98 scatter | displacement vs horsepower
+    9 96.49  94.60     scatter | displacement vs weight
+   10 92.88  89.04         box | origin vs displacement
+   11 91.85  87.88       scatter | horsepower vs weight
+   12 86.15  95.07  scatter | cylinders vs displacement
+   13 82.98  89.60        scatter | cylinders vs weight
+   14 79.65  84.30    scatter | cylinders vs horsepower
+   15 79.56  68.92 scatter | horsepower vs acceleration
+[04/04] pima_diabetes (target: Outcome)
+
+PIMA_DIABETES
+--------------------------------------------------------------------------------
+Rows:                              768
+Columns:                           9
+Candidates generated:              52
+Diversified recommendations:       36
+Expected insights:                 3
+Recall@3:                          100.0%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.611
+Median found rank:                 2.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.38s
+
+SEMANTIC INFERENCE
+                  column      inferred_type                      acceptable_types matches
+             Pregnancies   numeric_discrete numeric_discrete | numeric_continuous    PASS
+                 Glucose numeric_continuous numeric_continuous | numeric_discrete    PASS
+           BloodPressure numeric_continuous numeric_continuous | numeric_discrete    PASS
+           SkinThickness numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Insulin numeric_continuous numeric_continuous | numeric_discrete    PASS
+                     BMI numeric_continuous                    numeric_continuous    PASS
+DiabetesPedigreeFunction numeric_continuous                    numeric_continuous    PASS
+                     Age numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Outcome            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+   expected_insight         variables      rank score matched_chart
+ glucose_by_outcome Outcome | Glucose         1 76.76           bar
+     bmi_by_outcome     Outcome | BMI         2 66.28           bar
+     age_by_outcome     Outcome | Age         3 65.03           bar
+insulin_zero_values           Insulin NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                                   label
+    4 63.55  45.42              bar | binned_rate | Pregnancies vs Outcome
+    5 56.59  34.54 bar | binned_rate | DiabetesPedigreeFunction vs Outcome
+    6 54.19  30.79                  bar | binned_rate | Insulin vs Outcome
+    7 52.84  28.69            bar | binned_rate | BloodPressure vs Outcome
+    8 51.27  26.23            bar | binned_rate | SkinThickness vs Outcome
+    9 71.65  56.38                      scatter | SkinThickness vs Insulin
+   10 70.00  60.72                            scatter | Pregnancies vs Age
+   11 64.00  44.62                          scatter | SkinThickness vs BMI
+   12 57.81  35.09                          scatter | BloodPressure vs Age
+   13 56.54  33.14                            scatter | Glucose vs Insulin
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           15
+Overall Recall@3:                     53.3%
+Overall Recall@5:                     73.3%
+Overall Recall@10:                    93.3%
+Mean reciprocal expected rank:     0.446
+Semantic expectation accuracy:     100.0%
+Total runtime:                     5.15s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+        dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+restaurant_tips    hospitality   244        7                  3       33.3%       33.3%       100.0%                         0.418            100.0%           0.13s
+       diamonds retail pricing 53940       10                  4       50.0%       75.0%        75.0%                         0.414            100.0%           4.17s
+       auto_mpg     automotive   398        9                  5       40.0%       80.0%       100.0%                         0.390            100.0%           0.47s
+  pima_diabetes         health   768        9                  3      100.0%      100.0%       100.0%                         0.611            100.0%           0.38s
+
+Raw results saved to evaluation/results/real_world_holdout_target_v1/
+
+
+Running real-world benchmark [baseline, holdout suite]...
+[01/04] restaurant_tips
+
+RESTAURANT_TIPS
+--------------------------------------------------------------------------------
+Rows:                              244
+Columns:                           7
+Candidates generated:              37
+Diversified recommendations:       37
+Expected insights:                 3
+Recall@3:                          66.7%
+Recall@5:                          66.7%
+Recall@10:                         66.7%
+Coverage anywhere:                 66.7%
+Mean reciprocal expected rank:     0.500
+Median found rank:                 1.5
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.03s
+
+SEMANTIC INFERENCE
+    column      inferred_type                         acceptable_types matches
+total_bill numeric_continuous                       numeric_continuous    PASS
+       tip numeric_continuous                       numeric_continuous    PASS
+       sex        categorical                    categorical | boolean    PASS
+    smoker            boolean                    boolean | categorical    PASS
+       day        categorical         categorical | ordinal | temporal    PASS
+      time        categorical                    categorical | boolean    PASS
+      size   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+        expected_insight         variables      rank score matched_chart
+       tip_vs_total_bill  total_bill | tip         1 67.90       scatter
+        tip_distribution               tip        30  0.00     histogram
+party_size_vs_total_bill size | total_bill         2 60.48       scatter
+             day_vs_meal        day | time NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                           label
+    3 46.83  46.83           scatter | tip vs size
+    4 30.61  30.61      bar | mean | day vs smoker
+    5 22.21  22.21        bar | mean | day vs size
+    6 22.21  22.21               box | day vs size
+    7 18.31  18.31 bar | mean | time vs total_bill
+    8 18.31  18.31        box | time vs total_bill
+    9 18.29  18.29  bar | mean | day vs total_bill
+   10 18.29  18.29         box | day vs total_bill
+   11 14.49  14.49  bar | mean | sex vs total_bill
+   12 14.49  14.49         box | sex vs total_bill
+[02/04] diamonds
+
+DIAMONDS
+--------------------------------------------------------------------------------
+Rows:                              53940
+Columns:                           10
+Candidates generated:              73
+Diversified recommendations:       73
+Expected insights:                 4
+Recall@3:                          0.0%
+Recall@5:                          0.0%
+Recall@10:                         25.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.049
+Median found rank:                 38.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.29s
+
+SEMANTIC INFERENCE
+ column      inferred_type                      acceptable_types matches
+  carat numeric_continuous                    numeric_continuous    PASS
+    cut        categorical                 ordinal | categorical    PASS
+  color        categorical                 ordinal | categorical    PASS
+clarity        categorical                 ordinal | categorical    PASS
+  depth numeric_continuous                    numeric_continuous    PASS
+  table numeric_continuous                    numeric_continuous    PASS
+  price numeric_continuous numeric_continuous | numeric_discrete    PASS
+      x numeric_continuous                    numeric_continuous    PASS
+      y numeric_continuous                    numeric_continuous    PASS
+      z numeric_continuous                    numeric_continuous    PASS
+
+EXPECTED INSIGHT RANKS
+    expected_insight     variables rank score matched_chart
+      price_vs_carat carat | price    8 96.29       scatter
+  carat_distribution         carat   64  0.00     histogram
+        price_by_cut   cut | price   51 11.34           bar
+      price_by_color color | price   41 17.68           bar
+        carat_by_cut   cut | carat   35 18.83           bar
+width_unusual_values             y   72  0.00     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                     label
+    1 99.79  99.79          scatter | x vs y
+    2 99.61  99.61      scatter | carat vs x
+    3 99.56  99.56      scatter | carat vs y
+    4 99.32  99.32      scatter | carat vs z
+    5 98.74  98.74          scatter | x vs z
+    6 98.71  98.71          scatter | y vs z
+    7 96.32  96.32      scatter | price vs x
+    9 96.27  96.27      scatter | price vs y
+   10 95.72  95.72      scatter | price vs z
+   11 56.63  56.63 bar | mean | cut vs table
+[03/04] auto_mpg
+
+AUTO_MPG
+--------------------------------------------------------------------------------
+Rows:                              398
+Columns:                           9
+Candidates generated:              43
+Diversified recommendations:       43
+Expected insights:                 5
+Recall@3:                          0.0%
+Recall@5:                          20.0%
+Recall@10:                         60.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.108
+Median found rank:                 9.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.04s
+
+SEMANTIC INFERENCE
+      column      inferred_type                         acceptable_types matches
+         mpg numeric_continuous                       numeric_continuous    PASS
+   cylinders   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+displacement numeric_continuous                       numeric_continuous    PASS
+  horsepower numeric_continuous    numeric_continuous | numeric_discrete    PASS
+      weight numeric_continuous    numeric_continuous | numeric_discrete    PASS
+acceleration numeric_continuous                       numeric_continuous    PASS
+  model_year   numeric_discrete    temporal | numeric_discrete | ordinal    PASS
+      origin        categorical                              categorical    PASS
+        name               text          identifier | text | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+ expected_insight        variables rank score matched_chart
+    mpg_vs_weight     weight | mpg    5 87.49       scatter
+mpg_vs_horsepower horsepower | mpg    8 85.36       scatter
+ mpg_by_cylinders  cylinders | mpg    9 82.19       scatter
+    mpg_by_origin     origin | mpg   18 57.69           bar
+mpg_by_model_year model_year | mpg   20 57.35       scatter
+ mpg_distribution              mpg   36  0.00     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                label
+    1 94.60  94.60     scatter | displacement vs weight
+    2 91.19  91.19  scatter | cylinders vs displacement
+    3 87.88  87.88       scatter | horsepower vs weight
+    4 87.62  87.62 scatter | displacement vs horsepower
+    6 87.33  87.33        scatter | cylinders vs weight
+    7 85.57  85.57        scatter | mpg vs displacement
+   10 81.62  81.62    scatter | cylinders vs horsepower
+   11 65.81  65.81 scatter | horsepower vs acceleration
+   12 65.17  65.17  bar | mean | origin vs displacement
+   13 65.17  65.17         box | origin vs displacement
+[04/04] pima_diabetes
+
+PIMA_DIABETES
+--------------------------------------------------------------------------------
+Rows:                              768
+Columns:                           9
+Candidates generated:              53
+Diversified recommendations:       53
+Expected insights:                 3
+Recall@3:                          33.3%
+Recall@5:                          33.3%
+Recall@10:                         66.7%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.183
+Median found rank:                 8.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.03s
+
+SEMANTIC INFERENCE
+                  column      inferred_type                      acceptable_types matches
+             Pregnancies   numeric_discrete numeric_discrete | numeric_continuous    PASS
+                 Glucose numeric_continuous numeric_continuous | numeric_discrete    PASS
+           BloodPressure numeric_continuous numeric_continuous | numeric_discrete    PASS
+           SkinThickness numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Insulin numeric_continuous numeric_continuous | numeric_discrete    PASS
+                     BMI numeric_continuous                    numeric_continuous    PASS
+DiabetesPedigreeFunction numeric_continuous                    numeric_continuous    PASS
+                     Age numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Outcome            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+   expected_insight         variables rank score matched_chart
+ glucose_by_outcome Outcome | Glucose    3 46.66           bar
+     bmi_by_outcome     Outcome | BMI    8 29.27           bar
+     age_by_outcome     Outcome | Age   11 23.84           bar
+insulin_zero_values           Insulin   49  0.00     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                              label
+    1 60.72  60.72       scatter | Pregnancies vs Age
+    2 54.10  54.10 scatter | SkinThickness vs Insulin
+    4 46.66  46.66           box | Outcome vs Glucose
+    5 44.36  44.36     scatter | SkinThickness vs BMI
+    6 35.09  35.09     scatter | BloodPressure vs Age
+    7 29.29  29.29     scatter | BloodPressure vs BMI
+    9 29.27  29.27               box | Outcome vs BMI
+   10 28.50  28.50           scatter | Glucose vs Age
+   12 23.84  23.84               box | Outcome vs Age
+   13 23.52  23.52 scatter | Glucose vs BloodPressure
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           15
+Overall Recall@3:                     20.0%
+Overall Recall@5:                     26.7%
+Overall Recall@10:                    53.3%
+Mean reciprocal expected rank:     0.186
+Semantic expectation accuracy:     100.0%
+Total runtime:                     0.38s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+        dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+restaurant_tips    hospitality   244        7                  3       66.7%       66.7%        66.7%                         0.500            100.0%           0.03s
+       diamonds retail pricing 53940       10                  4        0.0%        0.0%        25.0%                         0.049            100.0%           0.29s
+       auto_mpg     automotive   398        9                  5        0.0%       20.0%        60.0%                         0.108            100.0%           0.04s
+  pima_diabetes         health   768        9                  3       33.3%       33.3%        66.7%                         0.183            100.0%           0.03s
+
+Raw results saved to evaluation/results/real_world_holdout_baseline_v1/
+
+
+Running real-world benchmark [baseline, holdout suite] (target mode)...
+[01/04] restaurant_tips (target: tip)
+
+RESTAURANT_TIPS
+--------------------------------------------------------------------------------
+Rows:                              244
+Columns:                           7
+Candidates generated:              37
+Diversified recommendations:       37
+Expected insights:                 3
+Recall@3:                          33.3%
+Recall@5:                          33.3%
+Recall@10:                         33.3%
+Coverage anywhere:                 66.7%
+Mean reciprocal expected rank:     0.364
+Median found rank:                 6.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.03s
+
+SEMANTIC INFERENCE
+    column      inferred_type                         acceptable_types matches
+total_bill numeric_continuous                       numeric_continuous    PASS
+       tip numeric_continuous                       numeric_continuous    PASS
+       sex        categorical                    categorical | boolean    PASS
+    smoker            boolean                    boolean | categorical    PASS
+       day        categorical         categorical | ordinal | temporal    PASS
+      time        categorical                    categorical | boolean    PASS
+      size   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+        expected_insight         variables      rank score matched_chart
+       tip_vs_total_bill  total_bill | tip         1 67.90       scatter
+        tip_distribution               tip        30  0.00     histogram
+party_size_vs_total_bill size | total_bill        11 60.48       scatter
+             day_vs_meal        day | time NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                      label
+    2 46.83  46.83      scatter | tip vs size
+    3 14.31  14.31    bar | mean | day vs tip
+    4 14.31  14.31           box | day vs tip
+    5 12.16  12.16   bar | mean | time vs tip
+    6 12.16  12.16          box | time vs tip
+    7  8.89   8.89    bar | mean | sex vs tip
+    8  8.89   8.89           box | sex vs tip
+    9  0.59   0.59 bar | mean | smoker vs tip
+   10  0.59   0.59        box | smoker vs tip
+   12 30.61  30.61 bar | mean | day vs smoker
+[02/04] diamonds (target: price)
+
+DIAMONDS
+--------------------------------------------------------------------------------
+Rows:                              53940
+Columns:                           10
+Candidates generated:              73
+Diversified recommendations:       73
+Expected insights:                 4
+Recall@3:                          25.0%
+Recall@5:                          50.0%
+Recall@10:                         75.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.206
+Median found rank:                 7.5
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.29s
+
+SEMANTIC INFERENCE
+ column      inferred_type                      acceptable_types matches
+  carat numeric_continuous                    numeric_continuous    PASS
+    cut        categorical                 ordinal | categorical    PASS
+  color        categorical                 ordinal | categorical    PASS
+clarity        categorical                 ordinal | categorical    PASS
+  depth numeric_continuous                    numeric_continuous    PASS
+  table numeric_continuous                    numeric_continuous    PASS
+  price numeric_continuous numeric_continuous | numeric_discrete    PASS
+      x numeric_continuous                    numeric_continuous    PASS
+      y numeric_continuous                    numeric_continuous    PASS
+      z numeric_continuous                    numeric_continuous    PASS
+
+EXPECTED INSIGHT RANKS
+    expected_insight     variables rank score matched_chart
+      price_vs_carat carat | price    2 96.29       scatter
+  carat_distribution         carat   64  0.00     histogram
+        price_by_cut   cut | price   10 11.34           bar
+      price_by_color color | price    5 17.68           bar
+        carat_by_cut   cut | carat   43 18.83           bar
+width_unusual_values             y   72  0.00     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                         label
+    1 96.32  96.32          scatter | price vs x
+    3 96.27  96.27          scatter | price vs y
+    4 95.72  95.72          scatter | price vs z
+    6 17.68  17.68          box | color vs price
+    7 17.18  17.18      scatter | table vs price
+    8 16.48  16.48 bar | mean | clarity vs price
+    9 16.48  16.48        box | clarity vs price
+   11 11.34  11.34            box | cut vs price
+   12  1.00   1.00      scatter | depth vs price
+   13 99.79  99.79              scatter | x vs y
+[03/04] auto_mpg (target: mpg)
+
+AUTO_MPG
+--------------------------------------------------------------------------------
+Rows:                              398
+Columns:                           9
+Candidates generated:              43
+Diversified recommendations:       43
+Expected insights:                 5
+Recall@3:                          40.0%
+Recall@5:                          80.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.385
+Median found rank:                 4.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.04s
+
+SEMANTIC INFERENCE
+      column      inferred_type                         acceptable_types matches
+         mpg numeric_continuous                       numeric_continuous    PASS
+   cylinders   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+displacement numeric_continuous                       numeric_continuous    PASS
+  horsepower numeric_continuous    numeric_continuous | numeric_discrete    PASS
+      weight numeric_continuous    numeric_continuous | numeric_discrete    PASS
+acceleration numeric_continuous                       numeric_continuous    PASS
+  model_year   numeric_discrete    temporal | numeric_discrete | ordinal    PASS
+      origin        categorical                              categorical    PASS
+        name               text          identifier | text | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+ expected_insight        variables rank score matched_chart
+    mpg_vs_weight     weight | mpg    1 87.49       scatter
+mpg_vs_horsepower horsepower | mpg    3 85.36       scatter
+ mpg_by_cylinders  cylinders | mpg    4 82.19       scatter
+    mpg_by_origin     origin | mpg    5 57.69           bar
+mpg_by_model_year model_year | mpg    7 57.35       scatter
+ mpg_distribution              mpg   36  0.00     histogram
+Running real-world benchmark [legacy, holdout suite]...
+[01/04] restaurant_tips
+
+RESTAURANT_TIPS
+--------------------------------------------------------------------------------
+Rows:                              244
+Columns:                           7
+Candidates generated:              37
+Diversified recommendations:       25
+Expected insights:                 3
+Recall@3:                          33.3%
+Recall@5:                          66.7%
+Recall@10:                         66.7%
+Coverage anywhere:                 66.7%
+Mean reciprocal expected rank:     0.250
+Median found rank:                 3.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           2.04s
+
+SEMANTIC INFERENCE
+    column      inferred_type                         acceptable_types matches
+total_bill numeric_continuous                       numeric_continuous    PASS
+       tip numeric_continuous                       numeric_continuous    PASS
+       sex        categorical                    categorical | boolean    PASS
+    smoker            boolean                    boolean | categorical    PASS
+       day        categorical         categorical | ordinal | temporal    PASS
+      time        categorical                    categorical | boolean    PASS
+      size   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+        expected_insight         variables      rank score matched_chart
+       tip_vs_total_bill  total_bill | tip         2 79.13       scatter
+        tip_distribution               tip        10 52.98     histogram
+party_size_vs_total_bill size | total_bill         4 67.62       scatter
+             day_vs_meal        day | time NOT FOUND   N/A           NaN
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                      label
+    1 81.53  92.00           histogram | size
+    3 73.55  59.31 bar | mean | day vs smoker
+    5 61.35  40.54     histogram | total_bill
+    6 60.79  48.93      scatter | tip vs size
+    7 59.90  40.00          box | day vs size
+    8 59.87  38.25         bar | count | time
+    9 53.17  27.96          bar | count | day
+   11 50.95  24.54          bar | count | sex
+   12 48.92  21.42           box | day vs tip
+   13 47.55  19.31   box | time vs total_bill
+[02/04] diamonds
+
+DIAMONDS
+--------------------------------------------------------------------------------
+Rows:                              53940
+Columns:                           10
+Candidates generated:              73
+Diversified recommendations:       52
+Expected insights:                 4
+Recall@3:                          0.0%
+Recall@5:                          0.0%
+Recall@10:                         25.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.053
+Median found rank:                 33.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           2.23s
+
+SEMANTIC INFERENCE
+ column      inferred_type                      acceptable_types matches
+  carat numeric_continuous                    numeric_continuous    PASS
+    cut        categorical                 ordinal | categorical    PASS
+  color        categorical                 ordinal | categorical    PASS
+clarity        categorical                 ordinal | categorical    PASS
+  depth numeric_continuous                    numeric_continuous    PASS
+  table numeric_continuous                    numeric_continuous    PASS
+  price numeric_continuous numeric_continuous | numeric_discrete    PASS
+      x numeric_continuous                    numeric_continuous    PASS
+      y numeric_continuous                    numeric_continuous    PASS
+      z numeric_continuous                    numeric_continuous    PASS
+
+EXPECTED INSIGHT RANKS
+    expected_insight     variables rank score matched_chart
+      price_vs_carat carat | price    8 97.59       scatter
+  carat_distribution         carat   18 64.03     histogram
+        price_by_cut   cut | price   35 50.44           box
+      price_by_color color | price   31 52.57           box
+        carat_by_cut   cut | carat   36 50.17           box
+width_unusual_values             y   15 67.31     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                label
+    1 99.93  99.89     scatter | x vs y
+    2 99.82  99.72 scatter | carat vs x
+    3 99.77  99.64 scatter | carat vs y
+    4 99.75  99.61 scatter | carat vs z
+    5 99.46  99.16     scatter | x vs z
+    6 99.45  99.15     scatter | y vs z
+    7 97.61  96.32 scatter | price vs x
+    9 97.58  96.27 scatter | price vs y
+   10 97.24  95.75 scatter | price vs z
+   11 83.42  74.50    histogram | price
+[03/04] auto_mpg
+
+AUTO_MPG
+--------------------------------------------------------------------------------
+Rows:                              398
+Columns:                           9
+Candidates generated:              43
+Diversified recommendations:       36
+Expected insights:                 5
+Recall@3:                          0.0%
+Recall@5:                          20.0%
+Recall@10:                         40.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.114
+Median found rank:                 13.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.61s
+
+SEMANTIC INFERENCE
+      column      inferred_type                         acceptable_types matches
+         mpg numeric_continuous                       numeric_continuous    PASS
+   cylinders   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+displacement numeric_continuous                       numeric_continuous    PASS
+  horsepower numeric_continuous    numeric_continuous | numeric_discrete    PASS
+      weight numeric_continuous    numeric_continuous | numeric_discrete    PASS
+acceleration numeric_continuous                       numeric_continuous    PASS
+  model_year   numeric_discrete    temporal | numeric_discrete | ordinal    PASS
+      origin        categorical                              categorical    PASS
+        name               text          identifier | text | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+ expected_insight        variables rank score matched_chart
+    mpg_vs_weight     weight | mpg    4 91.87       scatter
+mpg_vs_horsepower horsepower | mpg    7 90.21       scatter
+ mpg_by_cylinders  cylinders | mpg   13 78.69       scatter
+    mpg_by_origin     origin | mpg   23 63.56           box
+mpg_by_model_year model_year | mpg   18 69.63       scatter
+ mpg_distribution              mpg   28 57.07     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                label
+    1 97.09  95.98 scatter | displacement vs horsepower
+    2 96.49  94.60     scatter | displacement vs weight
+    3 92.88  89.04         box | origin vs displacement
+    5 91.85  87.88       scatter | horsepower vs weight
+    6 91.34  86.68        scatter | mpg vs displacement
+    8 86.15  95.07  scatter | cylinders vs displacement
+    9 82.98  89.60        scatter | cylinders vs weight
+   10 80.50  70.00             histogram | displacement
+   11 79.65  84.30    scatter | cylinders vs horsepower
+   12 79.56  68.92 scatter | horsepower vs acceleration
+[04/04] pima_diabetes
+
+PIMA_DIABETES
+--------------------------------------------------------------------------------
+Rows:                              768
+Columns:                           9
+Candidates generated:              53
+Diversified recommendations:       45
+Expected insights:                 3
+Recall@3:                          0.0%
+Recall@5:                          0.0%
+Recall@10:                         0.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.045
+Median found rank:                 30.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           1.37s
+
+SEMANTIC INFERENCE
+                  column      inferred_type                      acceptable_types matches
+             Pregnancies   numeric_discrete numeric_discrete | numeric_continuous    PASS
+                 Glucose numeric_continuous numeric_continuous | numeric_discrete    PASS
+           BloodPressure numeric_continuous numeric_continuous | numeric_discrete    PASS
+           SkinThickness numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Insulin numeric_continuous numeric_continuous | numeric_discrete    PASS
+                     BMI numeric_continuous                    numeric_continuous    PASS
+DiabetesPedigreeFunction numeric_continuous                    numeric_continuous    PASS
+                     Age numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Outcome            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+   expected_insight         variables rank score matched_chart
+ glucose_by_outcome Outcome | Glucose   14 53.01           box
+     bmi_by_outcome     Outcome | BMI   32 43.46           box
+     age_by_outcome     Outcome | Age   30 43.56           box
+insulin_zero_values           Insulin    1 87.33     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                label
+    2 78.95  67.62                      histogram | Age
+    3 78.37  66.73            histogram | SkinThickness
+    4 71.65  56.38   scatter | SkinThickness vs Insulin
+    5 70.06  53.94 histogram | DiabetesPedigreeFunction
+    6 70.00  60.72         scatter | Pregnancies vs Age
+    7 64.00  44.62       scatter | SkinThickness vs BMI
+    8 62.56  42.40            histogram | BloodPressure
+    9 57.81  35.09       scatter | BloodPressure vs Age
+   10 56.54  33.14         scatter | Glucose vs Insulin
+   11 56.33  42.44              histogram | Pregnancies
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           15
+Overall Recall@3:                     6.7%
+Overall Recall@5:                     20.0%
+Overall Recall@10:                    33.3%
+Mean reciprocal expected rank:     0.111
+Semantic expectation accuracy:     100.0%
+Total runtime:                     6.25s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+        dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+restaurant_tips    hospitality   244        7                  3       33.3%       66.7%        66.7%                         0.250            100.0%           2.04s
+       diamonds retail pricing 53940       10                  4        0.0%        0.0%        25.0%                         0.053            100.0%           2.23s
+       auto_mpg     automotive   398        9                  5        0.0%       20.0%        40.0%                         0.114            100.0%           0.61s
+  pima_diabetes         health   768        9                  3        0.0%        0.0%         0.0%                         0.045            100.0%           1.37s
+
+Raw results saved to evaluation/results/real_world_holdout_pre_phase2/
+
+
+Running real-world benchmark [pre-distributions, holdout suite]...
+[01/04] restaurant_tips
+
+RESTAURANT_TIPS
+--------------------------------------------------------------------------------
+Rows:                              244
+Columns:                           7
+Candidates generated:              42
+Diversified recommendations:       28
+Expected insights:                 3
+Recall@3:                          66.7%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.511
+Median found rank:                 3.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.19s
+
+SEMANTIC INFERENCE
+    column      inferred_type                         acceptable_types matches
+total_bill numeric_continuous                       numeric_continuous    PASS
+       tip numeric_continuous                       numeric_continuous    PASS
+       sex        categorical                    categorical | boolean    PASS
+    smoker            boolean                    boolean | categorical    PASS
+       day        categorical         categorical | ordinal | temporal    PASS
+      time        categorical                    categorical | boolean    PASS
+      size   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+        expected_insight         variables rank score matched_chart
+       tip_vs_total_bill  total_bill | tip    3 79.13       scatter
+        tip_distribution               tip   10 52.98     histogram
+party_size_vs_total_bill size | total_bill    5 67.62       scatter
+             day_vs_meal        day | time    1 96.01       heatmap
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                      label
+    2 81.53  92.00           histogram | size
+    4 72.08  57.05 bar | mean | day vs smoker
+    6 61.35  40.54     histogram | total_bill
+    7 60.79  48.93      scatter | tip vs size
+    8 59.87  38.25         bar | count | time
+    9 53.17  27.96          bar | count | day
+   11 50.95  24.54          bar | count | sex
+   12 46.88  18.27      heatmap | sex vs time
+   13 46.74  20.29       bar | count | smoker
+   14 44.19  14.13       heatmap | sex vs day
+[02/04] diamonds
+
+DIAMONDS
+--------------------------------------------------------------------------------
+Rows:                              53940
+Columns:                           10
+Candidates generated:              76
+Diversified recommendations:       28
+Expected insights:                 4
+Recall@3:                          25.0%
+Recall@5:                          25.0%
+Recall@10:                         25.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.298
+Median found rank:                 15.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           4.33s
+
+SEMANTIC INFERENCE
+ column      inferred_type                      acceptable_types matches
+  carat numeric_continuous                    numeric_continuous    PASS
+    cut        categorical                 ordinal | categorical    PASS
+  color        categorical                 ordinal | categorical    PASS
+clarity        categorical                 ordinal | categorical    PASS
+  depth numeric_continuous                    numeric_continuous    PASS
+  table numeric_continuous                    numeric_continuous    PASS
+  price numeric_continuous numeric_continuous | numeric_discrete    PASS
+      x numeric_continuous                    numeric_continuous    PASS
+      y numeric_continuous                    numeric_continuous    PASS
+      z numeric_continuous                    numeric_continuous    PASS
+
+EXPECTED INSIGHT RANKS
+    expected_insight     variables rank score matched_chart
+      price_vs_carat carat | price    1 97.59       scatter
+  carat_distribution         carat    6 64.03     histogram
+        price_by_cut   cut | price   17 50.44           box
+      price_by_color color | price   13 52.57           box
+        carat_by_cut   cut | carat   18 48.49           box
+width_unusual_values             y    6 64.03     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                    label
+    2 83.42  74.50        histogram | price
+    3 69.56  53.17       box | cut vs depth
+    4 66.59  50.70   box | clarity vs price
+    5 65.52  46.96       box | cut vs table
+    7 62.55  44.35   box | clarity vs depth
+    8 59.90  38.31        bar | count | cut
+    9 59.82  40.07   box | clarity vs carat
+   10 57.61  34.79        histogram | depth
+   11 56.87  33.64    bar | count | clarity
+   12 54.23  29.58 scatter | depth vs table
+[03/04] auto_mpg
+
+AUTO_MPG
+--------------------------------------------------------------------------------
+Rows:                              398
+Columns:                           9
+Candidates generated:              43
+Diversified recommendations:       36
+Expected insights:                 5
+Recall@3:                          0.0%
+Recall@5:                          20.0%
+Recall@10:                         40.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.114
+Median found rank:                 13.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.53s
+
+SEMANTIC INFERENCE
+      column      inferred_type                         acceptable_types matches
+         mpg numeric_continuous                       numeric_continuous    PASS
+   cylinders   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+displacement numeric_continuous                       numeric_continuous    PASS
+  horsepower numeric_continuous    numeric_continuous | numeric_discrete    PASS
+      weight numeric_continuous    numeric_continuous | numeric_discrete    PASS
+acceleration numeric_continuous                       numeric_continuous    PASS
+  model_year   numeric_discrete    temporal | numeric_discrete | ordinal    PASS
+      origin        categorical                              categorical    PASS
+        name               text          identifier | text | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+ expected_insight        variables rank score matched_chart
+    mpg_vs_weight     weight | mpg    4 91.87       scatter
+mpg_vs_horsepower horsepower | mpg    7 90.21       scatter
+ mpg_by_cylinders  cylinders | mpg   13 78.69       scatter
+    mpg_by_origin     origin | mpg   23 63.56           box
+mpg_by_model_year model_year | mpg   18 69.63       scatter
+ mpg_distribution              mpg   28 57.07     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                label
+    1 97.09  95.98 scatter | displacement vs horsepower
+    2 96.49  94.60     scatter | displacement vs weight
+    3 92.88  89.04         box | origin vs displacement
+    5 91.85  87.88       scatter | horsepower vs weight
+    6 91.34  86.68        scatter | mpg vs displacement
+    8 86.15  95.07  scatter | cylinders vs displacement
+    9 82.98  89.60        scatter | cylinders vs weight
+   10 80.50  70.00             histogram | displacement
+   11 79.65  84.30    scatter | cylinders vs horsepower
+   12 79.56  68.92 scatter | horsepower vs acceleration
+[04/04] pima_diabetes
+
+PIMA_DIABETES
+--------------------------------------------------------------------------------
+Rows:                              768
+Columns:                           9
+Candidates generated:              61
+Diversified recommendations:       45
+Expected insights:                 3
+Recall@3:                          0.0%
+Recall@5:                          33.3%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.162
+Median found rank:                 8.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.49s
+
+SEMANTIC INFERENCE
+                  column      inferred_type                      acceptable_types matches
+             Pregnancies   numeric_discrete numeric_discrete | numeric_continuous    PASS
+                 Glucose numeric_continuous numeric_continuous | numeric_discrete    PASS
+           BloodPressure numeric_continuous numeric_continuous | numeric_discrete    PASS
+           SkinThickness numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Insulin numeric_continuous numeric_continuous | numeric_discrete    PASS
+                     BMI numeric_continuous                    numeric_continuous    PASS
+DiabetesPedigreeFunction numeric_continuous                    numeric_continuous    PASS
+                     Age numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Outcome            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+   expected_insight         variables rank score matched_chart
+ glucose_by_outcome Outcome | Glucose    4 76.76           bar
+     bmi_by_outcome     Outcome | BMI    8 66.28           bar
+     age_by_outcome     Outcome | Age    9 65.03           bar
+insulin_zero_values           Insulin    1 87.33     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                                   label
+    2 78.95  67.62                                         histogram | Age
+    3 78.37  66.73                               histogram | SkinThickness
+    5 71.65  56.38                      scatter | SkinThickness vs Insulin
+    6 70.06  53.94                    histogram | DiabetesPedigreeFunction
+    7 70.00  60.72                            scatter | Pregnancies vs Age
+   10 64.00  44.62                          scatter | SkinThickness vs BMI
+   11 63.55  45.42              bar | binned_rate | Pregnancies vs Outcome
+   12 62.56  42.40                               histogram | BloodPressure
+   13 57.81  35.09                          scatter | BloodPressure vs Age
+   14 56.59  34.54 bar | binned_rate | DiabetesPedigreeFunction vs Outcome
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           15
+Overall Recall@3:                     20.0%
+Overall Recall@5:                     40.0%
+Overall Recall@10:                    60.0%
+Mean reciprocal expected rank:     0.252
+Semantic expectation accuracy:     100.0%
+Total runtime:                     5.54s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+        dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+restaurant_tips    hospitality   244        7                  3       66.7%      100.0%       100.0%                         0.511            100.0%           0.19s
+       diamonds retail pricing 53940       10                  4       25.0%       25.0%        25.0%                         0.298            100.0%           4.33s
+       auto_mpg     automotive   398        9                  5        0.0%       20.0%        40.0%                         0.114            100.0%           0.53s
+  pima_diabetes         health   768        9                  3        0.0%       33.3%       100.0%                         0.162            100.0%           0.49s
+
+Raw results saved to evaluation/results/real_world_holdout_pre_distributions_v1/
+
+
+Running real-world benchmark [pre-distributions, holdout suite] (target mode)...
+[01/04] restaurant_tips (target: tip)
+
+RESTAURANT_TIPS
+--------------------------------------------------------------------------------
+Rows:                              244
+Columns:                           7
+Candidates generated:              42
+Diversified recommendations:       28
+Expected insights:                 3
+Recall@3:                          33.3%
+Recall@5:                          33.3%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.414
+Median found rank:                 7.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.20s
+
+SEMANTIC INFERENCE
+    column      inferred_type                         acceptable_types matches
+total_bill numeric_continuous                       numeric_continuous    PASS
+       tip numeric_continuous                       numeric_continuous    PASS
+       sex        categorical                    categorical | boolean    PASS
+    smoker            boolean                    boolean | categorical    PASS
+       day        categorical         categorical | ordinal | temporal    PASS
+      time        categorical                    categorical | boolean    PASS
+      size   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+        expected_insight         variables rank score matched_chart
+       tip_vs_total_bill  total_bill | tip    1 79.13       scatter
+        tip_distribution               tip   14 52.98     histogram
+party_size_vs_total_bill size | total_bill   10 67.62       scatter
+             day_vs_meal        day | time    7 96.01       heatmap
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                             label
+    2 60.79  48.93             scatter | tip vs size
+    3 36.33   2.05           bar | mean | day vs tip
+    4 35.96   1.48          bar | mean | time vs tip
+    5 35.51   0.79           bar | mean | sex vs tip
+    6 34.47   0.00 bar | binned_rate | tip vs smoker
+    8 81.53  92.00                  histogram | size
+    9 72.08  57.05        bar | mean | day vs smoker
+   11 61.35  40.54            histogram | total_bill
+   12 59.87  38.25                bar | count | time
+   13 53.17  27.96                 bar | count | day
+[02/04] diamonds (target: price)
+
+DIAMONDS
+--------------------------------------------------------------------------------
+Rows:                              53940
+Columns:                           10
+Candidates generated:              76
+Diversified recommendations:       28
+Expected insights:                 4
+Recall@3:                          50.0%
+Recall@5:                          75.0%
+Recall@10:                         75.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.408
+Median found rank:                 3.5
+Semantic expectation accuracy:     100.0%
+Runtime:                           4.33s
+
+SEMANTIC INFERENCE
+ column      inferred_type                      acceptable_types matches
+  carat numeric_continuous                    numeric_continuous    PASS
+    cut        categorical                 ordinal | categorical    PASS
+  color        categorical                 ordinal | categorical    PASS
+clarity        categorical                 ordinal | categorical    PASS
+  depth numeric_continuous                    numeric_continuous    PASS
+  table numeric_continuous                    numeric_continuous    PASS
+  price numeric_continuous numeric_continuous | numeric_discrete    PASS
+      x numeric_continuous                    numeric_continuous    PASS
+      y numeric_continuous                    numeric_continuous    PASS
+      z numeric_continuous                    numeric_continuous    PASS
+
+EXPECTED INSIGHT RANKS
+    expected_insight     variables rank score matched_chart
+      price_vs_carat carat | price    1 97.59       scatter
+  carat_distribution         carat   10 64.03     histogram
+        price_by_cut   cut | price    4 50.44           box
+      price_by_color color | price    3 52.57           box
+        carat_by_cut   cut | carat   20 48.49           box
+width_unusual_values             y   10 64.03     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                    label
+    2 66.59  50.70   box | clarity vs price
+    5 46.17  17.18 scatter | table vs price
+    6 35.44   0.67 scatter | depth vs price
+    7 83.42  74.50        histogram | price
+    8 69.56  53.17       box | cut vs depth
+    9 65.52  46.96       box | cut vs table
+   11 62.55  44.35   box | clarity vs depth
+   12 59.90  38.31        bar | count | cut
+   13 59.82  40.07   box | clarity vs carat
+   14 57.61  34.79        histogram | depth
+[03/04] auto_mpg (target: mpg)
+
+AUTO_MPG
+--------------------------------------------------------------------------------
+Rows:                              398
+Columns:                           9
+Candidates generated:              43
+Diversified recommendations:       36
+Expected insights:                 5
+Recall@3:                          40.0%
+Recall@5:                          80.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.390
+Median found rank:                 4.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.53s
+
+SEMANTIC INFERENCE
+      column      inferred_type                         acceptable_types matches
+         mpg numeric_continuous                       numeric_continuous    PASS
+   cylinders   numeric_discrete numeric_discrete | ordinal | categorical    PASS
+displacement numeric_continuous                       numeric_continuous    PASS
+  horsepower numeric_continuous    numeric_continuous | numeric_discrete    PASS
+      weight numeric_continuous    numeric_continuous | numeric_discrete    PASS
+acceleration numeric_continuous                       numeric_continuous    PASS
+  model_year   numeric_discrete    temporal | numeric_discrete | ordinal    PASS
+      origin        categorical                              categorical    PASS
+        name               text          identifier | text | categorical    PASS
+
+EXPECTED INSIGHT RANKS
+ expected_insight        variables rank score matched_chart
+    mpg_vs_weight     weight | mpg    1 91.87       scatter
+mpg_vs_horsepower horsepower | mpg    3 90.21       scatter
+ mpg_by_cylinders  cylinders | mpg    4 78.69       scatter
+    mpg_by_origin     origin | mpg    6 63.56           box
+mpg_by_model_year model_year | mpg    5 69.63       scatter
+ mpg_distribution              mpg   28 57.07     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                label
+    2 91.34  86.68        scatter | mpg vs displacement
+    7 63.51  43.87        scatter | mpg vs acceleration
+    8 97.09  95.98 scatter | displacement vs horsepower
+    9 96.49  94.60     scatter | displacement vs weight
+   10 92.88  89.04         box | origin vs displacement
+   11 91.85  87.88       scatter | horsepower vs weight
+   12 86.15  95.07  scatter | cylinders vs displacement
+   13 82.98  89.60        scatter | cylinders vs weight
+   14 80.50  70.00             histogram | displacement
+   15 79.65  84.30    scatter | cylinders vs horsepower
+[04/04] pima_diabetes (target: Outcome)
+
+PIMA_DIABETES
+--------------------------------------------------------------------------------
+Rows:                              768
+Columns:                           9
+Candidates generated:              61
+Diversified recommendations:       45
+Expected insights:                 3
+Recall@3:                          100.0%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.611
+Median found rank:                 2.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.51s
+
+SEMANTIC INFERENCE
+                  column      inferred_type                      acceptable_types matches
+             Pregnancies   numeric_discrete numeric_discrete | numeric_continuous    PASS
+                 Glucose numeric_continuous numeric_continuous | numeric_discrete    PASS
+           BloodPressure numeric_continuous numeric_continuous | numeric_discrete    PASS
+           SkinThickness numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Insulin numeric_continuous numeric_continuous | numeric_discrete    PASS
+                     BMI numeric_continuous                    numeric_continuous    PASS
+DiabetesPedigreeFunction numeric_continuous                    numeric_continuous    PASS
+                     Age numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Outcome            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+   expected_insight         variables rank score matched_chart
+ glucose_by_outcome Outcome | Glucose    1 76.76           bar
+     bmi_by_outcome     Outcome | BMI    2 66.28           bar
+     age_by_outcome     Outcome | Age    3 65.03           bar
+insulin_zero_values           Insulin    9 87.33     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                                   label
+    4 63.55  45.42              bar | binned_rate | Pregnancies vs Outcome
+    5 56.59  34.54 bar | binned_rate | DiabetesPedigreeFunction vs Outcome
+    6 54.19  30.79                  bar | binned_rate | Insulin vs Outcome
+    7 52.84  28.69            bar | binned_rate | BloodPressure vs Outcome
+    8 51.27  26.23            bar | binned_rate | SkinThickness vs Outcome
+   10 78.95  67.62                                         histogram | Age
+   11 78.37  66.73                               histogram | SkinThickness
+   12 71.65  56.38                      scatter | SkinThickness vs Insulin
+   13 70.06  53.94                    histogram | DiabetesPedigreeFunction
+   14 70.00  60.72                            scatter | Pregnancies vs Age
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           15
+Overall Recall@3:                     53.3%
+Overall Recall@5:                     73.3%
+Overall Recall@10:                    93.3%
+Mean reciprocal expected rank:     0.444
+Semantic expectation accuracy:     100.0%
+Total runtime:                     5.57s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+        dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+restaurant_tips    hospitality   244        7                  3       33.3%       33.3%       100.0%                         0.414            100.0%           0.20s
+       diamonds retail pricing 53940       10                  4       50.0%       75.0%        75.0%                         0.408            100.0%           4.33s
+       auto_mpg     automotive   398        9                  5       40.0%       80.0%       100.0%                         0.390            100.0%           0.53s
+  pima_diabetes         health   768        9                  3      100.0%      100.0%       100.0%                         0.611            100.0%           0.51s
+
+Raw results saved to evaluation/results/real_world_holdout_pre_distributions_target_v1/
+
+
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                label
+    2 85.57  85.57        scatter | mpg vs displacement
+    6 57.69  57.69                  box | origin vs mpg
+    8 43.87  43.87        scatter | mpg vs acceleration
+    9 94.60  94.60     scatter | displacement vs weight
+   10 91.19  91.19  scatter | cylinders vs displacement
+   11 87.88  87.88       scatter | horsepower vs weight
+   12 87.62  87.62 scatter | displacement vs horsepower
+   13 87.33  87.33        scatter | cylinders vs weight
+   14 81.62  81.62    scatter | cylinders vs horsepower
+   15 65.81  65.81 scatter | horsepower vs acceleration
+[04/04] pima_diabetes (target: Outcome)
+
+PIMA_DIABETES
+--------------------------------------------------------------------------------
+Rows:                              768
+Columns:                           9
+Candidates generated:              53
+Diversified recommendations:       53
+Expected insights:                 3
+Recall@3:                          66.7%
+Recall@5:                          100.0%
+Recall@10:                         100.0%
+Coverage anywhere:                 100.0%
+Mean reciprocal expected rank:     0.511
+Median found rank:                 3.0
+Semantic expectation accuracy:     100.0%
+Runtime:                           0.03s
+
+SEMANTIC INFERENCE
+                  column      inferred_type                      acceptable_types matches
+             Pregnancies   numeric_discrete numeric_discrete | numeric_continuous    PASS
+                 Glucose numeric_continuous numeric_continuous | numeric_discrete    PASS
+           BloodPressure numeric_continuous numeric_continuous | numeric_discrete    PASS
+           SkinThickness numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Insulin numeric_continuous numeric_continuous | numeric_discrete    PASS
+                     BMI numeric_continuous                    numeric_continuous    PASS
+DiabetesPedigreeFunction numeric_continuous                    numeric_continuous    PASS
+                     Age numeric_continuous numeric_continuous | numeric_discrete    PASS
+                 Outcome            boolean                               boolean    PASS
+
+EXPECTED INSIGHT RANKS
+   expected_insight         variables rank score matched_chart
+ glucose_by_outcome Outcome | Glucose    1 46.66           bar
+     bmi_by_outcome     Outcome | BMI    3 29.27           bar
+     age_by_outcome     Outcome | Age    5 23.84           bar
+insulin_zero_values           Insulin   49  0.00     histogram
+
+TOP UNMATCHED RECOMMENDATIONS
+(review queue; NOT automatically labeled false positives)
+ rank score signal                                            label
+    2 46.66  46.66                         box | Outcome vs Glucose
+    4 29.27  29.27                             box | Outcome vs BMI
+    6 23.84  23.84                             box | Outcome vs Age
+    7 22.19  22.19              bar | mean | Outcome vs Pregnancies
+    8 22.19  22.19                     box | Outcome vs Pregnancies
+    9 17.38  17.38 bar | mean | Outcome vs DiabetesPedigreeFunction
+   10 17.38  17.38        box | Outcome vs DiabetesPedigreeFunction
+   11 13.05  13.05                  bar | mean | Outcome vs Insulin
+   12 13.05  13.05                         box | Outcome vs Insulin
+   13  7.48   7.48            bar | mean | Outcome vs SkinThickness
+
+================================================================================
+VISIFT REAL-WORLD EVALUATION
+================================================================================
+
+Datasets evaluated:                4
+Total expected insights:           15
+Overall Recall@3:                     40.0%
+Overall Recall@5:                     66.7%
+Overall Recall@10:                    80.0%
+Mean reciprocal expected rank:     0.358
+Semantic expectation accuracy:     100.0%
+Total runtime:                     0.39s
+
+DATASET COMPARISON
+--------------------------------------------------------------------------------
+        dataset         domain  rows  columns  expected_insights recall_at_3 recall_at_5 recall_at_10 mean_reciprocal_expected_rank semantic_accuracy elapsed_seconds
+restaurant_tips    hospitality   244        7                  3       33.3%       33.3%        33.3%                         0.364            100.0%           0.03s
+       diamonds retail pricing 53940       10                  4       25.0%       50.0%        75.0%                         0.206            100.0%           0.29s
+       auto_mpg     automotive   398        9                  5       40.0%       80.0%       100.0%                         0.385            100.0%           0.04s
+  pima_diabetes         health   768        9                  3       66.7%      100.0%       100.0%                         0.511            100.0%           0.03s
+
+Raw results saved to evaluation/results/real_world_holdout_baseline_target_v1/
+
+================================================================================
+NO-TARGET VS TARGET MODE
+================================================================================
+        dataset  expected_insights recall_at_3_no_target recall_at_5_no_target recall_at_10_no_target mean_reciprocal_expected_rank_no_target  target recall_at_3_target recall_at_5_target recall_at_10_target mean_reciprocal_expected_rank_target
+restaurant_tips                  3                 66.7%                100.0%                 100.0%                                   0.583     tip              33.3%              33.3%              100.0%                                0.418
+       diamonds                  4                 25.0%                 25.0%                  50.0%                                   0.325   price              50.0%              75.0%               75.0%                                0.414
+       auto_mpg                  5                  0.0%                 20.0%                  40.0%                                   0.118     mpg              40.0%              80.0%              100.0%                                0.390
+  pima_diabetes                  3                 33.3%                100.0%                 100.0%                                   0.483 Outcome             100.0%             100.0%              100.0%                                0.611
+
+        dataset         expected_insight  rank_no_target  rank_target
+restaurant_tips        tip_vs_total_bill             2.0          1.0
+restaurant_tips         tip_distribution             NaN          NaN
+restaurant_tips party_size_vs_total_bill             4.0          9.0
+restaurant_tips              day_vs_meal             1.0          7.0
+       diamonds           price_vs_carat             1.0          1.0
+       diamonds       carat_distribution             NaN          NaN
+       diamonds             price_by_cut            11.0          4.0
+       diamonds           price_by_color             8.0          3.0
+       diamonds             carat_by_cut            12.0         14.0
+       diamonds     width_unusual_values             NaN          NaN
+       auto_mpg            mpg_vs_weight             4.0          1.0
+       auto_mpg        mpg_vs_horsepower             7.0          3.0
+       auto_mpg         mpg_by_cylinders            12.0          4.0
+       auto_mpg            mpg_by_origin            19.0          6.0
+       auto_mpg        mpg_by_model_year            16.0          5.0
+       auto_mpg         mpg_distribution             NaN          NaN
+  pima_diabetes       glucose_by_outcome             1.0          1.0
+  pima_diabetes           bmi_by_outcome             4.0          2.0
+  pima_diabetes           age_by_outcome             5.0          3.0
+  pima_diabetes      insulin_zero_values             NaN          NaN
+
+
+NO-TARGET MODE, LISTED VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Restaurant Tips | 67% | 67% | 67% | 0.500 | 33% | 67% | 67% | 0.250 | 67% | 100% | 100% | 0.511 | 67% | 100% | 100% | 0.583 |
+| Diamonds | 0% | 0% | 25% | 0.049 | 0% | 0% | 25% | 0.053 | 25% | 25% | 25% | 0.298 | 25% | 25% | 50% | 0.325 |
+| Auto MPG | 0% | 20% | 60% | 0.108 | 0% | 20% | 40% | 0.114 | 0% | 20% | 40% | 0.114 | 0% | 20% | 40% | 0.118 |
+| Pima Diabetes | 33% | 33% | 67% | 0.183 | 0% | 0% | 0% | 0.045 | 0% | 33% | 100% | 0.162 | 33% | 100% | 100% | 0.483 |
+| **All 15 insights** | 20% | 27% | 53% | 0.186 | 7% | 20% | 33% | 0.111 | 20% | 40% | 60% | 0.252 | 27% | 53% | 67% | 0.339 |
+
+TARGET MODE, LISTED VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Restaurant Tips | 33% | 33% | 33% | 0.364 | 33% | 67% | 67% | 0.250 | 33% | 33% | 100% | 0.414 | 33% | 33% | 100% | 0.418 |
+| Diamonds | 25% | 50% | 75% | 0.206 | 0% | 0% | 25% | 0.053 | 50% | 75% | 75% | 0.408 | 50% | 75% | 75% | 0.414 |
+| Auto MPG | 40% | 80% | 100% | 0.385 | 0% | 20% | 40% | 0.114 | 40% | 80% | 100% | 0.390 | 40% | 80% | 100% | 0.390 |
+| Pima Diabetes | 67% | 100% | 100% | 0.511 | 0% | 0% | 0% | 0.045 | 100% | 100% | 100% | 0.611 | 100% | 100% | 100% | 0.611 |
+| **All 15 insights** | 40% | 67% | 80% | 0.358 | 7% | 20% | 33% | 0.111 | 53% | 73% | 93% | 0.444 | 53% | 73% | 93% | 0.446 |
+
+NO-TARGET MODE, TWO-COLUMN VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Restaurant Tips | 67% | 67% | 67% | 0.500 | 67% | 67% | 67% | 0.444 | 67% | 100% | 100% | 0.583 | 67% | 100% | 100% | 0.583 |
+| Diamonds | 0% | 0% | 25% | 0.049 | 0% | 0% | 25% | 0.061 | 25% | 25% | 50% | 0.325 | 25% | 25% | 50% | 0.325 |
+| Auto MPG | 0% | 20% | 60% | 0.108 | 0% | 20% | 40% | 0.118 | 0% | 20% | 40% | 0.118 | 0% | 20% | 40% | 0.118 |
+| Pima Diabetes | 33% | 33% | 67% | 0.183 | 0% | 0% | 33% | 0.072 | 33% | 100% | 100% | 0.483 | 33% | 100% | 100% | 0.483 |
+| **All 15 insights** | 20% | 27% | 53% | 0.186 | 13% | 20% | 40% | 0.159 | 27% | 53% | 67% | 0.339 | 27% | 53% | 67% | 0.339 |
+
+TARGET MODE, TWO-COLUMN VIEW
+
+| Dataset | Baseline R@3 | Baseline R@5 | Baseline R@10 | Baseline MRR | Visift before Phase 2 R@3 | Visift before Phase 2 R@5 | Visift before Phase 2 R@10 | Visift before Phase 2 MRR | Visift before unscored distributions R@3 | Visift before unscored distributions R@5 | Visift before unscored distributions R@10 | Visift before unscored distributions MRR | Visift now R@3 | Visift now R@5 | Visift now R@10 | Visift now MRR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Restaurant Tips | 33% | 33% | 33% | 0.364 | 67% | 67% | 67% | 0.444 | 33% | 33% | 100% | 0.418 | 33% | 33% | 100% | 0.418 |
+| Diamonds | 25% | 50% | 75% | 0.206 | 0% | 0% | 25% | 0.061 | 50% | 75% | 75% | 0.414 | 50% | 75% | 75% | 0.414 |
+| Auto MPG | 40% | 80% | 100% | 0.385 | 0% | 20% | 40% | 0.118 | 40% | 80% | 100% | 0.390 | 40% | 80% | 100% | 0.390 |
+| Pima Diabetes | 67% | 100% | 100% | 0.511 | 0% | 0% | 33% | 0.072 | 100% | 100% | 100% | 0.611 | 100% | 100% | 100% | 0.611 |
+| **All 15 insights** | 40% | 67% | 80% | 0.358 | 13% | 20% | 40% | 0.159 | 53% | 73% | 93% | 0.446 | 53% | 73% | 93% | 0.446 |
+
+Saved evaluation/results/real_world_holdout_comparison.csv

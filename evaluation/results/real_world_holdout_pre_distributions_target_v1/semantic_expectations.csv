@@ -1,0 +1,36 @@
+dataset,column,inferred_type,acceptable_types,matches,rationale
+restaurant_tips,total_bill,numeric_continuous,numeric_continuous,True,The bill is an amount in dollars and cents.
+restaurant_tips,tip,numeric_continuous,numeric_continuous,True,The tip is an amount in dollars and cents.
+restaurant_tips,sex,categorical,categorical | boolean,True,The payer's sex is recorded as Male or Female.
+restaurant_tips,smoker,boolean,boolean | categorical,True,Smoking section is recorded as Yes or No.
+restaurant_tips,day,categorical,categorical | ordinal | temporal,True,"Day of the week, as Thur, Fri, Sat or Sun."
+restaurant_tips,time,categorical,categorical | boolean,True,"The meal, as Lunch or Dinner."
+restaurant_tips,size,numeric_discrete,numeric_discrete | ordinal | categorical,True,Party size is a small count from 1 to 6.
+diamonds,carat,numeric_continuous,numeric_continuous,True,Weight in carats.
+diamonds,cut,categorical,ordinal | categorical,True,"Cut quality from Fair to Ideal, an ordered grade."
+diamonds,color,categorical,ordinal | categorical,True,"Color grade from D (best) to J (worst), an ordered grade."
+diamonds,clarity,categorical,ordinal | categorical,True,"Clarity grade from I1 to IF, an ordered grade."
+diamonds,depth,numeric_continuous,numeric_continuous,True,Total depth percentage.
+diamonds,table,numeric_continuous,numeric_continuous,True,Width of the top relative to the widest point.
+diamonds,price,numeric_continuous,numeric_continuous | numeric_discrete,True,Price in whole US dollars.
+diamonds,x,numeric_continuous,numeric_continuous,True,Length in mm.
+diamonds,y,numeric_continuous,numeric_continuous,True,Width in mm.
+diamonds,z,numeric_continuous,numeric_continuous,True,Depth in mm.
+auto_mpg,mpg,numeric_continuous,numeric_continuous,True,Miles per gallon.
+auto_mpg,cylinders,numeric_discrete,numeric_discrete | ordinal | categorical,True,"Number of cylinders: 3, 4, 5, 6 or 8."
+auto_mpg,displacement,numeric_continuous,numeric_continuous,True,Engine displacement in cubic inches.
+auto_mpg,horsepower,numeric_continuous,numeric_continuous | numeric_discrete,True,"Engine horsepower, with a few values missing."
+auto_mpg,weight,numeric_continuous,numeric_continuous | numeric_discrete,True,"Weight in pounds, recorded as whole numbers."
+auto_mpg,acceleration,numeric_continuous,numeric_continuous,True,Seconds from 0 to 60 mph.
+auto_mpg,model_year,numeric_discrete,temporal | numeric_discrete | ordinal,True,"Model year as two digits, 70 to 82."
+auto_mpg,origin,categorical,categorical,True,"Region of origin: usa, europe or japan."
+auto_mpg,name,text,identifier | text | categorical,True,"Car model name, nearly unique per row."
+pima_diabetes,Pregnancies,numeric_discrete,numeric_discrete | numeric_continuous,True,"Number of pregnancies, a count."
+pima_diabetes,Glucose,numeric_continuous,numeric_continuous | numeric_discrete,True,"Plasma glucose in mg/dl, recorded as whole numbers."
+pima_diabetes,BloodPressure,numeric_continuous,numeric_continuous | numeric_discrete,True,"Diastolic blood pressure in mm Hg, whole numbers."
+pima_diabetes,SkinThickness,numeric_continuous,numeric_continuous | numeric_discrete,True,"Triceps skin fold thickness in mm, whole numbers."
+pima_diabetes,Insulin,numeric_continuous,numeric_continuous | numeric_discrete,True,"Two-hour serum insulin in mu U/ml, whole numbers."
+pima_diabetes,BMI,numeric_continuous,numeric_continuous,True,Body mass index.
+pima_diabetes,DiabetesPedigreeFunction,numeric_continuous,numeric_continuous,True,A score of family history of diabetes.
+pima_diabetes,Age,numeric_continuous,numeric_continuous | numeric_discrete,True,Age in years.
+pima_diabetes,Outcome,boolean,boolean,True,"Whether diabetes was diagnosed, as 1 or 0."
