@@ -138,3 +138,18 @@ def test_report_separates_listed_and_two_column_views(tmp_path, monkeypatch):
         table.loc[("listed", "no-target", "Visift now", "all"), "expected_insights"]
         == 1
     )
+
+
+def test_capacity_recall_divides_by_what_fits_in_the_top_k():
+    # Dataset "a" has 4 insights, so at most 3 fit in a top 3; dataset "b"
+    # has 1. Hits at 3: a has ranks 1, 2 and 3 (one more at 7), b misses.
+    import pandas as pd
+
+    from evaluation.real_world.report import _capacity_recall
+
+    ranks = pd.DataFrame(
+        {"dataset": ["a", "a", "a", "a", "b"], "rank": [1, 2, 3, 7, None]}
+    )
+    result = _capacity_recall(ranks, "rank")
+    assert result["capacity_recall_at_3"] == 3 / (3 + 1)
+    assert result["capacity_recall_at_10"] == 4 / (4 + 1)

@@ -237,7 +237,7 @@ Worked example (synthetic sales, #1, Units vs Revenue): chart suitability 99.6 a
 
 Twelve public datasets in three suites, each with **expected insights written down before Visift was run on it** ([original](evaluation/real_world/expectations.py), [held-out](evaluation/real_world/holdout_expectations.py), [confirmation](evaluation/real_world/confirmation_expectations.py); the rule is never to add an expectation because Visift ranked it highly). A recommendation counts if it shows the expected variables with an acceptable chart type. The insights and each dataset's outcome column were chosen by the same person who built Visift. Every dataset has since been used while developing some change, so **all twelve are now development data, not a clean held-out test**. Treat these numbers as a small, honest sample rather than a definitive score.
 
-Ranking metrics cover the **48 relationship insights** (two or more columns). Visift lists every column's histogram or count bar unscored, in column order, so the 8 single-column insights are checked as *listed*, and all 8 are. R@k is the share of expected insights in the top k; MRR is the mean reciprocal rank. Bank Marketing uses the full 45,211-row file.
+Ranking metrics cover the **48 relationship insights** (two or more columns). Visift lists every column's histogram or count bar unscored, in column order, so the 8 single-column insights are checked as *listed*, and all 8 are. R@k is the share of expected insights in the top k; MRR is the mean reciprocal rank. CR@k (capacity-adjusted recall) divides the hits in the top k by the most that could be there: a dataset with n expected insights can place at most min(k, n) of them in a top k, so with 2 to 6 insights per dataset R@3 can reach at most 73%, while CR@k reaches 100%. Bank Marketing uses the full 45,211-row file.
 
 Four systems are compared on the same candidate charts:
 
@@ -259,6 +259,17 @@ All 12 datasets, 48 relationship insights (R@3 / R@5 / R@10, MRR):
 | Visift before Phase 2 | 10 / 23 / 38%, 0.157 | 15 / 29 / 46%, 0.186 | (no target mode) | (no target mode) |
 | Visift before unscored distributions | 19 / 38 / 56%, 0.232 | 23 / 46 / 67%, 0.282 | 48 / 62 / 88%, 0.404 | 48 / 62 / 90%, 0.405 |
 | **Visift now** | **23 / 46 / 67%, 0.282** | 23 / 46 / 67%, 0.282 | **48 / 62 / 90%, 0.405** | 48 / 62 / 90%, 0.405 |
+
+Capacity-adjusted recall for the same runs (as listed; CR@3 / CR@5; at most 35 of the 48 insights fit in a top 3 and 42 in a top 5):
+
+| System | No outcome | Outcome |
+|---|---|---|
+| Baseline | 26 / 28% | 57 / 55% |
+| Visift before Phase 2 | 14 / 23% | (no target mode) |
+| Visift before unscored distributions | 26 / 38% | 66 / 64% |
+| **Visift now** | **31 / 47%** | **66 / 64%** |
+
+CR@10 equals R@10 here, because no dataset has more than 10 expected insights.
 
 How to read it:
 

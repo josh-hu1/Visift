@@ -169,6 +169,8 @@ Ranking metrics cover relationship insights (two or more columns). Visift lists 
 - **listed**: the rank in the list the system shows. Older engines also ranked histograms and count bars in that list, so a change in what the list holds (a ranking change) shows up here.
 - **two-column**: the rank among two-column charts only (`pair_rank`). Every system is judged on the same kind of chart, so only a change in how charts are scored and ordered against each other shows up here.
 
+Next to R@k, the comparison files report capacity-adjusted recall: CR@k = hits in the top k / min(k, n), summed over datasets, where n is a dataset's number of relationship insights. A dataset with 4 insights can place at most 3 in a top 3, so R@3 cannot reach 100% but CR@3 can.
+
 The baseline ([`baseline.py`](baseline.py)) ranks the same candidate charts by one untuned effect size (|Spearman rho|, correlation ratio eta, or bias-corrected Cramer's V; single-variable charts last), with no significance testing, calibration, redundancy handling or diversity. Its definition was committed before it was run. In target mode it lists the charts involving the target first, then the rest in its no-target order (amended after first results; the pre-registered version, commit e392ea7, kept only the target's charts). `--ranker pre-phase2` exports `src/visift` at commit 4aa4729 to a temporary directory and scores it with the current harness and expectations; `--ranker pre-distributions` does the same for commit 864e15d, in both modes.
 
 The benchmark tracks:
