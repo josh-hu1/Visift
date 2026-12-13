@@ -328,3 +328,64 @@ def test_empty_list_says_why(recommendations, types, expected):
     # 13 of 56 odd tables uploaded overnight had only charts below the default
     # minimum score; the list just said "No recommendations match".
     assert web_app.empty_list_message(recommendations, types, 35) == expected
+
+
+def test_alternative_views_name_their_columns_and_skip_grouped_views():
+    candidate = {
+        "chart": "histogram",
+        "x": "carat",
+        "score": 64.0,
+        "alternative_charts": [
+            {
+                "chart": "histogram",
+                "chart_name": "Histogram",
+                "title": "y distribution",
+                "score": 67.31,
+                "x": "y",
+            },
+            {"chart": "scatter", "chart_name": "Scatterplot", "title": "grouped"},
+        ],
+    }
+
+    assert web_app.alternative_views(candidate) == [
+        ("Histogram: y distribution (67.3/100)", {"chart": "histogram", "x": "y"})
+    ]
+
+
+def _folded_twin_script():
+    import numpy as np
+    import pandas as pd
+
+    import web_app
+    from visift.pipeline import analyze
+
+    rng = np.random.default_rng(0)
+    size = rng.gamma(2.0, 1.0, 400) + 0.1
+    df = pd.DataFrame(
+        {
+            "size": size,
+            "width": 2 * size + rng.normal(0, 0.01, 400),
+            "noise": rng.normal(size=400),
+        }
+    )
+    recommendation = next(
+        r
+        for r in analyze(df)["recommendations"]
+        if r["chart"] == "histogram" and r["x"] == "size"
+    )
+    web_app.display_recommendation(df, recommendation, 1)
+
+
+def test_folded_twin_histogram_can_be_shown_on_demand():
+    app = AppTest.from_function(_folded_twin_script, default_timeout=120)
+    _run(app)
+    charts = len(app.get("plotly_chart"))
+
+    (picker,) = [s for s in app.selectbox if s.label == "Show an alternative view"]
+    assert picker.value is None
+    assert picker.options[1].startswith("Histogram: width distribution")
+
+    picker.select(picker.options[1])
+    _run(app)
+
+    assert len(app.get("plotly_chart")) == charts + 1

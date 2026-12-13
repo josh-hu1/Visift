@@ -1063,6 +1063,34 @@ def chart_key(chart):
     )
 
 
+def alternative_views(candidate):
+    """
+    The scored alternative views of a recommendation, as (label, chart)
+    pairs the renderer can draw. These are the charts folded under it,
+    including those of near-duplicate columns. Grouped Simpson's paradox
+    views have no score and are shown under Worth a closer look instead.
+    """
+
+    views = []
+
+    for alternative in candidate.get("alternative_charts", []):
+        if "score" not in alternative:
+            continue
+
+        chart = {
+            key: alternative[key]
+            for key in ("chart", "x", "y", "aggregation", "group")
+            if key in alternative
+        }
+        label = (
+            f"{alternative['chart_name']}: {alternative['title']} "
+            f"({alternative['score']:.1f}/100)"
+        )
+        views.append((label, chart))
+
+    return views
+
+
 def board_pins(dataset_key):
     """
     Pinned charts for the current dataset (a list of snapshots). Pins
@@ -1327,19 +1355,30 @@ def display_recommendation(df, candidate, rank):
                 if alternatives:
                     st.markdown("#### Alternative views")
 
-                    for alternative in alternatives:
-                        if "score" in alternative:
-                            st.write(
-                                f"• "
-                                f"{alternative['chart_name']} "
-                                f"— "
-                                f"{alternative['score']:.2f}/100"
-                            )
+                    views = alternative_views(candidate)
 
-                        else:
-                            st.write(
-                                f"• {alternative['chart_name']} — grouped view "
-                                "(see Worth a closer look)"
+                    for label, _ in views:
+                        st.write(f"• {label}")
+
+                    if len(views) < len(alternatives):
+                        st.write("• Grouped view (see Worth a closer look)")
+
+                    if views:
+                        labels = [label for label, _ in views]
+                        choice = st.selectbox(
+                            "Show an alternative view",
+                            [None, *labels],
+                            format_func=lambda label: label or "None",
+                            key=f"alternative_{rank}_{chart_key(candidate)}",
+                        )
+
+                        if choice is not None:
+                            view = views[labels.index(choice)][1]
+                            st.plotly_chart(
+                                render_candidate(df, view),
+                                width="stretch",
+                                config=plotly_config(visualization_title(view)),
+                                key=f"alternative_chart_{rank}_{chart_key(view)}",
                             )
 
             with scoring_tab:
@@ -1811,7 +1850,9 @@ def display_dataset_notes(notes, noted_charts):
         "These columns are related by construction rather than by anything "
         "worth discovering. Visift treats near-duplicates as one variable and "
         "does not rank charts between related columns; their scores are "
-        "unchanged."
+        "unchanged. A near-duplicate's own charts, its histogram included, are "
+        "kept as alternative views of the matching chart: open **Recommendation "
+        "details** on that chart to list them and show any of them."
     )
 
     for note in notes:
