@@ -1,4 +1,5 @@
 import re
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -302,6 +303,154 @@ def is_temporal_numeric(series: pd.Series) -> bool:
         return True
 
     return False
+
+
+# ==================================================
+# CYCLICAL CALENDAR FIELDS
+# ==================================================
+
+# Whole-number positions within a year, quarter or month. These name a
+# position in a repeating cycle (month 7 of every year), not a point on a
+# time axis, so in range they are grouped rather than drawn as a line.
+CALENDAR_FIELD_NAMES: dict[str, frozenset[str]] = {
+    "month": frozenset({"month", "mnth", "month_num", "month_number"}),
+    "quarter": frozenset({"quarter", "qtr", "quarter_num", "quarter_number"}),
+    "day": frozenset({"day", "day_num", "day_number"}),
+    "week": frozenset({"week", "wk", "week_num", "week_number"}),
+}
+
+# The ranges a field must fall inside (its minimum and maximum both within
+# one of them) to be read as a calendar position, and the type it gets.
+CALENDAR_FIELD_RANGES: dict[str, tuple[tuple[int, int], ...]] = {
+    "month": ((1, 12), (0, 11)),
+    "quarter": ((1, 4), (0, 3)),
+    "day": ((1, 31),),
+    "week": ((1, 53),),
+}
+
+CALENDAR_FIELD_TYPES: dict[str, str] = {
+    "month": "ordinal",
+    "quarter": "ordinal",
+    "day": "ordinal",
+    # 53 bars is too many to read: a count (histogram, scatters), no line.
+    "week": "numeric_discrete",
+}
+
+# The wider ranges within which a temporal field with one of these names is
+# still a calendar position and so not a line axis. A field outside them
+# (a "day" counter running 1..400) is elapsed time and can be a line axis.
+CALENDAR_AXIS_NAMES: dict[str, frozenset[str]] = {
+    "month": CALENDAR_FIELD_NAMES["month"] | {"month_of_year"},
+    "quarter": CALENDAR_FIELD_NAMES["quarter"] | {"quarter_of_year"},
+    "day": CALENDAR_FIELD_NAMES["day"] | {"day_of_month", "dom"},
+    "week": CALENDAR_FIELD_NAMES["week"] | {"week_of_year"},
+}
+
+CALENDAR_AXIS_RANGES: dict[str, tuple[int, int]] = {
+    "month": (0, 12),
+    "quarter": (0, 4),
+    "day": (0, 31),
+    "week": (0, 53),
+}
+
+
+def _axis_name(name: object) -> str:
+    """A column name as the line-axis check has always read it."""
+
+    return str(name).strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def _whole_number_bounds(series: pd.Series) -> tuple[float, float] | None:
+    """Minimum and maximum of a column of whole numbers, or None."""
+
+    if series.dropna().empty or not values_are_integer_like(series):
+        return None
+
+    numeric = pd.to_numeric(series.dropna(), errors="coerce").dropna()
+
+    if numeric.empty:
+        return None
+
+    return float(numeric.min()), float(numeric.max())
+
+
+def calendar_field(series: pd.Series) -> str | None:
+    """
+    The calendar family ("month", "quarter", "day" or "week") of a column of
+    whole numbers whose name is that family's and whose values lie in one of
+    its ranges (month 1-12 or 0-11, quarter 1-4 or 0-3, day 1-31, week 1-53),
+    or None.
+    """
+
+    name = normalize_column_name(series)
+    family = next(
+        (key for key, names in CALENDAR_FIELD_NAMES.items() if name in names), None
+    )
+
+    if family is None:
+        return None
+
+    bounds = _whole_number_bounds(series)
+
+    if bounds is None:
+        return None
+
+    low, high = bounds
+
+    if any(
+        start <= low and high <= end for start, end in CALENDAR_FIELD_RANGES[family]
+    ):
+        return family
+
+    return None
+
+
+def calendar_field_type(series: pd.Series) -> str | None:
+    """The type a calendar field gets (see calendar_field), or None."""
+
+    family = calendar_field(series)
+
+    return CALENDAR_FIELD_TYPES[family] if family else None
+
+
+def calendar_levels(series: pd.Series) -> list[Any] | None:
+    """
+    The levels of a month, quarter or day field in calendar order (for a
+    chart's category axis), or None for any other column.
+    """
+
+    if CALENDAR_FIELD_TYPES.get(calendar_field(series) or "") != "ordinal":
+        return None
+
+    return sorted(series.dropna().unique())
+
+
+def is_calendar_position_axis(column_name: object, series: pd.Series | None) -> bool:
+    """
+    True when a temporal column named like a month, quarter, day or week
+    holds values in that calendar range, so it is a position in a cycle and
+    not a line axis. Without values, the name alone decides.
+    """
+
+    name = _axis_name(column_name)
+    family = next(
+        (key for key, names in CALENDAR_AXIS_NAMES.items() if name in names), None
+    )
+
+    if family is None:
+        return False
+
+    if series is None:
+        return True
+
+    bounds = _whole_number_bounds(series)
+
+    if bounds is None:
+        return True
+
+    start, end = CALENDAR_AXIS_RANGES[family]
+
+    return start <= bounds[0] and bounds[1] <= end
 
 
 # ==================================================
@@ -619,7 +768,9 @@ def classify_column(series: pd.Series) -> str:
         # This intentionally runs before binary detection because
         # compact time encodings such as yr={0,1} are temporal.
         if is_temporal_numeric(series):
-            return "temporal"
+            # Whole-number positions in a year, quarter or month (mnth 1-12,
+            # day 1-31) are groups in calendar order, not a time axis.
+            return calendar_field_type(series) or "temporal"
 
         # Ordered categories such as 1-5 ratings.
         if is_ordinal(series):
@@ -694,6 +845,10 @@ OVERRIDE_TYPES: dict[str, str] = {
     "numeric_discrete": "a count (histograms, scatterplots)",
     "boolean": "yes/no (rates)",
     "datetime": "dates (line charts over time)",
+    "temporal": (
+        "whole numbers that mark time (years, month numbers): a line axis, "
+        "except a month, quarter, week or day within its calendar range"
+    ),
     "identifier": "an ID: leave it out of the charts",
 }
 
@@ -723,6 +878,13 @@ def check_type_override(series: pd.Series, semantic_type: str) -> str | None:
         coerced = coerce_numeric_or_boolean(non_null)
         if coerced.isna().any() or not set(coerced.unique()) <= {0, 1}:
             return "its values don't read as yes/no, true/false or 1/0"
+
+    if semantic_type == "temporal" and not (
+        pd.api.types.is_numeric_dtype(series)
+        and not pd.api.types.is_bool_dtype(series)
+        and values_are_integer_like(series)
+    ):
+        return "its values are not whole numbers"
 
     if semantic_type == "datetime" and not pd.api.types.is_datetime64_any_dtype(series):
         parsed = pd.to_datetime(non_null.astype(str), errors="coerce", format="mixed")
