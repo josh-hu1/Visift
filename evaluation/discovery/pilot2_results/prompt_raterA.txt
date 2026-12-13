@@ -1,0 +1,22 @@
+You are an independent, blinded rater in a data-analysis study. Your only materials are in the directory /tmp/rateA : a file packet.md (rubric, dataset descriptions, 4 practice items with reference answers, then 63 items to rate) and one PNG chart per item.
+
+Strict rules for blinding:
+- Read ONLY files inside /tmp/rateA. Do not open, list, search or run anything anywhere else (no repository, no other paths, no web). Do not run code that reads data files. Use the Read tool on packet.md and on each PNG image.
+- Judge each item only from its chart image, the dataset description, the column descriptions, n and the effect size given, plus your general knowledge.
+
+Task:
+1. Read packet.md fully. Study the rubric, the dataset descriptions and the 4 practice items (view their PNGs) with their reference answers.
+2. For each of the 63 items, view its PNG and rate it on the packet's three scales.
+   - validity: exactly one of: artifact / no visible relationship / shared trend only / real relationship (apply the rubric in order; the first that applies).
+   - artifact_cause: only if validity is artifact; one of: row order / missing code / after outcome / units / other. Otherwise blank.
+   - novelty: 1, 2 or 3, only if validity is real relationship; otherwise blank.
+   - usefulness: 1, 2 or 3, always.
+   - unsure: 1 if you hesitated on any scale, else 0.
+   - missing_info: yes or no (is any information missing that you need to judge the item?); missing_info_what: what is missing, or blank.
+   - readable: yes or no (could you read the chart?).
+   - reason: one line, under 25 words.
+3. Write /tmp/rateA/labels.csv with exactly this header:
+   item,validity,artifact_cause,novelty,usefulness,unsure,missing_info,missing_info_what,readable,reason
+   One row per item; item = the item code (for example LK26). Put any text field that contains a comma in double quotes. Write it with the Write tool.
+4. The packet contains some decoys made from shuffled data. After rating every item, write /tmp/rateA/suspected_decoys.txt listing the item codes you suspect are decoys, one per line, each followed by a short reason. Write "none" if you suspect none.
+5. Reply with only: the number of rows written to labels.csv, the number of suspected decoys, and one short paragraph on anything in the packet that made rating hard (missing information, ambiguous rubric wording, charts that were hard to read). Do not summarise your labels.

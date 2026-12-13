@@ -1,0 +1,3 @@
+WV84 - Highway MPG vs weight shows almost no link (rho -0.23) although city MPG vs weight is -0.89; the 50 mpg car is not the lightest car, so pairs look shuffled.
+FP83 - Rev.per.mile should rise with highway MPG (small, light cars rev more), but the sign is negative and the highest-revving car is not the highest-MPG one; looks shuffled.
+YR29 - Weight by origin shows epsilon-squared 0 with non-US median above US; I expected US cars to be somewhat heavier. Low confidence.

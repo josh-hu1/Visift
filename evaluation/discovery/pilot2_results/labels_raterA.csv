@@ -1,0 +1,64 @@
+item,validity,artifact_cause,novelty,usefulness,unsure,missing_info,missing_info_what,readable,reason
+CJ14,real relationship,,2,2,0,no,,yes,Clear seasonal cycle in dew point: humid summers and dry winters; expected.
+JS45,real relationship,,1,2,1,no,,yes,"Premium tables wider, Ideal narrower; cut grade is assigned partly from table proportions; categories alphabetical."
+NL45,real relationship,,2,2,1,no,,yes,Weak negative link persists after detrending: windier days have fewer rentals.
+CK73,real relationship,,2,2,0,no,,yes,Cheaper cars get better city mileage; small economy cars are cheap.
+KS50,real relationship,,2,2,0,no,,yes,Temperature peaks in season 3 (summer) and is lowest in season 1; expected seasonal cycle.
+TU66,real relationship,,2,2,0,no,,yes,Clear annual temperature cycle; one JFK drop to about 13F in May looks like a bad reading.
+ZH71,real relationship,,2,1,0,no,,yes,Pricier cars are bigger with larger fuel tanks; size drives both.
+NT37,real relationship,,2,1,1,yes,which manufacturers were pooled into 'other' and why no interval,yes,Modest price differences by manufacturer; Hyundai cheap; tiny groups and an 'other' catch-all limit interpretation.
+UQ43,real relationship,,1,1,0,no,,yes,Depth grows with weight by geometry; a few z=0 missing codes and a z=32 error sit off-trend.
+VB21,real relationship,,1,1,0,no,,yes,Feels-like temperature is computed from temperature; one atemp outlier looks like a data error.
+CD63,real relationship,,2,2,1,no,,yes,Rain hours have lower visibility after detrending; symlog panels with stretched hexbins are hard to read.
+RL91,real relationship,,2,2,0,no,,yes,Humidity rises from clear to rainy weather types; two hum=0 days look like missing codes.
+TG75,real relationship,,1,2,1,no,,yes,Fair cuts have higher depth percent; cut grade is assigned partly from depth proportions.
+SG23,real relationship,,2,3,0,no,,yes,Warmer days have more rentals and the link survives detrending (rho 0.24).
+WL81,real relationship,,2,2,1,no,,yes,Warmer hours have lower pressure even after detrending; plausible weather-system effect.
+JX16,real relationship,,2,1,1,no,,yes,City and highway mileage of the same car move together; near-redundant measures.
+NF54,real relationship,,2,1,0,no,,yes,Feels-like temperature follows season; duplicates the season-temperature chart.
+QJ42,no visible relationship,,,1,1,no,,yes,Depth nearly identical across clarity grades; only I1 slightly higher; effect size 0.008.
+YB19,real relationship,,2,2,0,no,,yes,Humid hours have lower visibility (fog/rain) and it persists after detrending; symlog axis hard to read.
+YR29,no visible relationship,,,1,0,no,,yes,Weight distributions overlap almost fully between USA and non-USA cars.
+VK47,real relationship,,2,1,0,no,,yes,Larger (deeper) diamonds cost more; z=0 missing codes and a z=32 error visible.
+QM83,real relationship,,3,3,1,no,,yes,"Better clarity grades have lower median prices, likely because they are smaller stones; categories alphabetical."
+ZY46,real relationship,,1,1,1,no,,yes,Gust is the peak of the same wind; tight link close to definition.
+QP92,real relationship,,2,2,0,no,,yes,Small cars cheapest; midsize and large dearest; expected by type.
+WJ54,real relationship,,1,1,0,no,,yes,Midrange price is defined as the average of Min.Price and Max.Price.
+PF19,no visible relationship,,,1,1,no,,no,"Detrended panel shows no link; raw panel unreadable, axis stretched by wind values near 1000 mph."
+NZ92,real relationship,,2,1,0,no,,yes,Wider diamonds cost more; symlog y axis distorts hexbins; y=0 missing codes visible.
+HP71,shared trend only,,,1,1,no,,yes,Weak negative raw link (windier in cold months) vanishes after detrending.
+JH40,shared trend only,,,1,1,no,,yes,Gusts stronger in cold months; detrended link weak (rho -0.14) and barely visible.
+BX30,shared trend only,,,1,1,no,,yes,"Raw shows cold NW and warm southerly winds; detrending a circular direction is dubious; 0 codes calm."
+JP64,no visible relationship,,,1,1,no,,yes,No visible trend of price with table width despite rho 0.17.
+CW92,no visible relationship,,,1,0,no,,yes,Humidity distributions are the same on every weekday; two hum=0 values look like missing codes.
+QV82,real relationship,,2,2,0,no,,yes,Heavier cars have bigger engines; expected.
+NX18,real relationship,,2,1,0,no,,yes,Heavier cars carry larger fuel tanks; expected.
+BF43,real relationship,,2,3,0,no,,yes,Rentals lowest in season 1 (winter) and highest in summer; key driver of the outcome.
+YF72,real relationship,,1,1,0,no,,yes,Workingday is defined from weekday: 0 on weekends; Monday below 1 because of holidays.
+UR72,real relationship,,2,1,1,yes,which manufacturers were pooled into 'other',yes,Same pair as the manufacturer-price boxplot: Hyundai cheapest; wide error bars with n=3 to 8.
+WZ25,real relationship,,1,1,0,no,,yes,Width grows with weight by geometry; symlog axis smears hexbins; y=0 missing codes visible.
+FC16,shared trend only,,,1,0,no,,yes,Weak negative raw link disappears after detrending (rho -0.002).
+XT62,no visible relationship,,,1,1,no,,yes,Both panels are shapeless blobs; rho 0.10 raw and 0.18 detrended not visible.
+GT25,real relationship,,2,3,0,no,,yes,Warmer days have more rentals; link survives detrending (rho 0.22).
+HG42,real relationship,,2,3,0,no,,yes,Price rises steeply with carat; stripes at round carat sizes are notable.
+SK63,real relationship,,2,2,0,no,,yes,Heavier cars cost more up to about $20k then flatten.
+XV61,real relationship,,2,1,0,no,,yes,Pricier cars have larger engines; expected and noisy at the top.
+FP83,no visible relationship,,,1,1,yes,description of Rev.per.mile (blank in packet),yes,Weak scatter with no clear trend; Rev.per.mile is not defined in the packet.
+YB62,real relationship,,1,1,1,no,,no,Hour is a component of time_hour (deterministic daily sawtooth); chart is a solid unreadable block.
+WV84,no visible relationship,,,1,1,no,,yes,Only a faint negative trend; at odds with the strong weight-mileage link seen elsewhere.
+XY75,real relationship,,3,2,1,no,,yes,"Ideal cuts have the lowest median price, probably because they are smaller; categories alphabetical."
+CX51,real relationship,,2,1,0,no,,yes,Large cars and vans have longest wheelbases; size class reflects dimensions.
+EQ80,real relationship,,1,1,0,no,,yes,Length grows with carat by geometry; a few x=0 missing codes.
+HU57,real relationship,,2,1,0,no,,yes,Longer diamonds cost more; mirrors carat-price; x=0 missing codes visible.
+SQ93,real relationship,,1,1,0,no,,yes,Humidity is computed from temperature and dew point; link strengthens after detrending.
+ZR25,real relationship,,1,1,0,no,,yes,Length and width nearly equal for round cuts; symlog axis distorts; zeros and a y outlier.
+QX31,real relationship,,1,1,0,no,,yes,Depth scales with length by geometry; zeros and a z=32 error off-trend.
+UA41,real relationship,,2,3,0,no,,yes,Heavier cars get much lower city mileage; strong and expected.
+MN93,real relationship,,2,2,0,no,,yes,Dew point tracks temperature and still does after detrending; warm air holds more moisture.
+LQ61,real relationship,,2,2,0,no,,yes,Temperature by season as boxplots; summer warmest; duplicates the season-temperature bar chart.
+NX91,no visible relationship,,,1,0,no,,yes,No pattern between depth percent and width; symlog hexbins hard to read.
+KT27,shared trend only,,,1,0,no,,yes,Weak raw negative link (gusts in dry cold months) gone after detrending.
+WL34,real relationship,,1,1,0,no,,yes,Midrange price is the average of Min and Max price; definitional.
+LK26,real relationship,,1,1,0,no,,yes,Basic and premium prices of the same model move together; minimum vs maximum price.
+RN72,real relationship,,2,2,0,no,,yes,Clear annual temperature cycle over two years; expected.
+WJ44,no visible relationship,,,1,0,no,,yes,Visibility does not vary with wind direction in either panel.

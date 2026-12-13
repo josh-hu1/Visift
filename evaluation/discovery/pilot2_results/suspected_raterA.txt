@@ -1,0 +1,3 @@
+WV84 - Weight vs MPG.highway shows only rho -0.23, but weight vs MPG.city is -0.89 (UA41); the real link should be strongly negative.
+YR29 - Origin vs Weight shows no difference (non-USA median even higher); in Cars93 USA models are expected to be heavier.
+FP83 - Rev.per.mile vs MPG.highway weakly negative; small high-revving engines should give a positive link. Lower confidence.

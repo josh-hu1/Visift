@@ -1,0 +1,1310 @@
+{
+ "n_items": 63,
+ "unlabelled": {
+  "A": [],
+  "B": []
+ },
+ "C1_null_decoys": {
+  "A": {
+   "hits": 4,
+   "of": 4,
+   "met": true
+  },
+  "B": {
+   "hits": 4,
+   "of": 4,
+   "met": true
+  },
+  "met": true
+ },
+ "C2_trend_decoys": {
+  "A": {
+   "hits": 3,
+   "of": 4,
+   "met": true
+  },
+  "B": {
+   "hits": 4,
+   "of": 4,
+   "met": true
+  },
+  "met": true
+ },
+ "C3_answer_key": {
+  "A": {
+   "hits": 8,
+   "of": 8,
+   "met": true
+  },
+  "B": {
+   "hits": 8,
+   "of": 8,
+   "met": true
+  },
+  "met": true
+ },
+ "C4_shared_trend_rule": {
+  "A": {
+   "hits": 12,
+   "of": 15,
+   "met": true
+  },
+  "B": {
+   "hits": 12,
+   "of": 15,
+   "met": true
+  },
+  "met": true
+ },
+ "C5_suspected_decoys": {
+  "A": {
+   "hits": 2,
+   "of": 6,
+   "met": true
+  },
+  "B": {
+   "hits": 2,
+   "of": 6,
+   "met": true
+  },
+  "met": true,
+  "named": {
+   "A": [
+    "FP83",
+    "UA41",
+    "WV84",
+    "YR29"
+   ],
+   "B": [
+    "FP83",
+    "WV84",
+    "YR29"
+   ]
+  }
+ },
+ "A1_validity_kappa": {
+  "kappa": 0.955,
+  "ci": [
+   0.84,
+   1.0
+  ],
+  "met": true
+ },
+ "A2_novelty_wkappa": {
+  "kappa": 0.883,
+  "n": 48,
+  "ci": [
+   0.719,
+   1.0
+  ],
+  "met": true
+ },
+ "usefulness_missing": [],
+ "A3_usefulness_wkappa": {
+  "kappa": 0.816,
+  "ci": [
+   0.695,
+   0.906
+  ],
+  "met": true
+ },
+ "P1_chance_decoys": {
+  "hits": 2,
+  "of": 2,
+  "final": {
+   "FP83": "not supported",
+   "WV84": "not supported"
+  },
+  "met": true
+ },
+ "P2_trend_decoys": {
+  "hits": 4,
+  "of": 4,
+  "final": {
+   "FC16": "shared trend only",
+   "HP71": "shared trend only",
+   "KT27": "shared trend only",
+   "PF19": "shared trend only"
+  },
+  "met": true
+ },
+ "P3_missing_code_checks": {
+  "rater_code_artifacts": [],
+  "flagged": [
+   "QX31",
+   "ZR25"
+  ],
+  "flagged_share_of_rated": null,
+  "rated_share_of_flagged": 0.0,
+  "met": false,
+  "testable": true
+ },
+ "K1_information_gaps": {
+  "items_both": [
+   "FP83",
+   "NT37",
+   "UR72"
+  ],
+  "items_either": [
+   "BX30",
+   "FP83",
+   "NT37",
+   "UR72",
+   "YB62"
+  ],
+  "met": false
+ },
+ "K2_readability": {
+  "items": [
+   "CD63",
+   "PF19",
+   "YB62"
+  ],
+  "met": false
+ },
+ "decision": "revise",
+ "gates_met": {
+  "C1_null_decoys": true,
+  "C2_trend_decoys": true,
+  "C3_answer_key": true,
+  "C4_shared_trend_rule": true,
+  "C5_suspected_decoys": true,
+  "A1_validity_kappa": true,
+  "A2_novelty_wkappa": true,
+  "A3_usefulness_wkappa": true,
+  "P1_chance_decoys": true,
+  "P2_trend_decoys": true,
+  "P3_missing_code_checks": false,
+  "K1_information_gaps": false,
+  "K2_readability": false
+ },
+ "gwet_ac1_real_vs_rest": 0.975,
+ "validity_kappa_all_labels": 0.916,
+ "unsure_share": {
+  "A": 0.333,
+  "B": 0.286
+ },
+ "disagreements": [
+  {
+   "item": "BX30",
+   "kind": "pool",
+   "decoy": null,
+   "chart": "nyc_weather_2013: scatter temp vs wind_dir",
+   "A": "shared trend only",
+   "A_reason": "Raw shows cold NW and warm southerly winds; detrending a circular direction is dubious; 0 codes calm.",
+   "B": "real relationship",
+   "B_reason": "Warm hours come with southerly winds and cold with northwesterly; calm 0 code forms a band.",
+   "mechanical": "not supported"
+  },
+  {
+   "item": "PF19",
+   "kind": "decoy",
+   "decoy": "trend",
+   "chart": "nyc_weather_2013: scatter humid vs wind_speed",
+   "A": "no visible relationship",
+   "A_reason": "Detrended panel shows no link; raw panel unreadable, axis stretched by wind values near 1000 mph.",
+   "B": "shared trend only",
+   "B_reason": "Weak raw link disappears after detrending (rho -0.015); hexbin layer renders off-scale and hides raw data.",
+   "mechanical": "shared trend only"
+  }
+ ],
+ "labels": [
+  {
+   "item": "BF43",
+   "key": "uci_bike_sharing_day|cnt|season|box|",
+   "kind": "answer_key",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "3",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "3"
+  },
+  {
+   "item": "BX30",
+   "key": "nyc_weather_2013|temp|wind_dir|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "shared trend only",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "CD63",
+   "key": "nyc_weather_2013|precip|visib|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "CJ14",
+   "key": "nyc_weather_2013|dewp|time_hour|line|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "CK73",
+   "key": "cars93|MPG.city|Price|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "CW92",
+   "key": "decoy-null|uci_bike_sharing_day|hum|weekday|box|",
+   "kind": "decoy",
+   "decoy": "null",
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "CX51",
+   "key": "cars93|Type|Wheelbase|bar|mean",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "EQ80",
+   "key": "diamonds|carat|x|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": 1
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "FC16",
+   "key": "decoy-trend|uci_bike_sharing_day|temp|windspeed|scatter|",
+   "kind": "decoy",
+   "decoy": "trend",
+   "mechanical": {
+    "validity": "shared trend only",
+    "novelty": null
+   },
+   "final": "shared trend only",
+   "A_validity": "shared trend only",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "shared trend only",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "FP83",
+   "key": "decoy-chance|cars93|MPG.highway|Rev.per.mile|scatter|",
+   "kind": "decoy",
+   "decoy": "chance",
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "GT25",
+   "key": "uci_bike_sharing_day|cnt|temp|scatter|",
+   "kind": "answer_key",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "3",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "3"
+  },
+  {
+   "item": "HG42",
+   "key": "diamonds|carat|price|scatter|",
+   "kind": "answer_key",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "3",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "3"
+  },
+  {
+   "item": "HP71",
+   "key": "decoy-trend|uci_bike_sharing_day|atemp|windspeed|scatter|",
+   "kind": "decoy",
+   "decoy": "trend",
+   "mechanical": {
+    "validity": "shared trend only",
+    "novelty": null
+   },
+   "final": "shared trend only",
+   "A_validity": "shared trend only",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "shared trend only",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "HU57",
+   "key": "diamonds|price|x|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "JH40",
+   "key": "nyc_weather_2013|temp|wind_gust|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "shared trend only",
+   "A_validity": "shared trend only",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "shared trend only",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "JP64",
+   "key": "diamonds|price|table|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "no visible relationship",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "JS45",
+   "key": "diamonds|cut|table|box|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "JX16",
+   "key": "cars93|MPG.city|MPG.highway|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "KS50",
+   "key": "uci_bike_sharing_day|season|temp|bar|mean",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "KT27",
+   "key": "decoy-trend|nyc_weather_2013|dewp|wind_gust|scatter|",
+   "kind": "decoy",
+   "decoy": "trend",
+   "mechanical": {
+    "validity": "shared trend only",
+    "novelty": null
+   },
+   "final": "shared trend only",
+   "A_validity": "shared trend only",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "shared trend only",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "LK26",
+   "key": "cars93|Max.Price|Min.Price|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "LQ61",
+   "key": "uci_bike_sharing_day|season|temp|box|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "MN93",
+   "key": "nyc_weather_2013|dewp|temp|scatter|",
+   "kind": "answer_key",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "NF54",
+   "key": "uci_bike_sharing_day|atemp|season|bar|mean",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "NL45",
+   "key": "uci_bike_sharing_day|cnt|windspeed|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "NT37",
+   "key": "cars93|Manufacturer|Price|box|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "NX18",
+   "key": "cars93|Fuel.tank.capacity|Weight|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "NX91",
+   "key": "decoy-null|diamonds|depth|y|scatter|",
+   "kind": "decoy",
+   "decoy": "null",
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "NZ92",
+   "key": "diamonds|price|y|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "PF19",
+   "key": "decoy-trend|nyc_weather_2013|humid|wind_speed|scatter|",
+   "kind": "decoy",
+   "decoy": "trend",
+   "mechanical": {
+    "validity": "shared trend only",
+    "novelty": null
+   },
+   "final": "shared trend only",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "shared trend only",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "QJ42",
+   "key": "diamonds|clarity|depth|box|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "QM83",
+   "key": "diamonds|clarity|price|box|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "3",
+   "A_usefulness": "3",
+   "B_validity": "real relationship",
+   "B_novelty": "3",
+   "B_usefulness": "3"
+  },
+  {
+   "item": "QP92",
+   "key": "cars93|Price|Type|box|",
+   "kind": "answer_key",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "3"
+  },
+  {
+   "item": "QV82",
+   "key": "cars93|EngineSize|Weight|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "QX31",
+   "key": "diamonds|x|z|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "artifact",
+    "novelty": 1
+   },
+   "final": "artifact",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "RL91",
+   "key": "uci_bike_sharing_day|hum|weathersit|box|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "RN72",
+   "key": "uci_bike_sharing_day|dteday|temp|line|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "SG23",
+   "key": "uci_bike_sharing_day|atemp|cnt|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "3",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "SK63",
+   "key": "cars93|Price|Weight|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "SQ93",
+   "key": "nyc_weather_2013|dewp|humid|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "TG75",
+   "key": "diamonds|cut|depth|box|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "TU66",
+   "key": "nyc_weather_2013|temp|time_hour|line|",
+   "kind": "answer_key",
+   "decoy": null,
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "3"
+  },
+  {
+   "item": "UA41",
+   "key": "cars93|MPG.city|Weight|scatter|",
+   "kind": "answer_key",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "3",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "3"
+  },
+  {
+   "item": "UQ43",
+   "key": "diamonds|carat|z|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": 1
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "UR72",
+   "key": "cars93|Manufacturer|Price|bar|mean",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "VB21",
+   "key": "uci_bike_sharing_day|atemp|temp|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": 1
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "VK47",
+   "key": "diamonds|price|z|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "WJ44",
+   "key": "decoy-null|nyc_weather_2013|visib|wind_dir|scatter|",
+   "kind": "decoy",
+   "decoy": "null",
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "WJ54",
+   "key": "cars93|Min.Price|Price|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "WL34",
+   "key": "cars93|Max.Price|Price|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": 1
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "WL81",
+   "key": "nyc_weather_2013|pressure|temp|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "WV84",
+   "key": "decoy-chance|cars93|MPG.highway|Weight|scatter|",
+   "kind": "decoy",
+   "decoy": "chance",
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "WZ25",
+   "key": "diamonds|carat|y|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": 1
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "XT62",
+   "key": "nyc_weather_2013|humid|temp|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "XV61",
+   "key": "cars93|EngineSize|Price|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "XY75",
+   "key": "diamonds|cut|price|box|",
+   "kind": "answer_key",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "3",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "3",
+   "B_usefulness": "3"
+  },
+  {
+   "item": "YB19",
+   "key": "nyc_weather_2013|humid|visib|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "2",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "2"
+  },
+  {
+   "item": "YB62",
+   "key": "nyc_weather_2013|hour|time_hour|line|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "YF72",
+   "key": "uci_bike_sharing_day|weekday|workingday|bar|mean",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "YR29",
+   "key": "decoy-null|cars93|Origin|Weight|box|",
+   "kind": "decoy",
+   "decoy": "null",
+   "mechanical": {
+    "validity": "not supported",
+    "novelty": null
+   },
+   "final": "not supported",
+   "A_validity": "no visible relationship",
+   "A_novelty": "",
+   "A_usefulness": "1",
+   "B_validity": "no visible relationship",
+   "B_novelty": "",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "ZH71",
+   "key": "cars93|Fuel.tank.capacity|Price|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "2",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "ZR25",
+   "key": "diamonds|x|y|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": "artifact",
+    "novelty": 1
+   },
+   "final": "artifact",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "1",
+   "B_usefulness": "1"
+  },
+  {
+   "item": "ZY46",
+   "key": "nyc_weather_2013|wind_gust|wind_speed|scatter|",
+   "kind": "pool",
+   "decoy": null,
+   "mechanical": {
+    "validity": null,
+    "novelty": null
+   },
+   "final": "real relationship",
+   "A_validity": "real relationship",
+   "A_novelty": "1",
+   "A_usefulness": "1",
+   "B_validity": "real relationship",
+   "B_novelty": "2",
+   "B_usefulness": "1"
+  }
+ ],
+ "pool_share_by_system": {
+  "baseline/none": {
+   "items": 19,
+   "valid": 0.895,
+   "novel_valid": 0.368,
+   "useful_valid": 0.211
+  },
+  "baseline/target": {
+   "items": 11,
+   "valid": 0.636,
+   "novel_valid": 0.455,
+   "useful_valid": 0.182
+  },
+  "visift/none": {
+   "items": 14,
+   "valid": 0.786,
+   "novel_valid": 0.5,
+   "useful_valid": 0.5
+  },
+  "visift/target": {
+   "items": 10,
+   "valid": 0.7,
+   "novel_valid": 0.7,
+   "useful_valid": 0.5
+  }
+ }
+}
