@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from evaluation.real_world.confirmation_expectations import build_confirmation_suite
 from evaluation.real_world.expectations import DATASET_DIR, build_real_world_suite
 from evaluation.real_world.holdout_expectations import build_holdout_suite
 
@@ -54,9 +55,22 @@ HOLDOUT_RESULTS_DIRS = {
     ("legacy", False): Path("evaluation/results/real_world_holdout_pre_phase2"),
 }
 
+# Confirmation suite (confirmation_expectations.py): four datasets kept for
+# checking a pre-registered change once (distributions_preregistration.md).
+CONFIRMATION_RESULTS_DIRS = {
+    ("visift", False): Path("evaluation/results/real_world_confirmation_v1"),
+    ("visift", True): Path("evaluation/results/real_world_confirmation_target_v1"),
+    ("baseline", False): Path("evaluation/results/real_world_confirmation_baseline_v1"),
+    ("baseline", True): Path(
+        "evaluation/results/real_world_confirmation_baseline_target_v1"
+    ),
+    ("legacy", False): Path("evaluation/results/real_world_confirmation_pre_phase2"),
+}
+
 SUITES = {
     "original": (build_real_world_suite, RESULTS_DIRS),
     "holdout": (build_holdout_suite, HOLDOUT_RESULTS_DIRS),
+    "confirmation": (build_confirmation_suite, CONFIRMATION_RESULTS_DIRS),
 }
 
 TOP_K_VALUES = (3, 5, 10)
