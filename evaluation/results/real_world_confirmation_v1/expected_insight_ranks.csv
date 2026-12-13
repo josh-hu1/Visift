@@ -9,9 +9,9 @@ us_economics,macroeconomics,unemployment_over_time,date | unemploy,line,,,,relat
 us_economics,macroeconomics,savings_rate_over_time,date | psavert,line,,,,relationship,7.0,7.0,,86.91,line,,False,The personal savings rate falls from the 1970s to the mid-2000s.
 us_economics,macroeconomics,unemployment_duration_over_time,date | uempmed,line,,,,relationship,9.0,9.0,,79.85,line,,False,Median unemployment duration jumps after 2008.
 us_economics,macroeconomics,spending_over_time,date | pce,line,,,,relationship,4.0,4.0,,97.0,line,,False,Consumer spending grows steadily over the period.
-black_cherry_trees,forestry,volume_vs_girth,Girth | Volume,scatter,,,,relationship,1.0,1.0,,89.88,scatter,,False,Volume rises steeply with girth; the main predictor.
+black_cherry_trees,forestry,volume_vs_girth,Girth | Volume,scatter,,,,relationship,1.0,1.0,,90.52,scatter,,False,Volume rises steeply with girth; the main predictor.
 black_cherry_trees,forestry,volume_vs_height,Height | Volume,scatter,,,,relationship,2.0,2.0,,68.34,scatter,,False,"Taller trees hold more volume, more weakly than girth."
-nyc_weather_2013,weather,temperature_over_time,time_hour | temp,line,,,,relationship,4.0,4.0,,91.0,line,,False,Temperature follows the seasons across 2013.
+nyc_weather_2013,weather,temperature_over_time,time_hour | temp,line,,,,relationship,2.0,2.0,,91.0,line,,False,Temperature follows the seasons across 2013.
 nyc_weather_2013,weather,temperature_by_month,month | temp,box | bar | line | scatter,,,,relationship,,,,,,,False,"The same seasonal cycle, month by month."
 nyc_weather_2013,weather,dew_point_vs_temperature,temp | dewp,scatter,,,,relationship,1.0,1.0,,93.42,scatter,,False,Dew point tracks temperature closely; it can never exceed it.
 nyc_weather_2013,weather,precipitation_distribution,precip,histogram,precip,,,distribution,,,True,,,,False,"Precipitation is zero in almost every hour, with a long tail of rain."

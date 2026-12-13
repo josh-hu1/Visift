@@ -87,4 +87,93 @@ If a gate fails, no PR; the failure is reported.
 
 ## Results
 
-To be added after the runs.
+Run after the rule was implemented, in one container, before and after on the
+same files. Every gate passes; gate 3 needed one reading of "relative order",
+stated below.
+
+**Gate 1, detection: pass.** Exactly the four `rownames` columns change type
+(Cars93, US Economics, Black Cherry Trees, NYC Weather 2013), from
+`numeric_continuous` to `identifier`, with and without each outcome. No other
+column's type changes on the 16 tables.
+
+**Gate 2, edge cases: pass.** `tests/test_row_numbers.py` (33 tests) covers
+every case listed, plus float-typed `rownames`, `X` with only 10 rows, a price
+index, `Index_value` holding 1..n, booleans and dates. A manual `identifier`
+override gets no "row number" note.
+
+**Gate 3, scoring preserved: pass, with one reading.** In all 28 analyses
+(12 datasets and 4 samples, each with and without its outcome), every chart
+not involving a flagged column has an identical score and components, and
+notes and set-aside charts not involving a flagged column are unchanged. The
+literal list comparison of chart order differs in four analyses (US Economics
+and Black Cherry Trees, both modes) only because charts appear that were
+folded under the row number before: `Girth` vs `Volume` and `Girth` vs
+`Height` in Trees; `pce` vs `unemploy`, `uempmed`, `psavert` and `date` in
+US Economics. Among charts present in both runs the order is identical, and
+no chart disappeared. I read "the same relative order" as order among the
+charts present in both runs; this reading was chosen after seeing the
+result, so it is stated here rather than counted as a clean pass.
+
+Candidate charts scored, before → after: Cars93 476 → 443, NYC Weather
+99 → 85, US Economics 21 → 15, Trees 6 → 3 (same in both modes).
+
+**Gate 4, folding: pass.** No column is folded under a flagged column.
+
+- Black Cherry Trees: `Girth` was folded under `rownames` (the trees are
+  numbered in order of girth); now nothing is folded, and the near-duplicate
+  note goes away (1 → 0 notes). `Girth` is charted under its own name.
+- US Economics: `pce` and `pop` were folded under `rownames` (all three rise
+  with time); now `pop` is folded under `pce`, and notes go from 3 to 1.
+  `pce` is now the representative and takes the top slots without an
+  outcome, ahead of the expected charts. That is the time-proxy problem from
+  the R@3 audit, outside this rule.
+- Cars93 and NYC Weather: no folding change.
+
+**Gate 5, benchmarks: pass.** Paired container runs (Bank as a 5,000-row
+sample) over all 48 relationship insights:
+
+| Mode | R@3 | CR@3 | R@10 | MRR |
+|---|---|---|---|---|
+| No outcome, before | 11/48 | 11/35 | 32/48 | 0.283 |
+| No outcome, after | 12/48 | 12/35 | 32/48 | 0.288 |
+| Outcome, before | 23/48 | 23/35 | 42/48 | 0.405 |
+| Outcome, after | 23/48 | 23/35 | 42/48 | 0.408 |
+
+No insight ranks lower. Five move up: NYC temperature over time 4 → 2
+(no outcome) and 3 → 2 (outcome); Cars93 MPG vs weight 28 → 27, MPG vs
+horsepower 47 → 46, MPG by type 81 → 80 (outcome). Every distribution
+insight is still listed. The five synthetic result files are identical.
+
+With the full Bank file (committed original and held-out results, which
+have no row-number column and so do not change, plus the rerun
+confirmation suite), Visift without an outcome goes from R@3 23% to 25%,
+CR@3 31% to 34% and MRR 0.282 to 0.287 (R@5 46% and R@10 67% unchanged);
+with an outcome R@3 48% and R@10 90% are unchanged and MRR goes from 0.405
+to 0.408. The baseline ranks the same candidates and gains more: without an
+outcome R@3 19% → 23%, R@10 44% → 48%, MRR 0.169 → 0.212; with one R@10
+69% → 71%, MRR 0.324 → 0.343. The earlier tables are in
+`docs/benchmark_history.md` and the earlier confirmation files in
+`evaluation/results/history/before_row_numbers/`.
+
+**Gate 6, external false positives: pass (0 false positives).** 201 tables
+were read: the 21 seaborn-data tables and 180 of the 181 Rdatasets tables
+(`datasets/co2.csv` returned 404 from Rdatasets, so it was not checked).
+164 columns were flagged:
+
+- 159 `rownames` columns holding exactly the row positions;
+- 3 `rownames` columns with distinct whole numbers not in row order (MASS
+  `birthwt`, MASS `muscle`, datasets `Loblolly`), which are R row labels of
+  tables that were sorted or subset;
+- 2 `Unnamed: 0` columns holding 0..n-1 (seaborn `attention`, `exercise`),
+  pandas index columns written to file.
+
+All 164 are row labels. 18 Rdatasets `rownames` columns hold text or
+fractional labels and are correctly not flagged. Possible misses (columns
+equal to the row positions that are not flagged): `time` in `BJsales`,
+`BJsales.lead`, `WWWusage` and `lh`. All four are real time indices, so
+leaving them in is the intended behaviour.
+
+**Gate 7, API, CLI and UI: pass locally; CI pending on the pull request.**
+The profile gives a flagged column type `identifier` with
+`type_note: "row number"`, which the web app shows next to the type; it has
+no distribution chart. 587 tests pass; ruff, formatting and mypy are clean.

@@ -241,11 +241,12 @@ Twelve public datasets in three suites, each with **expected insights written do
 
 Ranking metrics cover the **48 relationship insights** (two or more columns). Visift lists every column's histogram or count bar unscored, in column order, so the 8 single-column insights are checked as *listed*, and all 8 are. R@k is the share of expected insights in the top k; MRR is the mean reciprocal rank. CR@k (capacity-adjusted recall) divides the hits in the top k by the most that could be there: a dataset with n expected insights can place at most min(k, n) of them in a top k, so with 2 to 6 insights per dataset R@3 can reach at most 73%, while CR@k reaches 100%. Bank Marketing uses the full 45,211-row file.
 
-Four systems are compared on the same candidate charts:
+Five systems are compared on the same candidate charts:
 
 - **Baseline**: sorts charts by one standard effect size (|Spearman ρ|, correlation ratio η, or Cramér's V; single-variable charts last), with no significance tests, calibration, redundancy handling or diversity ([definition](evaluation/real_world/baseline.py), committed before it was run). With an outcome it lists the charts involving the outcome first, then the rest. That rule was amended after the first results; the pre-registered version kept only the outcome's charts, and the fix can only raise the baseline's numbers.
 - **Visift before Phase 2**: the engine at commit `4aa4729`. It had no target mode, so its plain ranking is shown in both modes.
 - **Visift before unscored distributions**: the engine at commit `864e15d`. It has the same two-column scorer as now, but still scored histograms and count bars and ranked them among the relationships.
+- **Visift before row-number columns**: the published results from just before a row number written out as a column (`rownames` in the four confirmation datasets) was left out of the charts. Only the confirmation suite changed. The baseline row above is rerun, because it ranks the same candidate charts and so gains from the change too ([earlier tables](docs/benchmark_history.md)).
 - **Visift now**.
 
 Each run is read in two ways, to keep **ranking** gains apart from **scorer** gains:
@@ -257,28 +258,31 @@ All 12 datasets, 48 relationship insights (R@3 / R@5 / R@10, MRR):
 
 | System | No outcome, as listed | No outcome, two-column only | Outcome, as listed | Outcome, two-column only |
 |---|---|---|---|---|
-| Baseline | 19 / 27 / 44%, 0.169 | 19 / 27 / 44%, 0.169 | 42 / 54 / 69%, 0.324 | 42 / 54 / 69%, 0.324 |
+| Baseline | 23 / 27 / 48%, 0.212 | 23 / 27 / 48%, 0.212 | 42 / 54 / 71%, 0.343 | 42 / 54 / 71%, 0.343 |
 | Visift before Phase 2 | 10 / 23 / 38%, 0.157 | 15 / 29 / 46%, 0.186 | (no target mode) | (no target mode) |
 | Visift before unscored distributions | 19 / 38 / 56%, 0.232 | 23 / 46 / 67%, 0.282 | 48 / 62 / 88%, 0.404 | 48 / 62 / 90%, 0.405 |
-| **Visift now** | **23 / 46 / 67%, 0.282** | 23 / 46 / 67%, 0.282 | **48 / 62 / 90%, 0.405** | 48 / 62 / 90%, 0.405 |
+| Visift before row-number columns | 23 / 46 / 67%, 0.282 | 23 / 46 / 67%, 0.282 | 48 / 62 / 90%, 0.405 | 48 / 62 / 90%, 0.405 |
+| **Visift now** | **25 / 46 / 67%, 0.287** | 25 / 46 / 67%, 0.287 | **48 / 62 / 90%, 0.408** | 48 / 62 / 90%, 0.408 |
 
 Capacity-adjusted recall for the same runs (as listed; CR@3 / CR@5; at most 35 of the 48 insights fit in a top 3 and 47 in a top 5):
 
 | System | No outcome | Outcome |
 |---|---|---|
-| Baseline | 26 / 28% | 57 / 55% |
+| Baseline | 31 / 28% | 57 / 55% |
 | Visift before Phase 2 | 14 / 23% | (no target mode) |
 | Visift before unscored distributions | 26 / 38% | 66 / 64% |
-| **Visift now** | **31 / 47%** | **66 / 64%** |
+| Visift before row-number columns | 31 / 47% | 66 / 64% |
+| **Visift now** | **34 / 47%** | **66 / 64%** |
 
 CR@10 equals R@10 here, because no dataset has more than 10 expected insights.
 
 How to read it:
 
-- **Ranking gain from unscored distributions.** The scorer did not change: in the two-column view, "before unscored distributions" and "now" match on every insight, in both modes and all three suites. The whole gain comes from taking single-column charts out of the ranked list. Without an outcome, R@10 rises from 56% to 67% and MRR from 0.232 to 0.282. With an outcome the gain is small (88% to 90%), because there target mode already put the outcome's relationships first.
-- **Scorer gain over the baseline.** On two-column charts only, Visift beats plain effect size by 23 points of R@10 without an outcome (67% vs 44%) and by 21 points with one (90% vs 69%). The baseline lists single-column charts last, so its two views are the same.
+- **Ranking gain from unscored distributions.** The scorer did not change: in the two-column view, "before unscored distributions" and "before row-number columns" match on every insight, in both modes and all three suites. The whole gain comes from taking single-column charts out of the ranked list. Without an outcome, R@10 rises from 56% to 67% and MRR from 0.232 to 0.282. With an outcome the gain is small (88% to 90%), because there target mode already put the outcome's relationships first.
+- **Candidate gain from leaving row numbers out.** No score changed; the four `rownames` columns simply stopped being charted. Without an outcome, NYC temperature over time moves from 4th to 2nd, lifting R@3 from 23% to 25% and CR@3 from 31% to 34%. With an outcome, R@3 and R@10 are unchanged and MRR rises from 0.405 to 0.408.
+- **Scorer gain over the baseline.** On two-column charts only, Visift beats plain effect size by 19 points of R@10 without an outcome (67% vs 48%) and by 19 points with one (90% vs 71%). The baseline lists single-column charts last, so its two views are the same.
 - **Scorer gain over Phase 1.** On two-column charts only, R@10 is 46% before Phase 2 and 67% now without an outcome. The listed view (38%) also includes the cost of the histograms it ranked in between.
-- **Where the baseline holds up.** Without an outcome it has the higher MRR on Palmer Penguins (0.415 vs 0.394), where the insights are strong, simple correlations. With an outcome it is ahead on Titanic (0.424 vs 0.400) and level on NYC Weather. At R@3 with an outcome, Visift leads by only 6 points (48% vs 42%).
+- **Where the baseline holds up.** Without an outcome it has the higher MRR on Palmer Penguins (0.415 vs 0.394), where the insights are strong, simple correlations. On US Economics it has the higher MRR in both modes (0.215 vs 0.151 without an outcome, 0.204 vs 0.154 with one), because Visift ranks personal consumption against the other trending series ahead of the expected charts. With an outcome it is ahead on Titanic (0.424 vs 0.400). At R@3 with an outcome, Visift leads by only 6 points (48% vs 42%).
 
 By suite (as listed; R@3 / R@5 / R@10, MRR):
 
@@ -286,7 +290,7 @@ By suite (as listed; R@3 / R@5 / R@10, MRR):
 |---|---|---|---|---|
 | Original: Penguins, Bike Sharing, Titanic, Bank (19) | 21 / 26 / 47%, 0.199 | 21 / 42 / 68%, 0.248 | 42 / 53 / 79%, 0.369 | 53 / 68 / 100%, 0.425 |
 | Held-out: Tips, Diamonds, Auto MPG, Pima (15) | 20 / 27 / 53%, 0.186 | 27 / 53 / 67%, 0.339 | 40 / 67 / 80%, 0.358 | 53 / 73 / 93%, 0.446 |
-| Confirmation: Cars93, Economics, Trees, NYC Weather (14) | 14 / 29 / 29%, 0.111 | 21 / 43 / 64%, 0.265 | 43 / 43 / 43%, 0.226 | 36 / 43 / 71%, 0.333 |
+| Confirmation: Cars93, Economics, Trees, NYC Weather (14) | 29 / 29 / 43%, 0.258 | 29 / 43 / 64%, 0.283 | 43 / 43 / 50%, 0.293 | 36 / 43 / 71%, 0.345 |
 
 On the confirmation suite with an outcome, the baseline is ahead at R@3 (43% vs 36%). Per-dataset numbers for every system and both views are in [`real_world_comparison.csv`](evaluation/results/real_world_comparison.csv), [`real_world_holdout_comparison.csv`](evaluation/results/real_world_holdout_comparison.csv) and [`real_world_confirmation_comparison.csv`](evaluation/results/real_world_confirmation_comparison.csv). The per-insight ranks are under [`evaluation/results/`](evaluation/results/).
 
@@ -555,7 +559,7 @@ Known limitations include:
 
 - seasonality on unevenly spaced time steps is checked on an interpolated, evenly spaced copy of the series, but only from 100 points up; shorter uneven series get no seasonality check ([evaluation](evaluation/results/irregular_seasonality_v2/README.md))
 - the [real-world benchmark](evaluation/real_world/README.md) covers 12 datasets and 48 relationship insights, written by the same person who built Visift, and all 12 have been used during development, so none is a clean held-out test
-- without an outcome column, ranking beats plain effect size clearly at R@10 (67% vs 44%) but only modestly at R@3 (23% vs 19%), and effect size still wins on simple, strongly correlated data such as Palmer Penguins (see [Evaluation](#evaluation))
+- without an outcome column, ranking beats plain effect size clearly at R@10 (67% vs 48%) but only modestly at R@3 (25% vs 23%), and effect size still wins on simple, strongly correlated data such as Palmer Penguins (see [Evaluation](#evaluation))
 - an integer month column is read as time, so charts of a measure by month are not generated unless its type is overridden to categorical
 - trivial relationships are caught for single columns and for one column determined by two others; definitions that need three or more columns are not
 - non-monotonic group effects (e.g. a U-shaped rate by age) are underrated by the box-plot scorer
