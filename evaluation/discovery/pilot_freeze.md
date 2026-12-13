@@ -1,6 +1,6 @@
 # Discovery-labelling pilot: freeze record and scoring rules
 
-Frozen on 2026-12-13 at about 19:10 UTC. At that point rater 2 (blinded Claude) had finished and rater 1 (Josh) had not started. No file listed in [`pilot_materials/FREEZE.sha256`](pilot_materials/FREEZE.sha256) changes after this point. Scoring follows the rules below, which were also fixed before rater 1's labels arrived. Nothing is relabelled after the fact.
+Frozen on 2026-12-13 at about 19:10 UTC. At that point rater 2 (blinded Claude) had finished and rater 1 (Josh) had not started. No file listed in [`pilot_materials/FREEZE.sha256`](pilot_materials/FREEZE.sha256) changes after this point. Scoring follows the rules below, fixed before rater 1's labels arrived, and is done by [`score_pilot.py`](score_pilot.py), committed before those labels arrived and tested only on synthetic labels. Nothing is relabelled after the fact.
 
 The protocol is the "Discovery labelling protocol" doc; this file covers the pilot only.
 
