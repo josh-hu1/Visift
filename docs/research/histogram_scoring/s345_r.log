@@ -1,0 +1,5 @@
+S3 zero share {0.1: 0.063, 0.3: 0.382, 0.5: 0.545, 0.7: 0.719, 0.9: 0.908, 0.97: 0.121} drops: [(0.9, 0.97)]
+S3 separation {1: 0.0, 2: 0.0, 3: 0.0, 4: 0.077, 6: 0.223} drops: []
+S4a zeros below exponential {np.float64(0.2): 0.288, np.float64(0.25): 0.265, np.float64(0.3): 0.367, np.float64(0.35): 0.41, np.float64(0.4): 0.459, np.float64(0.45): 0.478, np.float64(0.5): 0.534, np.float64(0.55): 0.589, np.float64(0.6): 0.642, np.float64(0.65): 0.669, np.float64(0.7): 0.722, np.float64(0.75): 0.765, np.float64(0.8): 0.811, np.float64(0.85): 0.856, np.float64(0.9): 0.905, np.float64(0.95): 0.953, 0.97: 0.976} drops: []
+S4b point mass at normal centre {np.float64(0.2): 0.204, np.float64(0.25): 0.251, np.float64(0.3): 0.301, np.float64(0.35): 0.349, np.float64(0.4): 0.4, np.float64(0.45): 0.448, np.float64(0.5): 0.497, np.float64(0.55): 0.549, np.float64(0.6): 0.599, np.float64(0.65): 0.649, np.float64(0.7): 0.701, np.float64(0.75): 0.747, np.float64(0.8): 0.8, np.float64(0.85): 0.852, np.float64(0.9): 0.901, np.float64(0.95): 0.949, 0.97: 0.97} drops: []
+S5 affine: 48 of 300 differ

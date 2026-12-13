@@ -1,0 +1,84 @@
+idx,dataset,col,cur_score,b_flag,b_mass,b_features,base_flag,base_d,label,feature,cur_flag,vis
+0,palmer_penguins,bill_length_mm,61.16,False,0.0,,True,0.07013813805298635,W,two humps,True,weak
+1,palmer_penguins,bill_depth_mm,59.8,False,0.0,,True,0.07922873987354762,W,two humps,True,weak
+2,palmer_penguins,flipper_length_mm,71.52,False,0.0,,True,0.12443533839448606,S,two modes,True,structure
+3,palmer_penguins,body_mass_g,62.64,False,0.0,,True,0.1043424927687811,K,,True,plain
+4,uci_bike_sharing_day,temp,71.89,False,0.0,,True,0.07282591241722403,P,,True,plain
+5,uci_bike_sharing_day,atemp,69.84,False,0.0,,True,0.06755423771122993,P,,True,plain
+6,uci_bike_sharing_day,hum,35.0,False,0.0,,False,0.03402247460327118,P,,False,plain
+7,uci_bike_sharing_day,windspeed,49.19,False,0.0,,True,0.06269855311461792,K,,False,plain
+8,uci_bike_sharing_day,cnt,44.49,False,0.0,,True,0.047222993769509336,P,,False,plain
+9,titanic3,age,50.92,True,0.11899253541518794,"spikes at 24 (2%), 18 (2%), 22 (2%) +3 more",True,0.0789265188752627,W,child bump,True,weak
+10,titanic3,sibsp,81.53,True,0.015069927053202085,"spikes at 4 (1%), 8 (1%)",True,0.3647338149872793,K,,True,plain
+11,titanic3,parch,81.53,True,0.030997708283702782,spikes at 2 (3%),True,0.4373097672197234,K,,True,plain
+12,titanic3,fare,90.61,True,0.3956840876685125,"spikes at 7.75 (4%), 13 (4%), 8.05 (4%) +23 more; not unimodal (dip 0.028, p=0.00015)",True,0.28578825354677834,K,,True,plain
+13,uci_bank_marketing,age,64.16,False,0.0,,True,0.09346272972683001,W,drop at 60,True,weak
+14,uci_bank_marketing,balance,89.1,True,0.0872336198496913,"spikes at 0 (8%), 1 (1%), 2 (0%) +4 more",True,0.24711077106543355,K,,True,plain
+15,uci_bank_marketing,campaign,77.4,True,0.11200332233469688,"spikes at 2 (4%), 16 (0%), 20 (0%) +1 more; not unimodal (dip 0.044, p=0)",True,0.28251776420636493,K,,True,plain
+16,uci_bank_marketing,pdays,94.8,True,0.8289145091161481,"spikes at -1 (79%), 182 (0%), 364 (0%) +15 more; not unimodal (dip 0.040, p=0)",True,0.48296136543847656,S,spike (-1),True,structure
+17,uci_bank_marketing,previous,94.8,True,0.20919044497838063,"spikes at 0 (19%), 6 (1%), 5 (0%) +8 more",True,0.4439797330162273,S,zero spike,True,structure
+18,restaurant_tips,total_bill,61.35,False,0.0,,True,0.1188459508899175,K,,True,plain
+19,restaurant_tips,tip,52.98,True,0.37395029351932285,"spikes at 2 (12%), 3 (8%), 4 (4%) +4 more",True,0.10137023045773019,K,,True,plain
+20,restaurant_tips,size,81.53,False,0.0,,True,0.3815487722948535,S,spike at 2,True,structure
+21,diamonds,carat,64.03,True,0.3988454756422056,"spikes at 1.01 (4%), 0.3 (3%), 0.7 (3%) +42 more; not unimodal (dip 0.036, p=0)",True,0.12274087555661206,S,heaping,True,structure
+22,diamonds,depth,57.61,True,0.0018571396685930542,"spikes at 63.8 (0%), 66.9 (0%)",True,0.07586927053707582,P,,True,plain
+23,diamonds,table,51.25,True,0.8761454219829078,"spikes at 56 (16%), 57 (16%), 58 (14%) +12 more; not unimodal (dip 0.024, p=0.00043)",True,0.13224616495155866,P,,True,plain
+24,diamonds,price,83.42,True,0.2832228239973169,"spikes at 605 (0%), 802 (0%), 625 (0%) +493 more; not unimodal (dip 0.006, p=2.1e-05)",True,0.1846714660624701,K,,True,plain
+25,diamonds,x,67.49,True,0.17021520898934894,"spikes at 4.34 (0%), 4.32 (0%), 4.33 (0%) +84 more; not unimodal (dip 0.024, p=0)",True,0.09354739572713205,S,several peaks,True,structure
+26,diamonds,y,67.31,True,0.3346251231541431,"spikes at 4.34 (1%), 4.37 (1%), 4.35 (1%) +227 more; not unimodal (dip 0.025, p=0)",True,0.08853028203315921,S,several peaks,True,structure
+27,diamonds,z,71.13,True,0.20423437003533448,"spikes at 2.7 (1%), 2.69 (1%), 2.71 (1%) +62 more; not unimodal (dip 0.024, p=0)",True,0.08927462876427267,S,several peaks,True,structure
+28,auto_mpg,mpg,57.07,True,0.1400913402112867,"spikes at 13 (3%), 14 (3%), 18 (3%) +2 more",True,0.07911707756984143,K,,True,plain
+29,auto_mpg,cylinders,77.74,True,0.2637132318643589,"spikes at 4 (17%), 8 (9%)",True,0.3267028224066091,S,separate peaks with empty values,True,structure
+30,auto_mpg,displacement,80.5,True,0.24923977567653738,"spikes at 97 (4%), 98 (3%), 350 (3%) +3 more; not unimodal (dip 0.044, p=0.00037)",True,0.1832676231085092,W,left peak and shoulder,True,weak
+31,auto_mpg,horsepower,69.6,True,0.17889765899996324,"spikes at 150 (5%), 90 (3%), 110 (3%) +2 more",True,0.1636249021429686,W,second bump,True,weak
+32,auto_mpg,weight,67.51,False,0.0,,True,0.09370190409207285,K,,True,plain
+33,auto_mpg,acceleration,42.4,True,0.17021151815461563,"spikes at 14.5 (4%), 15.5 (4%), 16 (3%) +3 more",False,0.05075976854113484,P,,False,plain
+34,auto_mpg,model_year,31.5,False,0.0,,True,0.10655533807337048,P,,False,plain
+35,pima_diabetes,Pregnancies,56.33,False,0.0,,True,0.16255318180942596,K,,True,plain
+36,pima_diabetes,Glucose,52.84,False,0.0,,True,0.06393465292014566,S,isolated zeros,True,structure
+37,pima_diabetes,BloodPressure,62.56,True,0.06219803519639323,"spikes at 0 (4%), 60 (2%)",True,0.16136389361995626,S,isolated zeros,True,structure
+38,pima_diabetes,SkinThickness,78.37,True,0.27234957448931624,"spikes at 0 (25%), 32 (2%)",True,0.19673686576977406,S,zero spike,True,structure
+39,pima_diabetes,Insulin,87.33,True,0.46523671838879527,spikes at 0 (47%),True,0.24418911328485948,S,zero spike,True,structure
+40,pima_diabetes,BMI,47.06,True,0.011617430246668394,spikes at 0 (1%),True,0.04841671364780777,S,isolated zeros,False,structure
+41,pima_diabetes,DiabetesPedigreeFunction,70.06,False,0.0,,True,0.12380993189824961,K,,True,plain
+42,pima_diabetes,Age,78.95,False,0.0,,True,0.15651824096542089,K,,True,plain
+43,cars93,rownames,33.95,False,0.0,,False,0.06257010376023953,P,,False,plain
+44,cars93,Min.Price,66.61,False,0.0,,True,0.1395108353760231,K,,True,plain
+45,cars93,Price,61.18,False,0.0,,True,0.15214561594089804,K,,True,plain
+46,cars93,Max.Price,59.1,False,0.0,,True,0.15906811025397893,K,,True,plain
+47,cars93,MPG.city,60.71,False,0.0,,True,0.14298922684999293,K,,True,plain
+48,cars93,MPG.highway,54.13,False,0.0,,True,0.12251867201557254,K,,True,plain
+49,cars93,EngineSize,51.08,False,0.0,,True,0.13446662804970366,K,,True,plain
+50,cars93,Horsepower,54.13,False,0.0,,False,0.10077000776348921,K,,True,plain
+51,cars93,RPM,45.21,True,0.10895260760813723,spikes at 6000 (11%),False,0.08501477562014914,P,,False,plain
+52,cars93,Rev.per.mile,44.12,False,0.0,,False,0.07182264997327459,P,,False,plain
+53,cars93,Fuel.tank.capacity,34.66,False,0.0,,False,0.08900101942768657,P,,False,plain
+54,cars93,Passengers,29.05,False,0.0,,True,0.24284828117407375,P,,False,plain
+55,cars93,Length,44.12,False,0.0,,False,0.05892935103307076,P,,False,plain
+56,cars93,Wheelbase,47.86,False,0.0,,False,0.08275536561120855,P,,False,plain
+57,cars93,Width,40.09,False,0.0,,True,0.11272885508622255,P,,False,plain
+58,cars93,Turn.circle,35.41,False,0.0,,False,0.08211094809824993,P,,False,plain
+59,cars93,Rear.seat.room,37.42,False,0.0,,False,0.09253779502286796,P,,False,plain
+60,cars93,Luggage.room,53.82,False,0.0,,True,0.11945443622410856,P,,True,plain
+61,cars93,Weight,33.95,False,0.0,,False,0.09482342084628648,P,,False,plain
+62,us_economics,rownames,69.29,False,0.0,,True,0.05807795954574768,P,,True,plain
+63,us_economics,pce,74.97,False,0.0,,True,0.11241706373582028,K,,True,plain
+64,us_economics,pop,73.47,False,0.0,,True,0.07329342598560812,P,,True,plain
+65,us_economics,psavert,64.81,False,0.0,,True,0.0698230993567222,P,,True,plain
+66,us_economics,uempmed,80.4,True,0.024816389429840543,spikes at 8.3 (2%),True,0.2154101643264712,S,second cluster,True,structure
+67,us_economics,unemploy,70.23,False,0.0,,True,0.12012459995108993,P,,True,plain
+68,black_cherry_trees,rownames,32.38,False,0.0,,False,0.07339854776194171,P,,False,plain
+69,black_cherry_trees,Girth,59.34,False,0.0,,False,0.14468296431577626,K,,True,plain
+70,black_cherry_trees,Height,45.64,False,0.0,,False,0.1254060853565795,P,,False,plain
+71,black_cherry_trees,Volume,75.18,False,0.0,,True,0.18955865812194223,K,,True,plain
+72,nyc_weather_2013,rownames,76.39,False,0.0,,True,0.05722586742977909,P,,True,plain
+73,nyc_weather_2013,hour,74.31,False,0.0,,True,0.0781761295891717,P,,True,plain
+74,nyc_weather_2013,temp,73.09,True,0.5020918452216072,"spikes at 37.94 (1%), 33.98 (1%), 39.92 (1%) +89 more; not unimodal (dip 0.029, p=0)",True,0.06321396950319524,P,,True,plain
+75,nyc_weather_2013,dewp,73.3,True,0.4121775654493042,"spikes at 28.94 (1%), 26.96 (1%), 28.04 (1%) +70 more; not unimodal (dip 0.069, p=0)",True,0.07111087820730144,P,,True,plain
+76,nyc_weather_2013,humid,72.05,True,0.35300766749304024,"spikes at 100 (1%), 93.08 (0%), 90.73 (0%) +583 more",True,0.05336742692248975,P,,True,plain
+77,nyc_weather_2013,wind_dir,75.31,True,0.1513073818476831,"spikes at 0 (3%), 310 (1%), 180 (1%) +9 more; not unimodal (dip 0.028, p=0)",True,0.09458316525672705,S,two modes,True,structure
+78,nyc_weather_2013,wind_speed,48.54,True,0.03147829916298163,"not unimodal (dip 0.016, p=0)",True,0.1559059831114294,P,resolution gaps only,False,plain
+79,nyc_weather_2013,wind_gust,45.2,False,0.0,,True,0.10235112450410772,K,,False,plain
+80,nyc_weather_2013,precip,35.0,True,0.2577338975707767,"spikes at 0 (24%), 0.06 (0%), 0.07 (0%) +22 more",True,0.49193974083281417,S,zero spike,False,structure
+81,nyc_weather_2013,pressure,34.27,True,0.4329764887733625,"spikes at 1024.1 (0%), 1024.4 (0%), 1011.2 (0%) +279 more",True,0.01930268218173592,P,,False,plain
+82,nyc_weather_2013,visib,91.01,True,0.35368511714213574,"spikes at 10 (30%), 2 (1%), 3 (1%) +12 more",True,0.47802271250003003,S,ceiling spike,True,structure

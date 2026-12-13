@@ -1,0 +1,72 @@
+
+palmer_penguins (4 histograms; visual structure: bill_depth_mm, bill_length_mm, flipper_length_mm)
+  cur : flipper_length_mm[S], body_mass_g[K], bill_length_mm[W], bill_depth_mm[W]
+  base: flipper_length_mm[S], body_mass_g[K], bill_depth_mm[W], bill_length_mm[W]
+  b   : 
+  dropped by B from current top 5: bill_depth_mm, bill_length_mm, body_mass_g, flipper_length_mm; added by B: -
+
+uci_bike_sharing_day (5 histograms; visual structure: none)
+  cur : temp[P], atemp[P], windspeed[K], cnt[P], hum[P]
+  base: temp[P], atemp[P], windspeed[K], cnt[P], hum[P]
+  b   : 
+  dropped by B from current top 5: atemp, cnt, hum, temp, windspeed; added by B: -
+
+titanic3 (4 histograms; visual structure: age)
+  cur : fare[K], sibsp[K], parch[K], age[W]
+  base: parch[K], sibsp[K], fare[K], age[W]
+  b   : fare[K], age[W], parch[K], sibsp[K]
+  dropped by B from current top 5: -; added by B: -
+
+uci_bank_marketing (5 histograms; visual structure: age, pdays, previous)
+  cur : previous[S], pdays[S], balance[K], campaign[K], age[W]
+  base: pdays[S], previous[S], campaign[K], balance[K], age[W]
+  b   : pdays[S], previous[S], campaign[K], balance[K]
+  dropped by B from current top 5: age; added by B: -
+
+restaurant_tips (3 histograms; visual structure: size)
+  cur : size[S], total_bill[K], tip[K]
+  base: size[S], total_bill[K], tip[K]
+  b   : tip[K]
+  dropped by B from current top 5: size, total_bill; added by B: -
+
+diamonds (7 histograms; visual structure: carat, x, y, z)
+  cur : price[K], z[S], x[S], y[S], carat[S]
+  base: price[K], table[P], carat[S], x[S], z[S]
+  b   : table[P], carat[S], y[S], price[K], z[S]
+  dropped by B from current top 5: x; added by B: table
+
+auto_mpg (7 histograms; visual structure: cylinders, displacement, horsepower)
+  cur : displacement[W], cylinders[S], horsepower[W], weight[K], mpg[K]
+  base: cylinders[S], displacement[W], horsepower[W], model_year[P], weight[K]
+  b   : cylinders[S], displacement[W], horsepower[W], acceleration[P], mpg[K]
+  dropped by B from current top 5: weight; added by B: acceleration
+
+pima_diabetes (8 histograms; visual structure: BMI, BloodPressure, Glucose, Insulin, SkinThickness)
+  cur : Insulin[S], Age[K], SkinThickness[S], DiabetesPedigreeFunction[K], BloodPressure[S]
+  base: Insulin[S], SkinThickness[S], Pregnancies[K], BloodPressure[S], Age[K]
+  b   : Insulin[S], SkinThickness[S], BloodPressure[S], BMI[S]
+  dropped by B from current top 5: Age, DiabetesPedigreeFunction; added by B: BMI
+
+cars93 (19 histograms; visual structure: none)
+  cur : Min.Price[K], Price[K], MPG.city[K], Max.Price[K], MPG.highway[K]
+  base: Passengers[P], Max.Price[K], Price[K], MPG.city[K], Min.Price[K]
+  b   : RPM[P]
+  dropped by B from current top 5: MPG.city, MPG.highway, Max.Price, Min.Price, Price; added by B: RPM
+
+us_economics (6 histograms; visual structure: uempmed)
+  cur : uempmed[S], pce[K], pop[P], unemploy[P], rownames[P]
+  base: uempmed[S], unemploy[P], pce[K], pop[P], psavert[P]
+  b   : uempmed[S]
+  dropped by B from current top 5: pce, pop, rownames, unemploy; added by B: -
+
+black_cherry_trees (4 histograms; visual structure: none)
+  cur : Volume[K], Girth[K], Height[P], rownames[P]
+  base: Volume[K], Girth[K], Height[P], rownames[P]
+  b   : 
+  dropped by B from current top 5: Girth, Height, Volume, rownames; added by B: -
+
+nyc_weather_2013 (11 histograms; visual structure: precip, visib, wind_dir)
+  cur : visib[S], rownames[P], wind_dir[S], hour[P], dewp[P]
+  base: precip[S], visib[S], wind_speed[P], wind_gust[K], wind_dir[S]
+  b   : temp[P], pressure[P], dewp[P], visib[S], humid[P]
+  dropped by B from current top 5: hour, rownames, wind_dir; added by B: humid, pressure, temp
