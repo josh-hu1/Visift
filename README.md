@@ -260,7 +260,7 @@ All 12 datasets, 48 relationship insights (R@3 / R@5 / R@10, MRR):
 | Visift before unscored distributions | 19 / 38 / 56%, 0.232 | 23 / 46 / 67%, 0.282 | 48 / 62 / 88%, 0.404 | 48 / 62 / 90%, 0.405 |
 | **Visift now** | **23 / 46 / 67%, 0.282** | 23 / 46 / 67%, 0.282 | **48 / 62 / 90%, 0.405** | 48 / 62 / 90%, 0.405 |
 
-Capacity-adjusted recall for the same runs (as listed; CR@3 / CR@5; at most 35 of the 48 insights fit in a top 3 and 42 in a top 5):
+Capacity-adjusted recall for the same runs (as listed; CR@3 / CR@5; at most 35 of the 48 insights fit in a top 3 and 47 in a top 5):
 
 | System | No outcome | Outcome |
 |---|---|---|
