@@ -1,5 +1,6 @@
 import re
 
+import numpy as np
 import pandas as pd
 
 from visift.value_normalization import coerce_numeric_or_boolean
@@ -183,6 +184,68 @@ def is_identifier(series: pd.Series) -> bool:
     highly_unique = unique_ratio >= 0.95
 
     return name_suggests_id and highly_unique
+
+
+# ==================================================
+# ROW NUMBERS
+# ==================================================
+
+# Names that only arise from writing a table's row labels to a file:
+# pandas ("Unnamed: 0"), readr ("...1"), R and Rdatasets ("rownames").
+_ROW_NUMBER_NAME = re.compile(
+    r"^(|rownames|row\.names|row_names|rowname|unnamed:? ?_?\d+|\.\.\.\d+)$"
+)
+
+# Ordinary column names that also hold row numbers (R's read.csv names an
+# unnamed first column "X"); these need values equal to the row positions.
+_AMBIGUOUS_ROW_NUMBER_NAMES = {"index", "x"}
+
+# The position test for ambiguous names needs enough rows to mean anything.
+MIN_ROWS_FOR_POSITION = 20
+
+
+def is_row_number(series: pd.Series) -> bool:
+    """
+    A row number written out as a column (pre-registered in
+    evaluation/row_number_preregistration.md): distinct whole numbers with
+    nothing missing, and either a name that only row labels get
+    ("rownames", "Unnamed: 0", "...1"; any order, gaps allowed, since rows
+    may have been sorted or filtered since), or the ambiguous name "index"
+    or "x" with values exactly 0..n-1 or 1..n in row order. Any other name,
+    such as trial, day, t or year holding 1..n, is never a row number.
+    """
+
+    if pd.api.types.is_bool_dtype(series) or pd.api.types.is_datetime64_any_dtype(
+        series
+    ):
+        return False
+
+    name = str(series.name).strip().lower()
+    strong = bool(_ROW_NUMBER_NAME.match(name))
+
+    if not strong and name not in _AMBIGUOUS_ROW_NUMBER_NAMES:
+        return False
+
+    if series.empty or series.isna().any():
+        return False
+
+    numeric = pd.to_numeric(series, errors="coerce")
+
+    if numeric.isna().any() or not values_are_integer_like(numeric):
+        return False
+
+    if not numeric.is_unique:
+        return False
+
+    if strong:
+        return True
+
+    values = numeric.to_numpy()
+    positions = np.arange(len(values))
+
+    return len(values) >= MIN_ROWS_FOR_POSITION and bool(
+        (values == positions).all() or (values == positions + 1).all()
+    )
 
 
 # ==================================================
@@ -538,7 +601,7 @@ def classify_column(series: pd.Series) -> str:
     # --------------------
     # Identifier
     # --------------------
-    if is_identifier(series):
+    if is_row_number(series) or is_identifier(series):
         return "identifier"
 
     # --------------------

@@ -2,7 +2,7 @@ from collections.abc import Mapping
 
 import pandas as pd
 
-from visift.semantic_types import check_type_override, classify_column
+from visift.semantic_types import check_type_override, classify_column, is_row_number
 from visift.types import CategorySummary, ColumnProfile, DatasetProfile, NumericSummary
 
 
@@ -70,6 +70,10 @@ def profile_column(
 
     if semantic_type != inferred:
         profile["inferred_type"] = inferred
+
+    if semantic_type == "identifier" and is_row_number(series):
+        # Why it was left out: the file's row numbers, not data.
+        profile["type_note"] = "row number"
 
     if semantic_type in {"numeric_discrete", "numeric_continuous"}:
         profile.update(profile_numeric_column(series))
