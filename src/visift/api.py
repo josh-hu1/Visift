@@ -108,8 +108,9 @@ class Recommendation:
 
 class Recommendations(list[Recommendation]):
     """
-    The ranked recommendations (a plain list), plus what the app shows
-    around them: Simpson's paradoxes and dataset notes.
+    The ranked relationships (a plain list of two-column charts), plus what
+    the app shows around them: single-column distributions (listed apart,
+    in score order), Simpson's paradoxes and dataset notes.
     """
 
     def __init__(
@@ -120,8 +121,10 @@ class Recommendations(list[Recommendation]):
         analysis: Analysis,
         data: pd.DataFrame,
         source_name: str,
+        distributions: list[Recommendation] | None = None,
     ) -> None:
         super().__init__(items)
+        self.distributions: list[Recommendation] = list(distributions or [])
         self.target = target
         self.analysis = analysis
         self.data = data
@@ -182,6 +185,8 @@ class Recommendations(list[Recommendation]):
         heading = f"Visift: {len(self)} recommendations" + (
             f", drivers of <b>{escape(self.target)}</b> first" if self.target else ""
         )
+        if self.distributions:
+            heading += f"; {len(self.distributions)} distributions in .distributions"
         if self.paradoxes:
             heading += f"; {len(self.paradoxes)} Simpson's paradox finding(s)"
         return (
@@ -205,18 +210,10 @@ def stats_line(analysis: Analysis, source_name: str) -> str:
     )
 
 
-def _wrap(
-    analysis: Analysis,
-    df: pd.DataFrame,
-    target: str | None,
-    top: int | None,
-    source_name: str,
-) -> Recommendations:
-    drivers = {id(r) for r in analysis["drivers"]} if target is not None else set()
-    ranked = analysis["recommendations"]
-    ranked = ranked if top is None else ranked[:top]
-
-    items = [
+def _items(
+    ranked: list[RankedChart], df: pd.DataFrame, drivers: set[int], source_name: str
+) -> list[Recommendation]:
+    return [
         Recommendation(
             rank=rank,
             title=visualization_title(r),
@@ -236,8 +233,27 @@ def _wrap(
         for rank, r in enumerate(ranked, start=1)
     ]
 
+
+def _wrap(
+    analysis: Analysis,
+    df: pd.DataFrame,
+    target: str | None,
+    top: int | None,
+    source_name: str,
+) -> Recommendations:
+    drivers = {id(r) for r in analysis["drivers"]} if target is not None else set()
+    ranked = analysis["recommendations"]
+    distributions = analysis["distributions"]
+    if top is not None:
+        ranked, distributions = ranked[:top], distributions[:top]
+
     return Recommendations(
-        items, target=target, analysis=analysis, data=df, source_name=source_name
+        _items(ranked, df, drivers, source_name),
+        target=target,
+        analysis=analysis,
+        data=df,
+        source_name=source_name,
+        distributions=_items(distributions, df, set(), source_name),
     )
 
 
@@ -297,6 +313,7 @@ def write_report(recs: Recommendations, path: str | Path) -> Path:
         target=recs.target,
         paradoxes=recs.paradoxes,
         recommendations=[r.raw for r in recs],
+        distributions=[r.raw for r in recs.distributions],
         notes=recs.notes,
         insight=plain_english_insight,
         findings=recs.summary,

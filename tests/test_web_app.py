@@ -71,6 +71,8 @@ def test_outcome_can_be_cleared():
     headers = [s.value for s in app.subheader]
     assert "Recommended Visualizations" in headers
     assert not any(h.startswith("Drivers of") for h in headers)
+    # Single-column charts follow the relationships in their own section.
+    assert headers.index("Distributions") > headers.index("Recommended Visualizations")
 
 
 def test_upload_option_waits_for_a_file():
@@ -370,7 +372,7 @@ def _folded_twin_script():
     )
     recommendation = next(
         r
-        for r in analyze(df)["recommendations"]
+        for r in analyze(df)["distributions"]
         if r["chart"] == "histogram" and r["x"] == "size"
     )
     web_app.display_recommendation(df, recommendation, 1)

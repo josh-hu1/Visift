@@ -132,14 +132,20 @@ def test_findings_do_not_change_scores_or_ranks():
         return clean
 
     stripped = [strip(r) for r in analysis["recommendations"]]
+    stripped_distributions = [strip(r) for r in analysis["distributions"]]
 
     # Same ranking as the pipeline without the paradox step: diversify the
     # scored charts that were not set aside in the dataset notes.
     noted = {json.dumps(c, default=str) for c in analysis["noted_charts"]}
     ranked = [c for c in analysis["scored"] if json.dumps(c, default=str) not in noted]
     plain = diversify_recommendations(ranked, analysis["aliases"])
+    pairs = [c for c in plain if c.get("y") is not None]
+    singles = [c for c in plain if c.get("y") is None]
 
-    assert json.dumps(stripped, default=str) == json.dumps(plain, default=str)
+    assert json.dumps(stripped, default=str) == json.dumps(pairs, default=str)
+    assert json.dumps(stripped_distributions, default=str) == json.dumps(
+        singles, default=str
+    )
 
 
 def test_works_with_a_target():

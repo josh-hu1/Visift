@@ -383,11 +383,13 @@ def html_report(
     insight: Callable[[pd.DataFrame, Mapping[str, Any]], str] | None = None,
     findings: Sequence[str] = (),
     now: datetime | None = None,
+    distributions: Sequence[Mapping[str, Any]] = (),
 ) -> str:
     """
     One self-contained HTML page: dataset stats, the selected outcome,
-    "Worth a closer look", the given recommendations (in order, as shown) and
-    the dataset notes. Works offline.
+    "Worth a closer look", the given recommendations (in order, as shown),
+    the given single-column distributions, and the dataset notes. Works
+    offline.
     """
 
     esc = html.escape
@@ -431,9 +433,7 @@ def html_report(
             add_figure(render_candidate(df, grouped_chart))
             parts.append("</div>")
 
-    parts.append("<h2>Recommended visualizations</h2>")
-
-    for rank, candidate in enumerate(recommendations, start=1):
+    def add_card(rank: int, candidate: Mapping[str, Any]) -> None:
         score = float(candidate["score"])
         badges = [
             recommendation_strength(score),
@@ -462,6 +462,15 @@ def html_report(
             )
         add_figure(render_candidate(df, candidate))
         parts.append("</div>")
+
+    parts.append("<h2>Recommended visualizations</h2>")
+    for rank, candidate in enumerate(recommendations, start=1):
+        add_card(rank, candidate)
+
+    if distributions:
+        parts.append("<h2>Distributions</h2>")
+        for rank, candidate in enumerate(distributions, start=1):
+            add_card(rank, candidate)
 
     if notes:
         parts.append("<h2>Dataset notes</h2><ul>")

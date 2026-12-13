@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 import visift
-from visift.api import Recommendations, _wrap, write_report
+from visift.api import Recommendation, Recommendations, _wrap, write_report
 from visift.datasets import SAMPLES, load_sample
 from visift.io import UploadError, load_table
 from visift.pipeline import analyze
@@ -120,7 +120,7 @@ def _load(args: argparse.Namespace) -> tuple[Any, str, list[str], str | None]:
     return table["df"], path.name, table["notices"], None
 
 
-def _table(recs: Recommendations, out: TextIO) -> None:
+def _table(recs: Sequence[Recommendation], out: TextIO) -> None:
     width = shutil.get_terminal_size((100, 20)).columns
     header = f"{'#':>3}  {'score':>5}  {'band':<9}  {'chart':<11}  {'x':<18}  {'y':<18}"
     print(header, file=out)
@@ -174,6 +174,10 @@ def _print_report(
     else:
         print("No recommendations.", file=out)
 
+    if recs.distributions:
+        print("\nDistributions (single columns, listed apart):", file=out)
+        _table(recs.distributions, out)
+
     if recs.paradoxes and not args.no_paradoxes:
         print("\nWorth a closer look (Simpson's paradox):", file=out)
         for paradox in recs.paradoxes:
@@ -195,6 +199,7 @@ def _write_json(recs: Recommendations, destination: str) -> None:
         "source": recs.source_name,
         "target": recs.target,
         "recommendations": [r.to_dict() for r in recs],
+        "distributions": [r.to_dict() for r in recs.distributions],
         "summary": recs.summary,
         "paradoxes": recs.paradoxes,
         "notes": recs.notes,

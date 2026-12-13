@@ -166,7 +166,8 @@ def test_chart_between_twins_moves_to_notes(twins):
 def test_nothing_is_lost(twins):
     analysis = analyze(twins)
 
-    ranked = sum(1 + len(r["alternative_charts"]) for r in analysis["recommendations"])
+    listed = analysis["recommendations"] + analysis["distributions"]
+    ranked = sum(1 + len(r["alternative_charts"]) for r in listed)
     assert ranked + len(analysis["noted_charts"]) == len(analysis["scored"])
 
 
@@ -214,8 +215,12 @@ def test_without_redundancies_analyze_matches_the_plain_pipeline(rng):
     analysis = analyze(df)
     assert analysis["notes"] == []
     # json comparison: skipped MI null statistics are NaN, and NaN != NaN.
+    # Relationships and distributions are the plain ranking, split in order.
     assert json.dumps(analysis["recommendations"], default=str) == json.dumps(
-        plain, default=str
+        [c for c in plain if c.get("y") is not None], default=str
+    )
+    assert json.dumps(analysis["distributions"], default=str) == json.dumps(
+        [c for c in plain if c.get("y") is None], default=str
     )
 
 

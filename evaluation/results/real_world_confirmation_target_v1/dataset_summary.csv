@@ -1,0 +1,5 @@
+dataset,domain,rows,columns,candidate_count,recommendation_count,expected_insights,found_anywhere,coverage_anywhere,mean_reciprocal_expected_rank,median_found_rank,semantic_expectations,semantic_matches,semantic_accuracy,elapsed_seconds,recall_at_3,recall_at_5,recall_at_10,target
+cars93,automotive,93,28,502,277,6,6,1.0,0.2575878394436314,17.5,0,0,,7.445131422000031,0.3333333333333333,0.3333333333333333,0.5,Price
+us_economics,macroeconomics,574,7,27,10,4,3,0.75,0.11875,8.0,0,0,,1.03364486199996,0.0,0.25,0.75,unemploy
+black_cherry_trees,forestry,31,4,10,3,2,1,0.5,0.25,2.0,0,0,,0.19932174999996732,0.5,0.5,0.5,Volume
+nyc_weather_2013,weather,26115,16,111,88,4,3,0.75,0.356060606060606,3.0,0,0,,3.8370557230000486,0.5,0.5,0.5,temp

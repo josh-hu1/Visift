@@ -105,6 +105,17 @@ def test_json_to_stdout_is_pure_json(table, capsys):
     assert len(json.loads(capsys.readouterr().out)["recommendations"]) == 2
 
 
+def test_distributions_are_a_separate_section(table, capsys):
+    assert main(["analyze", str(table), "--top", "2", "--json", "-"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert all(r["y"] is not None for r in payload["recommendations"])
+    assert payload["distributions"]
+    assert all(r["y"] is None for r in payload["distributions"])
+    assert main(["analyze", str(table), "--top", "2"]) == 0
+    text = capsys.readouterr().out
+    assert "Distributions (single columns, listed apart):" in text
+
+
 def test_unreadable_file_exits_1_without_traceback(tmp_path, capsys):
     bad = tmp_path / "picture.png"
     bad.write_bytes(b"\x89PNG not a table")

@@ -110,4 +110,66 @@ failed version is reported too.
 
 ## Results
 
-To be added after the runs.
+**Outcome: failed criterion 3. No pull request.** Criteria 1, 2, 4, 5 and 6
+passed. As decided above, the change is not adjusted to pass on the same
+data.
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Material gain, no outcome | **Pass.** Relationship R@10 6/14 → 7/14, MRR 0.151 → 0.168 |
+| 2 | No relationship ranks lower, both modes | **Pass.** 0 of 14 in each mode |
+| 3 | Both distribution insights in the top 10 of the distributions list, both modes | **Fail.** NYC `precip` is 11th in both modes; Cars93 `Price` is not found without an outcome (3rd with one) |
+| 4 | Nothing else moves | **Pass.** 28 analyses (12 datasets in both modes where they have an outcome, plus the bundled samples): scores, components, notes, charts set aside, alternative views and two-column order identical |
+| 5 | Synthetic benchmark | **Pass.** Top-1 100% in all 19 planted types (each in its own list); null ≥ 50 rate 0% |
+| 6 | Tests, ruff, mypy | **Pass.** 541 passed; ruff and mypy clean |
+
+### Confirmation suite in full
+
+Relationships (14 insights) are ranked in `recommendations`; the two
+distributions are ranked in the combined list before and in `distributions`
+after.
+
+| Mode | Relationships before | Relationships after |
+|---|---|---|
+| No outcome | R@3 2, R@5 4, R@10 6, MRR 0.151 | R@3 2, R@5 4, R@10 7, MRR 0.168 |
+| Outcome | R@3 4, R@5 5, R@10 7, MRR 0.251 | R@3 4, R@5 5, R@10 8, MRR 0.251 |
+
+| Distribution insight | Before (no outcome / outcome) | After (no outcome / outcome) |
+|---|---|---|
+| Cars93 `Price` histogram | missed / 148 | missed / 3 |
+| NYC weather `precip` histogram | 83 / 84 | 11 / 11 |
+
+Why criterion 3 failed (read after the runs, not used to change anything):
+
+- Cars93 `Price` is folded into its near-duplicate `Min.Price` (with
+  `Max.Price`). Without an outcome the Price histogram is an alternative
+  view of the 3rd distribution, which the matcher does not count: the
+  harness limitation disclosed above. With `Price` as the outcome it stays
+  representative and ranks 3rd.
+- NYC `precip` (mostly zeros with a long right tail) scores 35.0, tied with
+  the `origin` count bar at 10th and behind every other numeric histogram.
+  The histogram scorer rates this column's shape as weak; listing
+  distributions apart cannot fix a low score.
+
+### Development suites (reported, not gated)
+
+Paired runs in the same container, with the 5,000-row Bank sample rather
+than the full file, so absolute numbers differ slightly from the committed
+results.
+
+| Suite and mode | Relationships before → after | Distributions before → after |
+|---|---|---|
+| Original, no outcome (19 + 1) | R@10 10 → 13, MRR 0.206 → 0.251 | MRR 0.333 → 1.000 |
+| Original, outcome | R@10 18 → 18, MRR 0.424 → 0.424 | MRR 0.100 → 1.000 |
+| Held-out, no outcome (15 + 5) | R@10 9 → 10, MRR 0.252 → 0.339 | R@10 3 → 4, MRR 0.260 → 0.373 |
+| Held-out, outcome | R@10 14 → 14, MRR 0.444 → 0.446 | R@10 2 → 4, MRR 0.064 → 0.373 |
+
+No relationship insight ranked lower in any suite or mode.
+
+### Disclosed consequences of the change, had it passed
+
+- `analyze()["recommendations"]` and `visift.recommend()` no longer contain
+  histograms or count bars; code that read them there would need
+  `["distributions"]` / `recs.distributions`.
+- Without an outcome, the key finding "The strongest pattern" would name the
+  top relationship rather than the top chart overall.

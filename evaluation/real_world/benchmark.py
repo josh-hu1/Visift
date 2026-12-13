@@ -341,6 +341,10 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
 
     recommendations = analysis["recommendations"]
 
+    # Single-column charts are listed apart when the ranker returns a
+    # separate distributions list; single-column insights are ranked there.
+    distributions = analysis.get("distributions")
+
     noted_pairs = {
         frozenset((c["x"], c["y"])) for c in analysis["noted_charts"] if "y" in c
     }
@@ -353,9 +357,14 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
     matched_recommendation_indices = set()
 
     for expectation in dataset_spec.expected_insights:
-        rank, matched = find_expectation_rank(recommendations, expectation)
+        single_column = len(expectation.variables) == 1
+        ranked_in_distributions = single_column and distributions is not None
 
-        if rank is not None:
+        rank, matched = find_expectation_rank(
+            distributions if ranked_in_distributions else recommendations, expectation
+        )
+
+        if rank is not None and not ranked_in_distributions:
             matched_recommendation_indices.add(rank - 1)
 
         expectation_rows.append(
@@ -369,6 +378,9 @@ def evaluate_dataset(dataset_spec, target=None, ranker="visift"):
                 "required_y": expectation.required_y,
                 "required_aggregation": expectation.aggregation,
                 "rank": rank,
+                "ranked_in": (
+                    "distributions" if ranked_in_distributions else "recommendations"
+                ),
                 "score": (matched.get("score") if matched is not None else np.nan),
                 "matched_chart": (
                     matched.get("chart") if matched is not None else None

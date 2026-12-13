@@ -837,6 +837,7 @@ def analyze_dataset(df, target=None, progress=None, types=None):
         analysis["noted_charts"],
         elapsed,
         analysis["paradoxes"],
+        analysis["distributions"],
     )
 
     while len(cache) >= ANALYSIS_CACHE_SIZE:
@@ -1696,15 +1697,47 @@ def display_recommendations_tab(
     top_n,
     target=None,
     paradoxes=(),
+    distributions=(),
 ):
     """
     Display globally ranked recommendations.
 
     Simpson's paradox findings come first ("Worth a closer look"); with a
-    target, its drivers are shown next in their own section.
+    target, its drivers are shown next in their own section. Single-column
+    charts follow the relationships in their own "Distributions" section.
     """
 
     display_paradoxes(df, list(paradoxes))
+
+    display_relationships(
+        df,
+        candidates,
+        recommendations,
+        selected_chart_types,
+        minimum_score,
+        top_n,
+        target,
+    )
+
+    if distributions:
+        st.divider()
+
+        st.subheader("Distributions")
+
+        st.caption(
+            "Charts of one column at a time, listed apart so that unusual "
+            "shapes don't crowd relationships between columns out of the top."
+        )
+
+        display_recommendation_list(
+            df, list(distributions), selected_chart_types, minimum_score, top_n
+        )
+
+
+def display_relationships(
+    df, candidates, recommendations, selected_chart_types, minimum_score, top_n, target
+):
+    """The ranked two-column charts: drivers then the rest with a target."""
 
     if target is not None:
         drivers, recommendations = split_by_target(recommendations, target)
@@ -2210,6 +2243,7 @@ def main():
             noted_charts,
             elapsed,
             paradoxes,
+            distributions,
         ) = analyze_dataset(df, target, progress=show_progress, types=overrides)
 
         progress_bar.empty()
@@ -2239,11 +2273,15 @@ def main():
     # -----------------------------------
 
     (selected_chart_types, minimum_score, top_n) = recommendation_controls(
-        recommendations
+        recommendations + distributions
     )
 
     report_recommendations = shown_recommendations(
         recommendations, target, selected_chart_types, minimum_score, top_n
+    )
+
+    report_distributions = filter_recommendations(
+        distributions, selected_chart_types, minimum_score, top_n
     )
 
     def build_report():
@@ -2255,6 +2293,7 @@ def main():
             target=target,
             paradoxes=paradoxes,
             recommendations=report_recommendations,
+            distributions=report_distributions,
             notes=notes,
             insight=plain_english_insight,
             findings=findings,
@@ -2306,6 +2345,7 @@ def main():
             top_n,
             target=target,
             paradoxes=paradoxes,
+            distributions=distributions,
         )
 
     with board_tab:

@@ -46,8 +46,12 @@ class Analysis(TypedDict):
     candidates: list[Candidate]
     # Every scored candidate, including noted charts, in score order.
     scored: list[ScoredCandidate]
-    # Final ranking: drivers then others with a target, else all ranked.
+    # Final ranking of two-column charts (relationships): drivers then
+    # others with a target, else all ranked.
     recommendations: list[Recommendation]
+    # Single-column charts (histograms, count bars) in score order, listed
+    # apart so their scores do not crowd relationships out of the top.
+    distributions: list[Recommendation]
     drivers: list[Recommendation]
     others: list[Recommendation]
     notes: list[DatasetNote]
@@ -173,6 +177,12 @@ def analyze(
     paradoxes = find_paradoxes(df, profile, redundancies)
     _attach_paradoxes(recommendations, paradoxes)
 
+    # Single-column charts are scored against a different null than
+    # relationships, so they are listed apart instead of competing for the
+    # same top slots. Scores, folding and relative order are unchanged.
+    distributions = [r for r in recommendations if r.get("y") is None]
+    recommendations = [r for r in recommendations if r.get("y") is not None]
+
     if target is None:
         drivers: list[Recommendation] = []
         others = recommendations
@@ -187,6 +197,7 @@ def analyze(
         "candidates": candidates,
         "scored": scored,
         "recommendations": recommendations,
+        "distributions": distributions,
         "drivers": drivers,
         "others": others,
         "notes": [_note(r, target) for r in redundancies],

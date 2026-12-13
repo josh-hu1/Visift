@@ -74,3 +74,24 @@ def test_every_bundled_sample_loads():
         assert len(df) > 100 and sample.outcome in df.columns
     with pytest.raises(KeyError):
         load_sample("nope")
+
+
+def test_distributions_are_listed_apart(penguins, recs):
+    analysis = visift.analyze(penguins, target="species")
+    assert all(r.y is not None for r in recs)
+    assert 0 < len(recs.distributions) <= 5
+    assert [r.rank for r in recs.distributions] == list(
+        range(1, len(recs.distributions) + 1)
+    )
+    assert [(r.chart, r.x) for r in recs.distributions] == [
+        (r["chart"], r["x"]) for r in analysis["distributions"][:5]
+    ]
+    assert all(r.y is None and not r.driver for r in recs.distributions)
+    assert "distributions in .distributions" in recs._repr_html_()
+
+
+def test_report_lists_distributions_after_relationships(penguins, tmp_path):
+    page = visift.report(penguins, tmp_path / "r.html", top=3).read_text()
+    assert page.index("<h2>Recommended visualizations</h2>") < page.index(
+        "<h2>Distributions</h2>"
+    )

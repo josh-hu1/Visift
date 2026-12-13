@@ -1,0 +1,17 @@
+dataset,expected_insight,rank_no_target,rank_target
+cars93,price_vs_horsepower,,1.0
+cars93,mpg_city_vs_weight,5.0,28.0
+cars93,mpg_city_vs_horsepower,28.0,47.0
+cars93,price_by_type,,7.0
+cars93,mpg_city_by_type,68.0,81.0
+cars93,price_distribution,,3.0
+us_economics,unemployment_over_time,10.0,4.0
+us_economics,savings_rate_over_time,7.0,8.0
+us_economics,unemployment_duration_over_time,9.0,10.0
+us_economics,spending_over_time,,
+black_cherry_trees,volume_vs_girth,,
+black_cherry_trees,volume_vs_height,2.0,2.0
+nyc_weather_2013,temperature_over_time,4.0,3.0
+nyc_weather_2013,temperature_by_month,,
+nyc_weather_2013,dew_point_vs_temperature,1.0,1.0
+nyc_weather_2013,precipitation_distribution,11.0,11.0

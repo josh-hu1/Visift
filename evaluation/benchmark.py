@@ -42,7 +42,14 @@ def run_scenario(scenario):
 
     scored = analysis["scored"]
 
-    recommendations = analysis["recommendations"]
+    # Each planted pattern is looked up in its own list: single-column
+    # patterns among the distributions, relationships among the rest.
+    single_column = bool(scenario.expected) and all(
+        expected.y is None for expected in scenario.expected
+    )
+    recommendations = (
+        analysis["distributions"] if single_column else analysis["recommendations"]
+    )
 
     elapsed = time.perf_counter() - start
 
