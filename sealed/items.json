@@ -1,0 +1,1661 @@
+[
+ {
+  "key": "pima_diabetes|Age|Pregnancies|scatter|",
+  "dataset": "pima_diabetes",
+  "x": "Pregnancies",
+  "y": "Age",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3",
+   "baseline/none#1"
+  ],
+  "draw_x": "Pregnancies",
+  "draw_y": "Age",
+  "n": 768,
+  "statistic": "rho",
+  "effect": 0.6072,
+  "p": 1.454142234405825e-78,
+  "ci": [
+   0.557,
+   0.6533
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.5989,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "pima_diabetes|BMI|SkinThickness|scatter|",
+  "dataset": "pima_diabetes",
+  "x": "SkinThickness",
+  "y": "BMI",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5"
+  ],
+  "draw_x": "SkinThickness",
+  "draw_y": "BMI",
+  "n": 768,
+  "statistic": "rho",
+  "effect": 0.4436,
+  "p": 2.286411196314539e-38,
+  "ci": [
+   0.3787,
+   0.5075
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 229,
+    "effect_without": 0.6854,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.4329,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "pima_diabetes|DiabetesPedigreeFunction|Outcome|bar|binned_rate",
+  "dataset": "pima_diabetes",
+  "x": "DiabetesPedigreeFunction",
+  "y": "Outcome",
+  "chart": "bar",
+  "aggregation": "binned_rate",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5"
+  ],
+  "draw_x": "DiabetesPedigreeFunction",
+  "draw_y": "Outcome",
+  "n": 768,
+  "statistic": "V",
+  "effect": 0.1854,
+  "p": 2.619694466949646e-05,
+  "ci": [
+   0.1297,
+   0.2639
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.765,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "pima_diabetes|Insulin|SkinThickness|scatter|",
+  "dataset": "pima_diabetes",
+  "x": "SkinThickness",
+  "y": "Insulin",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#2",
+   "baseline/none#2"
+  ],
+  "draw_x": "SkinThickness",
+  "draw_y": "Insulin",
+  "n": 768,
+  "statistic": "rho",
+  "effect": 0.541,
+  "p": 1.342038349611719e-59,
+  "ci": [
+   0.4861,
+   0.5937
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 374,
+    "effect_without": 0.2452,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.5334,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "pima_diabetes|Outcome|Pregnancies|bar|binned_rate",
+  "dataset": "pima_diabetes",
+  "x": "Pregnancies",
+  "y": "Outcome",
+  "chart": "bar",
+  "aggregation": "binned_rate",
+  "kind": "pool",
+  "lists": [
+   "visift/target#4"
+  ],
+  "draw_x": "Pregnancies",
+  "draw_y": "Outcome",
+  "n": 768,
+  "statistic": "V",
+  "effect": 0.2455,
+  "p": 2.1268535134556563e-09,
+  "ci": [
+   0.1887,
+   0.3255
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.995,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "uci_bank_marketing|balance|default|box|",
+  "dataset": "uci_bank_marketing",
+  "x": "default",
+  "y": "balance",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#2"
+  ],
+  "draw_x": "default",
+  "draw_y": "balance",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.0281,
+  "p": 1.3454491464372538e-278,
+  "ci": [
+   0.0257,
+   0.0306
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.0283,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "uci_bank_marketing|contact|y|bar|mean",
+  "dataset": "uci_bank_marketing",
+  "x": "contact",
+  "y": "y",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/target#5",
+   "baseline/target#3"
+  ],
+  "draw_x": "contact",
+  "draw_y": "y",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.0229,
+  "p": 1.2661584498046521e-225,
+  "ci": [
+   0.0207,
+   0.0248
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 13020,
+    "effect_without": 0.0001,
+    "fires": true
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": "artifact"
+ },
+ {
+  "key": "uci_bank_marketing|housing|job|bar|mean",
+  "dataset": "uci_bank_marketing",
+  "x": "job",
+  "y": "housing",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/none#5"
+  ],
+  "draw_x": "job",
+  "draw_y": "housing",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.0792,
+  "p": 0.0,
+  "ci": [
+   0.0746,
+   0.0836
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 288,
+    "effect_without": 0.0741,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "uci_bank_marketing|housing|month|bar|mean",
+  "dataset": "uci_bank_marketing",
+  "x": "month",
+  "y": "housing",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3"
+  ],
+  "draw_x": "month",
+  "draw_y": "housing",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.254,
+  "p": 0.0,
+  "ci": [
+   0.2463,
+   0.2614
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "uci_bank_marketing|housing|y|bar|mean",
+  "dataset": "uci_bank_marketing",
+  "x": "housing",
+  "y": "y",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#4"
+  ],
+  "draw_x": "housing",
+  "draw_y": "y",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.0193,
+  "p": 1.905484101790315e-192,
+  "ci": [
+   0.0167,
+   0.0217
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "uci_bank_marketing|pdays|poutcome|bar|mean",
+  "dataset": "uci_bank_marketing",
+  "x": "poutcome",
+  "y": "pdays",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "visift/none#1",
+   "baseline/none#2"
+  ],
+  "draw_x": "poutcome",
+  "draw_y": "pdays",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.9868,
+  "p": 0.0,
+  "ci": [
+   0.986,
+   0.9876
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 36959,
+    "effect_without": 0.0731,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.9885,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "uci_bank_marketing|pdays|poutcome|box|",
+  "dataset": "uci_bank_marketing",
+  "x": "poutcome",
+  "y": "pdays",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#3"
+  ],
+  "draw_x": "poutcome",
+  "draw_y": "pdays",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.9868,
+  "p": 0.0,
+  "ci": [
+   0.9858,
+   0.9876
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 36959,
+    "effect_without": 0.0731,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.9885,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "uci_bank_marketing|pdays|previous|scatter|",
+  "dataset": "uci_bank_marketing",
+  "x": "pdays",
+  "y": "previous",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#1"
+  ],
+  "draw_x": "pdays",
+  "draw_y": "previous",
+  "n": 45211,
+  "statistic": "rho",
+  "effect": 0.9856,
+  "p": 0.0,
+  "ci": [
+   0.985,
+   0.9863
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 36954,
+    "effect_without": -0.1013,
+    "fires": true
+   },
+   "H3": [],
+   "H4": [],
+   "H5": true,
+   "S1": {
+    "effect_without": 0.9864,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": "artifact"
+ },
+ {
+  "key": "uci_bank_marketing|poutcome|previous|bar|mean",
+  "dataset": "uci_bank_marketing",
+  "x": "poutcome",
+  "y": "previous",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#4"
+  ],
+  "draw_x": "poutcome",
+  "draw_y": "previous",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.9867,
+  "p": 0.0,
+  "ci": [
+   0.9857,
+   0.9875
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 36959,
+    "effect_without": 0.0067,
+    "fires": true
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.9879,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": "artifact"
+ },
+ {
+  "key": "uci_bank_marketing|poutcome|previous|box|",
+  "dataset": "uci_bank_marketing",
+  "x": "poutcome",
+  "y": "previous",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#5"
+  ],
+  "draw_x": "poutcome",
+  "draw_y": "previous",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.9867,
+  "p": 0.0,
+  "ci": [
+   0.9856,
+   0.9875
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 36959,
+    "effect_without": 0.0067,
+    "fires": true
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.9879,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": "artifact"
+ },
+ {
+  "key": "us_economics|date|pop|line|",
+  "dataset": "us_economics",
+  "x": "date",
+  "y": "pop",
+  "chart": "line",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#1"
+  ],
+  "draw_x": "date",
+  "draw_y": "pop",
+  "n": 574,
+  "statistic": "rho",
+  "effect": 1.0,
+  "p": 0.0,
+  "ci": [
+   1.0,
+   1.0
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "us_economics|pce|pop|scatter|",
+  "dataset": "us_economics",
+  "x": "pce",
+  "y": "pop",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/none#3"
+  ],
+  "draw_x": "pce",
+  "draw_y": "pop",
+  "n": 574,
+  "statistic": "rho",
+  "effect": 0.9998,
+  "p": 0.0,
+  "ci": [
+   0.9979,
+   1.0
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": true,
+   "S1": {
+    "effect_without": 0.9998,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": true,
+   "S3_rho_time": [
+    1.0,
+    1.0
+   ]
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "differenced_rho": 0.1901,
+   "differenced_p": 4.584894385976476e-06,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": "valid but trivial"
+ },
+ {
+  "key": "us_economics|pce|psavert|scatter|",
+  "dataset": "us_economics",
+  "x": "pce",
+  "y": "psavert",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#3",
+   "baseline/none#5"
+  ],
+  "draw_x": "pce",
+  "draw_y": "psavert",
+  "n": 574,
+  "statistic": "rho",
+  "effect": -0.8411,
+  "p": 8.726805677819364e-155,
+  "ci": [
+   -0.9079,
+   -0.7192
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": -0.8413,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": true,
+   "S3_rho_time": [
+    1.0,
+    0.84
+   ]
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "differenced_rho": -0.4405,
+   "differenced_p": 1.3269465004234056e-28,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "us_economics|pce|uempmed|scatter|",
+  "dataset": "us_economics",
+  "x": "pce",
+  "y": "uempmed",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#2",
+   "visift/target#5"
+  ],
+  "draw_x": "pce",
+  "draw_y": "uempmed",
+  "n": 574,
+  "statistic": "rho",
+  "effect": 0.7267,
+  "p": 2.3569649872052077e-95,
+  "ci": [
+   0.5066,
+   0.8372
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.7201,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": true,
+   "S3_rho_time": [
+    1.0,
+    0.728
+   ]
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "differenced_rho": -0.0772,
+   "differenced_p": 0.06474088008563111,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "us_economics|pce|unemploy|scatter|",
+  "dataset": "us_economics",
+  "x": "pce",
+  "y": "unemploy",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#1",
+   "visift/target#1",
+   "baseline/target#4"
+  ],
+  "draw_x": "pce",
+  "draw_y": "unemploy",
+  "n": 574,
+  "statistic": "rho",
+  "effect": 0.5931,
+  "p": 8.176352592953747e-56,
+  "ci": [
+   0.3,
+   0.7631
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.5835,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false,
+   "S3_rho_time": [
+    1.0,
+    0.595
+   ]
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "us_economics|pop|unemploy|scatter|",
+  "dataset": "us_economics",
+  "x": "pop",
+  "y": "unemploy",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "baseline/target#3"
+  ],
+  "draw_x": "pop",
+  "draw_y": "unemploy",
+  "n": 574,
+  "statistic": "rho",
+  "effect": 0.5952,
+  "p": 2.606003778954853e-56,
+  "ci": [
+   0.308,
+   0.7769
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.5855,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false,
+   "S3_rho_time": [
+    1.0,
+    0.595
+   ]
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "us_economics|psavert|unemploy|scatter|",
+  "dataset": "us_economics",
+  "x": "psavert",
+  "y": "unemploy",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/target#3",
+   "baseline/target#5"
+  ],
+  "draw_x": "psavert",
+  "draw_y": "unemploy",
+  "n": 574,
+  "statistic": "rho",
+  "effect": -0.271,
+  "p": 4.045950968122775e-11,
+  "ci": [
+   -0.5053,
+   0.0291
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": -0.2614,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false,
+   "S3_rho_time": [
+    0.84,
+    0.595
+   ]
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": false,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "us_economics|uempmed|unemploy|scatter|",
+  "dataset": "us_economics",
+  "x": "uempmed",
+  "y": "unemploy",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "pool",
+  "lists": [
+   "visift/none#5",
+   "visift/target#2",
+   "baseline/none#4",
+   "baseline/target#1"
+  ],
+  "draw_x": "uempmed",
+  "draw_y": "unemploy",
+  "n": 574,
+  "statistic": "rho",
+  "effect": 0.8521,
+  "p": 6.027933103817047e-163,
+  "ci": [
+   0.7271,
+   0.912
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.8482,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false,
+   "S3_rho_time": [
+    0.728,
+    0.595
+   ]
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "us_economics|date|pce|line|",
+  "dataset": "us_economics",
+  "x": "date",
+  "y": "pce",
+  "chart": "line",
+  "aggregation": "",
+  "kind": "answer_key",
+  "axes_given": false,
+  "expected_insight": "spending_over_time",
+  "lists": [],
+  "draw_x": "date",
+  "draw_y": "pce",
+  "n": 574,
+  "statistic": "rho",
+  "effect": 0.9998,
+  "p": 0.0,
+  "ci": [
+   0.998,
+   1.0
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "us_economics|date|unemploy|line|",
+  "dataset": "us_economics",
+  "x": "date",
+  "y": "unemploy",
+  "chart": "line",
+  "aggregation": "",
+  "kind": "answer_key",
+  "axes_given": false,
+  "expected_insight": "unemployment_over_time",
+  "lists": [],
+  "draw_x": "date",
+  "draw_y": "unemploy",
+  "n": 574,
+  "statistic": "rho",
+  "effect": 0.5952,
+  "p": 2.605828852516119e-56,
+  "ci": [
+   0.2941,
+   0.7726
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "contiguous halves",
+   "halves_pass": true,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "pima_diabetes|Age|Outcome|bar|binned_rate",
+  "dataset": "pima_diabetes",
+  "x": "Outcome",
+  "y": "Age",
+  "chart": "bar",
+  "aggregation": "binned_rate",
+  "kind": "answer_key",
+  "axes_given": false,
+  "expected_insight": "age_by_outcome",
+  "lists": [],
+  "draw_x": "Age",
+  "draw_y": "Outcome",
+  "n": 768,
+  "statistic": "V",
+  "effect": 0.3189,
+  "p": 4.4072638837886103e-16,
+  "ci": [
+   0.2597,
+   0.3834
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 1.0,
+   "replicates": true
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": true,
+  "auto_label": null
+ },
+ {
+  "key": "uci_bank_marketing|balance|y|box|",
+  "dataset": "uci_bank_marketing",
+  "x": "y",
+  "y": "balance",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "answer_key",
+  "axes_given": true,
+  "expected_insight": "balance_by_subscription_status",
+  "lists": [],
+  "draw_x": "y",
+  "draw_y": "balance",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.01,
+  "p": 6.593766790540618e-101,
+  "ci": [
+   0.0085,
+   0.0122
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.0104,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.02,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "floor_pass": true,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "uci_bank_marketing|education|y|bar|mean",
+  "dataset": "uci_bank_marketing",
+  "x": "education",
+  "y": "y",
+  "chart": "bar",
+  "aggregation": "mean",
+  "kind": "answer_key",
+  "axes_given": true,
+  "expected_insight": "education_vs_subscription_rate",
+  "lists": [],
+  "draw_x": "education",
+  "draw_y": "y",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.0052,
+  "p": 1.630942147633962e-51,
+  "ci": [
+   0.0039,
+   0.0068
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 1857,
+    "effect_without": 0.0053,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": true,
+  "floor_pass": false,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "decoy|pima_diabetes|DiabetesPedigreeFunction|Pregnancies|scatter|",
+  "dataset": "pima_diabetes",
+  "x": "Pregnancies",
+  "y": "DiabetesPedigreeFunction",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy_seed": 69981,
+  "lists": [],
+  "draw_x": "Pregnancies",
+  "draw_y": "DiabetesPedigreeFunction",
+  "n": 768,
+  "statistic": "rho",
+  "effect": -0.0714,
+  "p": 0.0477796015043405,
+  "ci": [
+   -0.1432,
+   0.0006
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": -0.0773,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "floor_pass": false,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "decoy|pima_diabetes|BloodPressure|Outcome|box|",
+  "dataset": "pima_diabetes",
+  "x": "Outcome",
+  "y": "BloodPressure",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy_seed": 867570,
+  "lists": [],
+  "draw_x": "Outcome",
+  "draw_y": "BloodPressure",
+  "n": 768,
+  "statistic": "epsilon2",
+  "effect": 0.0,
+  "p": 0.6152714500724952,
+  "ci": [
+   0.0,
+   0.0068
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 35,
+    "effect_without": 0.0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.0,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "floor_pass": false,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "decoy|uci_bank_marketing|age|default|box|",
+  "dataset": "uci_bank_marketing",
+  "x": "default",
+  "y": "age",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy_seed": 628362,
+  "lists": [],
+  "draw_x": "default",
+  "draw_y": "age",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.0,
+  "p": 0.11953790821750068,
+  "ci": [
+   0.0,
+   0.0002
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.0,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "floor_pass": false,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "decoy|uci_bank_marketing|age|previous|scatter|",
+  "dataset": "uci_bank_marketing",
+  "x": "age",
+  "y": "previous",
+  "chart": "scatter",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy_seed": 207183,
+  "lists": [],
+  "draw_x": "age",
+  "draw_y": "previous",
+  "n": 45211,
+  "statistic": "rho",
+  "effect": 0.0024,
+  "p": 0.6073892105677849,
+  "ci": [
+   -0.0072,
+   0.0123
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": -0.0054,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "floor_pass": false,
+  "supported": false,
+  "auto_label": "not supported"
+ },
+ {
+  "key": "decoy|uci_bank_marketing|campaign|contact|box|",
+  "dataset": "uci_bank_marketing",
+  "x": "contact",
+  "y": "campaign",
+  "chart": "box",
+  "aggregation": "",
+  "kind": "decoy",
+  "decoy_seed": 277885,
+  "lists": [],
+  "draw_x": "contact",
+  "draw_y": "campaign",
+  "n": 45211,
+  "statistic": "epsilon2",
+  "effect": 0.0,
+  "p": 0.5411183445013881,
+  "ci": [
+   0.0,
+   0.0002
+  ],
+  "checks": {
+   "H1": [],
+   "H2": {
+    "rows_with_codes": 13020,
+    "effect_without": 0.0,
+    "fires": false
+   },
+   "H3": [],
+   "H4": [],
+   "H5": false,
+   "S1": {
+    "effect_without": 0.0,
+    "fires": false
+   },
+   "S2": {
+    "fires": false
+   },
+   "S3": false
+  },
+  "replication": {
+   "method": "200 random halves",
+   "share_passing": 0.0,
+   "replicates": false
+  },
+  "fdr_pass": false,
+  "floor_pass": false,
+  "supported": false,
+  "auto_label": "not supported"
+ }
+]

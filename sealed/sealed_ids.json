@@ -1,0 +1,99 @@
+{
+ "ids": {
+  "pima_diabetes|Age|Pregnancies|scatter|": "JZ78",
+  "pima_diabetes|BMI|SkinThickness|scatter|": "TM81",
+  "pima_diabetes|DiabetesPedigreeFunction|Outcome|bar|binned_rate": "RL89",
+  "pima_diabetes|Insulin|SkinThickness|scatter|": "AF62",
+  "pima_diabetes|Outcome|Pregnancies|bar|binned_rate": "FA33",
+  "uci_bank_marketing|balance|default|box|": "TY52",
+  "uci_bank_marketing|contact|y|bar|mean": "GD71",
+  "uci_bank_marketing|housing|job|bar|mean": "MD23",
+  "uci_bank_marketing|housing|month|bar|mean": "BV73",
+  "uci_bank_marketing|housing|y|bar|mean": "FG10",
+  "uci_bank_marketing|pdays|poutcome|bar|mean": "PY12",
+  "uci_bank_marketing|pdays|poutcome|box|": "AU12",
+  "uci_bank_marketing|pdays|previous|scatter|": "GG79",
+  "uci_bank_marketing|poutcome|previous|bar|mean": "JX51",
+  "uci_bank_marketing|poutcome|previous|box|": "WL27",
+  "us_economics|date|pop|line|": "TG81",
+  "us_economics|pce|pop|scatter|": "HP93",
+  "us_economics|pce|psavert|scatter|": "PX68",
+  "us_economics|pce|uempmed|scatter|": "UY73",
+  "us_economics|pce|unemploy|scatter|": "JS28",
+  "us_economics|pop|unemploy|scatter|": "QV70",
+  "us_economics|psavert|unemploy|scatter|": "PH94",
+  "us_economics|uempmed|unemploy|scatter|": "TT79",
+  "us_economics|date|pce|line|": "AD24",
+  "us_economics|date|unemploy|line|": "LM81",
+  "pima_diabetes|Age|Outcome|bar|binned_rate": "JR91",
+  "uci_bank_marketing|balance|y|box|": "PY85",
+  "uci_bank_marketing|education|y|bar|mean": "PH11",
+  "decoy|pima_diabetes|DiabetesPedigreeFunction|Pregnancies|scatter|": "KF87",
+  "decoy|pima_diabetes|BloodPressure|Outcome|box|": "GN88",
+  "decoy|uci_bank_marketing|age|default|box|": "BR20",
+  "decoy|uci_bank_marketing|age|previous|scatter|": "VZ19",
+  "decoy|uci_bank_marketing|campaign|contact|box|": "GJ11"
+ },
+ "blinding_answers": [
+  {
+   "item": "TM81",
+   "system": "baseline"
+  },
+  {
+   "item": "RL89",
+   "system": "visift"
+  },
+  {
+   "item": "FA33",
+   "system": "visift"
+  },
+  {
+   "item": "TY52",
+   "system": "visift"
+  },
+  {
+   "item": "MD23",
+   "system": "visift"
+  },
+  {
+   "item": "BV73",
+   "system": "visift"
+  },
+  {
+   "item": "FG10",
+   "system": "baseline"
+  },
+  {
+   "item": "AU12",
+   "system": "baseline"
+  },
+  {
+   "item": "GG79",
+   "system": "baseline"
+  },
+  {
+   "item": "JX51",
+   "system": "baseline"
+  },
+  {
+   "item": "WL27",
+   "system": "baseline"
+  },
+  {
+   "item": "TG81",
+   "system": "baseline"
+  },
+  {
+   "item": "HP93",
+   "system": "baseline"
+  },
+  {
+   "item": "UY73",
+   "system": "visift"
+  },
+  {
+   "item": "QV70",
+   "system": "baseline"
+  }
+ ]
+}
