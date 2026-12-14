@@ -1,0 +1,82 @@
+{
+ "incomplete": [],
+ "rules": {
+  "R5": {
+   "flagged_items": 0,
+   "tables": 0,
+   "answer_a": {},
+   "false_positives": 0,
+   "limit": 1,
+   "verdict": "inconclusive (no external firings)"
+  },
+  "K1": {
+   "lines": 0,
+   "tables": 0,
+   "labels": {},
+   "facts_reproduced": true,
+   "misleading_limit": "pass",
+   "relevance_limit": "inconclusive (no external firings)",
+   "verdict": "inconclusive"
+  },
+  "K2": {
+   "lines": 0,
+   "tables": 0,
+   "labels": {},
+   "facts_reproduced": true,
+   "misleading_limit": "pass",
+   "relevance_limit": "inconclusive (no external firings)",
+   "verdict": "inconclusive"
+  },
+  "K3": {
+   "lines": 3,
+   "tables": 1,
+   "labels": {
+    "true and relevant": 3
+   },
+   "facts_reproduced": true,
+   "misleading_limit": "pass",
+   "relevance_limit": "inconclusive (fewer than 5 fired)",
+   "verdict": "inconclusive"
+  }
+ },
+ "descriptive": {
+  "b": [
+   {
+    "table": "seaborn/planets",
+    "status": "control",
+    "b": "yes",
+    "w": 3.0
+   },
+   {
+    "table": "seaborn/planets",
+    "status": "flagged",
+    "b": "yes",
+    "w": 3.0
+   }
+  ],
+  "c": [
+   {
+    "table": "seaborn/planets",
+    "status": "control",
+    "c": "no",
+    "w": 2.0
+   },
+   {
+    "table": "seaborn/planets",
+    "status": "control",
+    "c": "yes",
+    "w": 1.0
+   },
+   {
+    "table": "seaborn/planets",
+    "status": "flagged",
+    "c": "yes",
+    "w": 3.0
+   }
+  ],
+  "inference": "inconclusive (flagged items from fewer than 5 tables)"
+ },
+ "missing_tables": {
+  "datasets/co2": "<HTTPError 404: 'Not Found'>"
+ }
+}

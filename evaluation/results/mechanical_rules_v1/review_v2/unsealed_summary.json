@@ -1,0 +1,107 @@
+{
+ "tables_run": 188,
+ "failed": {
+  "datasets/co2": "<HTTPError 404: 'Not Found'>"
+ },
+ "per_rule": {
+  "R1": {
+   "firings": 447,
+   "tables": [
+    "MASS/crabs",
+    "datasets/EuStockMarkets",
+    "datasets/USJudgeRatings",
+    "datasets/volcano"
+   ]
+  },
+  "R2": {
+   "firings": 0,
+   "tables": []
+  },
+  "R3": {
+   "firings": 0,
+   "tables": []
+  },
+  "R4": {
+   "firings": 0,
+   "tables": []
+  },
+  "R5": {
+   "firings": 0,
+   "tables": []
+  },
+  "R6": {
+   "firings": 0,
+   "tables": []
+  },
+  "K1": {
+   "firings": 0,
+   "tables": []
+  },
+  "K2": {
+   "firings": 0,
+   "tables": []
+  },
+  "K3": {
+   "firings": 3,
+   "tables": [
+    "seaborn/planets"
+   ]
+  }
+ },
+ "review_key": {
+  "1": {
+   "status": "control",
+   "chart": "scatter|number|distance|",
+   "rules": [],
+   "inclusion_probability": 1.0
+  },
+  "2": {
+   "status": "flagged",
+   "chart": "scatter|orbital_period|mass|",
+   "rules": [
+    "K3"
+   ],
+   "inclusion_probability": 1.0
+  },
+  "3": {
+   "status": "flagged",
+   "chart": "scatter|number|mass|",
+   "rules": [
+    "K3"
+   ],
+   "inclusion_probability": 1.0
+  },
+  "4": {
+   "status": "flagged",
+   "chart": "scatter|mass|distance|",
+   "rules": [
+    "K3"
+   ],
+   "inclusion_probability": 1.0
+  },
+  "5": {
+   "status": "control",
+   "chart": "scatter|number|orbital_period|",
+   "rules": [],
+   "inclusion_probability": 1.0
+  },
+  "6": {
+   "status": "control",
+   "chart": "scatter|orbital_period|distance|",
+   "rules": [],
+   "inclusion_probability": 1.0
+  }
+ },
+ "control_shortfalls": [
+  {
+   "table": "seaborn/planets",
+   "wanted": 3,
+   "found": 0
+  },
+  {
+   "table": "seaborn/planets",
+   "wanted": 3,
+   "found": 0
+  }
+ ]
+}

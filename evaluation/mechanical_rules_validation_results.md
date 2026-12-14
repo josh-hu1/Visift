@@ -3,7 +3,8 @@
 Status: **development gates and synthetic suites complete. The external
 corpus has been run and sealed. R1, R2, R3, R4 and R6 failed and are
 ineligible this round. The blind review of R5 and K1–K3 follows the
-disclosed post-hoc amendment A6, and batch 1 has been released.** No
+disclosed post-hoc amendment A6. Josh's judgements are in and scored:
+R5, K1, K2 and K3 are all inconclusive, and no rule passes this round.** No
 production code exists. No threshold has been tuned. Every result here
 comes from the frozen evaluation harness.
 
@@ -153,3 +154,53 @@ blind judgements are in.
   both in.
 
 
+
+## Blind review results (scored at `review_v2/review_v2_scores.json`)
+
+Josh's answers were committed before stage B was released (stage A,
+`86785b9`) and before scoring (stage B, `ddeee4a`). Hashes are in
+`review_v2/judgments/SUBMITTED.sha256`. Scorer: `score_review_v2` at
+`64e5eb6`, unchanged.
+
+| Rule | External firings | Verdict | Why |
+|---|---|---|---|
+| R5 | 0 | **Inconclusive** | No external firings, so the false-positive limit could not be tested. |
+| K1 | 0 | **Inconclusive** | No external firings. |
+| K2 | 0 | **Inconclusive** | No external firings. |
+| K3 | 3 lines, 1 table (seaborn/planets) | **Inconclusive** | 3 of 3 judged true and relevant, 0 misleading, and all 3 facts reproduced byte for byte. Fewer than 5 fired, so the relevance limit cannot be tested. |
+
+None of these is a pass. Zero or too few firings never count as one.
+
+**Unsealed key.** Items 2, 3 and 4 were the K3 charts (orbital period ×
+mass, number × mass, mass × distance). Items 1, 5 and 6 were controls.
+**Control shortfall:** the table had only 3 eligible untouched scatter
+pairs. All 3 went to the first flagged unit, and the other two units got
+none. The flagged-versus-control comparison is therefore 3 against 3 in
+one table, and is descriptive only.
+
+**Descriptive (not evidence; one table, so inconclusive by the frozen
+rule):**
+
+- A (set aside): no on all 6 items.
+- B (caveat needed): yes on all 6, flagged and control alike. For the
+  controls, Josh gave reasons of detection selection and missing values,
+  so the need for a caveat was not specific to the flagged charts.
+- C (useful): yes on all 3 flagged items and on 1 of 3 controls. The two
+  "no" answers cite axis compression and recommend log axes, not anything
+  a detector measures.
+
+**External firings of the failed rules (descriptive only; R1, R2, R3, R4
+and R6 stay failed and ineligible):** R1 suppressed 447 charts across 4
+tables (MASS/crabs, datasets/EuStockMarkets, datasets/USJudgeRatings,
+datasets/volcano). R2, R3, R4 and R6 had no external firings. These were
+not judged. Full counts are in `review_v2/unsealed_summary.json`, and the
+sealed branch may now be opened.
+
+**Missing:** `datasets/co2` (404, not substituted).
+
+**Outcome:** no rule is validated for production this round. Under the
+pre-registration the next step is a decision, not a fix:
+
+- R1, R2, R3, R4 and R6 failed.
+- R5 and K1–K3 need a corpus where they fire often enough to test their
+  limits.
