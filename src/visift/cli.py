@@ -14,6 +14,7 @@ read, 2 usage error (including a --json or --html path that can't be written).
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import textwrap
@@ -264,6 +265,27 @@ def _write(write: Callable[[], object], path: str) -> bool:
     return True
 
 
+def _to_stdout(step: Callable[[], object]) -> None:
+    """Run a step that prints to stdout. If the reader has gone away (as with
+    `visift analyze data.csv | head`), stop printing quietly and carry on, so
+    the --json and --html files are still written."""
+
+    try:
+        step()
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # Point stdout at /dev/null so later prints, and the flush at exit,
+        # don't raise again.
+        try:
+            descriptor = sys.stdout.fileno()
+        except (AttributeError, OSError, ValueError):  # not a real file
+            sys.stdout = open(os.devnull, "w")  # noqa: SIM115
+            return
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, descriptor)
+        os.close(devnull)
+
+
 def _analyze(args: argparse.Namespace) -> int:
     if args.top < 1:
         print("visift: --top must be at least 1", file=sys.stderr)
@@ -313,21 +335,29 @@ def _analyze(args: argparse.Namespace) -> int:
     recs.notices = list(notices)
 
     if args.json == "-":
-        _write_json(recs, "-")
+        _to_stdout(lambda: _write_json(recs, "-"))
     else:
-        _print_report(recs, source, notices, args)
+        _to_stdout(lambda: _print_report(recs, source, notices, args))
         if args.json:
             if not _write(lambda: _write_json(recs, args.json), args.json):
                 return 2
-            print(f"\nWrote {args.json}")
+            _to_stdout(lambda: print(f"\nWrote {args.json}"))
 
     if args.html:
         if not _write(lambda: write_report(recs, args.html), args.html):
             return 2
-        stream = sys.stderr if args.json == "-" else sys.stdout
-        print(f"Wrote {args.html}", file=stream)
+        if args.json == "-":
+            print(f"Wrote {args.html}", file=sys.stderr)
+        else:
+            _to_stdout(lambda: print(f"Wrote {args.html}"))
 
     return 0
+
+
+def _list_samples() -> None:
+    for name, sample in SAMPLES.items():
+        outcome = sample.outcome or "-"
+        print(f"{name:<10} {outcome:<10} {sample.description}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -339,9 +369,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return int(exit_.code or 0)
 
     if args.command == "samples":
-        for name, sample in SAMPLES.items():
-            outcome = sample.outcome or "-"
-            print(f"{name:<10} {outcome:<10} {sample.description}")
+        _to_stdout(_list_samples)
         return 0
 
     if args.command != "analyze":
