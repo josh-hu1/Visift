@@ -74,6 +74,18 @@ def coerce_numeric_or_boolean(series: pd.Series) -> pd.Series:
     return pd.to_numeric(series, errors="coerce")
 
 
+def means_are_rates(values: pd.Series) -> bool:
+    """
+    True when values (as coerce_numeric_or_boolean reads a column) are a
+    yes/no outcome: every non-missing value is 0 or 1, so an average of them
+    is the share of yes, a rate. A column of other numbers between 0 and 1
+    (probabilities, shares) is not.
+    """
+
+    present = pd.unique(values.dropna())
+    return len(present) > 0 and set(present) <= {0, 1}
+
+
 # --------------------------------------------------
 # Finite values (issue #70)
 #
