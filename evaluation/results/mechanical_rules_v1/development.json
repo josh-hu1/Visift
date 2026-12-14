@@ -1,0 +1,1590 @@
+{
+ "tables": {
+  "original|palmer_penguins|None": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|flipper_length_mm|body_mass_g|",
+    "scatter|bill_depth_mm|flipper_length_mm|",
+    "scatter|bill_depth_mm|body_mass_g|",
+    "bar|species|flipper_length_mm|mean",
+    "bar|species|bill_length_mm|mean",
+    "scatter|bill_length_mm|flipper_length_mm|",
+    "bar|species|bill_depth_mm|mean",
+    "bar|species|body_mass_g|mean",
+    "scatter|bill_length_mm|body_mass_g|",
+    "heatmap|species|island|"
+   ],
+   "top10_after": [
+    "scatter|flipper_length_mm|body_mass_g|",
+    "scatter|bill_depth_mm|flipper_length_mm|",
+    "scatter|bill_depth_mm|body_mass_g|",
+    "bar|species|flipper_length_mm|mean",
+    "bar|species|bill_length_mm|mean",
+    "scatter|bill_length_mm|flipper_length_mm|",
+    "bar|species|bill_depth_mm|mean",
+    "bar|species|body_mass_g|mean",
+    "scatter|bill_length_mm|body_mass_g|",
+    "heatmap|species|island|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "original|palmer_penguins|species": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "bar|species|flipper_length_mm|mean",
+    "bar|species|bill_length_mm|mean",
+    "bar|species|bill_depth_mm|mean",
+    "bar|species|body_mass_g|mean",
+    "heatmap|species|island|",
+    "heatmap|species|sex|",
+    "scatter|flipper_length_mm|body_mass_g|",
+    "scatter|bill_depth_mm|flipper_length_mm|",
+    "scatter|bill_depth_mm|body_mass_g|",
+    "scatter|bill_length_mm|flipper_length_mm|"
+   ],
+   "top10_after": [
+    "bar|species|flipper_length_mm|mean",
+    "bar|species|bill_length_mm|mean",
+    "bar|species|bill_depth_mm|mean",
+    "bar|species|body_mass_g|mean",
+    "heatmap|species|island|",
+    "heatmap|species|sex|",
+    "scatter|flipper_length_mm|body_mass_g|",
+    "scatter|bill_depth_mm|flipper_length_mm|",
+    "scatter|bill_depth_mm|body_mass_g|",
+    "scatter|bill_length_mm|flipper_length_mm|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "original|uci_bike_sharing_day|None": {
+   "suppress": [
+    {
+     "rule": "R2",
+     "columns": [
+      "yr",
+      "dteday"
+     ],
+     "reason": "yr is the year of dteday in 100.0% of rows.",
+     "evidence": {
+      "part": "year",
+      "offsets": [
+       -2011.0
+      ],
+      "share": 1.0
+     }
+    },
+    {
+     "rule": "R2",
+     "columns": [
+      "mnth",
+      "dteday"
+     ],
+     "reason": "mnth is the month of dteday in 100.0% of rows.",
+     "evidence": {
+      "part": "month",
+      "offsets": [
+       0.0
+      ],
+      "share": 1.0
+     }
+    },
+    {
+     "rule": "R2",
+     "columns": [
+      "weekday",
+      "dteday"
+     ],
+     "reason": "weekday is the weekday of dteday in 100.0% of rows.",
+     "evidence": {
+      "part": "weekday",
+      "offsets": [
+       1.0
+      ],
+      "share": 1.0
+     }
+    },
+    {
+     "rule": "R5",
+     "columns": [
+      "season",
+      "dteday"
+     ],
+     "reason": "season follows a fixed calendar: the same level on the same date every year.",
+     "evidence": {
+      "datetime": "dteday",
+      "consistent_share": 1.0,
+      "runs_per_year": 4.5
+     }
+    },
+    {
+     "rule": "R5",
+     "columns": [
+      "season",
+      "mnth"
+     ],
+     "reason": "season follows a fixed calendar: the same level on the same date every year.",
+     "evidence": {
+      "datetime": "dteday",
+      "consistent_share": 1.0,
+      "runs_per_year": 4.5
+     }
+    },
+    {
+     "rule": "R5",
+     "columns": [
+      "mnth",
+      "dteday"
+     ],
+     "reason": "mnth follows a fixed calendar: the same level on the same date every year.",
+     "evidence": {
+      "datetime": "dteday",
+      "consistent_share": 1.0,
+      "runs_per_year": 12.0
+     }
+    }
+   ],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [
+    [
+     2,
+     "heatmap|season|mnth|"
+    ]
+   ],
+   "top10_before": [
+    "line|dteday|temp|",
+    "heatmap|season|mnth|",
+    "line|dteday|cnt|",
+    "bar|mnth|temp|mean",
+    "bar|season|temp|mean",
+    "scatter|temp|cnt|",
+    "box|weathersit|hum|",
+    "box|weathersit|temp|",
+    "box|season|cnt|",
+    "box|mnth|cnt|"
+   ],
+   "top10_after": [
+    "line|dteday|temp|",
+    "line|dteday|cnt|",
+    "bar|mnth|temp|mean",
+    "bar|season|temp|mean",
+    "scatter|temp|cnt|",
+    "box|weathersit|hum|",
+    "box|weathersit|temp|",
+    "box|season|cnt|",
+    "box|mnth|cnt|",
+    "line|dteday|hum|"
+   ],
+   "expected_moves": [
+    [
+     "date_vs_total_rentals",
+     3,
+     2
+    ],
+    [
+     "temperature_vs_total_rentals",
+     6,
+     5
+    ],
+    [
+     "humidity_vs_total_rentals",
+     22,
+     21
+    ],
+    [
+     "season_vs_total_rentals",
+     9,
+     8
+    ],
+    [
+     "weather_situation_vs_total_rentals",
+     12,
+     11
+    ]
+   ],
+   "expected_lost": []
+  },
+  "original|uci_bike_sharing_day|cnt": {
+   "suppress": [
+    {
+     "rule": "R2",
+     "columns": [
+      "yr",
+      "dteday"
+     ],
+     "reason": "yr is the year of dteday in 100.0% of rows.",
+     "evidence": {
+      "part": "year",
+      "offsets": [
+       -2011.0
+      ],
+      "share": 1.0
+     }
+    },
+    {
+     "rule": "R2",
+     "columns": [
+      "mnth",
+      "dteday"
+     ],
+     "reason": "mnth is the month of dteday in 100.0% of rows.",
+     "evidence": {
+      "part": "month",
+      "offsets": [
+       0.0
+      ],
+      "share": 1.0
+     }
+    },
+    {
+     "rule": "R2",
+     "columns": [
+      "weekday",
+      "dteday"
+     ],
+     "reason": "weekday is the weekday of dteday in 100.0% of rows.",
+     "evidence": {
+      "part": "weekday",
+      "offsets": [
+       1.0
+      ],
+      "share": 1.0
+     }
+    },
+    {
+     "rule": "R5",
+     "columns": [
+      "season",
+      "dteday"
+     ],
+     "reason": "season follows a fixed calendar: the same level on the same date every year.",
+     "evidence": {
+      "datetime": "dteday",
+      "consistent_share": 1.0,
+      "runs_per_year": 4.5
+     }
+    },
+    {
+     "rule": "R5",
+     "columns": [
+      "season",
+      "mnth"
+     ],
+     "reason": "season follows a fixed calendar: the same level on the same date every year.",
+     "evidence": {
+      "datetime": "dteday",
+      "consistent_share": 1.0,
+      "runs_per_year": 4.5
+     }
+    },
+    {
+     "rule": "R5",
+     "columns": [
+      "mnth",
+      "dteday"
+     ],
+     "reason": "mnth follows a fixed calendar: the same level on the same date every year.",
+     "evidence": {
+      "datetime": "dteday",
+      "consistent_share": 1.0,
+      "runs_per_year": 12.0
+     }
+    }
+   ],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [
+    [
+     13,
+     "heatmap|season|mnth|"
+    ]
+   ],
+   "top10_before": [
+    "line|dteday|cnt|",
+    "scatter|temp|cnt|",
+    "box|season|cnt|",
+    "box|mnth|cnt|",
+    "box|weathersit|cnt|",
+    "scatter|windspeed|cnt|",
+    "scatter|hum|cnt|",
+    "bar|cnt|holiday|binned_rate",
+    "bar|weekday|cnt|mean",
+    "bar|cnt|workingday|binned_rate"
+   ],
+   "top10_after": [
+    "line|dteday|cnt|",
+    "scatter|temp|cnt|",
+    "box|season|cnt|",
+    "box|mnth|cnt|",
+    "box|weathersit|cnt|",
+    "scatter|windspeed|cnt|",
+    "scatter|hum|cnt|",
+    "bar|cnt|holiday|binned_rate",
+    "bar|weekday|cnt|mean",
+    "bar|cnt|workingday|binned_rate"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "original|titanic3|None": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "box|pclass|fare|",
+    "box|embarked|fare|",
+    "bar|sex|survived|mean",
+    "box|survived|fare|",
+    "box|sex|fare|",
+    "scatter|sibsp|fare|",
+    "bar|pclass|survived|mean",
+    "scatter|parch|fare|",
+    "scatter|sibsp|parch|",
+    "bar|embarked|survived|mean"
+   ],
+   "top10_after": [
+    "box|pclass|fare|",
+    "box|embarked|fare|",
+    "bar|sex|survived|mean",
+    "box|survived|fare|",
+    "box|sex|fare|",
+    "scatter|sibsp|fare|",
+    "bar|pclass|survived|mean",
+    "scatter|parch|fare|",
+    "scatter|sibsp|parch|",
+    "bar|embarked|survived|mean"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "original|titanic3|survived": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "bar|sex|survived|mean",
+    "box|survived|fare|",
+    "bar|pclass|survived|mean",
+    "bar|embarked|survived|mean",
+    "box|survived|sibsp|",
+    "bar|survived|parch|mean",
+    "bar|age|survived|binned_rate",
+    "box|pclass|fare|",
+    "box|embarked|fare|",
+    "box|sex|fare|"
+   ],
+   "top10_after": [
+    "bar|sex|survived|mean",
+    "box|survived|fare|",
+    "bar|pclass|survived|mean",
+    "bar|embarked|survived|mean",
+    "box|survived|sibsp|",
+    "bar|survived|parch|mean",
+    "bar|age|survived|binned_rate",
+    "box|pclass|fare|",
+    "box|embarked|fare|",
+    "box|sex|fare|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "original|uci_bank_marketing|None": {
+   "suppress": [
+    {
+     "rule": "R3",
+     "columns": [
+      "pdays",
+      "previous"
+     ],
+     "reason": "pdays = -1 marks previous = 0 (81.7% of rows); without those rows the link is weak (0.10).",
+     "evidence": {
+      "sentinel": -1.0,
+      "share": 0.8174,
+      "partner_value": "0",
+      "determines": [
+       1.0,
+       0.0
+      ],
+      "residual": 0.1013,
+      "rest_rows": 8257
+     }
+    },
+    {
+     "rule": "R3",
+     "columns": [
+      "pdays",
+      "poutcome"
+     ],
+     "reason": "pdays = -1 marks poutcome = unknown (81.7% of rows); without those rows the link is weak (0.26).",
+     "evidence": {
+      "sentinel": -1.0,
+      "share": 0.8174,
+      "partner_value": "unknown",
+      "determines": [
+       1.0,
+       0.9999
+      ],
+      "residual": 0.255,
+      "rest_rows": 8252
+     }
+    },
+    {
+     "rule": "R3",
+     "columns": [
+      "previous",
+      "poutcome"
+     ],
+     "reason": "previous = 0 marks poutcome = unknown (81.7% of rows); without those rows the link is weak (0.10).",
+     "evidence": {
+      "sentinel": 0.0,
+      "share": 0.8174,
+      "partner_value": "unknown",
+      "determines": [
+       1.0,
+       0.9999
+      ],
+      "residual": 0.0988,
+      "rest_rows": 8252
+     }
+    }
+   ],
+   "annotate": [],
+   "caveats": [
+    {
+     "rule": "K1",
+     "chart": "bar|month|housing|mean",
+     "text": "Rows are uneven across month: may holds 30.4% of rows, against a median of 6.2% per level. contact also differs across month (Cram\u00e9r's V 0.51), so differences between levels may partly reflect that mix.",
+     "evidence": {
+      "calendar": "month",
+      "ratio": 4.93,
+      "partner": "contact",
+      "shift": 0.5119
+     }
+    },
+    {
+     "rule": "K1",
+     "chart": "bar|month|y|mean",
+     "text": "Rows are uneven across month: may holds 30.4% of rows, against a median of 6.2% per level. contact also differs across month (Cram\u00e9r's V 0.51), so differences between levels may partly reflect that mix.",
+     "evidence": {
+      "calendar": "month",
+      "ratio": 4.93,
+      "partner": "contact",
+      "shift": 0.5119
+     }
+    },
+    {
+     "rule": "K1",
+     "chart": "heatmap|contact|month|",
+     "text": "Rows are uneven across month: may holds 30.4% of rows, against a median of 6.2% per level. housing also differs across month (Cram\u00e9r's V 0.50), so differences between levels may partly reflect that mix.",
+     "evidence": {
+      "calendar": "month",
+      "ratio": 4.93,
+      "partner": "housing",
+      "shift": 0.504
+     }
+    }
+   ],
+   "suppressed_charts": [
+    [
+     1,
+     "bar|poutcome|pdays|mean"
+    ]
+   ],
+   "top10_before": [
+    "bar|poutcome|pdays|mean",
+    "box|default|balance|",
+    "bar|month|housing|mean",
+    "bar|poutcome|y|mean",
+    "bar|job|housing|mean",
+    "bar|month|y|mean",
+    "box|job|age|",
+    "bar|poutcome|housing|mean",
+    "heatmap|contact|month|",
+    "heatmap|job|education|"
+   ],
+   "top10_after": [
+    "box|default|balance|",
+    "bar|month|housing|mean",
+    "bar|poutcome|y|mean",
+    "bar|job|housing|mean",
+    "bar|month|y|mean",
+    "box|job|age|",
+    "bar|poutcome|housing|mean",
+    "heatmap|contact|month|",
+    "heatmap|job|education|",
+    "bar|contact|housing|mean"
+   ],
+   "expected_moves": [
+    [
+     "previous_outcome_vs_subscription_rate",
+     4,
+     3
+    ],
+    [
+     "job_vs_subscription_rate",
+     14,
+     13
+    ],
+    [
+     "education_vs_subscription_rate",
+     49,
+     48
+    ],
+    [
+     "month_vs_subscription_rate",
+     6,
+     5
+    ],
+    [
+     "balance_by_subscription_status",
+     35,
+     34
+    ],
+    [
+     "age_by_subscription_status",
+     55,
+     54
+    ]
+   ],
+   "expected_lost": []
+  },
+  "original|uci_bank_marketing|y": {
+   "suppress": [
+    {
+     "rule": "R3",
+     "columns": [
+      "pdays",
+      "previous"
+     ],
+     "reason": "pdays = -1 marks previous = 0 (81.7% of rows); without those rows the link is weak (0.10).",
+     "evidence": {
+      "sentinel": -1.0,
+      "share": 0.8174,
+      "partner_value": "0",
+      "determines": [
+       1.0,
+       0.0
+      ],
+      "residual": 0.1013,
+      "rest_rows": 8257
+     }
+    },
+    {
+     "rule": "R3",
+     "columns": [
+      "pdays",
+      "poutcome"
+     ],
+     "reason": "pdays = -1 marks poutcome = unknown (81.7% of rows); without those rows the link is weak (0.26).",
+     "evidence": {
+      "sentinel": -1.0,
+      "share": 0.8174,
+      "partner_value": "unknown",
+      "determines": [
+       1.0,
+       0.9999
+      ],
+      "residual": 0.255,
+      "rest_rows": 8252
+     }
+    },
+    {
+     "rule": "R3",
+     "columns": [
+      "previous",
+      "poutcome"
+     ],
+     "reason": "previous = 0 marks poutcome = unknown (81.7% of rows); without those rows the link is weak (0.10).",
+     "evidence": {
+      "sentinel": 0.0,
+      "share": 0.8174,
+      "partner_value": "unknown",
+      "determines": [
+       1.0,
+       0.9999
+      ],
+      "residual": 0.0988,
+      "rest_rows": 8252
+     }
+    }
+   ],
+   "annotate": [],
+   "caveats": [
+    {
+     "rule": "K1",
+     "chart": "bar|month|y|mean",
+     "text": "Rows are uneven across month: may holds 30.4% of rows, against a median of 6.2% per level. contact also differs across month (Cram\u00e9r's V 0.51), so differences between levels may partly reflect that mix.",
+     "evidence": {
+      "calendar": "month",
+      "ratio": 4.93,
+      "partner": "contact",
+      "shift": 0.5119
+     }
+    }
+   ],
+   "suppressed_charts": [
+    [
+     15,
+     "bar|poutcome|pdays|mean"
+    ]
+   ],
+   "top10_before": [
+    "bar|poutcome|y|mean",
+    "bar|month|y|mean",
+    "bar|job|y|mean",
+    "bar|day|y|mean",
+    "box|y|balance|",
+    "bar|contact|y|mean",
+    "bar|housing|y|mean",
+    "bar|education|y|mean",
+    "bar|marital|y|mean",
+    "bar|age|y|binned_rate"
+   ],
+   "top10_after": [
+    "bar|poutcome|y|mean",
+    "bar|month|y|mean",
+    "bar|job|y|mean",
+    "bar|day|y|mean",
+    "box|y|balance|",
+    "bar|contact|y|mean",
+    "bar|housing|y|mean",
+    "bar|education|y|mean",
+    "bar|marital|y|mean",
+    "bar|age|y|binned_rate"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "holdout|restaurant_tips|None": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "heatmap|day|time|",
+    "scatter|total_bill|tip|",
+    "bar|day|smoker|mean",
+    "scatter|total_bill|size|",
+    "scatter|tip|size|",
+    "heatmap|sex|time|",
+    "heatmap|sex|day|",
+    "box|time|total_bill|",
+    "bar|day|size|mean",
+    "bar|day|total_bill|mean"
+   ],
+   "top10_after": [
+    "heatmap|day|time|",
+    "scatter|total_bill|tip|",
+    "bar|day|smoker|mean",
+    "scatter|total_bill|size|",
+    "scatter|tip|size|",
+    "heatmap|sex|time|",
+    "heatmap|sex|day|",
+    "box|time|total_bill|",
+    "bar|day|size|mean",
+    "bar|day|total_bill|mean"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "holdout|restaurant_tips|tip": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|total_bill|tip|",
+    "scatter|tip|size|",
+    "bar|day|tip|mean",
+    "bar|time|tip|mean",
+    "bar|sex|tip|mean",
+    "bar|tip|smoker|binned_rate",
+    "heatmap|day|time|",
+    "bar|day|smoker|mean",
+    "scatter|total_bill|size|",
+    "heatmap|sex|time|"
+   ],
+   "top10_after": [
+    "scatter|total_bill|tip|",
+    "scatter|tip|size|",
+    "bar|day|tip|mean",
+    "bar|time|tip|mean",
+    "bar|sex|tip|mean",
+    "bar|tip|smoker|binned_rate",
+    "heatmap|day|time|",
+    "bar|day|smoker|mean",
+    "scatter|total_bill|size|",
+    "heatmap|sex|time|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "holdout|diamonds|None": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|carat|price|",
+    "box|cut|depth|",
+    "box|clarity|price|",
+    "box|cut|table|",
+    "box|clarity|depth|",
+    "box|clarity|carat|",
+    "scatter|depth|table|",
+    "box|color|price|",
+    "box|clarity|table|",
+    "box|color|carat|"
+   ],
+   "top10_after": [
+    "scatter|carat|price|",
+    "box|cut|depth|",
+    "box|clarity|price|",
+    "box|cut|table|",
+    "box|clarity|depth|",
+    "box|clarity|carat|",
+    "scatter|depth|table|",
+    "box|color|price|",
+    "box|clarity|table|",
+    "box|color|carat|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "holdout|diamonds|price": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|carat|price|",
+    "box|clarity|price|",
+    "box|color|price|",
+    "box|cut|price|",
+    "scatter|table|price|",
+    "scatter|depth|price|",
+    "box|cut|depth|",
+    "box|cut|table|",
+    "box|clarity|depth|",
+    "box|clarity|carat|"
+   ],
+   "top10_after": [
+    "scatter|carat|price|",
+    "box|clarity|price|",
+    "box|color|price|",
+    "box|cut|price|",
+    "scatter|table|price|",
+    "scatter|depth|price|",
+    "box|cut|depth|",
+    "box|cut|table|",
+    "box|clarity|depth|",
+    "box|clarity|carat|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "holdout|auto_mpg|None": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|displacement|horsepower|",
+    "scatter|displacement|weight|",
+    "box|origin|displacement|",
+    "scatter|mpg|weight|",
+    "scatter|horsepower|weight|",
+    "scatter|mpg|displacement|",
+    "scatter|mpg|horsepower|",
+    "scatter|cylinders|displacement|",
+    "scatter|cylinders|weight|",
+    "scatter|cylinders|horsepower|"
+   ],
+   "top10_after": [
+    "scatter|displacement|horsepower|",
+    "scatter|displacement|weight|",
+    "box|origin|displacement|",
+    "scatter|mpg|weight|",
+    "scatter|horsepower|weight|",
+    "scatter|mpg|displacement|",
+    "scatter|mpg|horsepower|",
+    "scatter|cylinders|displacement|",
+    "scatter|cylinders|weight|",
+    "scatter|cylinders|horsepower|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "holdout|auto_mpg|mpg": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|mpg|weight|",
+    "scatter|mpg|displacement|",
+    "scatter|mpg|horsepower|",
+    "scatter|mpg|cylinders|",
+    "scatter|mpg|model_year|",
+    "box|origin|mpg|",
+    "scatter|mpg|acceleration|",
+    "scatter|displacement|horsepower|",
+    "scatter|displacement|weight|",
+    "box|origin|displacement|"
+   ],
+   "top10_after": [
+    "scatter|mpg|weight|",
+    "scatter|mpg|displacement|",
+    "scatter|mpg|horsepower|",
+    "scatter|mpg|cylinders|",
+    "scatter|mpg|model_year|",
+    "box|origin|mpg|",
+    "scatter|mpg|acceleration|",
+    "scatter|displacement|horsepower|",
+    "scatter|displacement|weight|",
+    "box|origin|displacement|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "holdout|pima_diabetes|None": {
+   "suppress": [
+    {
+     "rule": "R3",
+     "columns": [
+      "SkinThickness",
+      "Insulin"
+     ],
+     "reason": "SkinThickness = 0 marks Insulin = 0 (29.6% of rows); without those rows the link is weak (0.25).",
+     "evidence": {
+      "sentinel": 0.0,
+      "share": 0.2956,
+      "partner_value": "0",
+      "determines": [
+       1.0,
+       0.2717
+      ],
+      "residual": 0.2452,
+      "rest_rows": 394
+     }
+    }
+   ],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [
+    [
+     2,
+     "scatter|SkinThickness|Insulin|"
+    ]
+   ],
+   "top10_before": [
+    "bar|Glucose|Outcome|binned_rate",
+    "scatter|SkinThickness|Insulin|",
+    "scatter|Pregnancies|Age|",
+    "bar|BMI|Outcome|binned_rate",
+    "bar|Age|Outcome|binned_rate",
+    "scatter|SkinThickness|BMI|",
+    "bar|Pregnancies|Outcome|binned_rate",
+    "scatter|BloodPressure|Age|",
+    "bar|DiabetesPedigreeFunction|Outcome|binned_rate",
+    "scatter|Glucose|Insulin|"
+   ],
+   "top10_after": [
+    "bar|Glucose|Outcome|binned_rate",
+    "scatter|Pregnancies|Age|",
+    "bar|BMI|Outcome|binned_rate",
+    "bar|Age|Outcome|binned_rate",
+    "scatter|SkinThickness|BMI|",
+    "bar|Pregnancies|Outcome|binned_rate",
+    "scatter|BloodPressure|Age|",
+    "bar|DiabetesPedigreeFunction|Outcome|binned_rate",
+    "scatter|Glucose|Insulin|",
+    "bar|Insulin|Outcome|binned_rate"
+   ],
+   "expected_moves": [
+    [
+     "bmi_by_outcome",
+     4,
+     3
+    ],
+    [
+     "age_by_outcome",
+     5,
+     4
+    ]
+   ],
+   "expected_lost": []
+  },
+  "holdout|pima_diabetes|Outcome": {
+   "suppress": [
+    {
+     "rule": "R3",
+     "columns": [
+      "SkinThickness",
+      "Insulin"
+     ],
+     "reason": "SkinThickness = 0 marks Insulin = 0 (29.6% of rows); without those rows the link is weak (0.25).",
+     "evidence": {
+      "sentinel": 0.0,
+      "share": 0.2956,
+      "partner_value": "0",
+      "determines": [
+       1.0,
+       0.2717
+      ],
+      "residual": 0.2452,
+      "rest_rows": 394
+     }
+    }
+   ],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [
+    [
+     9,
+     "scatter|SkinThickness|Insulin|"
+    ]
+   ],
+   "top10_before": [
+    "bar|Glucose|Outcome|binned_rate",
+    "bar|BMI|Outcome|binned_rate",
+    "bar|Age|Outcome|binned_rate",
+    "bar|Pregnancies|Outcome|binned_rate",
+    "bar|DiabetesPedigreeFunction|Outcome|binned_rate",
+    "bar|Insulin|Outcome|binned_rate",
+    "bar|BloodPressure|Outcome|binned_rate",
+    "bar|SkinThickness|Outcome|binned_rate",
+    "scatter|SkinThickness|Insulin|",
+    "scatter|Pregnancies|Age|"
+   ],
+   "top10_after": [
+    "bar|Glucose|Outcome|binned_rate",
+    "bar|BMI|Outcome|binned_rate",
+    "bar|Age|Outcome|binned_rate",
+    "bar|Pregnancies|Outcome|binned_rate",
+    "bar|DiabetesPedigreeFunction|Outcome|binned_rate",
+    "bar|Insulin|Outcome|binned_rate",
+    "bar|BloodPressure|Outcome|binned_rate",
+    "bar|SkinThickness|Outcome|binned_rate",
+    "scatter|Pregnancies|Age|",
+    "scatter|SkinThickness|BMI|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "confirmation|cars93|None": {
+   "suppress": [
+    {
+     "rule": "R1",
+     "columns": [
+      "Max.Price",
+      "Min.Price"
+     ],
+     "reason": "Max.Price and Min.Price are in one near-duplicate group (Max.Price, Min.Price, Price); Spearman 0.92 with each other.",
+     "evidence": {
+      "cluster": [
+       "Max.Price",
+       "Min.Price",
+       "Price"
+      ],
+      "spearman": 0.9226,
+      "n": 93
+     }
+    }
+   ],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [
+    [
+     2,
+     "scatter|Min.Price|Max.Price|"
+    ]
+   ],
+   "top10_before": [
+    "scatter|MPG.city|MPG.highway|",
+    "scatter|Min.Price|Max.Price|",
+    "scatter|EngineSize|Weight|",
+    "scatter|Fuel.tank.capacity|Weight|",
+    "scatter|MPG.city|Weight|",
+    "scatter|EngineSize|Rev.per.mile|",
+    "scatter|MPG.city|Fuel.tank.capacity|",
+    "scatter|Fuel.tank.capacity|Wheelbase|",
+    "scatter|Wheelbase|Weight|",
+    "scatter|Length|Wheelbase|"
+   ],
+   "top10_after": [
+    "scatter|MPG.city|MPG.highway|",
+    "scatter|EngineSize|Weight|",
+    "scatter|Fuel.tank.capacity|Weight|",
+    "scatter|MPG.city|Weight|",
+    "scatter|EngineSize|Rev.per.mile|",
+    "scatter|MPG.city|Fuel.tank.capacity|",
+    "scatter|Fuel.tank.capacity|Wheelbase|",
+    "scatter|Wheelbase|Weight|",
+    "scatter|Length|Wheelbase|",
+    "scatter|Min.Price|Horsepower|"
+   ],
+   "expected_moves": [
+    [
+     "price_vs_horsepower",
+     11,
+     10
+    ],
+    [
+     "mpg_city_vs_weight",
+     5,
+     4
+    ],
+    [
+     "mpg_city_vs_horsepower",
+     28,
+     27
+    ],
+    [
+     "price_by_type",
+     56,
+     55
+    ],
+    [
+     "mpg_city_by_type",
+     68,
+     67
+    ]
+   ],
+   "expected_lost": []
+  },
+  "confirmation|cars93|Price": {
+   "suppress": [
+    {
+     "rule": "R1",
+     "columns": [
+      "Max.Price",
+      "Min.Price"
+     ],
+     "reason": "Max.Price and Min.Price are in one near-duplicate group (Max.Price, Min.Price, Price); Spearman 0.92 with each other.",
+     "evidence": {
+      "cluster": [
+       "Max.Price",
+       "Min.Price",
+       "Price"
+      ],
+      "spearman": 0.9226,
+      "n": 93
+     }
+    }
+   ],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [
+    [
+     24,
+     "scatter|Min.Price|Max.Price|"
+    ]
+   ],
+   "top10_before": [
+    "scatter|Price|Horsepower|",
+    "scatter|Price|Fuel.tank.capacity|",
+    "scatter|Price|MPG.city|",
+    "scatter|Price|Weight|",
+    "scatter|Price|EngineSize|",
+    "scatter|Price|MPG.highway|",
+    "box|Type|Price|",
+    "scatter|Price|Wheelbase|",
+    "scatter|Price|Length|",
+    "scatter|Price|Width|"
+   ],
+   "top10_after": [
+    "scatter|Price|Horsepower|",
+    "scatter|Price|Fuel.tank.capacity|",
+    "scatter|Price|MPG.city|",
+    "scatter|Price|Weight|",
+    "scatter|Price|EngineSize|",
+    "scatter|Price|MPG.highway|",
+    "box|Type|Price|",
+    "scatter|Price|Wheelbase|",
+    "scatter|Price|Length|",
+    "scatter|Price|Width|"
+   ],
+   "expected_moves": [
+    [
+     "mpg_city_vs_weight",
+     27,
+     26
+    ],
+    [
+     "mpg_city_vs_horsepower",
+     46,
+     45
+    ],
+    [
+     "mpg_city_by_type",
+     80,
+     79
+    ]
+   ],
+   "expected_lost": []
+  },
+  "confirmation|us_economics|None": {
+   "suppress": [],
+   "annotate": [
+    {
+     "rule": "R4",
+     "columns": [
+      "pce",
+      "uempmed"
+     ],
+     "text": "Both series trend over 1967 to 2014. Their year-over-year changes are not clearly related (Spearman -0.17, p 0.26, 47 years), so the link shown may mostly reflect the shared trend.",
+     "evidence": {
+      "datetime": "date",
+      "levels": 0.7267,
+      "changes_rho": -0.1676,
+      "p": 0.2602,
+      "years": 47
+     }
+    },
+    {
+     "rule": "R4",
+     "columns": [
+      "pce",
+      "unemploy"
+     ],
+     "text": "Both series trend over 1967 to 2014. Their year-over-year changes are not clearly related (Spearman -0.13, p 0.38, 47 years), so the link shown may mostly reflect the shared trend.",
+     "evidence": {
+      "datetime": "date",
+      "levels": 0.5931,
+      "changes_rho": -0.1307,
+      "p": 0.3813,
+      "years": 47
+     }
+    }
+   ],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|pce|unemploy|",
+    "scatter|pce|uempmed|",
+    "scatter|pce|psavert|",
+    "line|date|pce|",
+    "scatter|uempmed|unemploy|",
+    "scatter|psavert|unemploy|",
+    "line|date|psavert|",
+    "scatter|psavert|uempmed|",
+    "line|date|uempmed|",
+    "line|date|unemploy|"
+   ],
+   "top10_after": [
+    "scatter|pce|unemploy|",
+    "scatter|pce|uempmed|",
+    "scatter|pce|psavert|",
+    "line|date|pce|",
+    "scatter|uempmed|unemploy|",
+    "scatter|psavert|unemploy|",
+    "line|date|psavert|",
+    "scatter|psavert|uempmed|",
+    "line|date|uempmed|",
+    "line|date|unemploy|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "confirmation|us_economics|unemploy": {
+   "suppress": [],
+   "annotate": [
+    {
+     "rule": "R4",
+     "columns": [
+      "pce",
+      "uempmed"
+     ],
+     "text": "Both series trend over 1967 to 2014. Their year-over-year changes are not clearly related (Spearman -0.17, p 0.26, 47 years), so the link shown may mostly reflect the shared trend.",
+     "evidence": {
+      "datetime": "date",
+      "levels": 0.7267,
+      "changes_rho": -0.1676,
+      "p": 0.2602,
+      "years": 47
+     }
+    },
+    {
+     "rule": "R4",
+     "columns": [
+      "pce",
+      "unemploy"
+     ],
+     "text": "Both series trend over 1967 to 2014. Their year-over-year changes are not clearly related (Spearman -0.13, p 0.38, 47 years), so the link shown may mostly reflect the shared trend.",
+     "evidence": {
+      "datetime": "date",
+      "levels": 0.5931,
+      "changes_rho": -0.1307,
+      "p": 0.3813,
+      "years": 47
+     }
+    }
+   ],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|pce|unemploy|",
+    "scatter|uempmed|unemploy|",
+    "scatter|psavert|unemploy|",
+    "line|date|unemploy|",
+    "scatter|pce|uempmed|",
+    "scatter|pce|psavert|",
+    "line|date|pce|",
+    "line|date|psavert|",
+    "scatter|psavert|uempmed|",
+    "line|date|uempmed|"
+   ],
+   "top10_after": [
+    "scatter|pce|unemploy|",
+    "scatter|uempmed|unemploy|",
+    "scatter|psavert|unemploy|",
+    "line|date|unemploy|",
+    "scatter|pce|uempmed|",
+    "scatter|pce|psavert|",
+    "line|date|pce|",
+    "line|date|psavert|",
+    "scatter|psavert|uempmed|",
+    "line|date|uempmed|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "confirmation|black_cherry_trees|None": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|Girth|Volume|",
+    "scatter|Height|Volume|",
+    "scatter|Girth|Height|"
+   ],
+   "top10_after": [
+    "scatter|Girth|Volume|",
+    "scatter|Height|Volume|",
+    "scatter|Girth|Height|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "confirmation|black_cherry_trees|Volume": {
+   "suppress": [],
+   "annotate": [],
+   "caveats": [],
+   "suppressed_charts": [],
+   "top10_before": [
+    "scatter|Girth|Volume|",
+    "scatter|Height|Volume|",
+    "scatter|Girth|Height|"
+   ],
+   "top10_after": [
+    "scatter|Girth|Volume|",
+    "scatter|Height|Volume|",
+    "scatter|Girth|Height|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "confirmation|nyc_weather_2013|None": {
+   "suppress": [
+    {
+     "rule": "R2",
+     "columns": [
+      "month",
+      "time_hour"
+     ],
+     "reason": "month is the month of time_hour in 99.5% of rows.",
+     "evidence": {
+      "part": "month",
+      "offsets": [
+       0.0
+      ],
+      "share": 0.9946
+     }
+    },
+    {
+     "rule": "R2",
+     "columns": [
+      "day",
+      "time_hour"
+     ],
+     "reason": "day is the day of time_hour in 99.5% of rows.",
+     "evidence": {
+      "part": "day",
+      "offsets": [
+       0.0,
+       -1.0
+      ],
+      "share": 0.9946
+     }
+    },
+    {
+     "rule": "R2",
+     "columns": [
+      "hour",
+      "time_hour"
+     ],
+     "reason": "hour is the hour of time_hour in 100.0% of rows.",
+     "evidence": {
+      "part": "hour",
+      "offsets": [
+       20.0,
+       19.0
+      ],
+      "share": 1.0
+     }
+    }
+   ],
+   "annotate": [
+    {
+     "rule": "R6",
+     "columns": [
+      "temp",
+      "dewp",
+      "humid"
+     ],
+     "text": "temp, dewp and humid are tied by a near-exact formula (out-of-sample R\u00b2 0.9996): any one follows closely from the other two.",
+     "evidence": {
+      "orientations": [
+       [
+        "temp",
+        0.99946,
+        0.8133
+       ],
+       [
+        "dewp",
+        0.99961,
+        0.8208
+       ]
+      ],
+      "rows": 26114
+     }
+    }
+   ],
+   "caveats": [
+    {
+     "rule": "K3",
+     "chart": "scatter|wind_speed|wind_gust|",
+     "text": "wind_gust is recorded in 20.4% of rows, and those rows have higher wind_speed (median 16.11 vs 8.055). The chart shows only recorded rows, so the pattern may not hold for the others.",
+     "evidence": {
+      "sparse": "wind_gust",
+      "share": 0.2044,
+      "column": "wind_speed",
+      "rank_biserial": 0.7923
+     }
+    }
+   ],
+   "suppressed_charts": [
+    [
+     6,
+     "line|time_hour|hour|"
+    ]
+   ],
+   "top10_before": [
+    "scatter|temp|dewp|",
+    "line|time_hour|temp|",
+    "line|time_hour|dewp|",
+    "bar|month|temp|mean",
+    "scatter|wind_speed|wind_gust|",
+    "line|time_hour|hour|",
+    "bar|month|dewp|mean",
+    "scatter|dewp|humid|",
+    "scatter|humid|visib|",
+    "scatter|wind_dir|wind_speed|"
+   ],
+   "top10_after": [
+    "scatter|temp|dewp|",
+    "line|time_hour|temp|",
+    "line|time_hour|dewp|",
+    "bar|month|temp|mean",
+    "scatter|wind_speed|wind_gust|",
+    "bar|month|dewp|mean",
+    "scatter|dewp|humid|",
+    "scatter|humid|visib|",
+    "scatter|wind_dir|wind_speed|",
+    "scatter|precip|visib|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  },
+  "confirmation|nyc_weather_2013|temp": {
+   "suppress": [
+    {
+     "rule": "R2",
+     "columns": [
+      "month",
+      "time_hour"
+     ],
+     "reason": "month is the month of time_hour in 99.5% of rows.",
+     "evidence": {
+      "part": "month",
+      "offsets": [
+       0.0
+      ],
+      "share": 0.9946
+     }
+    },
+    {
+     "rule": "R2",
+     "columns": [
+      "day",
+      "time_hour"
+     ],
+     "reason": "day is the day of time_hour in 99.5% of rows.",
+     "evidence": {
+      "part": "day",
+      "offsets": [
+       0.0,
+       -1.0
+      ],
+      "share": 0.9946
+     }
+    },
+    {
+     "rule": "R2",
+     "columns": [
+      "hour",
+      "time_hour"
+     ],
+     "reason": "hour is the hour of time_hour in 100.0% of rows.",
+     "evidence": {
+      "part": "hour",
+      "offsets": [
+       20.0,
+       19.0
+      ],
+      "share": 1.0
+     }
+    }
+   ],
+   "annotate": [
+    {
+     "rule": "R6",
+     "columns": [
+      "temp",
+      "dewp",
+      "humid"
+     ],
+     "text": "temp, dewp and humid are tied by a near-exact formula (out-of-sample R\u00b2 0.9996): any one follows closely from the other two.",
+     "evidence": {
+      "orientations": [
+       [
+        "temp",
+        0.99946,
+        0.8133
+       ],
+       [
+        "dewp",
+        0.99961,
+        0.8208
+       ]
+      ],
+      "rows": 26114
+     }
+    }
+   ],
+   "caveats": [
+    {
+     "rule": "K3",
+     "chart": "scatter|temp|wind_gust|",
+     "text": "wind_gust is recorded in 20.4% of rows, and those rows have higher wind_speed (median 16.11 vs 8.055). The chart shows only recorded rows, so the pattern may not hold for the others.",
+     "evidence": {
+      "sparse": "wind_gust",
+      "share": 0.2044,
+      "column": "wind_speed",
+      "rank_biserial": 0.7923
+     }
+    }
+   ],
+   "suppressed_charts": [
+    [
+     17,
+     "line|time_hour|hour|"
+    ]
+   ],
+   "top10_before": [
+    "scatter|temp|dewp|",
+    "line|time_hour|temp|",
+    "bar|month|temp|mean",
+    "scatter|temp|humid|",
+    "scatter|temp|wind_dir|",
+    "scatter|temp|pressure|",
+    "scatter|temp|wind_gust|",
+    "scatter|temp|wind_speed|",
+    "scatter|hour|temp|",
+    "scatter|temp|visib|"
+   ],
+   "top10_after": [
+    "scatter|temp|dewp|",
+    "line|time_hour|temp|",
+    "bar|month|temp|mean",
+    "scatter|temp|humid|",
+    "scatter|temp|wind_dir|",
+    "scatter|temp|pressure|",
+    "scatter|temp|wind_gust|",
+    "scatter|temp|wind_speed|",
+    "scatter|hour|temp|",
+    "scatter|temp|visib|"
+   ],
+   "expected_moves": [],
+   "expected_lost": []
+  }
+ },
+ "metrics": {
+  "no_outcome": {
+   "main": {
+    "R@3": 12,
+    "CR@3": 34.3,
+    "R@5": 22,
+    "CR@5": 46.8,
+    "R@10": 32,
+    "CR@10": 66.7,
+    "MRR": 0.2851,
+    "n": 48
+   },
+   "suppressed": {
+    "R@3": 14,
+    "CR@3": 40.0,
+    "R@5": 24,
+    "CR@5": 51.1,
+    "R@10": 33,
+    "CR@10": 68.8,
+    "MRR": 0.2964,
+    "n": 48
+   }
+  },
+  "outcome": {
+   "main": {
+    "R@3": 24,
+    "CR@3": 68.6,
+    "R@5": 31,
+    "CR@5": 66.0,
+    "R@10": 44,
+    "CR@10": 91.7,
+    "MRR": 0.4122,
+    "n": 48
+   },
+   "suppressed": {
+    "R@3": 24,
+    "CR@3": 68.6,
+    "R@5": 31,
+    "CR@5": 66.0,
+    "R@10": 44,
+    "CR@10": 91.7,
+    "MRR": 0.4123,
+    "n": 48
+   }
+  }
+ }
+}
