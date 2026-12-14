@@ -27,6 +27,7 @@ from visift.semantic_types import OVERRIDE_TYPES, check_type_override
 from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
 from visift.value_normalization import to_datetimes
+from visift.visualization.png_export import PNG_TITLE_SCRIPT, png_filename, png_options
 from visift.visualization.renderer import (
     CARD_WRAP_CHARACTERS,
     humanize_column_name,
@@ -46,6 +47,12 @@ def apply_custom_theme():
     st.markdown(
         """
         <style>
+
+        /* The PNG title script (mount_png_titles) draws nothing: take its
+           empty element out of the layout so it adds no gap. */
+        .st-key-visift-png-titles {
+            display: none;
+        }
 
         /* =========================
            Global app
@@ -523,20 +530,28 @@ UPLOAD_OPTION = "Upload your own file"
 def plotly_config(title):
     """
     Chart toolbar settings. The camera button downloads a 2x PNG named after
-    the chart (rendered in the browser; no server-side image export).
+    the chart (rendered in the browser; no server-side image export), with
+    the chart's title in it even where the card shows the title as a heading
+    (see visift.visualization.png_export and mount_png_titles).
     """
-
-    slug = "".join(c if c.isalnum() else "-" for c in str(title).lower()).strip("-")
 
     return {
         "displaylogo": False,
         "responsive": True,
-        "toImageButtonOptions": {
-            "format": "png",
-            "filename": slug or "visift-chart",
-            "scale": 2,
-        },
+        "toImageButtonOptions": png_options(png_filename(title)),
     }
+
+
+# Registered once: puts each chart's title into its downloaded PNG.
+_PNG_TITLES = st.components.v2.component(
+    "visift_png_titles", js=f"export default function () {{{PNG_TITLE_SCRIPT}}}"
+)
+
+
+def mount_png_titles():
+    """Install the PNG title script in the page (idempotent, draws nothing)."""
+
+    _PNG_TITLES(key="visift-png-titles")
 
 
 def export_csv_name():
@@ -2275,6 +2290,7 @@ def main():
     Run the Visift frontend.
     """
     apply_custom_theme()
+    mount_png_titles()
     display_header()
 
     df, source_name, default_target = load_data()
