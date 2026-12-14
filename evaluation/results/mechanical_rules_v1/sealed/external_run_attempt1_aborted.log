@@ -1,0 +1,42 @@
+seaborn/anscombe 0 0 0
+seaborn/attention 0 0 0
+seaborn/brain_networks 0 0 0
+seaborn/car_crashes 0 0 0
+seaborn/dots 0 0 0
+seaborn/dowjones 0 0 0
+seaborn/exercise 0 0 0
+seaborn/flights 0 0 0
+seaborn/fmri 0 0 0
+seaborn/geyser 0 0 0
+seaborn/glue 0 0 0
+seaborn/healthexp 0 0 0
+seaborn/iris 0 0 0
+seaborn/planets 0 0 3
+seaborn/seaice 0 0 0
+seaborn/taxis 0 0 0
+datasets/airmiles 0 0 0
+datasets/AirPassengers 0 0 0
+datasets/airquality 0 0 0
+datasets/attenu 0 0 0
+datasets/attitude 0 0 0
+datasets/austres 0 0 0
+FAILED datasets/beaver1 (beavers) URL can't contain control characters. '/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/datasets/beaver1 (beavers).csv' (found at least ' ')
+FAILED datasets/beaver2 (beavers) URL can't contain control characters. '/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/datasets/beaver2 (beavers).csv' (found at least ' ')
+datasets/BJsales 0 0 0
+FAILED datasets/BJsales.lead (BJsales) URL can't contain control characters. '/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/datasets/BJsales.lead (BJsales).csv' (found at least ' ')
+datasets/cars 0 0 0
+datasets/ChickWeight 0 0 0
+datasets/chickwts 0 0 0
+datasets/CO2 0 0 0
+FAILED datasets/co2 HTTP Error 404: Not Found
+datasets/crimtab 0 0 0
+datasets/discoveries 0 0 0
+datasets/DNase 0 0 0
+datasets/esoph 0 0 0
+datasets/eurodist 0 0 0
+datasets/EuStockMarkets 1 0 0
+datasets/faithful 0 0 0
+FAILED datasets/fdeaths (UKLungDeaths) URL can't contain control characters. '/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/datasets/fdeaths (UKLungDeaths).csv' (found at least ' ')
+datasets/freeny 0 0 0
+FAILED datasets/freeny.x (freeny) URL can't contain control characters. '/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/datasets/freeny.x (freeny).csv' (found at least ' ')
+FAILED datasets/freeny.y (freeny) URL can't contain control characters. '/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/datasets/freeny.y (freeny).csv' (found at least ' ')

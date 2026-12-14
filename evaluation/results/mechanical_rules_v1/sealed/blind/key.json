@@ -1,0 +1,10799 @@
+{
+ "1": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "2": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V30"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "3": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "4": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V50",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "5": {
+  "table": "MASS/GAGurine",
+  "cols": [
+   "Age",
+   "GAG"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "6": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "7": {
+  "table": "datasets/Harman74.cor",
+  "cols": [
+   "cov.WordClassification",
+   "cov.WordMeaning"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "8": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "9": {
+  "table": "MASS/crabs",
+  "cols": [
+   "RW",
+   "sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "10": {
+  "table": "MASS/Boston",
+  "cols": [
+   "indus",
+   "nox"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "11": {
+  "table": "seaborn/car_crashes",
+  "cols": [
+   "no_previous",
+   "total"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "12": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V19",
+   "V22"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "13": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V15",
+   "V17"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "14": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "15": {
+  "table": "datasets/treering",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "16": {
+  "table": "MASS/beav2",
+  "cols": [
+   "activ",
+   "temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "17": {
+  "table": "seaborn/attention",
+  "cols": [
+   "attention",
+   "solutions"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "18": {
+  "table": "MASS/phones",
+  "cols": [
+   "calls",
+   "year"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "19": {
+  "table": "datasets/swiss",
+  "cols": [
+   "Agriculture",
+   "Infant.Mortality"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "20": {
+  "table": "datasets/sunspots",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "21": {
+  "table": "MASS/gehan",
+  "cols": [
+   "cens",
+   "pair"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "22": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CFMG",
+   "ORAL"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "23": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "FAMI",
+   "RTEN"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "24": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V20",
+   "V28"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "25": {
+  "table": "seaborn/flights",
+  "cols": [
+   "passengers",
+   "year"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "26": {
+  "table": "datasets/Indometh",
+  "cols": [
+   "Subject",
+   "conc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "27": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V43"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "28": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "29": {
+  "table": "MASS/cpus",
+  "cols": [
+   "estperf",
+   "mmin"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "30": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "31": {
+  "table": "seaborn/planets",
+  "cols": null,
+  "chart": "scatter|number|mass|",
+  "rules": [
+   "K3"
+  ],
+  "texts": [
+   [
+    "K3",
+    "mass is recorded in 49.6% of rows, and those rows have lower distance (median 39.94 vs 290). The chart shows only recorded rows, so the pattern may not hold for the others."
+   ]
+  ],
+  "status": "flagged"
+ },
+ "32": {
+  "table": "MASS/cpus",
+  "cols": [
+   "mmin",
+   "syct"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "33": {
+  "table": "MASS/whiteside",
+  "cols": [
+   "Gas",
+   "Insul"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "34": {
+  "table": "datasets/InsectSprays",
+  "cols": [
+   "count",
+   "spray"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "35": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V42"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "36": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "37": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V30",
+   "V37"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "38": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "39": {
+  "table": "datasets/sleep",
+  "cols": [
+   "ID",
+   "extra"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "40": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "41": {
+  "table": "MASS/biopsy",
+  "cols": [
+   "V2",
+   "class"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "42": {
+  "table": "datasets/LifeCycleSavings",
+  "cols": [
+   "pop75",
+   "sr"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "43": {
+  "table": "seaborn/dots",
+  "cols": [
+   "coherence",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "44": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V11",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "45": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V16",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "46": {
+  "table": "MASS/minn38",
+  "cols": [
+   "fol",
+   "sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "47": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V19",
+   "V26"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "48": {
+  "table": "datasets/USArrests",
+  "cols": [
+   "Assault",
+   "UrbanPop"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "49": {
+  "table": "MASS/hills",
+  "cols": [
+   "climb",
+   "dist"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "50": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "51": {
+  "table": "datasets/penguins",
+  "cols": [
+   "bill_dep",
+   "flipper_len"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "52": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "53": {
+  "table": "ggplot2/txhousing",
+  "cols": [
+   "city",
+   "listings"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "54": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "55": {
+  "table": "seaborn/fmri",
+  "cols": [
+   "event",
+   "subject"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "56": {
+  "table": "seaborn/attention",
+  "cols": [
+   "attention",
+   "score"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "57": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V57",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "58": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V43"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "59": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "60": {
+  "table": "MASS/shuttle",
+  "cols": [
+   "error",
+   "magn"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "61": {
+  "table": "MASS/survey",
+  "cols": [
+   "Clap",
+   "Exer"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "62": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "63": {
+  "table": "datasets/swiss",
+  "cols": [
+   "Fertility",
+   "Infant.Mortality"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "64": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "65": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V47",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "66": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "67": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "68": {
+  "table": "MASS/housing",
+  "cols": [
+   "Cont",
+   "Sat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "69": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V48",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "70": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "71": {
+  "table": "seaborn/glue",
+  "cols": [
+   "Score",
+   "Task"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "72": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V6"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "73": {
+  "table": "datasets/OrchardSprays",
+  "cols": [
+   "colpos",
+   "rowpos"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "74": {
+  "table": "datasets/state.center (state)",
+  "cols": [
+   "x",
+   "y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "75": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "76": {
+  "table": "datasets/airquality",
+  "cols": [
+   "Ozone",
+   "Wind"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "77": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V29"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "78": {
+  "table": "MASS/synth.te",
+  "cols": [
+   "xs",
+   "yc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "79": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "80": {
+  "table": "MASS/Skye",
+  "cols": [
+   "F",
+   "M"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "81": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "82": {
+  "table": "datasets/beaver1 (beavers)",
+  "cols": [
+   "activ",
+   "temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "83": {
+  "table": "MASS/cabbages",
+  "cols": [
+   "HeadWt",
+   "VitC"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "84": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V53",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "85": {
+  "table": "MASS/VA",
+  "cols": [
+   "age",
+   "stime"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "86": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "87": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "88": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V52",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "89": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "90": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V43"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "91": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "92": {
+  "table": "MASS/gilgais",
+  "cols": [
+   "c30",
+   "e80"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "93": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V46",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "94": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "95": {
+  "table": "seaborn/fmri",
+  "cols": [
+   "event",
+   "signal"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "96": {
+  "table": "MASS/farms",
+  "cols": [
+   "Manure",
+   "Use"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "97": {
+  "table": "ggplot2/txhousing",
+  "cols": [
+   "date",
+   "median"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "98": {
+  "table": "seaborn/fmri",
+  "cols": [
+   "region",
+   "subject"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "99": {
+  "table": "datasets/Harman74.cor",
+  "cols": [
+   "cov.GeneralInformation",
+   "cov.PargraphComprehension"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "100": {
+  "table": "datasets/penguins",
+  "cols": [
+   "island",
+   "species"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "101": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DECI",
+   "WRIT"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "102": {
+  "table": "datasets/Puromycin",
+  "cols": [
+   "conc",
+   "rate"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "103": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V16",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "104": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "105": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V47",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "106": {
+  "table": "datasets/gait",
+  "cols": [
+   "boy19.Hip Angle",
+   "boy3.Hip Angle"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "107": {
+  "table": "datasets/Loblolly",
+  "cols": [
+   "Seed",
+   "height"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "108": {
+  "table": "MASS/stormer",
+  "cols": [
+   "Time",
+   "Viscosity"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "109": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V2",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "110": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "111": {
+  "table": "datasets/sunspot.month",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "112": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "T.categ",
+   "age"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "113": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V27"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "114": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V17",
+   "V20"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "115": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V16",
+   "V6"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "116": {
+  "table": "MASS/crabs",
+  "cols": [
+   "CW",
+   "FL"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "117": {
+  "table": "seaborn/planets",
+  "cols": null,
+  "chart": "scatter|orbital_period|distance|",
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "118": {
+  "table": "MASS/mammals",
+  "cols": [
+   "body",
+   "brain"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "119": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V37"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "120": {
+  "table": "datasets/faithful",
+  "cols": [
+   "eruptions",
+   "waiting"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "121": {
+  "table": "MASS/whiteside",
+  "cols": [
+   "Insul",
+   "Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "122": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DILG",
+   "DMNR"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "123": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "124": {
+  "table": "ggplot2/msleep",
+  "cols": [
+   "sleep_total",
+   "vore"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "125": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "126": {
+  "table": "datasets/morley",
+  "cols": [
+   "Expt",
+   "Speed"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "127": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "128": {
+  "table": "datasets/Orange",
+  "cols": [
+   "Tree",
+   "circumference"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "129": {
+  "table": "ggplot2/seals",
+  "cols": [
+   "delta_lat",
+   "lat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "130": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "131": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V20",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "132": {
+  "table": "MASS/whiteside",
+  "cols": [
+   "Gas",
+   "Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "133": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V33",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "134": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "135": {
+  "table": "datasets/warpbreaks",
+  "cols": [
+   "breaks",
+   "wool"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "136": {
+  "table": "seaborn/planets",
+  "cols": null,
+  "chart": "scatter|orbital_period|mass|",
+  "rules": [
+   "K3"
+  ],
+  "texts": [
+   [
+    "K3",
+    "mass is recorded in 49.6% of rows, and those rows have lower distance (median 39.94 vs 290). The chart shows only recorded rows, so the pattern may not hold for the others."
+   ]
+  ],
+  "status": "flagged"
+ },
+ "137": {
+  "table": "ggplot2/mpg",
+  "cols": [
+   "cty",
+   "hwy"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "138": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V18"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "139": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "140": {
+  "table": "MASS/Rabbit",
+  "cols": [
+   "Dose",
+   "Run"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "141": {
+  "table": "MASS/npk",
+  "cols": [
+   "K",
+   "P"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "142": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "INTG",
+   "PHYS"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "143": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V50",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "144": {
+  "table": "ggplot2/faithfuld",
+  "cols": [
+   "density",
+   "waiting"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "145": {
+  "table": "datasets/Harman74.cor",
+  "cols": [
+   "cov.ProblemReasoning",
+   "cov.WordMeaning"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "146": {
+  "table": "seaborn/exercise",
+  "cols": [
+   "diet",
+   "id"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "147": {
+  "table": "MASS/coop",
+  "cols": [
+   "Conc",
+   "Lab"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "148": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V19",
+   "V25"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "149": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "150": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DECI",
+   "ORAL"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "151": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V13",
+   "V16"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "152": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V17",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "153": {
+  "table": "MASS/gilgais",
+  "cols": [
+   "c80",
+   "e80"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "154": {
+  "table": "MASS/Sitka",
+  "cols": [
+   "treat",
+   "tree"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "155": {
+  "table": "seaborn/taxis",
+  "cols": [
+   "tip",
+   "total"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "156": {
+  "table": "MASS/minn38",
+  "cols": [
+   "f",
+   "sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "157": {
+  "table": "MASS/Insurance",
+  "cols": [
+   "Group",
+   "Holders"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "158": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "159": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "160": {
+  "table": "datasets/gait",
+  "cols": [
+   "boy13.Hip Angle",
+   "boy15.Hip Angle"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "161": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V46",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "162": {
+  "table": "seaborn/fmri",
+  "cols": [
+   "region",
+   "timepoint"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "163": {
+  "table": "MASS/motors",
+  "cols": [
+   "cens",
+   "temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "164": {
+  "table": "MASS/Melanoma",
+  "cols": [
+   "age",
+   "thickness"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "165": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V19",
+   "V27"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "166": {
+  "table": "ggplot2/luv_colours",
+  "cols": [
+   "L",
+   "v"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "167": {
+  "table": "MASS/Sitka89",
+  "cols": [
+   "size",
+   "tree"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "168": {
+  "table": "MASS/drivers",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "169": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V43"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "170": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V42"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "171": {
+  "table": "MASS/geyser",
+  "cols": [
+   "duration",
+   "waiting"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "172": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "173": {
+  "table": "MASS/nlschools",
+  "cols": [
+   "class",
+   "lang"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "174": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V18",
+   "V20"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "175": {
+  "table": "MASS/Sitka",
+  "cols": [
+   "Time",
+   "treat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "176": {
+  "table": "MASS/gilgais",
+  "cols": [
+   "c30",
+   "c80"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "177": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V42"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "178": {
+  "table": "seaborn/exercise",
+  "cols": [
+   "kind",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "179": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "180": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "181": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DECI",
+   "RTEN"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "182": {
+  "table": "seaborn/dowjones",
+  "cols": [
+   "Date",
+   "Price"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "183": {
+  "table": "MASS/Melanoma",
+  "cols": [
+   "age",
+   "status"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "184": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "185": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "186": {
+  "table": "datasets/EuStockMarkets",
+  "cols": [
+   "CAC",
+   "DAX"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "187": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V35",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "188": {
+  "table": "datasets/DNase",
+  "cols": [
+   "Run",
+   "conc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "189": {
+  "table": "MASS/road",
+  "cols": [
+   "drivers",
+   "rural"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "190": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V58",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "191": {
+  "table": "MASS/farms",
+  "cols": [
+   "Manag",
+   "Manure"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "192": {
+  "table": "datasets/state.x77 (state)",
+  "cols": [
+   "Frost",
+   "HS Grad"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "193": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V34",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "194": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "195": {
+  "table": "MASS/rotifer",
+  "cols": [
+   "pm.tot",
+   "pm.y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "196": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V16",
+   "V19"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "197": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V37"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "198": {
+  "table": "datasets/stackloss",
+  "cols": [
+   "Acid.Conc.",
+   "stack.loss"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "199": {
+  "table": "MASS/anorexia",
+  "cols": [
+   "Postwt",
+   "Prewt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "200": {
+  "table": "datasets/iris",
+  "cols": [
+   "Petal.Width",
+   "Sepal.Length"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "201": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "202": {
+  "table": "datasets/swiss",
+  "cols": [
+   "Catholic",
+   "Examination"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "203": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V27"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "204": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V58",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "205": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "206": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "207": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V33"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "208": {
+  "table": "seaborn/glue",
+  "cols": [
+   "Model",
+   "Task"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "209": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V18",
+   "V22"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "210": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V56",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "211": {
+  "table": "ggplot2/msleep",
+  "cols": [
+   "bodywt",
+   "sleep_total"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "212": {
+  "table": "MASS/cabbages",
+  "cols": [
+   "Cult",
+   "Date"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "213": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "214": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V32",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "215": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V17",
+   "V6"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "216": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "217": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "218": {
+  "table": "MASS/minn38",
+  "cols": [
+   "hs",
+   "sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "219": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "220": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V20",
+   "V29"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "221": {
+  "table": "MASS/immer",
+  "cols": [
+   "Var",
+   "Y1"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "222": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CFMG",
+   "FAMI"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "223": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "224": {
+  "table": "seaborn/geyser",
+  "cols": [
+   "duration",
+   "kind"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "225": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V49",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "226": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V55",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "227": {
+  "table": "datasets/quakes",
+  "cols": [
+   "depth",
+   "mag"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "228": {
+  "table": "MASS/cabbages",
+  "cols": [
+   "Date",
+   "VitC"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "229": {
+  "table": "MASS/cpus",
+  "cols": [
+   "chmax",
+   "syct"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "230": {
+  "table": "datasets/esoph",
+  "cols": [
+   "agegp",
+   "alcgp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "231": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CONT",
+   "DMNR"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "232": {
+  "table": "datasets/Harman74.cor",
+  "cols": [
+   "cov.PargraphComprehension",
+   "cov.WordMeaning"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "233": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V31",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "234": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V35",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "235": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "236": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "237": {
+  "table": "MASS/OME",
+  "cols": [
+   "Correct",
+   "ID"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "238": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "239": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V36"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "240": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V37"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "241": {
+  "table": "MASS/anorexia",
+  "cols": [
+   "Prewt",
+   "Treat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "242": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V19",
+   "V21"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "243": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V11",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "244": {
+  "table": "MASS/rotifer",
+  "cols": [
+   "kc.y",
+   "pm.tot"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "245": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V31"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "246": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V1",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "247": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "248": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V35",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "249": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "250": {
+  "table": "MASS/michelson",
+  "cols": [
+   "Expt",
+   "Speed"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "251": {
+  "table": "MASS/petrol",
+  "cols": [
+   "No",
+   "VP"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "252": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DILG",
+   "INTG"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "253": {
+  "table": "datasets/HairEyeColor",
+  "cols": [
+   "Eye",
+   "Hair"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "254": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "255": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V14",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "256": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V15",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "257": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V42"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "258": {
+  "table": "MASS/VA",
+  "cols": [
+   "diag.time",
+   "prior"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "259": {
+  "table": "seaborn/exercise",
+  "cols": [
+   "diet",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "260": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "261": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "262": {
+  "table": "MASS/ships",
+  "cols": [
+   "incidents",
+   "type"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "263": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V15",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "264": {
+  "table": "datasets/mtcars",
+  "cols": [
+   "disp",
+   "drat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "265": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V31",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "266": {
+  "table": "datasets/randu",
+  "cols": [
+   "x",
+   "z"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "267": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V42"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "268": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V35"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "269": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V32",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "270": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V36"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "271": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V56",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "272": {
+  "table": "seaborn/geyser",
+  "cols": null,
+  "chart": "scatter|duration|waiting|",
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "273": {
+  "table": "MASS/snails",
+  "cols": [
+   "Deaths",
+   "Rel.Hum"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "274": {
+  "table": "MASS/UScrime",
+  "cols": [
+   "Ineq",
+   "NW"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "275": {
+  "table": "MASS/snails",
+  "cols": [
+   "Exposure",
+   "Rel.Hum"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "276": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V31"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "277": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V3",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "278": {
+  "table": "MASS/nlschools",
+  "cols": [
+   "IQ",
+   "lang"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "279": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "280": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "281": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V55",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "282": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "283": {
+  "table": "datasets/UKDriverDeaths",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "284": {
+  "table": "seaborn/exercise",
+  "cols": [
+   "id",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "285": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V1",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "286": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "287": {
+  "table": "MASS/coop",
+  "cols": [
+   "Bat",
+   "Conc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "288": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "289": {
+  "table": "seaborn/glue",
+  "cols": [
+   "Model",
+   "Score"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "290": {
+  "table": "MASS/gehan",
+  "cols": [
+   "pair",
+   "treat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "291": {
+  "table": "seaborn/glue",
+  "cols": [
+   "Encoder",
+   "Task"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "292": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V35",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "293": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V12",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "294": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V30"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "295": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "296": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "297": {
+  "table": "datasets/mtcars",
+  "cols": [
+   "cyl",
+   "vs"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "298": {
+  "table": "MASS/biopsy",
+  "cols": [
+   "V2",
+   "V3"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "299": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CONT",
+   "PHYS"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "300": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "301": {
+  "table": "datasets/Seatbelts",
+  "cols": [
+   "drivers",
+   "kms"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "302": {
+  "table": "datasets/airmiles",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "303": {
+  "table": "datasets/presidents",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "304": {
+  "table": "datasets/BJsales",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "305": {
+  "table": "seaborn/fmri",
+  "cols": [
+   "signal",
+   "subject"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "306": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "307": {
+  "table": "MASS/Rubber",
+  "cols": [
+   "loss",
+   "tens"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "308": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "309": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "death",
+   "diag"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "310": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V37"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "311": {
+  "table": "datasets/esoph",
+  "cols": [
+   "agegp",
+   "ncontrols"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "312": {
+  "table": "datasets/warpbreaks",
+  "cols": [
+   "breaks",
+   "tension"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "313": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "314": {
+  "table": "MASS/Rabbit",
+  "cols": [
+   "BPchange",
+   "Dose"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "315": {
+  "table": "MASS/UScrime",
+  "cols": [
+   "GDP",
+   "Po1"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "316": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "317": {
+  "table": "seaborn/taxis",
+  "cols": [
+   "distance",
+   "total"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "318": {
+  "table": "MASS/ships",
+  "cols": [
+   "incidents",
+   "service"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "319": {
+  "table": "MASS/Sitka89",
+  "cols": [
+   "size",
+   "treat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "320": {
+  "table": "datasets/Indometh",
+  "cols": [
+   "Subject",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "321": {
+  "table": "datasets/beaver2 (beavers)",
+  "cols": [
+   "day",
+   "temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "322": {
+  "table": "MASS/Sitka",
+  "cols": [
+   "Time",
+   "tree"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "323": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V3",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "324": {
+  "table": "datasets/stackloss",
+  "cols": [
+   "Acid.Conc.",
+   "Air.Flow"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "325": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "326": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V59",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "327": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V54",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "328": {
+  "table": "MASS/cpus",
+  "cols": [
+   "mmin",
+   "perf"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "329": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "T.categ",
+   "status"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "330": {
+  "table": "MASS/Traffic",
+  "cols": [
+   "limit",
+   "y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "331": {
+  "table": "seaborn/anscombe",
+  "cols": [
+   "dataset",
+   "x"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "332": {
+  "table": "datasets/mtcars",
+  "cols": [
+   "cyl",
+   "disp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "333": {
+  "table": "ggplot2/msleep",
+  "cols": [
+   "order",
+   "vore"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "334": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "335": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "PREP",
+   "RTEN"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "336": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "337": {
+  "table": "MASS/Cushings",
+  "cols": [
+   "Pregnanetriol",
+   "Tetrahydrocortisone"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "338": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "339": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "340": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "341": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V19",
+   "V23"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "342": {
+  "table": "MASS/fgl",
+  "cols": [
+   "K",
+   "Mg"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "343": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "344": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V30",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "345": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V12",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "346": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "347": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "348": {
+  "table": "datasets/Theoph",
+  "cols": [
+   "Subject",
+   "conc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "349": {
+  "table": "seaborn/dots",
+  "cols": [
+   "firing_rate",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "350": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V4"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "351": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V13",
+   "V18"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "352": {
+  "table": "datasets/gait",
+  "cols": [
+   "boy13.Hip Angle",
+   "boy35.Hip Angle"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "353": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "354": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "355": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V2",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "356": {
+  "table": "MASS/Traffic",
+  "cols": [
+   "y",
+   "year"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "357": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "358": {
+  "table": "MASS/ships",
+  "cols": [
+   "period",
+   "service"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "359": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "360": {
+  "table": "MASS/Animals",
+  "cols": [
+   "body",
+   "brain"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "361": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "362": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "363": {
+  "table": "datasets/infert",
+  "cols": [
+   "age",
+   "education"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "364": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "365": {
+  "table": "datasets/LakeHuron",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "366": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DILG",
+   "ORAL"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "367": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "368": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V50",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "369": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "370": {
+  "table": "MASS/synth.tr",
+  "cols": [
+   "yc",
+   "ys"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "371": {
+  "table": "datasets/attenu",
+  "cols": [
+   "accel",
+   "dist"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "372": {
+  "table": "datasets/state.x77 (state)",
+  "cols": [
+   "Illiteracy",
+   "Life Exp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "373": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V42"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "374": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V43"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "375": {
+  "table": "datasets/BJsales.lead (BJsales)",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "376": {
+  "table": "MASS/genotype",
+  "cols": [
+   "Litter",
+   "Wt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "377": {
+  "table": "MASS/npr1",
+  "cols": [
+   "x",
+   "y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "378": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "379": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "380": {
+  "table": "MASS/topo",
+  "cols": [
+   "x",
+   "z"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "381": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "382": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V15",
+   "V18"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "383": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DILG",
+   "RTEN"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "384": {
+  "table": "MASS/Sitka",
+  "cols": [
+   "size",
+   "tree"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "385": {
+  "table": "datasets/LifeCycleSavings",
+  "cols": [
+   "ddpi",
+   "pop75"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "386": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "387": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "388": {
+  "table": "datasets/Harman74.cor",
+  "cols": [
+   "cov.PargraphComprehension",
+   "cov.SentenceCompletion"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "389": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "390": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V37"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "391": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V20",
+   "V26"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "392": {
+  "table": "datasets/state.x77 (state)",
+  "cols": [
+   "Illiteracy",
+   "Murder"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "393": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "394": {
+  "table": "datasets/Harman74.cor",
+  "cols": [
+   "cov.GeneralInformation",
+   "cov.SentenceCompletion"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "395": {
+  "table": "datasets/morley",
+  "cols": [
+   "Expt",
+   "Run"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "396": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "397": {
+  "table": "datasets/LifeCycleSavings",
+  "cols": [
+   "dpi",
+   "sr"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "398": {
+  "table": "datasets/stackloss",
+  "cols": [
+   "Acid.Conc.",
+   "Water.Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "399": {
+  "table": "datasets/beaver2 (beavers)",
+  "cols": [
+   "activ",
+   "temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "400": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "T.categ",
+   "death"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "401": {
+  "table": "MASS/minn38",
+  "cols": [
+   "f",
+   "hs"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "402": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V14",
+   "V18"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "403": {
+  "table": "seaborn/planets",
+  "cols": [
+   "distance",
+   "method"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "404": {
+  "table": "MASS/OME",
+  "cols": [
+   "Correct",
+   "Loud"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "405": {
+  "table": "datasets/sunspot.m2014 (sunspot.month)",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "406": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V31"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "407": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "408": {
+  "table": "datasets/WWWusage",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "409": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "410": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V43"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "411": {
+  "table": "datasets/iris3",
+  "cols": [
+   "Petal W..Versicolor",
+   "Sepal W..Versicolor"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "412": {
+  "table": "MASS/snails",
+  "cols": [
+   "Deaths",
+   "Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "413": {
+  "table": "MASS/deaths",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "414": {
+  "table": "datasets/rock",
+  "cols": [
+   "peri",
+   "perm"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "415": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V18",
+   "V23"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "416": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V14",
+   "V17"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "417": {
+  "table": "datasets/iris3",
+  "cols": [
+   "Sepal L..Setosa",
+   "Sepal W..Setosa"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "418": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V15",
+   "V6"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "419": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "420": {
+  "table": "datasets/beaver1 (beavers)",
+  "cols": [
+   "activ",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "421": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V13",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "422": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "423": {
+  "table": "MASS/Sitka",
+  "cols": [
+   "Time",
+   "size"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "424": {
+  "table": "MASS/genotype",
+  "cols": [
+   "Mother",
+   "Wt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "425": {
+  "table": "MASS/Insurance",
+  "cols": [
+   "District",
+   "Holders"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "426": {
+  "table": "MASS/Traffic",
+  "cols": [
+   "day",
+   "y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "427": {
+  "table": "datasets/stack.x (stackloss)",
+  "cols": [
+   "Acid.Conc.",
+   "Air.Flow"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "428": {
+  "table": "datasets/Theoph",
+  "cols": [
+   "Time",
+   "Wt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "429": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "430": {
+  "table": "datasets/USAccDeaths",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "431": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "432": {
+  "table": "datasets/AirPassengers",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "433": {
+  "table": "MASS/muscle",
+  "cols": [
+   "Conc",
+   "Length"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "434": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "435": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "436": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V32"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "437": {
+  "table": "datasets/quakes",
+  "cols": [
+   "long",
+   "mag"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "438": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "439": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "440": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "441": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "442": {
+  "table": "datasets/rock",
+  "cols": [
+   "area",
+   "perm"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "443": {
+  "table": "datasets/beaver2 (beavers)",
+  "cols": [
+   "temp",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "444": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "445": {
+  "table": "datasets/stack.x (stackloss)",
+  "cols": [
+   "Acid.Conc.",
+   "Water.Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "446": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V48",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "447": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V29"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "448": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "449": {
+  "table": "MASS/hills",
+  "cols": [
+   "dist",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "450": {
+  "table": "datasets/nottem",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "451": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "452": {
+  "table": "seaborn/dots",
+  "cols": [
+   "choice",
+   "coherence"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "453": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "454": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V31",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "455": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "456": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V43"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "457": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V35"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "458": {
+  "table": "MASS/birthwt",
+  "cols": [
+   "age",
+   "ftv"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "459": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V30"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "460": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V20",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "461": {
+  "table": "datasets/state.x77 (state)",
+  "cols": [
+   "Frost",
+   "Illiteracy"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "462": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V5",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "463": {
+  "table": "datasets/beaver1 (beavers)",
+  "cols": [
+   "temp",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "464": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "465": {
+  "table": "MASS/Melanoma",
+  "cols": [
+   "age",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "466": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V2",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "467": {
+  "table": "datasets/LifeCycleSavings",
+  "cols": [
+   "dpi",
+   "pop75"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "468": {
+  "table": "MASS/Skye",
+  "cols": [
+   "A",
+   "M"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "469": {
+  "table": "MASS/ships",
+  "cols": [
+   "incidents",
+   "period"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "470": {
+  "table": "datasets/PlantGrowth",
+  "cols": [
+   "group",
+   "weight"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "471": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V17",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "472": {
+  "table": "MASS/anorexia",
+  "cols": [
+   "Postwt",
+   "Treat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "473": {
+  "table": "datasets/quakes",
+  "cols": [
+   "mag",
+   "stations"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "474": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V17",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "475": {
+  "table": "MASS/crabs",
+  "cols": [
+   "FL",
+   "sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "476": {
+  "table": "ggplot2/seals",
+  "cols": [
+   "delta_long",
+   "long"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "477": {
+  "table": "MASS/ships",
+  "cols": [
+   "service",
+   "type"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "478": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "479": {
+  "table": "datasets/morley",
+  "cols": [
+   "Run",
+   "Speed"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "480": {
+  "table": "seaborn/healthexp",
+  "cols": [
+   "Life_Expectancy",
+   "Spending_USD"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "481": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "482": {
+  "table": "MASS/Sitka89",
+  "cols": [
+   "treat",
+   "tree"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "483": {
+  "table": "MASS/synth.tr",
+  "cols": [
+   "xs",
+   "yc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "484": {
+  "table": "datasets/crimtab",
+  "cols": [
+   "Freq",
+   "Var1"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "485": {
+  "table": "ggplot2/msleep",
+  "cols": [
+   "sleep_rem",
+   "sleep_total"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "486": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V12",
+   "V17"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "487": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V36"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "488": {
+  "table": "ggplot2/seals",
+  "cols": [
+   "delta_long",
+   "lat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "489": {
+  "table": "ggplot2/txhousing",
+  "cols": [
+   "city",
+   "inventory"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "490": {
+  "table": "MASS/cats",
+  "cols": [
+   "Hwt",
+   "Sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "491": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "492": {
+  "table": "datasets/rock",
+  "cols": [
+   "perm",
+   "shape"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "493": {
+  "table": "MASS/beav2",
+  "cols": [
+   "temp",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "494": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "495": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "496": {
+  "table": "MASS/petrol",
+  "cols": [
+   "EP",
+   "SG"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "497": {
+  "table": "datasets/stackloss",
+  "cols": [
+   "Water.Temp",
+   "stack.loss"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "498": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CFMG",
+   "PREP"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "499": {
+  "table": "datasets/mtcars",
+  "cols": [
+   "disp",
+   "mpg"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "500": {
+  "table": "MASS/minn38",
+  "cols": [
+   "f",
+   "fol"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "501": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DILG",
+   "PHYS"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "502": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "503": {
+  "table": "datasets/chickwts",
+  "cols": [
+   "feed",
+   "weight"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "504": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "505": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "506": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "507": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "508": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "509": {
+  "table": "MASS/painters",
+  "cols": [
+   "Composition",
+   "School"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "510": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "511": {
+  "table": "MASS/Sitka",
+  "cols": [
+   "size",
+   "treat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "512": {
+  "table": "MASS/leuk",
+  "cols": [
+   "ag",
+   "wbc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "513": {
+  "table": "datasets/HairEyeColor",
+  "cols": [
+   "Hair",
+   "Sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "514": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "515": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "516": {
+  "table": "ggplot2/seals",
+  "cols": [
+   "lat",
+   "long"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "517": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "518": {
+  "table": "datasets/randu",
+  "cols": [
+   "y",
+   "z"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "519": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "520": {
+  "table": "MASS/shuttle",
+  "cols": [
+   "magn",
+   "stability"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "521": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V3"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "522": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "523": {
+  "table": "MASS/quine",
+  "cols": [
+   "Age",
+   "Sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "524": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DILG",
+   "FAMI"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "525": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "526": {
+  "table": "MASS/road",
+  "cols": [
+   "deaths",
+   "fuel"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "527": {
+  "table": "datasets/mtcars",
+  "cols": [
+   "hp",
+   "mpg"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "528": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "529": {
+  "table": "MASS/cats",
+  "cols": [
+   "Bwt",
+   "Sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "530": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "531": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "532": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "533": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DECI",
+   "FAMI"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "534": {
+  "table": "datasets/attitude",
+  "cols": [
+   "advance",
+   "raises"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "535": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "536": {
+  "table": "MASS/nlschools",
+  "cols": [
+   "GS",
+   "class"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "537": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "538": {
+  "table": "datasets/iris3",
+  "cols": [
+   "Petal L..Virginica",
+   "Sepal L..Virginica"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "539": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "540": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V31"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "541": {
+  "table": "seaborn/exercise",
+  "cols": [
+   "id",
+   "kind"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "542": {
+  "table": "MASS/survey",
+  "cols": [
+   "Age",
+   "NW.Hnd"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "543": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "544": {
+  "table": "seaborn/exercise",
+  "cols": [
+   "diet",
+   "kind"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "545": {
+  "table": "MASS/mcycle",
+  "cols": [
+   "accel",
+   "times"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "546": {
+  "table": "MASS/Rubber",
+  "cols": [
+   "hard",
+   "tens"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "547": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V17",
+   "V19"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "548": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V11",
+   "V17"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "549": {
+  "table": "seaborn/glue",
+  "cols": [
+   "Score",
+   "Year"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "550": {
+  "table": "MASS/coop",
+  "cols": [
+   "Bat",
+   "Lab"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "551": {
+  "table": "MASS/rotifer",
+  "cols": [
+   "density",
+   "pm.y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "552": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "553": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V34"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "554": {
+  "table": "MASS/rotifer",
+  "cols": [
+   "kc.tot",
+   "pm.y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "555": {
+  "table": "seaborn/iris",
+  "cols": [
+   "petal_width",
+   "sepal_length"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "556": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V45",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "557": {
+  "table": "datasets/stack.x (stackloss)",
+  "cols": [
+   "Air.Flow",
+   "Water.Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "558": {
+  "table": "MASS/quine",
+  "cols": [
+   "Age",
+   "Eth"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "559": {
+  "table": "seaborn/glue",
+  "cols": [
+   "Encoder",
+   "Score"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "560": {
+  "table": "MASS/Insurance",
+  "cols": [
+   "District",
+   "Group"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "561": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "562": {
+  "table": "datasets/nhtemp",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "563": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V13",
+   "V17"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "564": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V34"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "565": {
+  "table": "datasets/occupationalStatus",
+  "cols": [
+   "Freq",
+   "origin"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "566": {
+  "table": "ggplot2/txhousing",
+  "cols": [
+   "inventory",
+   "listings"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "567": {
+  "table": "MASS/motors",
+  "cols": [
+   "temp",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "568": {
+  "table": "seaborn/taxis",
+  "cols": [
+   "fare",
+   "pickup_borough"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "569": {
+  "table": "MASS/cpus",
+  "cols": [
+   "estperf",
+   "mmax"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "570": {
+  "table": "seaborn/attention",
+  "cols": [
+   "attention",
+   "subject"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "571": {
+  "table": "datasets/randu",
+  "cols": [
+   "x",
+   "y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "572": {
+  "table": "MASS/motors",
+  "cols": [
+   "cens",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "573": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V11",
+   "V18"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "574": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "age",
+   "sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "575": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V46",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "576": {
+  "table": "seaborn/planets",
+  "cols": [
+   "distance",
+   "year"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "577": {
+  "table": "MASS/snails",
+  "cols": [
+   "Exposure",
+   "Species"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "578": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "579": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "580": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "581": {
+  "table": "ggplot2/seals",
+  "cols": [
+   "delta_lat",
+   "long"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "582": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "T.categ",
+   "sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "583": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "584": {
+  "table": "MASS/immer",
+  "cols": [
+   "Y1",
+   "Y2"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "585": {
+  "table": "MASS/gehan",
+  "cols": [
+   "time",
+   "treat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "586": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "587": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DILG",
+   "WRIT"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "588": {
+  "table": "datasets/ldeaths (UKLungDeaths)",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "589": {
+  "table": "MASS/epil",
+  "cols": [
+   "V4",
+   "period"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "590": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V16",
+   "V18"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "591": {
+  "table": "datasets/attitude",
+  "cols": [
+   "learning",
+   "raises"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "592": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DMNR",
+   "PHYS"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "593": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "594": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V11",
+   "V6"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "595": {
+  "table": "MASS/cats",
+  "cols": [
+   "Bwt",
+   "Hwt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "596": {
+  "table": "MASS/survey",
+  "cols": [
+   "Sex",
+   "Wr.Hnd"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "597": {
+  "table": "MASS/biopsy",
+  "cols": [
+   "V8",
+   "class"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "598": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "599": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "600": {
+  "table": "datasets/sunspot.year",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "601": {
+  "table": "datasets/stackloss",
+  "cols": [
+   "Air.Flow",
+   "stack.loss"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "602": {
+  "table": "datasets/airquality",
+  "cols": [
+   "Solar.R",
+   "Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "603": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "604": {
+  "table": "MASS/Sitka89",
+  "cols": [
+   "Time",
+   "treat"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "605": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V33",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "606": {
+  "table": "datasets/stackloss",
+  "cols": [
+   "Air.Flow",
+   "Water.Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "607": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V29"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "608": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V54",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "609": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V49",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "610": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "611": {
+  "table": "MASS/gehan",
+  "cols": [
+   "cens",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "612": {
+  "table": "ggplot2/mpg",
+  "cols": [
+   "cty",
+   "cyl"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "613": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "614": {
+  "table": "MASS/Skye",
+  "cols": [
+   "A",
+   "F"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "615": {
+  "table": "MASS/muscle",
+  "cols": [
+   "Conc",
+   "Strip"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "616": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "617": {
+  "table": "datasets/attenu",
+  "cols": [
+   "dist",
+   "event"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "618": {
+  "table": "MASS/genotype",
+  "cols": [
+   "Litter",
+   "Mother"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "619": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V15",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "620": {
+  "table": "MASS/Insurance",
+  "cols": [
+   "Age",
+   "District"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "621": {
+  "table": "MASS/coop",
+  "cols": [
+   "Bat",
+   "Spc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "622": {
+  "table": "datasets/USArrests",
+  "cols": [
+   "Murder",
+   "Rape"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "623": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "624": {
+  "table": "datasets/Nile",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "625": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "626": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "627": {
+  "table": "MASS/immer",
+  "cols": [
+   "Var",
+   "Y2"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "628": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V13",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "629": {
+  "table": "datasets/mtcars",
+  "cols": [
+   "disp",
+   "hp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "630": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V33",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "631": {
+  "table": "MASS/muscle",
+  "cols": [
+   "Length",
+   "Strip"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "632": {
+  "table": "MASS/VA",
+  "cols": [
+   "age",
+   "diag.time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "633": {
+  "table": "datasets/LifeCycleSavings",
+  "cols": [
+   "pop15",
+   "pop75"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "634": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V34"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "635": {
+  "table": "datasets/penguins",
+  "cols": [
+   "bill_len",
+   "body_mass"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "636": {
+  "table": "datasets/cars",
+  "cols": [
+   "dist",
+   "speed"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "637": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "638": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "diag",
+   "status"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "639": {
+  "table": "MASS/fgl",
+  "cols": [
+   "Ca",
+   "Mg"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "640": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V51",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "641": {
+  "table": "MASS/gilgais",
+  "cols": [
+   "c00",
+   "e00"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "642": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "T.categ",
+   "diag"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "643": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "644": {
+  "table": "datasets/beaver1 (beavers)",
+  "cols": [
+   "day",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "645": {
+  "table": "MASS/accdeaths",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "646": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V14",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "647": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "648": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "649": {
+  "table": "datasets/penguins",
+  "cols": [
+   "body_mass",
+   "species"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "650": {
+  "table": "MASS/Aids2",
+  "cols": [
+   "death",
+   "state"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "651": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V16",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "652": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V12",
+   "V16"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "653": {
+  "table": "MASS/beav2",
+  "cols": [
+   "activ",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "654": {
+  "table": "MASS/epil",
+  "cols": [
+   "base",
+   "y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "655": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V16"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "656": {
+  "table": "datasets/fdeaths (UKLungDeaths)",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "657": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V35"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "658": {
+  "table": "seaborn/iris",
+  "cols": [
+   "sepal_width",
+   "species"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "659": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "660": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "661": {
+  "table": "MASS/quine",
+  "cols": [
+   "Days",
+   "Lrn"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "662": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "663": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V28"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "664": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "665": {
+  "table": "datasets/HairEyeColor",
+  "cols": [
+   "Freq",
+   "Sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "666": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V35",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "667": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V12",
+   "V18"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "668": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "669": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "670": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V29"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "671": {
+  "table": "MASS/synth.te",
+  "cols": [
+   "yc",
+   "ys"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "672": {
+  "table": "seaborn/planets",
+  "cols": null,
+  "chart": "scatter|number|distance|",
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "673": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V42"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "674": {
+  "table": "datasets/iris",
+  "cols": [
+   "Petal.Length",
+   "Sepal.Length"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "675": {
+  "table": "seaborn/flights",
+  "cols": [
+   "month",
+   "passengers"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "676": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V28"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "677": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V1",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "678": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "679": {
+  "table": "MASS/immer",
+  "cols": [
+   "Loc",
+   "Y1"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "680": {
+  "table": "MASS/ships",
+  "cols": [
+   "service",
+   "year"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "681": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "682": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "683": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DECI",
+   "PREP"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "684": {
+  "table": "MASS/beav1",
+  "cols": [
+   "activ",
+   "temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "685": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "686": {
+  "table": "MASS/gilgais",
+  "cols": [
+   "e80",
+   "pH80"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "687": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V32"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "688": {
+  "table": "seaborn/geyser",
+  "cols": [
+   "kind",
+   "waiting"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "689": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "690": {
+  "table": "datasets/beaver1 (beavers)",
+  "cols": [
+   "day",
+   "temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "691": {
+  "table": "MASS/road",
+  "cols": [
+   "drivers",
+   "popden"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "692": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "693": {
+  "table": "MASS/beav2",
+  "cols": [
+   "day",
+   "temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "694": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "695": {
+  "table": "seaborn/taxis",
+  "cols": [
+   "fare",
+   "tip"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "696": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "697": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V57",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "698": {
+  "table": "MASS/birthwt",
+  "cols": [
+   "bwt",
+   "lwt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "699": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "700": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "701": {
+  "table": "seaborn/planets",
+  "cols": null,
+  "chart": "scatter|mass|distance|",
+  "rules": [
+   "K3"
+  ],
+  "texts": [
+   [
+    "K3",
+    "mass is recorded in 49.6% of rows, and those rows have lower distance (median 39.94 vs 290). The chart shows only recorded rows, so the pattern may not hold for the others."
+   ]
+  ],
+  "status": "flagged"
+ },
+ "702": {
+  "table": "MASS/OME",
+  "cols": [
+   "Age",
+   "Trials"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "703": {
+  "table": "MASS/crabs",
+  "cols": [
+   "BD",
+   "CW"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "704": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V18",
+   "V21"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "705": {
+  "table": "MASS/Boston",
+  "cols": [
+   "indus",
+   "ptratio"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "706": {
+  "table": "MASS/farms",
+  "cols": [
+   "Manag",
+   "Use"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "707": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V20",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "708": {
+  "table": "ggplot2/mpg",
+  "cols": [
+   "cty",
+   "displ"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "709": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V17"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "710": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "711": {
+  "table": "MASS/Cushings",
+  "cols": [
+   "Tetrahydrocortisone",
+   "Type"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "712": {
+  "table": "MASS/synth.tr",
+  "cols": [
+   "xs",
+   "ys"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "713": {
+  "table": "datasets/LifeCycleSavings",
+  "cols": [
+   "ddpi",
+   "sr"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "714": {
+  "table": "MASS/fgl",
+  "cols": [
+   "K",
+   "Na"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "715": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V11",
+   "V16"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "716": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "717": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V3",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "718": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "719": {
+  "table": "MASS/UScereal",
+  "cols": [
+   "potassium",
+   "protein"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "720": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "721": {
+  "table": "MASS/npr1",
+  "cols": [
+   "perm",
+   "por"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "722": {
+  "table": "seaborn/seaice",
+  "cols": [
+   "Date",
+   "Extent"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "723": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V34"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "724": {
+  "table": "datasets/attenu",
+  "cols": [
+   "accel",
+   "event"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "725": {
+  "table": "MASS/cabbages",
+  "cols": [
+   "Date",
+   "HeadWt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "726": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "727": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "728": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "729": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V29"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "730": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V5"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "731": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "732": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "733": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V58"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "734": {
+  "table": "datasets/swiss",
+  "cols": [
+   "Catholic",
+   "Fertility"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "735": {
+  "table": "MASS/oats",
+  "cols": [
+   "B",
+   "N"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "736": {
+  "table": "datasets/npk",
+  "cols": [
+   "K",
+   "N"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "737": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "738": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "739": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V30"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "740": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V49",
+   "V59"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "741": {
+  "table": "MASS/oats",
+  "cols": [
+   "B",
+   "V"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "742": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V19",
+   "V24"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "743": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "RTEN",
+   "WRIT"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "744": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V44"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "745": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V51",
+   "V61"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "746": {
+  "table": "datasets/attitude",
+  "cols": [
+   "critical",
+   "raises"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "747": {
+  "table": "datasets/penguins_raw (penguins)",
+  "cols": [
+   "Delta 13 C (o/oo)",
+   "Species"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "748": {
+  "table": "ggplot2/txhousing",
+  "cols": [
+   "city",
+   "sales"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "749": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CONT",
+   "INTG"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "750": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "751": {
+  "table": "MASS/quine",
+  "cols": [
+   "Eth",
+   "Lrn"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "752": {
+  "table": "MASS/menarche",
+  "cols": [
+   "Age",
+   "Menarche"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "753": {
+  "table": "MASS/immer",
+  "cols": [
+   "Loc",
+   "Y2"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "754": {
+  "table": "MASS/michelson",
+  "cols": [
+   "Run",
+   "Speed"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "755": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "756": {
+  "table": "datasets/npk",
+  "cols": [
+   "K",
+   "P"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "757": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V35"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "758": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CFMG",
+   "WRIT"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "759": {
+  "table": "MASS/birthwt",
+  "cols": [
+   "bwt",
+   "race"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "760": {
+  "table": "datasets/mtcars",
+  "cols": [
+   "hp",
+   "wt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "761": {
+  "table": "datasets/penguins_raw (penguins)",
+  "cols": [
+   "Sample Number",
+   "studyName"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "762": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "763": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V43"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "764": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V36"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "765": {
+  "table": "MASS/michelson",
+  "cols": [
+   "Expt",
+   "Run"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "766": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V20",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "767": {
+  "table": "datasets/penguins_raw (penguins)",
+  "cols": [
+   "Delta 13 C (o/oo)",
+   "Sample Number"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "768": {
+  "table": "MASS/hills",
+  "cols": [
+   "climb",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "769": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "770": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "771": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "772": {
+  "table": "MASS/quine",
+  "cols": [
+   "Eth",
+   "Sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "773": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "774": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "775": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V38",
+   "V56"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "776": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "777": {
+  "table": "MASS/fgl",
+  "cols": [
+   "Mg",
+   "type"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "778": {
+  "table": "datasets/HairEyeColor",
+  "cols": [
+   "Freq",
+   "Hair"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "779": {
+  "table": "ggplot2/txhousing",
+  "cols": [
+   "listings",
+   "sales"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "780": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V47",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "781": {
+  "table": "seaborn/dots",
+  "cols": [
+   "choice",
+   "firing_rate"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "782": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V11",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "783": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V22",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "784": {
+  "table": "MASS/fgl",
+  "cols": [
+   "K",
+   "type"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "785": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V4",
+   "V8"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "786": {
+  "table": "ggplot2/faithfuld",
+  "cols": [
+   "eruptions",
+   "waiting"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "787": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "788": {
+  "table": "datasets/HairEyeColor",
+  "cols": [
+   "Eye",
+   "Sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "789": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V30",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "790": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "791": {
+  "table": "MASS/road",
+  "cols": [
+   "deaths",
+   "rural"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "792": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CFMG",
+   "DILG"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "793": {
+  "table": "MASS/coop",
+  "cols": [
+   "Lab",
+   "Spc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "794": {
+  "table": "MASS/Rubber",
+  "cols": [
+   "hard",
+   "loss"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "795": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "796": {
+  "table": "datasets/mdeaths (UKLungDeaths)",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "797": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "798": {
+  "table": "MASS/crabs",
+  "cols": [
+   "RW",
+   "sp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "799": {
+  "table": "MASS/bacteria",
+  "cols": [
+   "hilo",
+   "trt"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "800": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V4",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "801": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "802": {
+  "table": "datasets/crimtab",
+  "cols": [
+   "Freq",
+   "Var2"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "803": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V30",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "804": {
+  "table": "seaborn/fmri",
+  "cols": [
+   "event",
+   "timepoint"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "805": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V18",
+   "V25"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "806": {
+  "table": "datasets/npk",
+  "cols": [
+   "P",
+   "block"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "807": {
+  "table": "MASS/survey",
+  "cols": [
+   "Height",
+   "NW.Hnd"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "808": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "809": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V51"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "810": {
+  "table": "MASS/Melanoma",
+  "cols": [
+   "status",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "811": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V51",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "812": {
+  "table": "MASS/biopsy",
+  "cols": [
+   "V2",
+   "V8"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "813": {
+  "table": "MASS/OME",
+  "cols": [
+   "Noise",
+   "Trials"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "814": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V46",
+   "V57"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "815": {
+  "table": "MASS/immer",
+  "cols": [
+   "Loc",
+   "Var"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "816": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "817": {
+  "table": "MASS/npk",
+  "cols": [
+   "N",
+   "yield"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "818": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V36",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "819": {
+  "table": "datasets/rock",
+  "cols": [
+   "area",
+   "shape"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "820": {
+  "table": "MASS/minn38",
+  "cols": [
+   "fol",
+   "hs"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "821": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V1",
+   "V10"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "822": {
+  "table": "MASS/gilgais",
+  "cols": [
+   "e30",
+   "pH30"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "823": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V14",
+   "V16"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "824": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "CFMG",
+   "RTEN"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "825": {
+  "table": "datasets/UKgas",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "826": {
+  "table": "datasets/npk",
+  "cols": [
+   "N",
+   "P"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "827": {
+  "table": "datasets/Harman74.cor",
+  "cols": [
+   "cov.SentenceCompletion",
+   "cov.WordClassification"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "828": {
+  "table": "seaborn/anscombe",
+  "cols": [
+   "x",
+   "y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "829": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V41"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "830": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V35",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "831": {
+  "table": "datasets/USJudgeRatings",
+  "cols": [
+   "DMNR",
+   "INTG"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "832": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V21",
+   "V45"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "833": {
+  "table": "datasets/Theoph",
+  "cols": [
+   "Wt",
+   "conc"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "834": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V20",
+   "V27"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "835": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V53",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "836": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V40",
+   "V52"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "837": {
+  "table": "MASS/Boston",
+  "cols": [
+   "ptratio",
+   "tax"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "838": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V12",
+   "V9"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "839": {
+  "table": "MASS/Boston",
+  "cols": [
+   "nox",
+   "tax"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "840": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "841": {
+  "table": "datasets/beaver2 (beavers)",
+  "cols": [
+   "day",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "842": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V43",
+   "V55"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "843": {
+  "table": "datasets/EuStockMarkets",
+  "cols": [
+   "DAX",
+   "FTSE"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "844": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "845": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V10",
+   "V2"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "846": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V52",
+   "V60"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "847": {
+  "table": "MASS/npr1",
+  "cols": [
+   "por",
+   "x"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "848": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V28"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "849": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V32"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "850": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "851": {
+  "table": "MASS/cpus",
+  "cols": [
+   "cach",
+   "estperf"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "852": {
+  "table": "MASS/ships",
+  "cols": [
+   "period",
+   "type"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "853": {
+  "table": "MASS/Cushings",
+  "cols": [
+   "Pregnanetriol",
+   "Type"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "854": {
+  "table": "datasets/lh",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "855": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V24",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "856": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V49"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "857": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V39",
+   "V47"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "858": {
+  "table": "datasets/beaver2 (beavers)",
+  "cols": [
+   "activ",
+   "time"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "859": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V26",
+   "V50"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "860": {
+  "table": "ggplot2/luv_colours",
+  "cols": [
+   "u",
+   "v"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "861": {
+  "table": "MASS/birthwt",
+  "cols": [
+   "bwt",
+   "ui"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "862": {
+  "table": "MASS/topo",
+  "cols": [
+   "x",
+   "y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "863": {
+  "table": "ggplot2/midwest",
+  "cols": [
+   "percasian",
+   "popasian"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "864": {
+  "table": "MASS/topo",
+  "cols": [
+   "y",
+   "z"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "865": {
+  "table": "MASS/rotifer",
+  "cols": [
+   "kc.tot",
+   "kc.y"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "866": {
+  "table": "datasets/attitude",
+  "cols": [
+   "complaints",
+   "learning"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "867": {
+  "table": "datasets/airquality",
+  "cols": [
+   "Month",
+   "Temp"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "868": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V44",
+   "V54"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "869": {
+  "table": "MASS/road",
+  "cols": [
+   "popden",
+   "rural"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "870": {
+  "table": "datasets/lynx",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "871": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V32",
+   "V38"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "872": {
+  "table": "ggplot2/luv_colours",
+  "cols": [
+   "L",
+   "u"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "873": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V42",
+   "V48"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "874": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V41",
+   "V53"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "875": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V27",
+   "V33"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "876": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V18",
+   "V24"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "877": {
+  "table": "datasets/discoveries",
+  "cols": [
+   "time",
+   "value"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "878": {
+  "table": "ggplot2/faithfuld",
+  "cols": [
+   "density",
+   "eruptions"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "879": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V37",
+   "V46"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "880": {
+  "table": "MASS/UScereal",
+  "cols": [
+   "calories",
+   "potassium"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "881": {
+  "table": "MASS/crabs",
+  "cols": [
+   "FL",
+   "index"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "882": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V4",
+   "V7"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "883": {
+  "table": "datasets/iris3",
+  "cols": [
+   "Sepal L..Versicolor",
+   "Sepal W..Versicolor"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "884": {
+  "table": "MASS/ships",
+  "cols": [
+   "period",
+   "year"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "885": {
+  "table": "MASS/gilgais",
+  "cols": [
+   "e30",
+   "e80"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "886": {
+  "table": "datasets/crimtab",
+  "cols": [
+   "Var1",
+   "Var2"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "887": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V23",
+   "V28"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "888": {
+  "table": "MASS/road",
+  "cols": [
+   "drivers",
+   "fuel"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "889": {
+  "table": "datasets/HairEyeColor",
+  "cols": [
+   "Eye",
+   "Freq"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "890": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V25",
+   "V39"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "891": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V34",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "892": {
+  "table": "MASS/Melanoma",
+  "cols": [
+   "time",
+   "year"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "893": {
+  "table": "MASS/survey",
+  "cols": [
+   "Height",
+   "Sex"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "894": {
+  "table": "MASS/npk",
+  "cols": [
+   "N",
+   "P"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "895": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V40"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "896": {
+  "table": "datasets/swiss",
+  "cols": [
+   "Agriculture",
+   "Catholic"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "897": {
+  "table": "MASS/synth.te",
+  "cols": [
+   "xs",
+   "ys"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "898": {
+  "table": "datasets/occupationalStatus",
+  "cols": [
+   "destination",
+   "origin"
+  ],
+  "chart": null,
+  "status": "control",
+  "rules": [],
+  "texts": []
+ },
+ "899": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V28",
+   "V33"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ },
+ "900": {
+  "table": "datasets/volcano",
+  "cols": [
+   "V29",
+   "V37"
+  ],
+  "chart": null,
+  "rules": [
+   "R1"
+  ],
+  "texts": [],
+  "status": "flagged"
+ }
+}

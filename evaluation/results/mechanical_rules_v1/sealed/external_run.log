@@ -1,0 +1,190 @@
+seaborn/anscombe 0 0 0
+seaborn/attention 0 0 0
+seaborn/brain_networks 0 0 0
+seaborn/car_crashes 0 0 0
+seaborn/dots 0 0 0
+seaborn/dowjones 0 0 0
+seaborn/exercise 0 0 0
+seaborn/flights 0 0 0
+seaborn/fmri 0 0 0
+seaborn/geyser 0 0 0
+seaborn/glue 0 0 0
+seaborn/healthexp 0 0 0
+seaborn/iris 0 0 0
+seaborn/planets 0 0 3
+seaborn/seaice 0 0 0
+seaborn/taxis 0 0 0
+datasets/airmiles 0 0 0
+datasets/AirPassengers 0 0 0
+datasets/airquality 0 0 0
+datasets/attenu 0 0 0
+datasets/attitude 0 0 0
+datasets/austres 0 0 0
+datasets/beaver1 (beavers) 0 0 0
+datasets/beaver2 (beavers) 0 0 0
+datasets/BJsales 0 0 0
+datasets/BJsales.lead (BJsales) 0 0 0
+datasets/cars 0 0 0
+datasets/ChickWeight 0 0 0
+datasets/chickwts 0 0 0
+datasets/CO2 0 0 0
+FAILED datasets/co2 HTTP Error 404: Not Found
+datasets/crimtab 0 0 0
+datasets/discoveries 0 0 0
+datasets/DNase 0 0 0
+datasets/esoph 0 0 0
+datasets/eurodist 0 0 0
+datasets/EuStockMarkets 1 0 0
+datasets/faithful 0 0 0
+datasets/fdeaths (UKLungDeaths) 0 0 0
+datasets/freeny 0 0 0
+datasets/freeny.x (freeny) 0 0 0
+datasets/freeny.y (freeny) 0 0 0
+datasets/gait 0 0 0
+datasets/HairEyeColor 0 0 0
+datasets/Harman74.cor 0 0 0
+datasets/Indometh 0 0 0
+datasets/infert 0 0 0
+datasets/InsectSprays 0 0 0
+datasets/iris 0 0 0
+datasets/iris3 0 0 0
+datasets/islands 0 0 0
+datasets/JohnsonJohnson 0 0 0
+datasets/LakeHuron 0 0 0
+datasets/ldeaths (UKLungDeaths) 0 0 0
+datasets/lh 0 0 0
+datasets/LifeCycleSavings 0 0 0
+datasets/Loblolly 0 0 0
+datasets/lynx 0 0 0
+datasets/mdeaths (UKLungDeaths) 0 0 0
+datasets/morley 0 0 0
+datasets/mtcars 0 0 0
+datasets/nhtemp 0 0 0
+datasets/Nile 0 0 0
+datasets/nottem 0 0 0
+datasets/npk 0 0 0
+datasets/occupationalStatus 0 0 0
+datasets/Orange 0 0 0
+datasets/OrchardSprays 0 0 0
+datasets/penguins 0 0 0
+datasets/penguins_raw (penguins) 0 0 0
+datasets/PlantGrowth 0 0 0
+datasets/precip 0 0 0
+datasets/presidents 0 0 0
+datasets/Puromycin 0 0 0
+datasets/quakes 0 0 0
+datasets/randu 0 0 0
+datasets/rivers 0 0 0
+datasets/rock 0 0 0
+datasets/Seatbelts 0 0 0
+datasets/sleep 0 0 0
+datasets/stack.loss (stackloss) 0 0 0
+datasets/stack.x (stackloss) 0 0 0
+datasets/stackloss 0 0 0
+datasets/state.abb (state) 0 0 0
+datasets/state.area (state) 0 0 0
+datasets/state.center (state) 0 0 0
+datasets/state.division (state) 0 0 0
+datasets/state.name (state) 0 0 0
+datasets/state.region (state) 0 0 0
+datasets/state.x77 (state) 0 0 0
+datasets/sunspot.m2014 (sunspot.month) 0 0 0
+datasets/sunspot.month 0 0 0
+datasets/sunspot.year 0 0 0
+datasets/sunspots 0 0 0
+datasets/swiss 0 0 0
+datasets/Theoph 0 0 0
+datasets/ToothGrowth 0 0 0
+datasets/treering 0 0 0
+datasets/UCBAdmissions 0 0 0
+datasets/UKDriverDeaths 0 0 0
+datasets/UKgas 0 0 0
+datasets/USAccDeaths 0 0 0
+datasets/USArrests 0 0 0
+datasets/UScitiesD 0 0 0
+datasets/USJudgeRatings 18 0 0
+datasets/volcano 426 0 0
+datasets/warpbreaks 0 0 0
+datasets/WWWusage 0 0 0
+ggplot2/faithfuld 0 0 0
+ggplot2/luv_colours 0 0 0
+ggplot2/midwest 0 0 0
+ggplot2/mpg 0 0 0
+ggplot2/msleep 0 0 0
+ggplot2/seals 0 0 0
+ggplot2/txhousing 0 0 0
+MASS/abbey 0 0 0
+MASS/accdeaths 0 0 0
+MASS/Aids2 0 0 0
+MASS/Animals 0 0 0
+MASS/anorexia 0 0 0
+MASS/bacteria 0 0 0
+MASS/beav1 0 0 0
+MASS/beav2 0 0 0
+MASS/biopsy 0 0 0
+MASS/birthwt 0 0 0
+MASS/Boston 0 0 0
+MASS/cabbages 0 0 0
+MASS/cats 0 0 0
+MASS/chem 0 0 0
+MASS/coop 0 0 0
+MASS/cpus 0 0 0
+MASS/crabs 2 0 0
+MASS/Cushings 0 0 0
+MASS/deaths 0 0 0
+MASS/drivers 0 0 0
+MASS/epil 0 0 0
+MASS/farms 0 0 0
+MASS/fgl 0 0 0
+MASS/GAGurine 0 0 0
+MASS/galaxies 0 0 0
+MASS/gehan 0 0 0
+MASS/genotype 0 0 0
+MASS/geyser 0 0 0
+MASS/gilgais 0 0 0
+MASS/hills 0 0 0
+MASS/housing 0 0 0
+MASS/immer 0 0 0
+MASS/Insurance 0 0 0
+MASS/leuk 0 0 0
+MASS/mammals 0 0 0
+MASS/mcycle 0 0 0
+MASS/Melanoma 0 0 0
+MASS/menarche 0 0 0
+MASS/michelson 0 0 0
+MASS/minn38 0 0 0
+MASS/motors 0 0 0
+MASS/muscle 0 0 0
+MASS/newcomb 0 0 0
+MASS/nlschools 0 0 0
+MASS/npk 0 0 0
+MASS/npr1 0 0 0
+MASS/oats 0 0 0
+MASS/OME 0 0 0
+MASS/painters 0 0 0
+MASS/petrol 0 0 0
+MASS/phones 0 0 0
+MASS/quine 0 0 0
+MASS/Rabbit 0 0 0
+MASS/road 0 0 0
+MASS/rotifer 0 0 0
+MASS/Rubber 0 0 0
+MASS/ships 0 0 0
+MASS/shuttle 0 0 0
+MASS/Sitka 0 0 0
+MASS/Sitka89 0 0 0
+MASS/Skye 0 0 0
+MASS/snails 0 0 0
+MASS/SP500 0 0 0
+MASS/stormer 0 0 0
+MASS/survey 0 0 0
+MASS/synth.te 0 0 0
+MASS/synth.tr 0 0 0
+MASS/topo 0 0 0
+MASS/Traffic 0 0 0
+MASS/UScereal 0 0 0
+MASS/UScrime 0 0 0
+MASS/VA 0 0 0
+MASS/whiteside 0 0 0
+MASS/wtloss 0 0 0
+188 tables, 1 failed, 450 items
