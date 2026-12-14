@@ -17,6 +17,7 @@ returned figures and tables inline.
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 from html import escape
 from pathlib import Path
 from typing import Any, SupportsIndex, overload
@@ -31,11 +32,14 @@ from visift.insight import plain_english_insight
 from visift.overview import correlation_overview
 from visift.paradox import Paradox
 from visift.pipeline import Analysis, DatasetNote, analyze
+from visift.row_usage import RowUsage
 from visift.scoring.engine import chart_display_name, recommendation_strength
 from visift.summary import key_findings
 from visift.types import DistributionChart
 from visift.types import Recommendation as RankedChart
 from visift.visualization.renderer import (
+    ChartData,
+    chart_data,
     render_candidate,
     render_correlation_overview,
     visualization_title,
@@ -74,6 +78,16 @@ class Recommendation:
     def chart_name(self) -> str:
         return chart_display_name(self.chart)
 
+    @cached_property
+    def _chart_data(self) -> ChartData:
+        return chart_data(self.data, self.raw)
+
+    @property
+    def row_usage(self) -> RowUsage:
+        """Rows available, used and excluded (with reasons) for this chart."""
+
+        return self._chart_data.usage
+
     def figure(self) -> go.Figure:
         """The Plotly figure, as the app draws it."""
 
@@ -82,10 +96,13 @@ class Recommendation:
     def code(self) -> str:
         """A pandas + Plotly snippet that rebuilds the chart from source_name."""
 
-        return chart_code(self.raw, self.source_name, self.data)
+        return chart_code(self.raw, self.source_name, self.data, self._chart_data)
 
     def to_dict(self) -> dict[str, Any]:
-        """JSON-friendly summary: identity, score, takeaway, evidence, breakdown."""
+        """
+        JSON-friendly summary: identity, score, takeaway, evidence, breakdown
+        and row usage.
+        """
 
         return {
             "rank": self.rank,
@@ -105,6 +122,7 @@ class Recommendation:
                 if isinstance(value, (int, float))
             },
             "breakdown": self.breakdown,
+            "row_usage": self.row_usage.to_dict(),
         }
 
     def _repr_html_(self) -> str:
@@ -137,6 +155,16 @@ class Distribution:
     def chart_name(self) -> str:
         return chart_display_name(self.chart)
 
+    @cached_property
+    def _chart_data(self) -> ChartData:
+        return chart_data(self.data, self.raw)
+
+    @property
+    def row_usage(self) -> RowUsage:
+        """Rows available, used and excluded (with reasons) for this chart."""
+
+        return self._chart_data.usage
+
     def figure(self) -> go.Figure:
         """The Plotly figure, as the app draws it."""
 
@@ -145,10 +173,10 @@ class Distribution:
     def code(self) -> str:
         """A pandas + Plotly snippet that rebuilds the chart from source_name."""
 
-        return chart_code(self.raw, self.source_name, self.data)
+        return chart_code(self.raw, self.source_name, self.data, self._chart_data)
 
     def to_dict(self) -> dict[str, Any]:
-        """JSON-friendly summary: identity and takeaway (no score)."""
+        """JSON-friendly summary: identity, takeaway and row usage (no score)."""
 
         return {
             "position": self.position,
@@ -157,6 +185,7 @@ class Distribution:
             "x": self.x,
             "aggregation": self.raw.get("aggregation"),
             "takeaway": self.takeaway,
+            "row_usage": self.row_usage.to_dict(),
         }
 
     def _repr_html_(self) -> str:
@@ -182,9 +211,13 @@ class Recommendations(list[Recommendation]):
         data: pd.DataFrame,
         source_name: str,
         distributions: list[Distribution] | None = None,
+        notices: list[str] | None = None,
     ) -> None:
         super().__init__(items)
         self.distributions: list[Distribution] = list(distributions or [])
+        # What loading the file changed (a sampled upload, dropped empty
+        # rows); empty for a DataFrame passed in directly.
+        self.notices: list[str] = list(notices or [])
         self.target = target
         self.analysis = analysis
         self.data = data
@@ -390,6 +423,7 @@ def write_report(recs: Recommendations, path: str | Path) -> Path:
         distributions=[d.raw for d in recs.distributions],
         insight=plain_english_insight,
         findings=recs.summary,
+        notices=recs.notices,
     )
     out = Path(path)
     out.write_text(page, encoding="utf-8")

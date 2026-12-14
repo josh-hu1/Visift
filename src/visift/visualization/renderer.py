@@ -1,5 +1,6 @@
 import math
 from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import pandas as pd
@@ -7,9 +8,9 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from visift.binning import binned_rate_table
+from visift.row_usage import SEPARATOR, RowUsage, usable_rows, wrap_parts
 from visift.scoring.heatmap import contingency_table
 from visift.semantic_types import calendar_levels
-from visift.value_normalization import coerce_numeric_or_boolean
 
 # ==================================================
 # THEME
@@ -344,11 +345,8 @@ def prepare_grouped_scatter(
     y = candidate["y"]
     group = candidate["group"]
 
-    clean = df[[x, y, group]].copy()
-    clean[x] = pd.to_numeric(clean[x], errors="coerce")
-    clean[y] = pd.to_numeric(clean[y], errors="coerce")
-    clean = clean.dropna()
-    clean[group] = clean[group].astype(str)
+    data = grouped_scatter_data(df, candidate)
+    clean = data.frame
 
     fig = go.Figure()
     groups = sorted(clean[group].unique())
@@ -414,6 +412,8 @@ def prepare_grouped_scatter(
     apply_numeric_axis_format(fig, "x", x, clean[x])
     apply_numeric_axis_format(fig, "y", y, clean[y])
 
+    attach_row_usage(fig, data.usage)
+
     return fig
 
 
@@ -429,30 +429,13 @@ def prepare_scatter(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure
     x = candidate["x"]
     y = candidate["y"]
 
-    clean = df[[x, y]].copy()
+    # Usable rows, the drawn sample (at most SCATTER_MAX_POINTS) and the
+    # trend line fitted on every usable row.
+    data = scatter_data(df, candidate)
 
-    clean[x] = pd.to_numeric(clean[x], errors="coerce")
+    clean = data.frame
 
-    clean[y] = pd.to_numeric(clean[y], errors="coerce")
-
-    clean = clean.dropna()
-
-    # -----------------------------------
-    # Limit rendered points for very
-    # large datasets.
-    # -----------------------------------
-
-    max_display_points = 5000
-
-    if len(clean) > max_display_points:
-        display_data = clean.sample(n=max_display_points, random_state=42)
-
-        sampled = True
-
-    else:
-        display_data = clean
-
-        sampled = False
+    display_data = data.plot
 
     opacity = 0.45 if len(display_data) > 1000 else 0.72
 
@@ -494,7 +477,7 @@ def prepare_scatter(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure
     # Linear trendline
     # -----------------------------------
 
-    trend = calculate_linear_trend(clean, x, y)
+    trend = data.extra["trend"]
 
     if trend is not None:
         fig.add_trace(
@@ -516,17 +499,8 @@ def prepare_scatter(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure
 
     apply_numeric_axis_format(fig, "y", y, clean[y])
 
-    if sampled:
-        fig.add_annotation(
-            x=1,
-            y=1.08,
-            xref="paper",
-            yref="paper",
-            xanchor="right",
-            showarrow=False,
-            font=dict(color=TEXT_MUTED),
-            text=(f"Showing {max_display_points:,} of {len(clean):,} observations"),
-        )
+    # The row line (render_candidate) says how many points are drawn.
+    attach_row_usage(fig, data.usage)
 
     return fig
 
@@ -548,11 +522,22 @@ def prepare_datetime_line_data(
         aggregation label
     """
 
+    (result, label, _) = datetime_line_points(clean, x, y)
+
+    return (result, label)
+
+
+def datetime_line_points(
+    clean: pd.DataFrame, x: str, y: str
+) -> tuple[pd.DataFrame, str | None, int]:
+    """
+    prepare_datetime_line_data plus the number of weeks or months with no
+    rows (they get no point, so the line runs straight across them).
+    """
+
     clean = clean.sort_values(x)
 
     unique_points = clean[x].nunique()
-
-    date_span = (clean[x].max() - clean[x].min()).days
 
     # -----------------------------------
     # Sparse time series:
@@ -563,26 +548,28 @@ def prepare_datetime_line_data(
         # groupby(as_index=False)[y].mean() is a DataFrame; the stubs say Series.
         result = clean.groupby(x, as_index=False)[y].mean().sort_values(x)  # type: ignore[call-overload]
 
-        return (result, None)
+        return (result, None, 0)
+
+    date_span = (clean[x].max() - clean[x].min()).days
 
     # -----------------------------------
     # Long / dense time series:
     # monthly average.
-    # -----------------------------------
-
-    if date_span > 365 or unique_points > 180:
-        result = clean.set_index(x)[y].resample("MS").mean().dropna().reset_index()
-
-        return (result, "Monthly average")
-
-    # -----------------------------------
     # Medium-density time series:
     # weekly average.
     # -----------------------------------
 
-    result = clean.set_index(x)[y].resample("W").mean().dropna().reset_index()
+    if date_span > 365 or unique_points > 180:
+        (rule, label) = ("MS", "Monthly average")
 
-    return (result, "Weekly average")
+    else:
+        (rule, label) = ("W", "Weekly average")
+
+    periods = clean.set_index(x)[y].resample(rule).mean()
+
+    result = periods.dropna().reset_index()
+
+    return (result, label, int(periods.isna().sum()))
 
 
 def prepare_line(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
@@ -596,38 +583,15 @@ def prepare_line(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
     x = candidate["x"]
     y = candidate["y"]
 
-    clean = df[[x, y]].copy()
+    # Numeric temporal values such as year are averaged per value; dates
+    # per value, week or month (datetime_line_points).
+    data = line_data(df, candidate)
 
-    clean[y] = pd.to_numeric(clean[y], errors="coerce")
+    plot_data = data.plot
 
-    # -----------------------------------
-    # Numeric temporal values such as year.
-    # -----------------------------------
+    aggregation_label = data.extra["aggregation_label"]
 
-    if pd.api.types.is_numeric_dtype(clean[x]) and not pd.api.types.is_bool_dtype(
-        clean[x]
-    ):
-        clean[x] = pd.to_numeric(clean[x], errors="coerce")
-
-        clean = clean.dropna(subset=[x, y])
-
-        plot_data = clean.groupby(x, as_index=False)[y].mean().sort_values(x)
-
-        aggregation_label = None
-        datetime_axis = False
-
-    # -----------------------------------
-    # Datetime temporal values.
-    # -----------------------------------
-
-    else:
-        clean[x] = pd.to_datetime(clean[x], errors="coerce")
-
-        clean = clean.dropna(subset=[x, y])
-
-        (plot_data, aggregation_label) = prepare_datetime_line_data(clean, x, y)
-
-        datetime_axis = True
+    datetime_axis = data.extra["datetime_axis"]
 
     title = visualization_title(candidate)
 
@@ -680,6 +644,8 @@ def prepare_line(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
     apply_numeric_axis_format(fig, "y", y, plot_data[y])
 
     fig.update_layout(hovermode="x unified")
+
+    attach_row_usage(fig, data.usage)
 
     return fig
 
@@ -876,8 +842,7 @@ def histogram_display_note(column_name: str, info: dict[str, Any]) -> str | None
             "Display limited to the "
             f"99th percentile (≤ {upper}); "
             f"{excluded:,} extreme "
-            f"{observation_word} hidden. "
-            "Scoring uses the full dataset."
+            f"{observation_word} hidden."
         )
 
     # -----------------------------------
@@ -891,8 +856,7 @@ def histogram_display_note(column_name: str, info: dict[str, Any]) -> str | None
             "Display limited from the "
             f"1st percentile (≥ {lower}); "
             f"{excluded:,} extreme "
-            f"{observation_word} hidden. "
-            "Scoring uses the full dataset."
+            f"{observation_word} hidden."
         )
 
     # -----------------------------------
@@ -907,8 +871,7 @@ def histogram_display_note(column_name: str, info: dict[str, Any]) -> str | None
         "Display limited to the central "
         f"98% ({lower} to {upper}); "
         f"{excluded:,} extreme "
-        f"{observation_word} hidden. "
-        "Scoring uses the full dataset."
+        f"{observation_word} hidden."
     )
 
 
@@ -927,9 +890,9 @@ def prepare_histogram(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figu
 
     x = candidate["x"]
 
-    full_data = pd.to_numeric(df[x], errors="coerce").dropna()
+    data = histogram_data(df, candidate)
 
-    (display_data, display_info) = prepare_histogram_display_data(full_data)
+    (display_data, display_info) = (data.plot, data.extra["display_info"])
 
     nbins = histogram_bin_count(display_data)
 
@@ -967,29 +930,11 @@ def prepare_histogram(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figu
 
     fig.update_yaxes(tickformat=",d", title="Count")
 
-    # -----------------------------------
-    # Explain display-only trimming
-    # -----------------------------------
-
-    note = histogram_display_note(x, display_info)
-
-    if note:
-        fig.add_annotation(
-            x=0,
-            y=1.08,
-            xref="paper",
-            yref="paper",
-            xanchor="left",
-            yanchor="bottom",
-            showarrow=False,
-            align="left",
-            text=note,
-            font=dict(color=TEXT_MUTED, size=11),
-        )
-
-    # Store whether additional top spacing
-    # is needed by render_candidate().
+    # Display-only trimming is stated in the row line (render_candidate),
+    # apart from the rows excluded for empty or unreadable values.
     fig.update_layout(meta={"histogram_trimmed": display_info["trimmed"]})
+
+    attach_row_usage(fig, data.usage)
 
     return fig
 
@@ -1067,13 +1012,11 @@ def prepare_box(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
     x = candidate["x"]
     y = candidate["y"]
 
-    clean = df[[x, y]].copy()
+    data = box_data(df, candidate)
 
-    clean[y] = pd.to_numeric(clean[y], errors="coerce")
+    clean = data.frame
 
-    clean = clean.dropna(subset=[x, y])
-
-    category_order = box_category_order(clean, x, y)
+    category_order = data.extra["category_order"]
 
     fig = px.box(
         clean,
@@ -1098,6 +1041,8 @@ def prepare_box(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
     apply_numeric_axis_format(fig, "y", y, clean[y])
 
     apply_calendar_axis(fig, clean[x])
+
+    attach_row_usage(fig, data.usage)
 
     return fig
 
@@ -1124,15 +1069,9 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
     # -----------------------------------
 
     if aggregation == "count":
-        counts = df[x].dropna().value_counts().rename_axis(x).reset_index(name="count")
+        data = count_bar_data(df, candidate)
 
-        # Numeric/ordinal categories should
-        # preserve natural ordering.
-        if pd.api.types.is_numeric_dtype(counts[x]):
-            counts = counts.sort_values(x)
-
-        else:
-            counts = counts.sort_values("count", ascending=False)
+        counts = data.plot
 
         fig = px.bar(
             counts,
@@ -1165,6 +1104,8 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
 
         apply_calendar_axis(fig, df[x])
 
+        attach_row_usage(fig, data.usage)
+
         return fig
 
     # -----------------------------------
@@ -1180,21 +1121,11 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
 
     y = candidate["y"]
 
-    clean = df[[x, y]].copy()
+    data = mean_bar_data(df, candidate)
 
-    clean[y] = coerce_numeric_or_boolean(clean[y])
+    clean = data.frame
 
-    clean = clean.dropna(subset=[x, y])
-
-    grouped = clean.groupby(x, as_index=False)[y].mean()
-
-    # Numeric categories such as ordinal
-    # ratings should remain naturally ordered.
-    if pd.api.types.is_numeric_dtype(grouped[x]):
-        grouped = grouped.sort_values(x)
-
-    else:
-        grouped = grouped.sort_values(y, ascending=False)
+    grouped = data.plot
 
     fig = px.bar(
         grouped,
@@ -1230,6 +1161,8 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
 
     apply_calendar_axis(fig, clean[x])
 
+    attach_row_usage(fig, data.usage)
+
     return fig
 
 
@@ -1242,7 +1175,8 @@ def prepare_binned_rate_bar(
     y = candidate["y"]
     x_name = humanize_column_name(x)
     y_name = f"Average {humanize_column_name(y)}"
-    table = binned_rate_table(df, x, y)
+    data = binned_rate_data(df, candidate)
+    table = data.plot
 
     if table is None:
         table = pd.DataFrame({"bin": [], "rate": [], "count": []})
@@ -1267,6 +1201,8 @@ def prepare_binned_rate_bar(
     )
     fig.update_xaxes(type="category")
     fig.update_yaxes(tickformat=".0%", rangemode="tozero")
+
+    attach_row_usage(fig, data.usage)
 
     return fig
 
@@ -1306,7 +1242,8 @@ def prepare_heatmap(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure
     x_name = humanize_column_name(x)
     y_name = humanize_column_name(y)
 
-    counts, shares = heatmap_shares(df, x, y)
+    data = heatmap_data(df, candidate)
+    counts, shares = data.plot
 
     x_labels = [str(value) for value in counts.columns]
     y_labels = [str(value) for value in counts.index]
@@ -1366,7 +1303,464 @@ def prepare_heatmap(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure
         type="category", showgrid=False, autorange="reversed", title_text=y_name
     )
 
+    attach_row_usage(fig, data.usage)
+
     return fig
+
+
+# ==================================================
+# CHART DATA AND ROW USAGE
+# ==================================================
+
+# A scatter draws at most this many points, a fixed-seed random sample of
+# the usable rows; its trend line is fitted on all of them.
+SCATTER_MAX_POINTS = 5000
+SCATTER_SAMPLE_SEED = 42
+
+
+@dataclass(frozen=True)
+class ChartData:
+    """
+    What a chart is drawn from, prepared once.
+
+    frame: the usable rows (chart columns only, converted as drawn).
+    plot: what is drawn from them (a display sample, an aggregated frame,
+        histogram values, a bin table, (counts, shares)); see each *_data.
+    usage: the row accounting, computed from frame and plot.
+    extra: other prepared values the figure needs (trend line, ordering).
+    """
+
+    frame: pd.DataFrame
+    plot: Any
+    usage: RowUsage
+    extra: Mapping[str, Any] = field(default_factory=dict)
+
+
+def _usable(
+    df: pd.DataFrame, kinds: Mapping[Any, Any]
+) -> tuple[pd.DataFrame, RowUsage]:
+    """usable_rows with display names, and a RowUsage with no marks yet."""
+
+    clean, excluded = usable_rows(df, kinds, humanize_column_name)
+
+    return clean, RowUsage(available=len(df), used=len(clean), excluded=excluded)
+
+
+def _count(value: int, singular: str, plural: str | None = None) -> str:
+    return f"{value:,} {singular if value == 1 else (plural or singular + 's')}"
+
+
+def scatter_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """Usable rows, the drawn sample, and the trend line over every usable row."""
+
+    x = candidate["x"]
+    y = candidate["y"]
+
+    clean, usage = _usable(df, {x: "numeric", y: "numeric"})
+
+    sampled = len(clean) > SCATTER_MAX_POINTS
+
+    display = (
+        clean.sample(n=SCATTER_MAX_POINTS, random_state=SCATTER_SAMPLE_SEED)
+        if sampled
+        else clean
+    )
+
+    trend = calculate_linear_trend(clean, x, y)
+
+    if sampled:
+        usage = replace(
+            usage,
+            drawn=len(display),
+            trend_rows=len(clean) if trend is not None else None,
+        )
+
+    return ChartData(clean, display, usage, {"trend": trend})
+
+
+def grouped_scatter_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """Usable rows (x, y and the group), the group as text; every row drawn."""
+
+    group = candidate["group"]
+
+    clean, usage = _usable(
+        df, {candidate["x"]: "numeric", candidate["y"]: "numeric", group: "any"}
+    )
+    clean[group] = clean[group].astype(str)
+
+    return ChartData(clean, clean, usage)
+
+
+def line_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """
+    Usable rows, then the mean of y per x value (numbers such as a year, or
+    dates with at most 100 distinct values) or per week or month.
+    """
+
+    x = candidate["x"]
+    y = candidate["y"]
+
+    numeric_x = pd.api.types.is_numeric_dtype(df[x]) and not pd.api.types.is_bool_dtype(
+        df[x]
+    )
+
+    clean, usage = _usable(
+        df, {x: "numeric" if numeric_x else "datetime", y: "numeric"}
+    )
+
+    empty_periods = 0
+
+    if numeric_x:
+        plot = clean.groupby(x, as_index=False)[y].mean().sort_values(x)
+        label = None
+
+    else:
+        (plot, label, empty_periods) = datetime_line_points(clean, x, y)
+
+    points = len(plot)
+
+    if label is None:
+        aggregation = (
+            f"averaged into {_count(points, 'point')}, "
+            f"one per {humanize_column_name(x)}"
+            if usage.used > points
+            else None
+        )
+        period = None
+
+    else:
+        period = "month" if label == "Monthly average" else "week"
+        aggregation = f"averaged into {_count(points, f'{period}ly point')}"
+
+    usage = replace(
+        usage,
+        aggregation=aggregation,
+        marks=points if aggregation else None,
+        empty_periods=empty_periods,
+        period=period,
+    )
+
+    return ChartData(
+        clean, plot, usage, {"aggregation_label": label, "datetime_axis": not numeric_x}
+    )
+
+
+def histogram_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """
+    Usable values, then the displayed values: far tails beyond the display
+    range are left off the drawing (prepare_histogram_display_data).
+    """
+
+    x = candidate["x"]
+
+    clean, usage = _usable(df, {x: "numeric"})
+
+    (display, info) = prepare_histogram_display_data(clean[x])
+
+    not_drawn: list[tuple[str, int]] = []
+
+    if info["trimmed"] and info["excluded_below"]:
+        lower = format_histogram_bound(x, info["lower_bound"])
+        not_drawn.append(
+            (f"below the displayed range (from {lower})", info["excluded_below"])
+        )
+
+    if info["trimmed"] and info["excluded_above"]:
+        upper = format_histogram_bound(x, info["upper_bound"])
+        not_drawn.append(
+            (f"above the displayed range (up to {upper})", info["excluded_above"])
+        )
+
+    usage = replace(
+        usage,
+        used=len(display),
+        not_drawn=tuple(not_drawn),
+        aggregation="counted into bins",
+    )
+
+    return ChartData(clean, display, usage, {"display_info": info})
+
+
+def box_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """Usable rows; one box per x category."""
+
+    x = candidate["x"]
+    y = candidate["y"]
+
+    clean, usage = _usable(df, {x: "any", y: "numeric"})
+
+    boxes = int(clean[x].nunique())
+
+    usage = replace(
+        usage,
+        aggregation=(
+            f"summarized into {_count(boxes, 'box', 'boxes')}, "
+            f"one per {humanize_column_name(x)}"
+        ),
+        marks=boxes,
+    )
+
+    return ChartData(
+        clean, clean, usage, {"category_order": box_category_order(clean, x, y)}
+    )
+
+
+def count_bar_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """Rows with an x value, counted per category."""
+
+    x = candidate["x"]
+
+    clean, usage = _usable(df, {x: "any"})
+
+    counts = clean[x].value_counts().rename_axis(x).reset_index(name="count")
+
+    # Numeric/ordinal categories should
+    # preserve natural ordering.
+    if pd.api.types.is_numeric_dtype(counts[x]):
+        counts = counts.sort_values(x)
+
+    else:
+        counts = counts.sort_values("count", ascending=False)
+
+    usage = replace(
+        usage,
+        aggregation=(
+            f"counted into {_count(len(counts), 'bar')}, "
+            f"one per {humanize_column_name(x)}"
+        ),
+        marks=len(counts),
+    )
+
+    return ChartData(clean, counts, usage)
+
+
+def mean_bar_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """Usable rows (yes/no text read as 1/0), averaged per x category."""
+
+    x = candidate["x"]
+    y = candidate["y"]
+
+    clean, usage = _usable(df, {x: "any", y: "numeric_or_boolean"})
+
+    grouped = clean.groupby(x, as_index=False)[y].mean()
+
+    # Numeric categories such as ordinal
+    # ratings should remain naturally ordered.
+    if pd.api.types.is_numeric_dtype(grouped[x]):
+        grouped = grouped.sort_values(x)
+
+    else:
+        grouped = grouped.sort_values(y, ascending=False)
+
+    usage = replace(
+        usage,
+        aggregation=(
+            f"averaged into {_count(len(grouped), 'bar')}, "
+            f"one per {humanize_column_name(x)}"
+        ),
+        marks=len(grouped),
+    )
+
+    return ChartData(clean, grouped, usage)
+
+
+def binned_rate_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """
+    Usable rows, averaged per quantile bin of x (binned_rate_table). plot is
+    None when no bins can be formed; the usable rows are then not drawn.
+    """
+
+    x = candidate["x"]
+    y = candidate["y"]
+
+    clean, usage = _usable(df, {x: "numeric", y: "numeric_or_boolean"})
+
+    table = binned_rate_table(clean, x, y)
+
+    if table is None:
+        if len(clean) and not set(clean[y].unique()) <= {0, 1}:
+            reason = f"{humanize_column_name(y)} values other than 0 and 1"
+        else:
+            reason = f"too few distinct {humanize_column_name(x)} values for bins"
+
+        usage = replace(
+            usage, used=0, not_drawn=((reason, len(clean)),) if len(clean) else ()
+        )
+
+        return ChartData(clean, None, usage)
+
+    usage = replace(
+        usage,
+        aggregation=(
+            f"averaged into {_count(len(table), 'quantile bin')} "
+            f"of {humanize_column_name(x)}"
+        ),
+        marks=len(table),
+    )
+
+    return ChartData(clean, table, usage)
+
+
+def heatmap_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """Rows with both values, cross-tabulated; plot is (counts, shares)."""
+
+    x = candidate["x"]
+    y = candidate["y"]
+
+    clean, usage = _usable(df, {x: "any", y: "any"})
+
+    counts, shares = heatmap_shares(clean, x, y)
+
+    cells = int(counts.size)
+
+    usage = replace(
+        usage,
+        aggregation=(
+            f"counted into {_count(cells, 'cell')}, each a share of its "
+            f"{humanize_column_name(x)} column"
+        ),
+        marks=cells,
+    )
+
+    return ChartData(clean, (counts, shares), usage)
+
+
+def chart_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
+    """The data and row usage of any chart render_candidate draws."""
+
+    chart = candidate["chart"]
+
+    if chart == "scatter" and candidate.get("group"):
+        return grouped_scatter_data(df, candidate)
+
+    if chart == "scatter":
+        return scatter_data(df, candidate)
+
+    if chart == "line":
+        return line_data(df, candidate)
+
+    if chart == "histogram":
+        return histogram_data(df, candidate)
+
+    if chart == "box":
+        return box_data(df, candidate)
+
+    if chart == "bar":
+        aggregation = candidate.get("aggregation", "count")
+
+        if aggregation == "count":
+            return count_bar_data(df, candidate)
+
+        if aggregation == "binned_rate":
+            return binned_rate_data(df, candidate)
+
+        return mean_bar_data(df, candidate)
+
+    if chart == "heatmap":
+        return heatmap_data(df, candidate)
+
+    raise ValueError(f"Unsupported chart type: {chart}")
+
+
+def row_usage(df: pd.DataFrame, candidate: Mapping[str, Any]) -> RowUsage:
+    """The row accounting of a chart, without building the figure."""
+
+    return chart_data(df, candidate).usage
+
+
+# The row line sits at the top left, between the title and the plot, above
+# the legend when there is one. Cards narrower than a full chart rewrap it
+# (fit_top_margin(wrap=CARD_WRAP_CHARACTERS)).
+CARD_WRAP_CHARACTERS = 44
+ROW_LINE_NAME = "row_usage"
+ROW_LINE_HEIGHT = 15
+LEGEND_HEIGHT = 30
+TITLE_LINE_HEIGHT = 24
+TITLE_EXTRA_LINE_HEIGHT = 20
+
+
+def attach_row_usage(fig: go.Figure, usage: RowUsage) -> None:
+    """
+    Store usage in fig.layout.meta["row_usage"] (beside any other meta) and
+    write it as one muted annotation, wrapped to fit a half-width card.
+    """
+
+    meta = dict(fig.layout.meta) if isinstance(fig.layout.meta, dict) else {}
+    meta["row_usage"] = usage.to_dict()
+    fig.update_layout(meta=meta)
+
+    fig.add_annotation(
+        name=ROW_LINE_NAME,
+        text="<br>".join(usage.wrapped()),
+        x=0,
+        y=1,
+        xref="paper",
+        yref="paper",
+        xanchor="left",
+        yanchor="bottom",
+        align="left",
+        showarrow=False,
+        font=dict(color=TEXT_MUTED, size=11),
+    )
+
+
+def _row_line(fig: go.Figure) -> Any:
+    for annotation in fig.layout.annotations:
+        if annotation.name == ROW_LINE_NAME:
+            return annotation
+    return None
+
+
+def _legend_shown(fig: go.Figure) -> bool:
+    if fig.layout.showlegend is not None:
+        return bool(fig.layout.showlegend)
+
+    # Plotly's default: a legend when two traces would be listed, or one
+    # is listed explicitly.
+    listed = [trace.showlegend for trace in fig.data if trace.showlegend is not False]
+
+    return len(listed) >= 2 or True in listed
+
+
+def fit_top_margin(
+    fig: go.Figure, *, title: bool = True, wrap: int | None = None
+) -> int:
+    """
+    Stack, upwards from the plot: the legend (if any), the row line and,
+    when title is True, the title; return the top margin, in pixels, that
+    fits them. wrap: rewrap the row line to about this many characters a
+    line (for narrow cards). Call it again after changing the title, the
+    legend or the width.
+    """
+
+    legend = LEGEND_HEIGHT if _legend_shown(fig) else 0
+    room = legend + 6
+
+    line = _row_line(fig)
+
+    if line is not None and wrap is not None:
+        meta = fig.layout.meta if isinstance(fig.layout.meta, dict) else {}
+        text = meta.get("row_usage", {}).get("text")
+        if text:
+            line.text = "<br>".join(wrap_parts(text.split(SEPARATOR), wrap))
+
+    if line is not None:
+        lines = 1 + str(line.text).count("<br>")
+        line.yshift = legend + 4
+        room += lines * ROW_LINE_HEIGHT
+
+    if title:
+        # The title sits just above the row line, whatever the height.
+        # Plotly anchors a title by its first line, so the lines below it
+        # (a line chart's "Monthly average") need room of their own.
+        extra_lines = str(fig.layout.title.text or "").count("<br>")
+        pad = room + 6 + extra_lines * TITLE_EXTRA_LINE_HEIGHT
+        fig.update_layout(
+            title={"yref": "paper", "y": 1, "yanchor": "bottom", "pad": {"b": pad}}
+        )
+        room = pad + TITLE_LINE_HEIGHT + 12
+
+    return room
 
 
 # ==================================================
@@ -1407,24 +1801,13 @@ def render_candidate(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figur
         raise ValueError(f"Unsupported chart type: {chart}")
 
     # -----------------------------------
-    # Histograms with a trimming note
-    # need slightly more room above the
-    # chart.
-    # -----------------------------------
-
-    histogram_trimmed = False
-
-    if isinstance(fig.layout.meta, dict):
-        histogram_trimmed = fig.layout.meta.get("histogram_trimmed", False)
-
-    top_margin = 105 if histogram_trimmed else 75
-
-    # -----------------------------------
-    # Shared dimensions / spacing
+    # Shared dimensions / spacing: the
+    # title, the row line and the legend
+    # share the top margin.
     # -----------------------------------
 
     fig.update_layout(
-        margin={"l": 25, "r": 25, "t": top_margin, "b": 25},
+        margin={"l": 25, "r": 25, "t": fit_top_margin(fig), "b": 25},
         legend={
             "orientation": "h",
             "yanchor": "bottom",

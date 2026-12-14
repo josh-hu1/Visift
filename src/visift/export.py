@@ -28,16 +28,19 @@ from visift.scoring.engine import (
     summary_reasons,
 )
 from visift.visualization.renderer import (
-    box_category_order,
+    CARD_WRAP_CHARACTERS,
+    SCATTER_MAX_POINTS,
+    ChartData,
+    chart_data,
+    fit_top_margin,
     histogram_bin_count,
-    prepare_histogram_display_data,
     render_candidate,
     visualization_title,
 )
 
 REPO_URL = "https://github.com/josh-hu1/Visift"
 
-SCATTER_MAX_POINTS = 5000  # mirrors renderer.prepare_scatter
+__all__ = ["SCATTER_MAX_POINTS", "chart_code", "html_report"]
 
 _BOOLEAN_PAIRS = (
     ({"yes", "no"}, {"yes": 1.0, "no": 0.0}),
@@ -63,6 +66,28 @@ def _header(
         *extra_imports,
         "",
         f"df = pd.read_csv({source_name!r})",
+    ]
+
+
+def _has_infinite(df: pd.DataFrame, columns: Sequence[Any]) -> bool:
+    """True when a column, read as numbers, holds +/-inf (the chart drops it)."""
+
+    return any(
+        bool((pd.to_numeric(df[c], errors="coerce").abs() == math.inf).any())
+        for c in columns
+    )
+
+
+def _finite_rows(df: pd.DataFrame, columns: Sequence[Any]) -> list[str]:
+    """The line that drops rows with +/-inf in columns, when there are any."""
+
+    if not _has_infinite(df, columns):
+        return []
+
+    selected = repr(list(columns))
+    return [
+        f"data = data[(data[{selected}].abs() != float('inf')).all(axis=1)]"
+        "  # infinite values are left out"
     ]
 
 
@@ -99,17 +124,19 @@ def _trend_function() -> list[str]:
     ]
 
 
-def _scatter_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
+def _scatter_code(
+    candidate: Mapping[str, Any], df: pd.DataFrame, data: ChartData
+) -> list[str]:
     x, y = candidate["x"], candidate["y"]
-    rows = len(df[[x, y]].apply(pd.to_numeric, errors="coerce").dropna())
     lines = [
         f"data = df[[{x!r}, {y!r}]].apply(pd.to_numeric, errors='coerce').dropna()",
+        *_finite_rows(df, [x, y]),
         "data.columns = ['x', 'y']",
         "",
         *_trend_function(),
         "",
     ]
-    if rows > SCATTER_MAX_POINTS:
+    if data.usage.drawn is not None:
         lines.append(
             f"shown = data.sample(n={SCATTER_MAX_POINTS}, random_state=42)  "
             "# trend still uses every row"
@@ -124,12 +151,13 @@ def _scatter_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
     return lines
 
 
-def _grouped_scatter_code(candidate: Mapping[str, Any]) -> list[str]:
+def _grouped_scatter_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
     x, y, g = candidate["x"], candidate["y"], candidate["group"]
     return [
         f"data = df[[{x!r}, {y!r}, {g!r}]].copy()",
         f"data[[{x!r}, {y!r}]] = data[[{x!r}, {y!r}]].apply(pd.to_numeric, errors='coerce')",
         "data = data.dropna()",
+        *_finite_rows(df, [x, y]),
         "data.columns = ['x', 'y', 'group']",
         "data['group'] = data['group'].astype(str)",
         "",
@@ -148,47 +176,44 @@ def _grouped_scatter_code(candidate: Mapping[str, Any]) -> list[str]:
     ]
 
 
-def _line_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
+def _line_code(
+    candidate: Mapping[str, Any], df: pd.DataFrame, data: ChartData
+) -> list[str]:
     x, y = candidate["x"], candidate["y"]
     lines = [
         f"data = df[[{x!r}, {y!r}]].copy()",
         f"data[{y!r}] = pd.to_numeric(data[{y!r}], errors='coerce')",
     ]
 
-    if pd.api.types.is_numeric_dtype(df[x]) and not pd.api.types.is_bool_dtype(df[x]):
+    if not data.extra["datetime_axis"]:
         lines += [
             f"data[{x!r}] = pd.to_numeric(data[{x!r}], errors='coerce')",
             f"data = data.dropna(subset=[{x!r}, {y!r}])",
+            *_finite_rows(df, [x, y]),
             f"data = data.groupby({x!r}, as_index=False)[{y!r}].mean().sort_values({x!r})",
         ]
         rows = df[x].nunique()
     else:
-        parsed = pd.DataFrame(
-            {
-                "x": pd.to_datetime(df[x], errors="coerce"),
-                "y": pd.to_numeric(df[y], errors="coerce"),
-            }
-        ).dropna()
-        unique = parsed["x"].nunique()
-        span = (parsed["x"].max() - parsed["x"].min()).days if len(parsed) else 0
+        label = data.extra["aggregation_label"]
 
         lines += [
             f"data[{x!r}] = pd.to_datetime(data[{x!r}], errors='coerce')",
             f"data = data.dropna(subset=[{x!r}, {y!r}]).sort_values({x!r})",
+            *_finite_rows(df, [y]),
         ]
 
-        if unique <= 100:
+        if label is None:
             lines.append(
                 f"data = data.groupby({x!r}, as_index=False)[{y!r}].mean().sort_values({x!r})"
             )
-            rows = unique
+            rows = len(data.plot)
         else:
-            rule, label = (
-                ("MS", "monthly") if span > 365 or unique > 180 else ("W", "weekly")
+            rule, word = (
+                ("MS", "monthly") if label == "Monthly average" else ("W", "weekly")
             )
             lines.append(
                 f"data = data.set_index({x!r})[{y!r}].resample({rule!r}).mean()"
-                f".dropna().reset_index()  # {label} average"
+                f".dropna().reset_index()  # {word} average"
             )
             rows = 0  # resampled: no markers
 
@@ -197,15 +222,16 @@ def _line_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
     return lines
 
 
-def _histogram_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
+def _histogram_code(
+    candidate: Mapping[str, Any], df: pd.DataFrame, data: ChartData
+) -> list[str]:
     x = candidate["x"]
-    full = pd.to_numeric(df[x], errors="coerce").dropna()
-    display, info = prepare_histogram_display_data(full)
+    display, info = data.plot, data.extra["display_info"]
     bins = histogram_bin_count(display)
 
     lines = [f"values = pd.to_numeric(df[{x!r}], errors='coerce').dropna()"]
 
-    if (full.abs() == math.inf).any():
+    if _has_infinite(df, [x]):
         lines.append(
             "values = values[values.abs() != float('inf')]  # infinity can't be drawn"
         )
@@ -225,17 +251,17 @@ def _histogram_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]
     return lines
 
 
-def _box_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
+def _box_code(
+    candidate: Mapping[str, Any], df: pd.DataFrame, data: ChartData
+) -> list[str]:
     x, y = candidate["x"], candidate["y"]
-    clean = df[[x, y]].copy()
-    clean[y] = pd.to_numeric(clean[y], errors="coerce")
-    clean = clean.dropna(subset=[x, y])
-    order = [_python_value(v) for v in box_category_order(clean, x, y)]
+    order = [_python_value(v) for v in data.extra["category_order"]]
 
     return [
         f"data = df[[{x!r}, {y!r}]].copy()",
         f"data[{y!r}] = pd.to_numeric(data[{y!r}], errors='coerce')",
         f"data = data.dropna(subset=[{x!r}, {y!r}])",
+        *_finite_rows(df, [y]),
         f"fig = px.box(data, x={x!r}, y={y!r}, points='outliers',",
         f"             category_orders={{{x!r}: {order!r}}})",
     ]
@@ -265,6 +291,7 @@ def _bar_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
             f"data[{x!r}] = pd.to_numeric(data[{x!r}], errors='coerce')",
             _numeric_conversion(df[y], y),
             f"data = data.dropna(subset=[{x!r}, {y!r}])",
+            *_finite_rows(df, [x]),
             "# Quintiles of x; each bin labeled by its smallest and largest value",
             f"data['bin'] = pd.qcut(data[{x!r}], 5, labels=False, duplicates='drop')",
             f"rates = data.groupby('bin').agg(low=({x!r}, 'min'), "
@@ -289,6 +316,7 @@ def _bar_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
         f"data = df[[{x!r}, {y!r}]].copy()",
         _numeric_conversion(df[y], y),
         f"data = data.dropna(subset=[{x!r}, {y!r}])",
+        *_finite_rows(df, [y]),
         f"means = data.groupby({x!r}, as_index=False)[{y!r}].mean().{sort}",
         f"fig = px.bar(means, x={x!r}, y={y!r})",
     ]
@@ -311,32 +339,40 @@ def _python_value(value: Any) -> Any:
     return value.item() if hasattr(value, "item") else value
 
 
-def chart_code(candidate: Mapping[str, Any], source_name: str, df: pd.DataFrame) -> str:
+def chart_code(
+    candidate: Mapping[str, Any],
+    source_name: str,
+    df: pd.DataFrame,
+    data: ChartData | None = None,
+) -> str:
     """
     A self-contained pandas + Plotly snippet that rebuilds the chart from the
     CSV called source_name. Only pandas and plotly are imported (numpy is not
-    needed); no visift import.
+    needed); no visift import. The rows it keeps are the chart's (the row
+    line is repeated as a comment). data: the chart's prepared data, when
+    the caller already has it (renderer.chart_data).
     """
 
     chart = candidate["chart"]
     title = visualization_title(candidate)
     extra: list[str] = []
+    data = chart_data(df, candidate) if data is None else data
 
     if chart == "scatter" and candidate.get("group"):
-        body = _grouped_scatter_code(candidate)
+        body = _grouped_scatter_code(candidate, df)
         extra = ["import plotly.graph_objects as go"]
         title = (
             f"{candidate['x']} vs {candidate['y']} by {candidate['group']} "
             "(Simpson's paradox view)"
         )
     elif chart == "scatter":
-        body = _scatter_code(candidate, df)
+        body = _scatter_code(candidate, df, data)
     elif chart == "line":
-        body = _line_code(candidate, df)
+        body = _line_code(candidate, df, data)
     elif chart == "histogram":
-        body = _histogram_code(candidate, df)
+        body = _histogram_code(candidate, df, data)
     elif chart == "box":
-        body = _box_code(candidate, df)
+        body = _box_code(candidate, df, data)
     elif chart == "bar":
         body = _bar_code(candidate, df)
     elif chart == "heatmap":
@@ -344,7 +380,10 @@ def chart_code(candidate: Mapping[str, Any], source_name: str, df: pd.DataFrame)
     else:
         raise ValueError(f"Unsupported chart type: {chart!r}")
 
-    return "\n".join([*_header(title, source_name, extra), *body, "fig.show()"]) + "\n"
+    header = _header(title, source_name, extra)
+    rows = f"# Rows: {data.usage.text()}"
+
+    return "\n".join([*header[:1], rows, *header[1:], *body, "fig.show()"]) + "\n"
 
 
 # --------------------------------------------------
@@ -388,9 +427,11 @@ def html_report(
     findings: Sequence[str] = (),
     now: datetime | None = None,
     distributions: Sequence[Mapping[str, Any]] = (),
+    notices: Sequence[str] = (),
 ) -> str:
     """
-    One self-contained HTML page: dataset stats, the selected outcome,
+    One self-contained HTML page: dataset stats (and the loader's notices,
+    such as a sampled upload), the selected outcome,
     "Worth a closer look", the given recommendations (in order, as shown),
     the given column distributions (unscored, in column order, as a compact
     grid) and the dataset notes. Works offline.
@@ -407,6 +448,7 @@ def html_report(
 
     parts.append(f"<h1>Visift report: {esc(source_name)}</h1>")
     parts.append(f"<p class='stats'>{esc(stats_line)}</p>")
+    parts.extend(f"<p class='stats'>Note: {esc(notice)}</p>" for notice in notices)
     parts.append(
         f"<p>Outcome in focus: <b>{esc(target)}</b></p>"
         if target
@@ -485,7 +527,12 @@ def html_report(
                 f"<p class='insight'>{esc(distribution_takeaway(df, chart))}</p>"
             )
             fig = render_candidate(df, chart)
-            fig.update_layout(height=300, title=None, margin={"t": 20})
+            fig.update_layout(height=300, title=None)
+            fig.update_layout(
+                margin={
+                    "t": fit_top_margin(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
+                }
+            )
             add_figure(fig)
             parts.append("</div>")
         parts.append("</div>")
