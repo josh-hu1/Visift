@@ -14,7 +14,11 @@ import numpy as np
 import pandas as pd
 
 from visift.binning import binned_rate_table
-from visift.value_normalization import coerce_numeric_or_boolean, finite_frame
+from visift.value_normalization import (
+    coerce_numeric_or_boolean,
+    finite_frame,
+    means_are_rates,
+)
 from visift.visualization.renderer import (
     heatmap_shares,
     humanize_column_name,
@@ -833,7 +837,7 @@ def bar_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     lowest_group = _named_group(x_name, means.index[0])
     highest_group = _named_group(x_name, means.index[-1])
 
-    if set(pd.unique(clean[y])) <= {0, 1}:
+    if means_are_rates(clean[y]):
         # A yes/no outcome: its mean is a rate, so say it as one.
         if means.iloc[0] == means.iloc[-1]:
             return (

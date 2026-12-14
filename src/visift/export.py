@@ -31,13 +31,16 @@ from visift.value_normalization import (
     CLOCK_ONLY_PATTERN,
     clock_only_mask,
     infinite_mask,
+    means_are_rates,
 )
 from visift.visualization.renderer import (
     CARD_WRAP_CHARACTERS,
+    RATE_TICK_FORMAT,
     SCATTER_MAX_POINTS,
     ChartData,
     chart_data,
     histogram_bin_count,
+    rate_axis_title,
     render_candidate,
     set_header,
     visualization_title,
@@ -350,6 +353,7 @@ def _bar_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
             "for lo, hi in zip(rates['low'], rates['high'])]",
             "fig = px.bar(rates, x='label', y='rate')",
             "fig.update_xaxes(type='category')",
+            _rate_axis_line(y),
         ]
 
     sort = (
@@ -365,7 +369,21 @@ def _bar_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
         *_finite_labels(df, [x]),
         f"means = data.groupby({x!r}, as_index=False)[{y!r}].mean().{sort}",
         f"fig = px.bar(means, x={x!r}, y={y!r})",
+        *(
+            [_rate_axis_line(y)]
+            if means_are_rates(chart_data(df, candidate).frame[y])
+            else []
+        ),
     ]
+
+
+def _rate_axis_line(y: Any) -> str:
+    """A yes/no outcome's average is its rate: percent ticks, "{Y} rate"."""
+
+    return (
+        f"fig.update_yaxes(tickformat={RATE_TICK_FORMAT!r}, "
+        f"title_text={rate_axis_title(y)!r}, rangemode='tozero')"
+    )
 
 
 def _heatmap_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:

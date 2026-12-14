@@ -11,6 +11,7 @@ from visift.binning import binned_rate_table
 from visift.row_usage import SEPARATOR, RowUsage, usable_rows, wrap_parts
 from visift.scoring.heatmap import contingency_table
 from visift.semantic_types import calendar_levels
+from visift.value_normalization import means_are_rates
 
 # ==================================================
 # THEME
@@ -154,6 +155,16 @@ def is_currency_column(column_name: object) -> bool:
     name = str(column_name).lower()
 
     return any(term in name for term in CURRENCY_TERMS)
+
+
+# A yes/no outcome's average, drawn as a rate.
+RATE_TICK_FORMAT = ".0%"
+
+
+def rate_axis_title(column: object) -> str:
+    """Axis title of a yes/no outcome's rate: "Churned rate"."""
+
+    return f"{humanize_column_name(column)} rate"
 
 
 def visualization_title(candidate: Mapping[str, Any]) -> str:
@@ -1127,12 +1138,16 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
 
     grouped = data.plot
 
+    # The average of a yes/no outcome is its rate: shown as one, in percent.
+    rate = means_are_rates(clean[y])
+    y_name = rate_axis_title(y) if rate else f"Average {humanize_column_name(y)}"
+
     fig = px.bar(
         grouped,
         x=x,
         y=y,
         title=visualization_title(candidate),
-        labels={x: humanize_column_name(x), y: (f"Average {humanize_column_name(y)}")},
+        labels={x: humanize_column_name(x), y: y_name},
     )
 
     # -----------------------------------
@@ -1144,20 +1159,23 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
         opacity=0.85,
     )
 
-    y_hover = hover_numeric_value(y, grouped[y], "y")
+    y_hover = "%{y:.1%}" if rate else hover_numeric_value(y, grouped[y], "y")
 
     fig.update_traces(
         hovertemplate=(
             f"<b>{humanize_column_name(x)}</b>: "
             "%{x}"
             "<br>"
-            f"<b>Average {humanize_column_name(y)}</b>: "
+            f"<b>{y_name}</b>: "
             f"{y_hover}"
             "<extra></extra>"
         )
     )
 
-    apply_numeric_axis_format(fig, "y", y, grouped[y])
+    if rate:
+        fig.update_yaxes(tickformat=RATE_TICK_FORMAT, rangemode="tozero")
+    else:
+        apply_numeric_axis_format(fig, "y", y, grouped[y])
 
     apply_calendar_axis(fig, clean[x])
 
@@ -1174,7 +1192,7 @@ def prepare_binned_rate_bar(
     x = candidate["x"]
     y = candidate["y"]
     x_name = humanize_column_name(x)
-    y_name = f"Average {humanize_column_name(y)}"
+    y_name = rate_axis_title(y)
     data = binned_rate_data(df, candidate)
     table = data.plot
 
@@ -1200,7 +1218,7 @@ def prepare_binned_rate_bar(
         ),
     )
     fig.update_xaxes(type="category")
-    fig.update_yaxes(tickformat=".0%", rangemode="tozero")
+    fig.update_yaxes(tickformat=RATE_TICK_FORMAT, rangemode="tozero")
 
     attach_row_usage(fig, data.usage)
 
