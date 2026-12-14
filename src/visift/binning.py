@@ -4,13 +4,13 @@ bars, pre-registered in evaluation/binned_rate_preregistration.md).
 
 One helper, used by the scorer, the renderer, the takeaway and the exported
 code, so every surface bins and labels the same way: quintiles over the
-rows where both columns are present, each bin labeled by the smallest and
-largest value it holds ("18–30").
+rows where both columns hold a value (+/-inf counts as none), each bin
+labeled by the smallest and largest value it holds ("18–30").
 """
 
 import pandas as pd
 
-from visift.value_normalization import coerce_numeric_or_boolean
+from visift.value_normalization import coerce_numeric_or_boolean, finite_series
 
 QUANTILE_BINS = 5
 MIN_BINS = 3
@@ -34,8 +34,9 @@ def binned_rate_table(df: pd.DataFrame, x: str, y: str) -> pd.DataFrame | None:
     """
 
     data = df[[x, y]].copy()
-    data[x] = pd.to_numeric(data[x], errors="coerce")
-    data[y] = coerce_numeric_or_boolean(data[y])
+    # +/-inf has no quantile bin: it is left out like a missing value.
+    data[x] = finite_series(pd.to_numeric(data[x], errors="coerce"))
+    data[y] = finite_series(coerce_numeric_or_boolean(data[y]))
     data = data.dropna(subset=[x, y])
 
     if data.empty or not set(data[y].unique()) <= {0, 1}:
@@ -67,8 +68,9 @@ def binned_frame(df: pd.DataFrame, x: str, y: str) -> pd.DataFrame | None:
     """Rows with their bin label in column "bin" and y as 0/1 (for scoring)."""
 
     data = df[[x, y]].copy()
-    data[x] = pd.to_numeric(data[x], errors="coerce")
-    data[y] = coerce_numeric_or_boolean(data[y])
+    # +/-inf has no quantile bin: it is left out like a missing value.
+    data[x] = finite_series(pd.to_numeric(data[x], errors="coerce"))
+    data[y] = finite_series(coerce_numeric_or_boolean(data[y]))
     data = data.dropna(subset=[x, y])
 
     if data.empty:

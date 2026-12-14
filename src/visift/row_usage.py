@@ -27,7 +27,7 @@ from typing import Any, Literal
 import numpy as np
 import pandas as pd
 
-from visift.value_normalization import coerce_numeric_or_boolean
+from visift.value_normalization import coerce_numeric_or_boolean, infinite_mask
 
 ColumnKind = Literal["any", "numeric", "numeric_or_boolean", "datetime"]
 
@@ -198,8 +198,8 @@ def column_faults(
     """
     The column converted as a chart of this kind reads it, and three masks
     over its rows: empty (no value in the source), unreadable (a value the
-    conversion can't read as a number or date) and infinite (+/-inf, numeric
-    kinds only). The masks don't overlap.
+    conversion can't read as a number or date) and infinite (+/-inf in a
+    numeric kind, or in a float column of kind any). The masks don't overlap.
     """
 
     empty = series.isna().to_numpy()
@@ -222,6 +222,10 @@ def column_faults(
             dtype=float, na_value=np.nan
         )
         infinite = np.isinf(values)
+    elif kind == "any":
+        # A numeric column used as categories: +/-inf is no category. Text
+        # such as "inf" in a text column stays a label.
+        infinite = infinite_mask(series)
     else:
         infinite = np.zeros(len(series), dtype=bool)
 

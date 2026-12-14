@@ -18,6 +18,7 @@ from visift.types import (
     Recommendation,
     ScoredCandidate,
 )
+from visift.value_normalization import finite_frame
 
 SCORERS = {
     "bar": score_bar_chart,
@@ -43,6 +44,11 @@ def score_candidate(
 
     if scoring_function is None:
         return None
+
+    # +/-inf in a numeric column is read as a missing value (issue #70);
+    # finite data is passed on as it is.
+    columns = [candidate.get(key) for key in ("x", "y", "group")]
+    df = finite_frame(df, [c for c in columns if c is not None])
 
     result = scoring_function(df, candidate, profile)
 

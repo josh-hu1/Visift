@@ -42,6 +42,7 @@ from visift.types import (
     Recommendation,
     ScoredCandidate,
 )
+from visift.value_normalization import finite_frame
 
 
 class DatasetNote(Redundancy):
@@ -159,6 +160,11 @@ def analyze(
 
     if profile is None:
         profile = profile_dataset(df, types)
+
+    # +/-inf in a numeric column is read as a missing value by everything
+    # below (issue #70); profiling does the same itself, and keeps its
+    # missing counts to empty cells. Finite data is passed on as it is.
+    df = finite_frame(df)
 
     report("Generating chart candidates", 0.05)
     # Single-column charts are not scored: they are listed as distributions.

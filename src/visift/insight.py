@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from visift.binning import binned_rate_table
-from visift.value_normalization import coerce_numeric_or_boolean
+from visift.value_normalization import coerce_numeric_or_boolean, finite_frame
 from visift.visualization.renderer import (
     heatmap_shares,
     humanize_column_name,
@@ -991,6 +991,14 @@ def plain_english_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str
     Generate the most useful plain-English
     takeaway for a recommendation.
     """
+
+    # The rows the score was computed from: +/-inf in a numeric column is
+    # read as a missing value (issue #70).
+    # (Scatter, line and histogram takeaways read only the scores, so callers
+    # may pass no table for them.)
+    if df is not None:
+        columns = [candidate.get(key) for key in ("x", "y", "group")]
+        df = finite_frame(df, [c for c in columns if c is not None])
 
     chart = candidate["chart"]
 

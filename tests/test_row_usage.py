@@ -34,7 +34,7 @@ from visift.visualization.renderer import (
 # --------------------------------------------------
 
 
-def _state(value, kind):
+def _state(value, kind, float_column=False):
     """'empty', 'unreadable', 'infinite' or 'ok' for one cell, in plain Python."""
 
     if value is None or value is pd.NaT:
@@ -42,7 +42,9 @@ def _state(value, kind):
     if isinstance(value, float) and math.isnan(value):
         return "empty"
     if kind == "any":
-        return "ok"
+        # A number column used as categories has no +/-inf category; text
+        # such as "inf" stays a label.
+        return "infinite" if float_column and math.isinf(value) else "ok"
     if kind == "datetime":
         try:
             pd.Timestamp(value)
@@ -65,7 +67,9 @@ def _expected(df, kinds):
     kept = []
     for position in range(len(df)):
         for column, kind in kinds.items():
-            state = _state(df[column].iloc[position], kind)
+            state = _state(
+                df[column].iloc[position], kind, pd.api.types.is_float_dtype(df[column])
+            )
             if state != "ok":
                 name = humanize_column_name(column)
                 reason = {
@@ -109,6 +113,12 @@ def _faults(n=300, seed=0):
     flag[60:62] = np.nan
     flag[80] = np.inf
     yn[70] = None
+    level = rng.integers(1, 5, n).astype(float)  # numbers used as categories
+    level[90:92] = np.inf
+    level[92] = -np.inf
+    level[93] = np.nan
+    label = rng.choice(["inf", "Infinity", "-inf", "low"], n).astype(object)
+    label[95] = None
 
     return pd.DataFrame(
         {
@@ -120,6 +130,8 @@ def _faults(n=300, seed=0):
             "year": rng.integers(2000, 2010, n),
             "flag": flag,
             "yn": yn,
+            "level": level,
+            "label": label,
         }
     )
 
@@ -155,6 +167,26 @@ CHARTS = {
     "heatmap": (
         {"chart": "heatmap", "x": "cat", "y": "grp"},
         {"cat": "any", "grp": "any"},
+    ),
+    "count-bar-numbers": (
+        {"chart": "bar", "x": "level", "aggregation": "count"},
+        {"level": "any"},
+    ),
+    "box-number-groups": (
+        {"chart": "box", "x": "level", "y": "b"},
+        {"level": "any", "b": "numeric"},
+    ),
+    "mean-bar-number-groups": (
+        {"chart": "bar", "x": "level", "y": "b", "aggregation": "mean"},
+        {"level": "any", "b": "numeric_or_boolean"},
+    ),
+    "heatmap-numbers-by-text": (
+        {"chart": "heatmap", "x": "level", "y": "label"},
+        {"level": "any", "label": "any"},
+    ),
+    "count-bar-text-labels": (
+        {"chart": "bar", "x": "label", "aggregation": "count"},
+        {"label": "any"},
     ),
 }
 
