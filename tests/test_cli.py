@@ -1,6 +1,8 @@
 """The visift command line (visift.cli.main called in-process)."""
 
 import json
+import subprocess
+import sys
 
 import numpy as np
 import pandas as pd
@@ -185,3 +187,44 @@ def test_a_failed_write_is_reported_without_a_traceback(
     assert main(["analyze", str(table), "--html", str(tmp_path / "r.html")]) == 2
     err = capsys.readouterr().err
     assert "could not write" in err and "No space left on device" in err
+
+
+class _ClosedPipe:
+    """A stdout whose reader has gone away, as with `visift ... | head`."""
+
+    def write(self, text):
+        raise BrokenPipeError(32, "Broken pipe")
+
+    def flush(self):
+        pass
+
+
+@pytest.mark.parametrize("json_option", ["file", "-"])
+def test_a_closed_stdout_still_writes_the_files(
+    table, tmp_path, monkeypatch, capsys, json_option
+):
+    html = tmp_path / "r.html"
+    json_path = tmp_path / "r.json"
+    json_arg = str(json_path) if json_option == "file" else "-"
+    monkeypatch.setattr(sys, "stdout", _ClosedPipe())
+    code = main(["analyze", str(table), "--html", str(html), "--json", json_arg])
+    assert code == 0
+    assert html.stat().st_size > 0
+    if json_option == "file":
+        assert json.loads(json_path.read_text())["recommendations"]
+    assert "Traceback" not in capsys.readouterr().err
+
+
+def test_piping_into_a_reader_that_stops_early_prints_no_traceback(table, tmp_path):
+    html = tmp_path / "r.html"
+    process = subprocess.Popen(
+        [sys.executable, "-m", "visift", "analyze", str(table), "--html", str(html)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    assert process.stdout is not None and process.stderr is not None
+    process.stdout.close()  # the reader leaves before Visift prints anything
+    err = process.stderr.read().decode()
+    assert process.wait(timeout=300) == 0, err
+    assert "Traceback" not in err and "Exception ignored" not in err
+    assert html.stat().st_size > 0
