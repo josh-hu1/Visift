@@ -7,7 +7,7 @@ import pytest
 from tests.conftest import REPO_ROOT
 from visift.candidate_generator import generate_candidates
 from visift.export import chart_code
-from visift.insight import plain_english_insight
+from visift.insight import _percent, plain_english_insight
 from visift.pipeline import analyze
 from visift.profiler import profile_dataset
 from visift.scoring.heatmap import (
@@ -151,6 +151,43 @@ def test_takeaway_names_the_strongest_cell(penguin_heatmap):
     # Chinstrap penguins were only measured on Dream.
     assert text.startswith("100% of rows with Species Chinstrap have Island Dream")
     assert "Cramér's V" in text
+
+
+def test_takeaway_does_not_round_a_near_total_share_up_to_all():
+    # 199 of 200 "a" rows are "u": the takeaway must not say 100%.
+    df = pd.DataFrame(
+        {
+            "x": ["a"] * 200 + ["b"] * 200,
+            "y": ["u"] * 199 + ["v"] + ["v"] * 100 + ["w"] * 100,
+        }
+    )
+    chart = {
+        "chart": "heatmap",
+        "x": "x",
+        "y": "y",
+        "components": {"signal": 50},
+        "statistics": {"cramers_v": 0.99},
+    }
+
+    text = plain_english_insight(df, chart)
+
+    assert text.startswith("99.5% of rows with X a have Y u, against 50% of all rows")
+
+
+@pytest.mark.parametrize(
+    ("share", "text"),
+    [
+        (0, "0%"),
+        (0.0004, "<0.1%"),
+        (0.003, "0.3%"),
+        (0.42, "42%"),
+        (0.995, "99.5%"),
+        (0.9996, ">99.9%"),
+        (1, "100%"),
+    ],
+)
+def test_shares_near_none_or_all_never_read_as_none_or_all(share, text):
+    assert _percent(share) == text
 
 
 def test_takeaway_without_signal():
