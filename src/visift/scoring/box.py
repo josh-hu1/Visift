@@ -282,8 +282,10 @@ def location_p_value(
     if len(groups) < 2:
         return 1.0
 
+    # All values tied gives no test (NaN, read as 1 below); say nothing about it.
     try:
-        p_value = float(kruskal(*groups).pvalue)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            p_value = float(kruskal(*groups).pvalue)
     except ValueError:  # all values identical
         return 1.0
 
@@ -300,7 +302,9 @@ def dispersion_p_value(
     if len(groups) < 2:
         return 1.0
 
-    p_value = float(levene(*groups, center="median").pvalue)
+    # Every group constant gives no test (NaN, read as 1 below); say nothing.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        p_value = float(levene(*groups, center="median").pvalue)
 
     return p_value if np.isfinite(p_value) else 1.0
 
