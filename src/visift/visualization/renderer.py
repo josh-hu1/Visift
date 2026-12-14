@@ -167,9 +167,30 @@ def rate_axis_title(column: object) -> str:
     return f"{humanize_column_name(column)} rate"
 
 
-def visualization_title(candidate: Mapping[str, Any]) -> str:
+def is_rate_chart(df: pd.DataFrame, candidate: Mapping[str, Any]) -> bool:
     """
-    Generate a user-facing visualization title.
+    True for a bar of a yes/no outcome's average, drawn as a rate (percent
+    ticks, "{Outcome} rate"): every binned-rate bar, and a mean bar whose
+    outcome values (the chart's usable rows) are all 1 or 0.
+    """
+
+    if candidate.get("chart") != "bar" or "y" not in candidate:
+        return False
+    aggregation = candidate.get("aggregation", "count")
+    if aggregation == "count":
+        return False
+    if aggregation == "binned_rate":
+        return True
+    return means_are_rates(mean_bar_data(df, candidate).frame[candidate["y"]])
+
+
+def visualization_title(
+    candidate: Mapping[str, Any], df: pd.DataFrame | None = None
+) -> str:
+    """
+    Generate a user-facing visualization title. With df, a bar of a yes/no
+    outcome's average is titled as the rate it shows ("Churned rate by
+    Region"); binned-rate bars always are.
     """
 
     chart = candidate["chart"]
@@ -192,7 +213,10 @@ def visualization_title(candidate: Mapping[str, Any]) -> str:
 
     if chart == "bar":
         if candidate.get("aggregation") == "binned_rate":
-            return f"Average {y} by {x} (binned)"
+            return f"{y} rate by {x} (binned)"
+
+        if df is not None and is_rate_chart(df, candidate):
+            return f"{y} rate by {x}"
 
         if "y" in candidate:
             return f"Average {y} by {x}"
@@ -454,7 +478,7 @@ def prepare_scatter(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure
         display_data,
         x=x,
         y=y,
-        title=visualization_title(candidate),
+        title=visualization_title(candidate, df),
         labels={x: humanize_column_name(x), y: humanize_column_name(y)},
         render_mode="auto",
     )
@@ -604,7 +628,7 @@ def prepare_line(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
 
     datetime_axis = data.extra["datetime_axis"]
 
-    title = visualization_title(candidate)
+    title = visualization_title(candidate, df)
 
     if aggregation_label:
         title = f"{title}<br><sup>{aggregation_label}</sup>"
@@ -913,7 +937,7 @@ def prepare_histogram(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figu
         plot_data,
         x=x,
         nbins=nbins,
-        title=visualization_title(candidate),
+        title=visualization_title(candidate, df),
         labels={x: humanize_column_name(x), "count": "Count"},
     )
 
@@ -1034,7 +1058,7 @@ def prepare_box(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
         x=x,
         y=y,
         points="outliers",
-        title=visualization_title(candidate),
+        title=visualization_title(candidate, df),
         labels={x: humanize_column_name(x), y: humanize_column_name(y)},
         category_orders={x: category_order},
     )
@@ -1088,7 +1112,7 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
             counts,
             x=x,
             y="count",
-            title=visualization_title(candidate),
+            title=visualization_title(candidate, df),
             labels={x: humanize_column_name(x), "count": "Count"},
         )
 
@@ -1146,7 +1170,7 @@ def prepare_bar(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
         grouped,
         x=x,
         y=y,
-        title=visualization_title(candidate),
+        title=visualization_title(candidate, df),
         labels={x: humanize_column_name(x), y: y_name},
     )
 
@@ -1203,7 +1227,7 @@ def prepare_binned_rate_bar(
         table,
         x="bin",
         y="rate",
-        title=visualization_title(candidate),
+        title=visualization_title(candidate, df),
         labels={"bin": f"{x_name} (quantile bins)", "rate": y_name},
         custom_data=["count"],
     )
@@ -1313,7 +1337,7 @@ def prepare_heatmap(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure
 
     apply_plot_theme(fig)
     fig.update_layout(
-        title=visualization_title(candidate),
+        title=visualization_title(candidate, df),
         height=int(min(720, max(360, 160 + 36 * len(y_labels)))),
     )
     fig.update_xaxes(type="category", showgrid=False, title_text=x_name)

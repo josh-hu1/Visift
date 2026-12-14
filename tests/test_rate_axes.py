@@ -13,7 +13,12 @@ from visift.api import write_report
 from visift.export import chart_code
 from visift.insight import plain_english_insight
 from visift.value_normalization import means_are_rates
-from visift.visualization.renderer import chart_data, render_candidate
+from visift.visualization.renderer import (
+    chart_data,
+    chart_title,
+    render_candidate,
+    visualization_title,
+)
 
 RNG = np.random.default_rng(7)
 N = 240
@@ -136,3 +141,44 @@ def test_chart_data_is_unchanged_by_the_axis():
     data = chart_data(df, _mean_bar())
     fig = render_candidate(df, _mean_bar())
     assert list(fig.data[0].y) == pytest.approx(list(data.plot["Churned"]))
+
+
+# --------------------------------------------------
+# Titles: "{Outcome} rate by {Group}" for the same charts
+# --------------------------------------------------
+
+
+@pytest.mark.parametrize("outcome", list(YES_NO))
+def test_rate_bars_are_titled_as_rates(outcome):
+    df = _frame(YES_NO[outcome])
+    assert visualization_title(_mean_bar(), df) == "Churned rate by Region"
+    assert visualization_title(BINNED, df) == "Churned rate by Spend (binned)"
+    assert visualization_title(BINNED) == "Churned rate by Spend (binned)"
+    fig = render_candidate(df, _mean_bar())
+    assert chart_title(fig) == "Churned rate by Region"
+
+
+@pytest.mark.parametrize("y", ["Probability", "Spend"])
+def test_other_averages_keep_their_titles(y):
+    df = _frame(YES_NO["yes/no text"])
+    assert visualization_title(_mean_bar(y), df) == f"Average {y} by Region"
+    assert chart_title(render_candidate(df, _mean_bar(y))) == f"Average {y} by Region"
+
+
+def test_rate_titles_agree_everywhere(tmp_path):
+    df = _frame(YES_NO["yes/no text"])
+    recs = recommend(df, target="Churned", top=None)
+    rate_bars = [r for r in recs if r.chart == "bar" and r.y == "Churned"]
+    assert rate_bars
+    page = write_report(recs, tmp_path / "report.html").read_text(encoding="utf-8")
+    for rec in rate_bars:
+        expected = visualization_title(rec.raw, df)
+        assert "rate by" in expected
+        assert rec.title == expected  # notebook
+        assert chart_title(rec.figure()) == expected  # figures (app, notebook)
+        assert f"<h3>#{rec.rank}: {expected}</h3>" in page  # report heading
+        code = chart_code(rec.raw, "data.csv", df)
+        assert code.splitlines()[0] == f"# {expected}"  # exported code
+    for rec in recs:
+        if rec.chart == "bar" and rec.y not in (None, "Churned"):
+            assert rec.title.startswith("Average ")

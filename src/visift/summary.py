@@ -77,7 +77,7 @@ def key_findings(
     elif ranked:
         top = ranked[0]
         findings.append(
-            f"The strongest pattern: {visualization_title(top)} "
+            f"The strongest pattern: {visualization_title(top, df)} "
             f"({recommendation_strength(top['score'])}, {top['score']:.1f})."
         )
         findings.append(plain_english_insight(df, top))
