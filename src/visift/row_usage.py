@@ -192,6 +192,42 @@ def _split_long(part: str, width: int) -> list[str]:
     ]
 
 
+def column_faults(
+    series: pd.Series, kind: ColumnKind
+) -> tuple[pd.Series, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    The column converted as a chart of this kind reads it, and three masks
+    over its rows: empty (no value in the source), unreadable (a value the
+    conversion can't read as a number or date) and infinite (+/-inf, numeric
+    kinds only). The masks don't overlap.
+    """
+
+    empty = series.isna().to_numpy()
+
+    if kind == "any":
+        converted = series
+    elif kind == "numeric":
+        converted = pd.to_numeric(series, errors="coerce")
+    elif kind == "numeric_or_boolean":
+        converted = coerce_numeric_or_boolean(series)
+    elif kind == "datetime":
+        converted = pd.to_datetime(series, errors="coerce")
+    else:  # pragma: no cover - a programming error, not data
+        raise ValueError(f"unknown column kind {kind!r}")
+
+    unreadable = converted.isna().to_numpy() & ~empty
+
+    if kind in ("numeric", "numeric_or_boolean"):
+        values = pd.to_numeric(converted, errors="coerce").to_numpy(
+            dtype=float, na_value=np.nan
+        )
+        infinite = np.isinf(values)
+    else:
+        infinite = np.zeros(len(series), dtype=bool)
+
+    return converted, empty, unreadable, infinite
+
+
 def usable_rows(
     df: pd.DataFrame,
     kinds: Mapping[Hashable, ColumnKind],
@@ -216,30 +252,8 @@ def usable_rows(
     excluded: list[tuple[str, int]] = []
 
     for column, kind in kinds.items():
-        raw = frame[column]
         name = label(column)
-        empty = raw.isna().to_numpy()
-
-        if kind == "any":
-            converted = raw
-        elif kind == "numeric":
-            converted = pd.to_numeric(raw, errors="coerce")
-        elif kind == "numeric_or_boolean":
-            converted = coerce_numeric_or_boolean(raw)
-        elif kind == "datetime":
-            converted = pd.to_datetime(raw, errors="coerce")
-        else:  # pragma: no cover - a programming error, not data
-            raise ValueError(f"unknown column kind {kind!r}")
-
-        unreadable = converted.isna().to_numpy() & ~empty
-
-        if kind in ("numeric", "numeric_or_boolean"):
-            values = pd.to_numeric(converted, errors="coerce").to_numpy(
-                dtype=float, na_value=np.nan
-            )
-            infinite = np.isinf(values)
-        else:
-            infinite = np.zeros(len(frame), dtype=bool)
+        (converted, empty, unreadable, infinite) = column_faults(frame[column], kind)
 
         checks = (
             (f"no {name} value", empty),
