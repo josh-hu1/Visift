@@ -69,3 +69,25 @@ def finite_number_rows(
     finite = [np.isfinite(column.to_numpy()) for column in series]
     keep = np.asarray(finite[0] & finite[1], dtype=bool)
     return _frame(labels, series, keep)
+
+
+def with_string_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    df with every column label as text (0 -> "0"), as profiles, candidates
+    and charts name columns; the same object when they already are. Raises
+    ValueError when two columns would share a name, since a chart could not
+    tell them apart.
+    """
+
+    names = [str(column) for column in df.columns]
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    if repeated:
+        listed = ", ".join(repr(name) for name in repeated)
+        raise ValueError(
+            f"column names must be unique; repeated: {listed}. Rename them first."
+        )
+    if all(isinstance(column, str) for column in df.columns) and not isinstance(
+        df.columns, pd.MultiIndex
+    ):
+        return df
+    return df.set_axis(names, axis=1)

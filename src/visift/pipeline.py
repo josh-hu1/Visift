@@ -24,6 +24,7 @@ import pandas as pd
 
 from visift.candidate_generator import generate_candidates
 from visift.distributions import distribution_charts
+from visift.frames import with_string_columns
 from visift.paradox import Paradox, find_paradoxes
 from visift.profiler import profile_dataset
 from visift.redundancy import (
@@ -150,11 +151,22 @@ def analyze(
 
     progress(stage, fraction) is called as the pipeline advances (for a
     progress bar); fraction goes from 0 to 1 over the whole analysis.
+
+    Columns are named by text in the result (a column named 0 is "0");
+    repeated column names raise ValueError.
     """
 
     def report(stage: str, fraction: float) -> None:
         if progress is not None:
             progress(stage, fraction)
+
+    # Columns are named by text throughout (0 -> "0"); repeated names are
+    # refused with a clear error.
+    df = with_string_columns(df)
+    if target is not None:
+        target = str(target)
+    if types is not None:
+        types = {str(column): kind for column, kind in types.items()}
 
     report("Profiling columns", 0.0)
 

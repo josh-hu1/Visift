@@ -2,7 +2,9 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 
+import visift
 from visift.export import chart_code
 from visift.pipeline import analyze
 from visift.profiler import profile_dataset
@@ -60,3 +62,55 @@ def test_box_plot_without_complete_rows():
     assert result["statistics"]["observations"] == 0
     assert result["statistics"]["minimum_group_size"] == 0
     assert result["components"]["signal"] == 0
+
+
+def _numbered_columns(n=200):
+    rng = np.random.default_rng(3)
+    v = rng.normal(50, 10, n)
+    return pd.DataFrame(
+        {
+            0: rng.choice(["a", "b", "c"], n),
+            1: v,
+            2: v * 0.5 + rng.normal(0, 3, n),
+            3: (rng.random(n) < (v - 30) / 40).astype(int),
+        }
+    )
+
+
+def test_numbered_column_names_are_read_as_text(tmp_path):
+    # pd.read_csv(header=None) and DataFrame(array) name columns 0, 1, ...
+    df = _numbered_columns()
+    recs = visift.recommend(df, target=3, top=None)
+
+    assert len(recs) > 0
+    assert recs.target == "3"
+    assert any(r.driver for r in recs)
+    for r in recs:
+        assert isinstance(r.x, str)
+        assert r.figure().data
+        compile(r.code(), "<snippet>", "exec")
+        assert r.row_usage.used > 0
+    for d in recs.distributions:
+        assert d.figure().data
+    assert visift.api.write_report(recs, tmp_path / "report.html").exists()
+
+    # The same result as with the names already written as text.
+    named = df.set_axis([str(c) for c in df.columns], axis=1)
+    want = visift.recommend(named, target="3", top=None)
+    assert [r.to_dict() for r in recs] == [r.to_dict() for r in want]
+
+
+@pytest.mark.parametrize("columns", [["a", "a", "b"], [1, "1", "b"]])
+def test_repeated_column_names_are_refused_clearly(columns):
+    rng = np.random.default_rng(4)
+    df = pd.DataFrame(rng.normal(size=(50, 3)), columns=columns)
+    for run in (visift.recommend, visift.analyze):
+        with pytest.raises(ValueError, match="repeated: '"):
+            run(df)
+
+
+def test_text_column_names_are_passed_through_unchanged():
+    from visift.frames import with_string_columns
+
+    df = pd.DataFrame({"a": [1, 2], "b": [3, 4]})
+    assert with_string_columns(df) is df
