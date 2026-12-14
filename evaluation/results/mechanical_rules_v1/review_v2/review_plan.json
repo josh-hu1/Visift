@@ -1,0 +1,9 @@
+{
+ "batches": 1,
+ "items": 6,
+ "batch_size": 10,
+ "batch_sha256": {
+  "batch1.html": "9111a47df2d738a950a9014e4e2ac863fab76c56e669bea14c09f8b99773f0db",
+  "batch1_judgments.csv": "834dfddaf7d16981865919cf7f924030bde99dc7510521499ff14c76caf460bc"
+ }
+}

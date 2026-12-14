@@ -1,9 +1,11 @@
 # Validation results: mechanical-relationship rules and caveats
 
 Status: **development gates and synthetic suites complete. The external
-corpus has been run and sealed. The blind review is paused on a protocol
-decision** (see "Blocker" below). No production code exists. Every result
-here comes from the frozen evaluation harness.
+corpus has been run and sealed. R1, R2, R3, R4 and R6 failed and are
+ineligible this round. The blind review of R5 and K1–K3 follows the
+disclosed post-hoc amendment A6, and batch 1 has been released.** No
+production code exists. No threshold has been tuned. Every result here
+comes from the frozen evaluation harness.
 
 ## Revisions
 
@@ -15,11 +17,14 @@ here comes from the frozen evaluation harness.
 | Runner path fix, committed before the full external run | `1975767` |
 | Sealed external outputs (branch `claude/mechanical-validation-sealed`; do not open before judging) | `e2fe7ea` |
 | `SEALED.sha256` on that branch (SHA-256 of the file listing every sealed file's hash) | `8f9b8bd0cee1e05ef1656ef3b314b1832aa6d0e2262afdb4a1c3710278ff1525` |
+| Amendment A6 with its builder and scorer, committed before either ran | `64e5eb69cb226d96287355ad259b39c4d863df07` |
+| Sealed A6 batches, key and stage B (same sealed branch) | `1b8f88d`, manifest `32f08f0` |
+| `SEALED_v2.sha256` on that branch (A6 files only; the original manifest is unchanged) | `293a0204a377b54d93fe52d3fdda1f1d495893b9615591f16c9799f979ec9207` |
 | seaborn-data | `71e2436a092d714350de0fc409ca8a8714e7e78f` |
 | Rdatasets | `1dcc2bf5f955cc1224a3e1307256e1fe86b68dae` |
 
 Synthetic seeds are `crc32(scenario name), n, replicate`; the control
-sampling seed is 20261214. Python 3.13 with the repository's
+sampling seed is 20261214 for A3 and 202612142 for A6. Python 3.13 with the repository's
 requirements.
 
 ## Commands
@@ -36,6 +41,12 @@ PYTHONPATH=src:. python -m evaluation.mechanical_rules.blind_sheet \
 PYTHONPATH=src:. python -m evaluation.mechanical_rules.score_judgments \
     <sealed>/external/external.json <sealed>/blind/key.json <sealed>/blind/stage2_lines.json \
     stage1_judgments.csv stage2_judgments.csv scores.json
+# A6 (the review actually used)
+PYTHONPATH=src:. python -m evaluation.mechanical_rules.blind_review_v2 \
+    <sealed>/external/external.json evaluation/results/mechanical_rules_v1/review_v2 <sealed>/blind_v2
+PYTHONPATH=src:. python -m evaluation.mechanical_rules.score_review_v2 \
+    <sealed>/external/external.json <sealed>/blind_v2/key_v2.json <sealed>/blind_v2/stageB_lines.json \
+    <judgments_dir> review_v2_scores.json
 ```
 
 ## Development regression gates (development estimates, not evidence)
@@ -86,9 +97,10 @@ threshold was changed.
 
 ## External corpus (sealed)
 
-188 of 189 tables ran. `datasets/co2` returned 404 at the pinned revision,
-as in the row-number check. Rule-level external results are sealed until
-the blind judgements are in.
+188 of 189 tables ran. **`datasets/co2` is missing:** it returned 404 at
+the pinned Rdatasets revision, as in the row-number check. No other
+dataset was substituted. Rule-level external results are sealed until the
+blind judgements are in.
 
 ## Deviations, in order
 
@@ -110,15 +122,34 @@ the blind judgements are in.
      draw one table's dates.
 
    Both are presentation only. Item selection and controls did not change.
+5. **A3 sheet withdrawn; review redesigned after the external run
+   (amendment A6).** The A3 build had 900 items, with the flagged half
+   concentrated in a few tables and its controls mostly from other tables.
+   That was a cue to flagged status and far too much work for one judge.
+   The build is sealed (`blind_stage1_build1`) and was never shown. Josh
+   chose to review only R5 and K1–K3 under a revised, disclosed procedure.
+   A6 was written after the external run and after the imbalance was
+   found, by Claude, who has seen the sealed outputs. It is not untouched
+   pre-registration. Its sampling, seed, batch size, rubric and analysis
+   were committed in `64e5eb6` before the builder ran and before any
+   judgement.
+6. **Sealed-branch manifest.** The first A6 sealing commit (`1b8f88d`)
+   added a second manifest that also re-hashed the original files. The
+   next commit (`32f08f0`) replaced it with `SEALED_v2.sha256`, covering the
+   A6 files only, so the original `SEALED.sha256` stays as published.
 
-## Blocker: the blind sheet as built cannot be judged blind
+## Blind review (amendment A6)
 
-Amendment A3 builds one item per flagged unit plus one control each. The
-first build has 900 items. The flagged half is concentrated in a few
-tables, so most of those tables' items are flagged while their controls
-mostly come from other tables. That is a cue to flagged status, and 900
-items is far more than one person can judge with care. The build is sealed
-(`blind_stage1_build1`) and has not been shown.
+- **Scope:** R5 (suppression, question A) and K1–K3 (annotation, stage B).
+  Usefulness (C) and the need for a caveat (B) are recorded separately from
+  suppression.
+- **Size:** 6 stage-A items in 1 batch (`review_v2/review_plan.json`,
+  with batch hashes), then a short stage B released only after stage A is
+  submitted. Control shortfalls, if any, are recorded in the sealed key and
+  will be reported with the results.
+- **Verdicts:** original limits. A rule with no external firings, or with
+  too few to test a limit, is reported as inconclusive, never as a pass.
+- **No interim results.** Nothing is scored until stage A and stage B are
+  both in.
 
-The judging procedure cannot be fixed silently, so the choice goes to
-Josh. Until then no stage-1 sheet is released.
+
