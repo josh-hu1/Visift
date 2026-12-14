@@ -1,0 +1,70 @@
+original palmer_penguins None 0 0 0
+original palmer_penguins species 0 0 0
+original uci_bike_sharing_day None 6 0 0
+original uci_bike_sharing_day cnt 6 0 0
+original titanic3 None 0 0 0
+original titanic3 survived 0 0 0
+original uci_bank_marketing None 3 0 3
+original uci_bank_marketing y 3 0 1
+holdout restaurant_tips None 0 0 0
+holdout restaurant_tips tip 0 0 0
+holdout diamonds None 0 0 0
+holdout diamonds price 0 0 0
+holdout auto_mpg None 0 0 0
+holdout auto_mpg mpg 0 0 0
+holdout pima_diabetes None 1 0 0
+holdout pima_diabetes Outcome 1 0 0
+confirmation cars93 None 1 0 0
+confirmation cars93 Price 1 0 0
+confirmation us_economics None 0 2 0
+confirmation us_economics unemploy 0 2 0
+confirmation black_cherry_trees None 0 0 0
+confirmation black_cherry_trees Volume 0 0 0
+confirmation nyc_weather_2013 None 3 1 1
+confirmation nyc_weather_2013 temp 3 1 1
+{
+ "no_outcome": {
+  "main": {
+   "R@3": 12,
+   "CR@3": 34.3,
+   "R@5": 22,
+   "CR@5": 46.8,
+   "R@10": 32,
+   "CR@10": 66.7,
+   "MRR": 0.2851,
+   "n": 48
+  },
+  "suppressed": {
+   "R@3": 14,
+   "CR@3": 40.0,
+   "R@5": 24,
+   "CR@5": 51.1,
+   "R@10": 33,
+   "CR@10": 68.8,
+   "MRR": 0.2964,
+   "n": 48
+  }
+ },
+ "outcome": {
+  "main": {
+   "R@3": 24,
+   "CR@3": 68.6,
+   "R@5": 31,
+   "CR@5": 66.0,
+   "R@10": 44,
+   "CR@10": 91.7,
+   "MRR": 0.4122,
+   "n": 48
+  },
+  "suppressed": {
+   "R@3": 24,
+   "CR@3": 68.6,
+   "R@5": 31,
+   "CR@5": 66.0,
+   "R@10": 44,
+   "CR@10": 91.7,
+   "MRR": 0.4123,
+   "n": 48
+  }
+ }
+}
