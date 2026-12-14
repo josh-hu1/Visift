@@ -1186,7 +1186,8 @@ def volatility_shift_signal_score(residuals: np.ndarray) -> dict[str, Any]:
         raw_signal = clamp((ratio - 1.50) / (4.00 - 1.50) * 100)
 
         try:
-            _, p_value = levene(left, right, center="median")
+            with np.errstate(divide="ignore", invalid="ignore"):
+                _, p_value = levene(left, right, center="median")
 
         except Exception:
             p_value = 1.0

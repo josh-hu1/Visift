@@ -1,5 +1,7 @@
 """Odd tables that used to crash the pipeline (found by throwing random tables at it)."""
 
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -114,3 +116,14 @@ def test_text_column_names_are_passed_through_unchanged():
 
     df = pd.DataFrame({"a": [1, 2], "b": [3, 4]})
     assert with_string_columns(df) is df
+
+
+def test_constant_columns_raise_no_runtime_warnings():
+    # A constant column leaves the rank tests nothing to test (all values
+    # tied); the scorers read that as "no evidence" without printing
+    # scipy's divide-by-zero warnings to a notebook or the CLI.
+    df = visift.load_sample("penguins").assign(tank=3.0)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        recs = visift.recommend(df, top=None)
+    assert any("tank" in (c["x"], c.get("y")) for c in recs.analysis["scored"])
