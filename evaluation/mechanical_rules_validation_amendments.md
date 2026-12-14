@@ -104,3 +104,85 @@ The pre-registration says a failed criterion fails its rule. It does not
 stop the other rules or the external run. The development gates are a
 precondition. If one of gates 1 to 6 had failed, the harness would not
 reproduce the frozen values, and the external run would have stopped there.
+
+## A6. Revised blind review (written after the external run)
+
+**Disclosure.** This amendment was written after the external corpus had
+been run, and after the first sheet (A3) showed a sampling imbalance:
+900 items, with the flagged half concentrated in a few tables. It is a
+post-hoc revision, not part of the untouched pre-registration. Claude has
+seen the sealed external outputs, because it builds the sheets. Josh has
+not. To limit the effect of that knowledge, every choice below is fixed in
+code (`blind_review_v2.py`, `score_review_v2.py`), committed before either
+script is run and before any judgement is collected.
+
+**Scope (Josh's decision, 04:22 UTC).** Only rules still eligible after the
+synthetic suites are reviewed: R5 (suppression) and K1–K3 (annotation). R1,
+R2, R3, R4 and R6 failed the synthetic suites. They stay failed and
+ineligible this round, and external results cannot rescue them. Their
+external outputs stay sealed and are reported only descriptively, after the
+judgements.
+
+**Sampling (frozen).**
+
+- **Flagged units:** a census of every external R5 pair and every K1–K3
+  caveated chart, each with inclusion probability 1.
+- **Controls:** up to 3 per flagged unit, drawn without replacement with
+  seed `202612142`:
+  - from the same table and the same chart family, out of the table's full
+    ranked list;
+  - excluding every chart or pair touched by any detector;
+  - preferring charts that share a column with the flagged unit.
+
+  Each control's inclusion probability within its stratum is recorded.
+  Shortfalls are recorded and are never filled from other tables or chart
+  families.
+- **Order:** items are shuffled with the same seed and split into batches of
+  10.
+- **Release:** all batches are generated and hashed before batch 1 is
+  released. Batches are released in order whatever the answers are. Nothing
+  is scored until every batch and stage B are in. No interim detector
+  results are shown.
+
+**Rubric (frozen).** Every stage-A item asks the same three questions. Each
+item shows the dataset and its documentation link, a neutral chart, column
+summaries and five sample rows. It shows no rule name, flag status, note,
+caveat or evidence text.
+
+- **A. Set aside?** Yes, no or unsure. This is the suppression judgement,
+  used for R5.
+- **B. Caveat?** No, yes (what) or unsure. Descriptive.
+- **C. Useful?** Yes, no or unsure. Descriptive: a chart can deserve a
+  caveat without deserving suppression.
+
+**Stage B** stays sealed until every stage-A batch is submitted. It lists
+each K caveat text, without rule names, against its item number, for the
+pre-registered judgement: true and relevant, true but irrelevant, or
+misleading.
+
+**Analysis (frozen, original criteria).**
+
+- **R5:** false positives (A = no or unsure) ≤ 1.
+- **K1–K3:**
+  - 0 misleading;
+  - true but irrelevant ≤ 1 in 5 where ≥ 5 fired, otherwise inconclusive;
+  - every caveat text reproduced byte for byte by a rerun.
+- **Verdicts:** a rule fails if any limit fails. Otherwise it is
+  inconclusive if any criterion cannot be checked (no external firings, or
+  fewer than 5 for the relevance limit). It passes only when every
+  criterion is checked and met. Zero firings never count as a pass.
+- **Flagged versus control (answers B and C)** is descriptive, weighted by
+  1 / inclusion probability and reported per table. It is inconclusive when
+  the flagged items come from fewer than 5 tables, because items within a
+  table are not independent.
+
+**Missing table.** `datasets/co2` returned 404 at the pinned Rdatasets
+revision and is reported as missing. No other table is substituted.
+
+**Residual cues, reported.**
+
+- The review size scales with the number of flagged units: about 1 + 3 per
+  flagged unit.
+- Every item comes from a table with at least one eligible flag.
+- Data summaries such as the share of recorded rows are shown because a
+  judge needs them, even where a detector used the same fact.
