@@ -4,6 +4,7 @@ import pandas as pd
 
 from visift.semantic_types import check_type_override, classify_column, is_row_number
 from visift.types import CategorySummary, ColumnProfile, DatasetProfile, NumericSummary
+from visift.value_normalization import finite_series
 
 
 def profile_numeric_column(series: pd.Series) -> NumericSummary:
@@ -47,13 +48,19 @@ def profile_column(
     Profile one DataFrame column. Pass semantic_type to override the
     inferred type (see check_type_override); the inferred one is kept in
     "inferred_type".
-    """
 
-    inferred = classify_column(series)
-    semantic_type = semantic_type or inferred
+    Inference reads +/-inf in a numeric column as a missing value, so it
+    can't change the type, distinct count or summary; missing_count still
+    counts only empty cells.
+    """
 
     row_count = len(series)
     missing_count = int(series.isna().sum())
+
+    series = finite_series(series)
+    inferred = classify_column(series)
+    semantic_type = semantic_type or inferred
+
     unique_count = int(series.nunique(dropna=True))
 
     profile: ColumnProfile = {
@@ -98,7 +105,7 @@ def profile_dataset(
     for column, semantic_type in types.items():
         if column not in df.columns:
             raise ValueError(f"no column named {column!r}")
-        problem = check_type_override(df[column], semantic_type)
+        problem = check_type_override(finite_series(df[column]), semantic_type)
         if problem is not None:
             raise ValueError(f"{column!r} can't be {semantic_type}: {problem}")
         series = df[column]

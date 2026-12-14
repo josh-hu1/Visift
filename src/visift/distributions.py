@@ -115,7 +115,11 @@ def _numeric_takeaway(df: pd.DataFrame, column: str) -> str:
 
 def _count_takeaway(df: pd.DataFrame, column: str) -> str:
     name = humanize_column_name(column)
-    counts = df[column].dropna().value_counts()
+    raw = df[column]
+    # As the count bar reads the column: +/-inf in a numeric column is no
+    # category (text such as "inf" stays a label).
+    (_, empty, _, infinite) = column_faults(raw, "any")
+    counts = raw[~(empty | infinite)].value_counts()
     if counts.empty:
         return f"No usable {name} values were available."
     if len(counts) == 1:
@@ -132,14 +136,10 @@ def _count_takeaway(df: pd.DataFrame, column: str) -> str:
         f"({largest_share} of rows) and {smallest} the least common "
         f"({smallest_share})."
     )
-    missing = int(df[column].isna().sum())
-    if missing:
-        text += " " + _missing(missing, len(df))
+    faults = _faults(int(empty.sum()), 0, int(infinite.sum()), len(df))
+    if faults:
+        text += " " + faults
     return text
-
-
-def _missing(missing: int, rows: int) -> str:
-    return _faults(missing, 0, 0, rows)
 
 
 def _faults(empty: int, unreadable: int, infinite: int, rows: int) -> str:

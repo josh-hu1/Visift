@@ -4,7 +4,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from visift.value_normalization import coerce_numeric_or_boolean
+from visift.value_normalization import coerce_numeric_or_boolean, finite_series
 
 # ==================================================
 # NAME / VALUE HELPERS
@@ -728,8 +728,11 @@ def classify_column(series: pd.Series) -> str:
         categorical
         text
         unknown
+
+    +/-inf in a numeric column counts as a missing value.
     """
 
+    series = finite_series(series)
     non_null = series.dropna()
 
     if non_null.empty:

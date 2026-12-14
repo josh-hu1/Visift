@@ -27,6 +27,7 @@ from visift.scoring.engine import (
     recommendation_strength,
     summary_reasons,
 )
+from visift.value_normalization import infinite_mask
 from visift.visualization.renderer import (
     CARD_WRAP_CHARACTERS,
     SCATTER_MAX_POINTS,
@@ -85,6 +86,23 @@ def _finite_rows(df: pd.DataFrame, columns: Sequence[Any]) -> list[str]:
         return []
 
     selected = repr(list(columns))
+    return [
+        f"data = data[(data[{selected}].abs() != float('inf')).all(axis=1)]"
+        "  # infinite values are left out"
+    ]
+
+
+def _finite_labels(df: pd.DataFrame, columns: Sequence[Any]) -> list[str]:
+    """
+    The line that drops rows with +/-inf in numeric columns used as
+    categories, when there are any (text such as "inf" stays a label).
+    """
+
+    infinite = [c for c in columns if infinite_mask(df[c]).any()]
+    if not infinite:
+        return []
+
+    selected = repr(infinite)
     return [
         f"data = data[(data[{selected}].abs() != float('inf')).all(axis=1)]"
         "  # infinite values are left out"
@@ -158,6 +176,7 @@ def _grouped_scatter_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> lis
         f"data[[{x!r}, {y!r}]] = data[[{x!r}, {y!r}]].apply(pd.to_numeric, errors='coerce')",
         "data = data.dropna()",
         *_finite_rows(df, [x, y]),
+        *_finite_labels(df, [g]),
         "data.columns = ['x', 'y', 'group']",
         "data['group'] = data['group'].astype(str)",
         "",
@@ -262,6 +281,7 @@ def _box_code(
         f"data[{y!r}] = pd.to_numeric(data[{y!r}], errors='coerce')",
         f"data = data.dropna(subset=[{x!r}, {y!r}])",
         *_finite_rows(df, [y]),
+        *_finite_labels(df, [x]),
         f"fig = px.box(data, x={x!r}, y={y!r}, points='outliers',",
         f"             category_orders={{{x!r}: {order!r}}})",
     ]
@@ -276,9 +296,21 @@ def _bar_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
             if pd.api.types.is_numeric_dtype(df[x].dropna())
             else "sort_values('count', ascending=False)"
         )
+        if infinite_mask(df[x]).any():
+            values = [
+                f"values = df[{x!r}].dropna()",
+                "values = values[values.abs() != float('inf')]"
+                "  # infinite values are left out",
+                f"counts = values.value_counts().rename_axis({x!r})"
+                ".reset_index(name='count')",
+            ]
+        else:
+            values = [
+                f"counts = df[{x!r}].dropna().value_counts().rename_axis({x!r})"
+                ".reset_index(name='count')"
+            ]
         return [
-            f"counts = df[{x!r}].dropna().value_counts().rename_axis({x!r})"
-            ".reset_index(name='count')",
+            *values,
             f"counts = counts.{sort}",
             f"fig = px.bar(counts, x={x!r}, y='count')",
         ]
@@ -317,15 +349,17 @@ def _bar_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
         _numeric_conversion(df[y], y),
         f"data = data.dropna(subset=[{x!r}, {y!r}])",
         *_finite_rows(df, [y]),
+        *_finite_labels(df, [x]),
         f"means = data.groupby({x!r}, as_index=False)[{y!r}].mean().{sort}",
         f"fig = px.bar(means, x={x!r}, y={y!r})",
     ]
 
 
-def _heatmap_code(candidate: Mapping[str, Any]) -> list[str]:
+def _heatmap_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
     x, y = candidate["x"], candidate["y"]
     return [
         f"data = df[[{x!r}, {y!r}]].dropna()",
+        *_finite_labels(df, [x, y]),
         f"counts = pd.crosstab(data[{y!r}], data[{x!r}])",
         f"shares = counts / counts.sum()  # each {x} category sums to 100%",
         "fig = px.imshow(shares, zmin=0, zmax=1, text_auto='.0%', aspect='auto',",
@@ -376,7 +410,7 @@ def chart_code(
     elif chart == "bar":
         body = _bar_code(candidate, df)
     elif chart == "heatmap":
-        body = _heatmap_code(candidate)
+        body = _heatmap_code(candidate, df)
     else:
         raise ValueError(f"Unsupported chart type: {chart!r}")
 
