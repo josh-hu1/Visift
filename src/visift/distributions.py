@@ -18,8 +18,8 @@ import pandas as pd
 
 from visift.candidate_generator import CATEGORY_TYPES, NUMERIC_TYPES, get_semantic_type
 from visift.insight import _named_group, _percent, _percents, _values
+from visift.row_usage import column_faults
 from visift.types import DatasetProfile, DistributionChart
-from visift.value_normalization import coerce_numeric_or_boolean
 from visift.visualization.renderer import humanize_column_name, is_currency_column
 
 # A value is named in the takeaway when at least this share of rows hold it
@@ -59,11 +59,18 @@ def distribution_takeaway(df: pd.DataFrame, chart: Mapping[str, Any]) -> str:
 def _numeric_takeaway(df: pd.DataFrame, column: str) -> str:
     name = humanize_column_name(column)
     raw = df[column]
-    values = pd.to_numeric(coerce_numeric_or_boolean(raw), errors="coerce")
-    values = values[values.abs() != float("inf")].dropna()
+    # The same checks as the charts' row accounting: each row is empty, not
+    # a number, infinite or a usable value (yes/no text reads as 1/0, as
+    # before). The histogram's display trimming is not applied here.
+    (converted, empty, unreadable, infinite) = column_faults(raw, "numeric_or_boolean")
+    usable = ~(empty | unreadable | infinite)
+    values = pd.to_numeric(converted[usable], errors="coerce")
     rows = len(raw)
+    faults = _faults(int(empty.sum()), int(unreadable.sum()), int(infinite.sum()), rows)
     if values.empty:
-        return f"No usable {name} values were available."
+        return f"No usable {name} values were available." + (
+            f" {faults}" if faults else ""
+        )
 
     currency = is_currency_column(column)
     whole = bool((values == values.round()).all()) and not currency
@@ -101,9 +108,8 @@ def _numeric_takeaway(df: pd.DataFrame, column: str) -> str:
                 f"{common} is the most common value ({_percent(share)} of rows)."
             )
 
-    missing = rows - len(values)
-    if missing:
-        sentences.append(_missing(missing, rows))
+    if faults:
+        sentences.append(faults)
     return " ".join(sentences)
 
 
@@ -133,7 +139,29 @@ def _count_takeaway(df: pd.DataFrame, column: str) -> str:
 
 
 def _missing(missing: int, rows: int) -> str:
-    if missing / rows < 0.01:
-        verb = "has" if missing == 1 else "have"
-        return f"{missing:,} of {rows:,} rows {verb} no value."
-    return f"{_percent(missing / rows)} of rows have no value."
+    return _faults(missing, 0, 0, rows)
+
+
+def _faults(empty: int, unreadable: int, infinite: int, rows: int) -> str:
+    """
+    One sentence naming each kind of unusable value with its count, zero
+    counts left out: "17% of rows have no value; 2 of 300 rows hold a
+    non-numeric value." Empty when every row holds a usable value. The kinds
+    don't overlap, so their counts add up to the rows left out.
+    """
+
+    clauses = []
+    for count, singular, plural in (
+        (empty, "has no value", "have no value"),
+        (unreadable, "holds a non-numeric value", "hold a non-numeric value"),
+        (infinite, "holds an infinite value", "hold an infinite value"),
+    ):
+        if not count:
+            continue
+        if count / rows < 0.01:
+            verb = singular if count == 1 else plural
+            clauses.append(f"{count:,} of {rows:,} rows {verb}")
+        else:
+            clauses.append(f"{_percent(count / rows)} of rows {plural}")
+
+    return "; ".join(clauses) + "." if clauses else ""

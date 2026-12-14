@@ -125,3 +125,145 @@ def test_report_and_cli_list_distributions(tmp_path, capsys):
     assert "Distributions (one chart per column, in file order; not scored)" in (
         capsys.readouterr().out
     )
+
+
+# --------------------------------------------------
+# Values the takeaway leaves out: missing, non-numeric, infinite
+# --------------------------------------------------
+
+
+def _numeric(values):
+    return distribution_takeaway(
+        pd.DataFrame({"v": pd.Series(values, dtype=object)}),
+        {"chart": "histogram", "x": "v"},
+    )
+
+
+def _base(n=200):
+    return list(np.linspace(1.0, 100.0, n))
+
+
+def test_missing_values_only():
+    values = _base()
+    values[:20] = [np.nan] * 20
+    text = _numeric(values)
+    assert text.endswith(" 10% of rows have no value.")
+    assert "non-numeric" not in text and "infinite" not in text
+
+
+def test_non_numeric_values_only():
+    values = _base()
+    values[:6] = ["n/a", "oops", "?", "-", "x", "unknown"]
+    text = _numeric(values)
+    assert text.endswith(" 3% of rows hold a non-numeric value.")
+    assert "no value" not in text and "infinite" not in text
+
+
+def test_infinite_values_only():
+    values = _base(300)
+    values[0] = np.inf
+    values[1] = -np.inf
+    text = _numeric(values)
+    assert text.endswith(" 2 of 300 rows hold an infinite value.")
+    assert "no value" not in text and "non-numeric" not in text
+
+
+def test_single_rows_read_in_the_singular():
+    values = _base(300)
+    values[0], values[1], values[2] = None, "oops", np.inf
+    assert _numeric(values).endswith(
+        " 1 of 300 rows has no value; 1 of 300 rows holds a non-numeric value; "
+        "1 of 300 rows holds an infinite value."
+    )
+
+
+def test_mixed_faults_are_counted_once_each():
+    values = _base(300)
+    values[:30] = [np.nan] * 30  # 10%
+    values[30:39] = ["oops"] * 9  # 3%
+    values[39:41] = [np.inf, -np.inf]  # under 1%: "2 of 300"
+    text = _numeric(values)
+    assert text.endswith(
+        " 10% of rows have no value; 3% of rows hold a non-numeric value; "
+        "2 of 300 rows hold an infinite value."
+    )
+    # The statistics come from the 259 usable values alone.
+    usable_only = _numeric(values[41:])
+    assert text.split(". ")[0] == usable_only.split(". ")[0].rstrip(".")
+
+
+def test_complete_data_names_no_faults():
+    assert _numeric(_base()) == (
+        "V ranges from 1.0 to 100.0, with a median of 50.5 (mean 50.5); "
+        "the middle half of values lies between 25.8 and 75.2."
+    )
+
+
+def test_no_usable_values_still_says_why():
+    text = _numeric([np.nan] * 5 + ["oops"] * 5)
+    assert text == (
+        "No usable V values were available. 50% of rows have no value; "
+        "50% of rows hold a non-numeric value."
+    )
+
+
+def test_takeaway_counts_match_the_chart_row_accounting():
+    """Same rows, same checks: the histogram's exclusions, by kind."""
+
+    from visift.visualization.renderer import row_usage
+
+    values = _base(300)
+    values[:12] = [np.nan] * 12
+    values[12:15] = ["oops"] * 3
+    values[15:18] = [np.inf] * 3
+    df = pd.DataFrame({"v": pd.Series(values, dtype=object)})
+    usage = row_usage(df, {"chart": "histogram", "x": "v"})
+    assert dict(usage.excluded) == {
+        "no V value": 12,
+        "V not a number": 3,
+        "V infinite": 3,
+    }
+    text = distribution_takeaway(df, {"chart": "histogram", "x": "v"})
+    assert text.endswith(
+        " 4% of rows have no value; 1% of rows hold a non-numeric value; "
+        "1% of rows hold an infinite value."
+    )
+
+
+def test_display_trimming_is_not_a_fault():
+    values = list(np.random.default_rng(2).normal(size=500)) + [1e6]
+    text = _numeric(values)
+    assert "1,000,000" in text  # the range keeps the far value the chart trims
+    for word in ("no value", "non-numeric", "infinite", "displayed"):
+        assert word not in text
+
+
+def test_surfaces_show_the_same_takeaway(tmp_path, capsys):
+    rng = np.random.default_rng(4)
+    n = 300
+    v = rng.normal(50, 10, n)
+    v[:30] = np.nan
+    v[30:32] = np.inf
+    df = pd.DataFrame({"v": v, "w": rng.normal(size=n)})
+    expected = distribution_takeaway(df, {"chart": "histogram", "x": "v"})
+    assert expected.endswith(
+        " 10% of rows have no value; 2 of 300 rows hold an infinite value."
+    )
+
+    recs = visift.recommend(df)
+    (dist,) = [d for d in recs.distributions if d.x == "v"]
+    assert dist.takeaway == expected == dist.to_dict()["takeaway"]
+
+    page = visift.report(df, tmp_path / "r.html").read_text(encoding="utf-8")
+    assert expected in page
+
+    csv = tmp_path / "v.csv"
+    df.to_csv(csv, index=False)
+    out = tmp_path / "v.json"
+    assert main(["analyze", str(csv), "--json", str(out)]) == 0
+    (from_json,) = [
+        d for d in json.loads(out.read_text())["distributions"] if d["x"] == "v"
+    ]
+    assert from_json["takeaway"] == expected
+    terminal = " ".join(capsys.readouterr().out.split())
+    assert expected in terminal
