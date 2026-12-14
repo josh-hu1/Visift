@@ -1,12 +1,16 @@
 # Validation results: mechanical-relationship rules and caveats
 
-Status: **development gates and synthetic suites complete. The external
-corpus has been run and sealed. R1, R2, R3, R4 and R6 failed and are
-ineligible this round. The blind review of R5 and K1–K3 follows the
-disclosed post-hoc amendment A6. Josh's judgements are in and scored:
-R5, K1, K2 and K3 are all inconclusive, and no rule passes this round.** No
-production code exists. No threshold has been tuned. Every result here
-comes from the frozen evaluation harness.
+Status: **round closed as failed/inconclusive (Josh, 2026-12-14).**
+
+- R1, R2, R3, R4 and R6 failed.
+- R5, K1, K2 and K3 are inconclusive.
+- No rule is validated on external data, and none may be described as
+  externally validated.
+- There is no production rule and no score change, and no threshold was
+  tuned.
+- Revising a failed rule needs a new version and a fresh pre-registration.
+
+Every result here comes from the frozen evaluation harness.
 
 ## Revisions
 
@@ -96,7 +100,7 @@ the pre-registration a failed criterion fails its rule. R1, R2, R3, R4 and
 R6 therefore fail this round, whatever the external review finds. No
 threshold was changed.
 
-## External corpus (sealed)
+## External corpus (unsealed after judging)
 
 188 of 189 tables ran. **`datasets/co2` is missing:** it returned 404 at
 the pinned Rdatasets revision, as in the row-number check. No other
@@ -204,3 +208,30 @@ pre-registration the next step is a decision, not a fix:
 - R1, R2, R3, R4 and R6 failed.
 - R5 and K1–K3 need a corpus where they fire often enough to test their
   limits.
+
+## Limitations
+
+- **A6 is post-hoc.** It was written after the external run, by Claude,
+  who had seen the sealed outputs. Its code was committed before the
+  build and before any judgement, but that does not make it untouched
+  pre-registration.
+- **One judge, one table.** All flagged items come from seaborn/planets.
+  Three K3 firings in one table are not three independent replications.
+- **Residual cues.** Every item came from the one flagged table. The share
+  of rows recorded (mass 49.6%) was shown because a judge needs it, and
+  the K3 detector uses that same fact.
+- **Controls.** 3 controls against the 9 planned. All 3 were matched to
+  one flagged unit.
+- **Coverage.** `datasets/co2` is missing. The corpus was chosen before
+  these rules existed, not for the data characteristics they target, so
+  low prevalence there says little about detection validity.
+- **Runtime.** Gate 7 was not evaluated. A production R6 would breach
+  the 2× limit as written.
+
+## Unresolved risk: R1 suppressions
+
+R1 suppressed 447 charts across 4 external tables: MASS/crabs,
+datasets/EuStockMarkets, datasets/USJudgeRatings and datasets/volcano.
+These were never judged. They are an unresolved risk of over-suppression,
+not evidence that R1 is correct. R1 is failed and must not ship in this
+form.
