@@ -7,6 +7,7 @@ from scipy.stats import levene, pearsonr, spearmanr
 from scipy.stats import t as student_t
 
 from visift.types import Candidate, DatasetProfile, ScoreResult
+from visift.value_normalization import to_datetimes
 
 # ==================================================
 # SEMANTIC TYPES
@@ -199,7 +200,7 @@ def prepare_temporal_data(
     clean[y] = pd.to_numeric(clean[y], errors="coerce")
 
     if x_type == "datetime":
-        clean[x] = pd.to_datetime(clean[x], errors="coerce")
+        clean[x] = to_datetimes(clean[x])
 
     elif x_type == "temporal":
         clean[x] = pd.to_numeric(clean[x], errors="coerce")

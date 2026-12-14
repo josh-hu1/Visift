@@ -4,7 +4,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from visift.value_normalization import coerce_numeric_or_boolean, finite_series
+from visift.value_normalization import (
+    clock_only_mask,
+    coerce_numeric_or_boolean,
+    finite_series,
+    to_datetimes,
+)
 
 # ==================================================
 # NAME / VALUE HELPERS
@@ -67,7 +72,8 @@ def detect_datetime(series: pd.Series) -> bool:
         return False
 
     try:
-        converted = pd.to_datetime(non_null, errors="coerce", format="mixed")
+        # Clock-only values ("12:30") are not dates: they stay unparsed.
+        converted = to_datetimes(non_null, format="mixed")
 
         success_rate = converted.notna().mean()
 
@@ -91,6 +97,15 @@ def detect_datetime(series: pd.Series) -> bool:
 # ==================================================
 # CALENDAR LABEL FIELDS
 # ==================================================
+
+
+def is_clock_only_text(series: pd.Series) -> bool:
+    """Every value is a time of day with no date: "12:30", "12:30:45",
+    "1:30 PM"."""
+
+    non_null = series.dropna()
+
+    return not non_null.empty and bool(clock_only_mask(non_null).all())
 
 
 def is_calendar_label_text(series: pd.Series) -> bool:
@@ -819,6 +834,11 @@ def classify_column(series: pd.Series) -> str:
         if is_calendar_label_text(series):
             return "categorical"
 
+        # Times of day with no date ("12:30", "1:30 PM") are labels for now:
+        # read as dates they would all land on the day of the analysis.
+        if is_clock_only_text(series):
+            return "categorical"
+
         if detect_datetime(series):
             return "datetime"
 
@@ -901,8 +921,18 @@ def check_type_override(series: pd.Series, semantic_type: str) -> str | None:
         return "its values are not whole numbers"
 
     if semantic_type == "datetime" and not pd.api.types.is_datetime64_any_dtype(series):
-        parsed = pd.to_datetime(non_null.astype(str), errors="coerce", format="mixed")
-        if len(non_null) == 0 or parsed.notna().mean() < 0.9:
+        if len(non_null) == 0:
+            return "fewer than 90% of its values parse as dates"
+        clock_only = float(clock_only_mask(non_null).mean())
+        parsed = to_datetimes(non_null.astype(str), format="mixed")
+        if parsed.notna().mean() < 0.9:
+            if clock_only > 0.1:
+                share = "all" if clock_only == 1 else f"{clock_only:.0%}"
+                return (
+                    f"{share} of its values are times of day with no date (such "
+                    "as 12:30), and Visift won't attach a made-up date to them; "
+                    "treat it as categorical instead"
+                )
             return "fewer than 90% of its values parse as dates"
 
     return None

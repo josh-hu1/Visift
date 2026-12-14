@@ -26,6 +26,7 @@ from visift.scoring.engine import (
 from visift.semantic_types import OVERRIDE_TYPES, check_type_override
 from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
+from visift.value_normalization import to_datetimes
 from visift.visualization.renderer import (
     CARD_WRAP_CHARACTERS,
     fit_top_margin,
@@ -968,7 +969,7 @@ def build_display_preview(df, profile, rows=100):
         # -----------------------------------
 
         if semantic_type == "datetime":
-            parsed = pd.to_datetime(preview[column], errors="coerce")
+            parsed = to_datetimes(preview[column])
 
             preview[column] = parsed.dt.strftime("%b %d, %Y")
 

@@ -27,7 +27,11 @@ from visift.scoring.engine import (
     recommendation_strength,
     summary_reasons,
 )
-from visift.value_normalization import infinite_mask
+from visift.value_normalization import (
+    CLOCK_ONLY_PATTERN,
+    clock_only_mask,
+    infinite_mask,
+)
 from visift.visualization.renderer import (
     CARD_WRAP_CHARACTERS,
     SCATTER_MAX_POINTS,
@@ -215,6 +219,13 @@ def _line_code(
     else:
         label = data.extra["aggregation_label"]
 
+        if clock_only_mask(df[x]).any():
+            # As in the chart: a time of day with no date is not a date.
+            lines.append(
+                f"data[{x!r}] = data[{x!r}].mask(data[{x!r}].astype(str)"
+                f".str.fullmatch({CLOCK_ONLY_PATTERN!r}, case=False))"
+                "  # a time with no date isn't a date"
+            )
         lines += [
             f"data[{x!r}] = pd.to_datetime(data[{x!r}], errors='coerce')",
             f"data = data.dropna(subset=[{x!r}, {y!r}]).sort_values({x!r})",
