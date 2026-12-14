@@ -898,11 +898,15 @@ def heatmap_insight(df: pd.DataFrame, candidate: Mapping[str, Any]) -> str:
     lift = shares.sub(overall, axis=0)
     y_category, x_category = lift.stack().idxmax()
 
+    within, across = _percents(
+        float(shares.loc[y_category, x_category]), float(overall[y_category])
+    )
+
     return (
-        f"{shares.loc[y_category, x_category]:.0%} of rows with {x_name} "
+        f"{within} of rows with {x_name} "
         f"{format_group_label(x_category)} have {y_name} "
         f"{format_group_label(y_category)}, against "
-        f"{overall[y_category]:.0%} of all rows "
+        f"{across} of all rows "
         f"({relationship_strength(cramers_v)} association, "
         f"Cramér's V {cramers_v:.2f})."
     )
@@ -966,8 +970,13 @@ def _dollars(text: str) -> str:
 
 def _percent(share: float) -> str:
     """A share as a percentage, with one decimal near 0% and 100% so a rate
-    that is neither never reads as one."""
+    that is neither never reads as one ("<0.1%" and ">99.9%" where even one
+    decimal would round to 0.0% or 100.0%)."""
 
+    if 0 < share < 0.0005:
+        return "<0.1%"
+    if 0.9995 <= share < 1:
+        return ">99.9%"
     if 0 < share < 0.01 or 0.99 < share < 1:
         return f"{share:.1%}"
     return f"{share:.0%}"
