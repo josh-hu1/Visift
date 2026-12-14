@@ -27,7 +27,11 @@ from typing import Any, Literal
 import numpy as np
 import pandas as pd
 
-from visift.value_normalization import coerce_numeric_or_boolean, infinite_mask
+from visift.value_normalization import (
+    coerce_numeric_or_boolean,
+    infinite_mask,
+    to_datetimes,
+)
 
 ColumnKind = Literal["any", "numeric", "numeric_or_boolean", "datetime"]
 
@@ -211,7 +215,7 @@ def column_faults(
     elif kind == "numeric_or_boolean":
         converted = coerce_numeric_or_boolean(series)
     elif kind == "datetime":
-        converted = pd.to_datetime(series, errors="coerce")
+        converted = to_datetimes(series)
     else:  # pragma: no cover - a programming error, not data
         raise ValueError(f"unknown column kind {kind!r}")
 
@@ -244,7 +248,8 @@ def usable_rows(
 
     kinds: "any" (any non-empty value), "numeric" (pd.to_numeric),
     "numeric_or_boolean" (coerce_numeric_or_boolean: yes/no text as 1/0) or
-    "datetime" (pd.to_datetime). Numeric kinds also drop +/-inf.
+    "datetime" (pd.to_datetime; a time of day with no date, such as "12:30",
+    is unreadable). Numeric kinds also drop +/-inf.
 
     A row is counted once, under the first check it fails: columns in the
     order given, and for each column empty, then unreadable, then infinite.

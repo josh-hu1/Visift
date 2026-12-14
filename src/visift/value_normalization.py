@@ -85,6 +85,38 @@ def coerce_numeric_or_boolean(series: pd.Series) -> pd.Series:
 # --------------------------------------------------
 
 
+# A time of day with no date: "12:30", "12:30:45", "12:30:45.5", "1:30 PM",
+# "1 pm". pandas would parse these onto today's date, which the data never said.
+_MERIDIEM = r"[ap]\.?\s?m\.?"
+CLOCK_ONLY_PATTERN = (
+    rf"\s*(?:\d{{1,2}}:\d{{2}}(?::\d{{2}}(?:\.\d+)?)?\s*(?:{_MERIDIEM})?"
+    rf"|\d{{1,2}}\s*{_MERIDIEM})\s*"
+)
+
+
+def clock_only_mask(series: pd.Series) -> np.ndarray:
+    """True where a value is a time of day with no date ("12:30", "1:30 PM",
+    or a datetime.time)."""
+
+    if pd.api.types.is_numeric_dtype(series) or pd.api.types.is_datetime64_any_dtype(
+        series
+    ):
+        return np.zeros(len(series), dtype=bool)
+    text = series.astype(str).str.fullmatch(CLOCK_ONLY_PATTERN, case=False)
+    return text.to_numpy(dtype=bool, na_value=False) & series.notna().to_numpy()
+
+
+def to_datetimes(series: pd.Series, format: str | None = None) -> pd.Series:
+    """pd.to_datetime(errors="coerce"), but a time of day with no date stays
+    unparsed (NaT) instead of landing on today's date."""
+
+    mask = clock_only_mask(series)
+    if mask.any():
+        # Before parsing, so the format is inferred from a real date.
+        series = series.mask(mask)
+    return pd.to_datetime(series, errors="coerce", format=format)
+
+
 def infinite_mask(series: pd.Series) -> np.ndarray:
     """True where a float column holds +/-inf; all False for other columns."""
 
