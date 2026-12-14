@@ -89,9 +89,11 @@ def test_means_are_rates_needs_values_of_0_and_1_only():
 
 
 def _run_snippet(code, df):
-    namespace = {}
+    # One namespace, as a script has: a function the snippet defines must be
+    # visible inside its comprehensions on every Python version.
+    namespace = {"df": df.copy()}
     code = code.replace("pd.read_csv('data.csv')", "df").replace("fig.show()", "")
-    exec(code, {"df": df.copy()}, namespace)  # noqa: S102
+    exec(code, namespace)  # noqa: S102
     return namespace["fig"]
 
 
