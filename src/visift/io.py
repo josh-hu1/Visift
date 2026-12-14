@@ -17,6 +17,8 @@ from typing import Any, TypedDict
 
 import pandas as pd
 
+from visift.formatted_numbers import Conversion, read_formatted_numbers
+
 MAX_ROWS = 100_000
 MAX_COLUMNS = 50
 SAMPLE_SEED = 42
@@ -323,7 +325,34 @@ def _clean(df: pd.DataFrame, notices: list[str]) -> pd.DataFrame:
     if len(df) < before:
         notices.append(f"Dropped {before - len(df)} completely empty row(s).")
 
-    return df.reset_index(drop=True)
+    df = df.reset_index(drop=True)
+    _read_amounts(df, notices)
+    return df
+
+
+def _read_amounts(df: pd.DataFrame, notices: list[str]) -> None:
+    """Read text columns of amounts ("$1,234.50", "1.234,50 €") as numbers,
+    in place, saying so; say why a column that looks like amounts stays text."""
+
+    for column in df.columns:
+        series = df[column]
+        result = read_formatted_numbers(series)
+        if isinstance(result, Conversion):
+            example = next(
+                str(value).strip()
+                for value, number in zip(series, result.values, strict=True)
+                if pd.notna(number)
+            )
+            notice = f"Read “{column}” as numbers (written like {example})."
+            # Blanks and "N/A" count as missing, as they do in any column;
+            # say how many, since they stand out in a column of amounts.
+            missing = int(result.values.isna().sum())
+            if missing:
+                notice += f" {missing} blank or N/A value(s) count as missing."
+            notices.append(notice)
+            df[column] = result.values
+        elif isinstance(result, str):
+            notices.append(f"Kept “{column}” as text: {result}.")
 
 
 def _validate(df: pd.DataFrame, *, sheet: str | None, sheet_names: list[str]) -> None:
