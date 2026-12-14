@@ -27,6 +27,8 @@ from visift.semantic_types import OVERRIDE_TYPES, check_type_override
 from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
 from visift.visualization.renderer import (
+    CARD_WRAP_CHARACTERS,
+    fit_top_margin,
     humanize_column_name,
     is_currency_column,
     render_candidate,
@@ -643,6 +645,10 @@ def show_upload_error(error):
         st.code(error.detail or error.message, language=None)
 
 
+# Session key of the notices from loading the current upload (none for samples).
+LOAD_NOTICES_KEY = "load_notices"
+
+
 def load_upload():
     """
     Upload widget plus everything around it: sheet choice for workbooks,
@@ -738,6 +744,9 @@ def load_upload():
     for notice in table["notices"]:
         st.caption(f"ℹ️ {notice}")
 
+    # The HTML report repeats these under its stats line.
+    st.session_state[LOAD_NOTICES_KEY] = list(table["notices"])
+
     return (df, uploaded_file.name)
 
 
@@ -762,6 +771,8 @@ def load_data():
 
         if choice == UPLOAD_OPTION:
             return (*load_upload(), None)
+
+        st.session_state[LOAD_NOTICES_KEY] = []
 
         path, outcome, hook, credit = SAMPLES[choice]
 
@@ -1548,7 +1559,8 @@ def display_paradoxes(df, paradoxes):
 
             fig = render_candidate(df, grouped_chart)
             # The card heading above already names the chart (as on the board).
-            fig.update_layout(title_text="", margin={"t": 40})
+            fig.update_layout(title_text="")
+            fig.update_layout(margin={"t": fit_top_margin(fig, title=False)})
 
             st.plotly_chart(
                 fig,
@@ -1650,7 +1662,12 @@ def display_board_tab(df, source_name, stats_line, target, notes):
 
             # The card already shows the title; in a half-width column the
             # figure's own title would collide with its legend.
-            fig.update_layout(title_text="", margin={"t": 40})
+            fig.update_layout(title_text="")
+            fig.update_layout(
+                margin={
+                    "t": fit_top_margin(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
+                }
+            )
 
             st.plotly_chart(
                 fig,
@@ -1688,6 +1705,7 @@ def display_board_tab(df, source_name, stats_line, target, notes):
             distributions=[
                 pin["chart"] for pin in pins if pin["kind"] == "distribution"
             ],
+            notices=st.session_state.get(LOAD_NOTICES_KEY, []),
         )
 
     st.download_button(
@@ -1835,7 +1853,13 @@ def display_distribution(df, chart):
 
     fig = render_candidate(df, chart)
 
-    fig.update_layout(title_text="", height=260, margin={"t": 10, "b": 10})
+    fig.update_layout(title_text="", height=260)
+    fig.update_layout(
+        margin={
+            "t": fit_top_margin(fig, title=False, wrap=CARD_WRAP_CHARACTERS),
+            "b": 10,
+        }
+    )
 
     st.plotly_chart(
         fig,
@@ -2366,6 +2390,7 @@ def main():
             insight=plain_english_insight,
             findings=findings,
             distributions=shown_distributions(distributions, source_name),
+            notices=st.session_state.get(LOAD_NOTICES_KEY, []),
         )
 
     findings = key_findings(

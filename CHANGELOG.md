@@ -54,11 +54,13 @@ The first packaged version. Install it with
 - Shareable links: `?dataset=titanic&target=survived` opens that view [#28].
 - A dataset that yields a single recommendation no longer crashes the sidebar [#39].
 - An empty chart list says why: no chart of the selected types, or the strongest score below the minimum (with that score), instead of "No recommendations match the current filters" [#46].
+- Every chart states its row usage in one muted line: rows available, rows used, rows excluded with the reason ("264 excluded: 263 no Age value, 1 no Fare value"), and, kept apart, histogram tails left off the display, a scatter's 5,000-point display sample and how rows were averaged, counted, binned or cross-tabulated. Counts come from the frame the chart is drawn from. Infinite values are now excluded from every numeric chart input with the reason "{Column} infinite" (before, a scatter's trend line broke and a binned-rate bin read "…–inf"); scores, rankings and eligibility are unchanged. The line replaces the scatter's "Showing 5,000 of N observations" and the histogram's trimming note, which no longer says "Scoring uses the full dataset". The HTML report repeats the loader's notices, such as a sampled upload.
 
 ### Command line and notebook
 
 - Installable package with the `visift analyze` command and `visift.recommend(df)` / `visift.report(df, path)` in notebooks [#20].
 - `visift samples` lists the bundled datasets, and `visift analyze -` reads a table from stdin [#29].
+- Row usage on every surface: `Recommendation.row_usage` and `Distribution.row_usage` (a `visift.row_usage.RowUsage`), a `row_usage` key in `to_dict()` and the CLI JSON (which also gains `notices`), a bracketed line under each takeaway in the CLI, and a `# Rows:` comment in exported code, whose cleaning now drops infinite values as the chart does.
 
 ### Speed
 

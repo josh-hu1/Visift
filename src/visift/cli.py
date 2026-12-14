@@ -26,6 +26,7 @@ from visift.api import Recommendations, _wrap, write_report
 from visift.datasets import SAMPLES, load_sample
 from visift.io import UploadError, load_table
 from visift.pipeline import analyze
+from visift.row_usage import RowUsage
 from visift.semantic_types import OVERRIDE_TYPES
 
 
@@ -136,6 +137,7 @@ def _table(recs: Recommendations, out: TextIO) -> None:
         )
         for line in textwrap.wrap(r.takeaway, max(40, width - len(indent))):
             print(indent + line, file=out)
+        _print_rows(r.row_usage, indent, width, out)
 
 
 def _cut(text: str, size: int) -> str:
@@ -184,6 +186,7 @@ def _print_report(
             print(f"  {d.title} ({d.chart_name.lower()})", file=out)
             for line in textwrap.wrap(d.takeaway, max(40, width - 4)):
                 print("    " + line, file=out)
+            _print_rows(d.row_usage, "    ", width, out)
 
     if recs.paradoxes and not args.no_paradoxes:
         print("\nWorth a closer look (Simpson's paradox):", file=out)
@@ -200,10 +203,19 @@ def _print_report(
             print(f"  {' / '.join(note['columns'])}: {note['reason']}", file=out)
 
 
+def _print_rows(usage: RowUsage, indent: str, width: int, out: TextIO) -> None:
+    """The chart's row line, in brackets, under its takeaway."""
+
+    text = f"[{usage.text()}]"
+    for line in textwrap.wrap(text, max(40, width - len(indent))):
+        print(indent + line, file=out)
+
+
 def _write_json(recs: Recommendations, destination: str) -> None:
     payload = {
         "visift_version": visift.__version__,
         "source": recs.source_name,
+        "notices": recs.notices,
         "target": recs.target,
         "recommendations": [r.to_dict() for r in recs],
         "distributions": [d.to_dict() for d in recs.distributions],
@@ -263,6 +275,7 @@ def _analyze(args: argparse.Namespace) -> int:
         print(f"visift: {error}", file=sys.stderr)
         return 2
     recs = _wrap(analysis, df, target, args.top, source)
+    recs.notices = list(notices)
 
     if args.json == "-":
         _write_json(recs, "-")
