@@ -102,3 +102,42 @@ def test_fixture_tables(filename):
     df = pd.read_csv(FIXTURES / filename)
     inferred = {column: classify_column(df[column]) for column in df.columns}
     assert inferred == FIXTURE_EXPECTATIONS[filename]
+
+
+# Text without a year parses to year 1 ("Jan" -> 0001-01-01). Such columns are
+# calendar labels, whatever the column is called; text with a year stays a date.
+_YEARLESS = np.random.default_rng(7)
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (["Jan", "Feb", "Mar", "Apr"], "categorical"),
+        (["January", "March", "May"], "categorical"),
+        (["JAN", "FEB", "MAR"], "categorical"),
+        (["Jan 5", "Feb 7", "Mar 9"], "categorical"),
+        (["Jan 2020", "Feb 2020", "Mar 2020"], "datetime"),
+        (["2020-01", "2020-02", "2020-03"], "datetime"),
+    ],
+)
+def test_text_without_a_year_is_not_a_date(values, expected):
+    series = pd.Series(_YEARLESS.choice(values, N), name="period")
+    assert classify_column(series) == expected
+
+
+def test_month_names_never_reach_a_chart_as_year_one():
+    import visift
+
+    rng = np.random.default_rng(3)
+    month = rng.choice(["Jan", "Feb", "Mar", "Apr"], 300)
+    df = pd.DataFrame({"m": month, "v": rng.normal(size=300) + (month == "Apr")})
+    recs = visift.recommend(df)
+    types = {
+        c["name"]: c["semantic_type"]
+        for c in recs.analysis["profile"]["column_profiles"]
+    }
+    assert types["m"] == "categorical"
+    assert recs.analysis["recommendations"]
+    for rec in recs:
+        assert rec.chart != "line"
+        assert "0001" not in str(rec.takeaway)
