@@ -71,6 +71,7 @@ def doc_link(name: str) -> str:
     if name.startswith("seaborn/"):
         return f"https://github.com/mwaskom/seaborn-data/tree/{SEABORN_SHA}"
     package, item = name.split("/", 1)
+    item = item.split(" (", 1)[0]
     return f"https://github.com/vincentarelbundock/Rdatasets/blob/{RDATASETS_SHA}/doc/{package}/{item}.html"
 
 

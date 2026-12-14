@@ -83,7 +83,10 @@ def corpus() -> list[tuple[str, str]]:
             continue
         if not (MIN_ROWS <= int(row["Rows"]) <= MAX_ROWS):
             continue
-        tables.append((f"{package}/{item}", RDATASETS + f"csv/{package}/{item}.csv"))
+        # The index's CSV column holds the file path; an Item can carry a
+        # suffix such as "beaver1 (beavers)" that is not part of the file name.
+        path = str(row["CSV"]).split("/csv/", 1)[1]
+        tables.append((f"{package}/{item}", RDATASETS + f"csv/{path}"))
     return tables
 
 
