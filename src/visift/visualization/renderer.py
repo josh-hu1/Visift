@@ -1699,6 +1699,7 @@ def row_usage(df: pd.DataFrame, candidate: Mapping[str, Any]) -> RowUsage:
 # 300 px of text at 11 px).
 CARD_WRAP_CHARACTERS = 44
 TITLE_WRAP_CHARACTERS = 34
+EXPORT_TITLE_WRAP_CHARACTERS = 60
 AXIS_TITLE_WRAP_CHARACTERS = 28
 ROW_LINE_SIZE = 11
 TITLE_SIZE = 18
@@ -1753,21 +1754,28 @@ def chart_title(fig: go.Figure) -> str:
     return str(fig.layout.title.text or "")
 
 
-def set_header(fig: go.Figure, *, title: bool = True, wrap: int | None = None) -> None:
-    """
-    Write the header: the chart's title (when title is True; pages that show
-    it as a heading pass False) over the row line, wrapped to wrap characters
-    (CARD_WRAP_CHARACTERS for a chart that can be narrow). Call it again to
-    change either; it always starts from the chart's own title.
-    """
+def _header_layout(text: str, heading: bool) -> dict[str, Any]:
+    return {
+        "text": text,
+        "xref": "container",
+        "x": 0,
+        "xanchor": "left",
+        "yref": "paper",
+        "y": 1,
+        "yanchor": "bottom",
+        "pad": {"l": 10, "b": 8},
+        "automargin": True,
+        "font": (
+            {"size": TITLE_SIZE, "color": NEON_GREEN}
+            if heading
+            else {"size": ROW_LINE_SIZE, "color": TEXT_MUTED}
+        ),
+    }
 
-    meta = dict(fig.layout.meta) if isinstance(fig.layout.meta, dict) else {}
-    own = chart_title(fig)
-    meta["title"] = own
-    fig.update_layout(meta=meta)
 
-    rows = "<br>".join(row_line(fig, wrap))
-    heading = _wrap_title(own, TITLE_WRAP_CHARACTERS) if title and own else ""
+def _full_header(heading: str, rows: str) -> dict[str, Any]:
+    """The title over the row line (in small muted type)."""
+
     if heading and rows:
         text = (
             f"{heading}<br><span style='font-size:{ROW_LINE_SIZE}px;"
@@ -1775,26 +1783,39 @@ def set_header(fig: go.Figure, *, title: bool = True, wrap: int | None = None) -
         )
     else:
         text = heading or rows
+    return _header_layout(text, bool(heading))
 
-    fig.update_layout(
-        title={
-            "text": text,
-            "xref": "container",
-            "x": 0,
-            "xanchor": "left",
-            "yref": "paper",
-            "y": 1,
-            "yanchor": "bottom",
-            "pad": {"l": 10, "b": 8},
-            "automargin": True,
-            "font": (
-                {"size": TITLE_SIZE, "color": NEON_GREEN}
-                if heading
-                else {"size": ROW_LINE_SIZE, "color": TEXT_MUTED}
-            ),
-        },
-        margin={"t": 10},
-    )
+
+def set_header(fig: go.Figure, *, title: bool = True, wrap: int | None = None) -> None:
+    """
+    Write the header: the chart's title (when title is True; pages that show
+    it as a heading pass False) over the row line, wrapped to wrap characters
+    (CARD_WRAP_CHARACTERS for a chart that can be narrow). Call it again to
+    change either; it always starts from the chart's own title.
+
+    With title False, the full header (title included) is kept in
+    fig.layout.meta["export_title"]: a downloaded image uses it (see
+    visift.visualization.png_export), so a PNG always names its chart.
+    """
+
+    meta = dict(fig.layout.meta) if isinstance(fig.layout.meta, dict) else {}
+    own = chart_title(fig)
+    meta["title"] = own
+
+    rows = "<br>".join(row_line(fig, wrap))
+
+    if title:
+        meta.pop("export_title", None)
+        shown = _full_header(_wrap_title(own, TITLE_WRAP_CHARACTERS), rows)
+    else:
+        # The downloaded image is PNG_WIDTH (900 px) wide whatever the
+        # screen, so its header wraps to the default widths.
+        meta["export_title"] = _full_header(
+            _wrap_title(own, EXPORT_TITLE_WRAP_CHARACTERS), "<br>".join(row_line(fig))
+        )
+        shown = _header_layout(rows, False)
+
+    fig.update_layout(meta=meta, title=shown, margin={"t": 10})
 
 
 # ==================================================

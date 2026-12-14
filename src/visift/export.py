@@ -33,12 +33,14 @@ from visift.value_normalization import (
     infinite_mask,
     means_are_rates,
 )
+from visift.visualization.png_export import PNG_TITLE_SCRIPT, png_filename, png_options
 from visift.visualization.renderer import (
     CARD_WRAP_CHARACTERS,
     RATE_TICK_FORMAT,
     SCATTER_MAX_POINTS,
     ChartData,
     chart_data,
+    chart_title,
     histogram_bin_count,
     rate_axis_title,
     render_candidate,
@@ -476,8 +478,13 @@ footer { color: #777; font-size: 0.85rem; margin-top: 2rem; }
 
 def _figure_html(fig: Any, first: bool) -> str:
     # plotly.js is embedded once (with the first figure) so the file works
-    # offline without repeating the ~3.5 MB library.
-    return str(fig.to_html(full_html=False, include_plotlyjs=bool(first)))
+    # offline without repeating the ~3.5 MB library. The camera button
+    # downloads a PNG named after the chart, with its title in it (see
+    # visift.visualization.png_export; the page embeds PNG_TITLE_SCRIPT).
+    config = {"toImageButtonOptions": png_options(png_filename(chart_title(fig)))}
+    return str(
+        fig.to_html(full_html=False, include_plotlyjs=bool(first), config=config)
+    )
 
 
 def html_report(
@@ -625,5 +632,7 @@ def html_report(
     return (
         "<!DOCTYPE html><html><head><meta charset='utf-8'>"
         f"<title>Visift report: {esc(source_name)}</title><style>{_STYLE}</style>"
-        "</head><body>" + "\n".join(parts) + "</body></html>"
+        "</head><body>"
+        + "\n".join(parts)
+        + f"<script>{PNG_TITLE_SCRIPT}</script></body></html>"
     )
