@@ -123,3 +123,49 @@ def test_html_report_contents():
     assert "Worth a closer look" in page and "Outcome in focus" in page
     assert "github.com/josh-hu1/Visift" in page
     assert page.count("pattern factor (0.35 + 0.65") == len(recommendations)
+
+
+_rng = np.random.default_rng(4)
+DEGENERATE = {
+    "two rows": pd.DataFrame({"a": [1.0, 2.0], "b": [3.0, 5.0], "g": ["p", "q"]}),
+    "constant x": pd.DataFrame(
+        {"a": [1.0] * 50, "b": _rng.normal(size=50), "g": ["p", "q"] * 25}
+    ),
+    "constant y": pd.DataFrame(
+        {"a": _rng.normal(size=50), "b": [4.0] * 50, "g": ["p", "q"] * 25}
+    ),
+    # The spread underflows to 0: the renderer draws no line.
+    "tiny x": pd.DataFrame(
+        {"a": _rng.normal(size=50) * 1e-300, "b": _rng.normal(size=50), "g": ["p"] * 50}
+    ),
+    # One group too small and one constant; the overall line is still drawn.
+    "mixed groups": pd.DataFrame(
+        {
+            "a": np.r_[_rng.normal(size=40), [1.0, 2.0], [5.0] * 8],
+            "b": _rng.normal(size=50),
+            "g": ["p"] * 40 + ["q"] * 2 + ["r"] * 8,
+        }
+    ),
+}
+
+
+@pytest.mark.parametrize("grouped", [False, True], ids=["scatter", "grouped"])
+@pytest.mark.parametrize("table", DEGENERATE, ids=DEGENERATE.keys())
+def test_snippets_draw_a_trend_line_only_where_the_chart_does(tmp_path, table, grouped):
+    df = DEGENERATE[table]
+    chart = {"chart": "scatter", "x": "a", "y": "b"}
+    if grouped:
+        chart["group"] = "g"
+    csv = tmp_path / "data.csv"
+    df.to_csv(csv, index=False)
+    reloaded = pd.read_csv(csv)
+
+    namespace: dict = {}
+    exec(compile(chart_code(chart, str(csv), reloaded), "<snippet>", "exec"), namespace)  # noqa: S102
+    expected = render_candidate(reloaded, chart)
+
+    _assert_same_data(expected, namespace["fig"], f"{table} {chart}")
+    lines = [t for t in namespace["fig"].data if t.mode == "lines"]
+    assert len(lines) == sum(t.mode == "lines" for t in expected.data)
+    if not grouped and table != "mixed groups":
+        assert lines == []

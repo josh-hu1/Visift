@@ -62,13 +62,12 @@ _BOOLEAN_PAIRS = (
 
 
 def _header(
-    title: str, source_name: str, extra_imports: Sequence[str] = ()
+    title: str, source_name: str, plotly: str = "import plotly.express as px"
 ) -> list[str]:
     return [
         f"# {title}",
         "import pandas as pd",
-        "import plotly.express as px",
-        *extra_imports,
+        plotly,
         "",
         f"df = pd.read_csv({source_name!r})",
     ]
@@ -137,9 +136,13 @@ def _numeric_conversion(series: pd.Series, column: Any) -> str:
 
 
 def _trend_function() -> list[str]:
+    # The renderer's calculate_linear_trend: no line for fewer than 3 rows or
+    # when x or y doesn't vary.
     return [
         "def trend(d):  # least-squares line from the smallest to the largest x",
         "    sx, sy = d['x'], d['y']",
+        "    if len(d) < 3 or sx.nunique() < 2 or sy.nunique() < 2 or ((sx - sx.mean()) ** 2).sum() == 0:",
+        "        return None  # too few rows, or x or y doesn't vary: no line, as in the app",
         "    slope = ((sx - sx.mean()) * (sy - sy.mean())).sum() / ((sx - sx.mean()) ** 2).sum()",
         "    intercept = sy.mean() - slope * sx.mean()",
         "    return [sx.min(), sx.max()], [slope * v + intercept for v in (sx.min(), sx.max())]",
@@ -167,8 +170,8 @@ def _scatter_code(
         lines.append("shown = data")
     lines += [
         f"fig = px.scatter(shown, x='x', y='y', labels={{'x': {x!r}, 'y': {y!r}}})",
-        "line_x, line_y = trend(data)",
-        "fig.add_scatter(x=line_x, y=line_y, mode='lines', name='Linear trend')",
+        "if (line := trend(data)) is not None:",
+        "    fig.add_scatter(x=line[0], y=line[1], mode='lines', name='Linear trend')",
     ]
     return lines
 
@@ -190,11 +193,10 @@ def _grouped_scatter_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> lis
         "for level in sorted(data['group'].unique()):",
         "    part = data[data['group'] == level]",
         "    fig.add_scatter(x=part['x'], y=part['y'], mode='markers', name=level)",
-        "    if len(part) >= 3 and part['x'].nunique() > 1 and part['y'].nunique() > 1:",
-        "        line_x, line_y = trend(part)",
-        "        fig.add_scatter(x=line_x, y=line_y, mode='lines', name=f'{level} trend')",
-        "line_x, line_y = trend(data)",
-        "fig.add_scatter(x=line_x, y=line_y, mode='lines', name='All rows', line={'dash': 'dash'})",
+        "    if (line := trend(part)) is not None:",
+        "        fig.add_scatter(x=line[0], y=line[1], mode='lines', name=f'{level} trend')",
+        "if (line := trend(data)) is not None:",
+        "    fig.add_scatter(x=line[0], y=line[1], mode='lines', name='All rows', line={'dash': 'dash'})",
         f"fig.update_layout(xaxis_title={x!r}, yaxis_title={y!r}, legend_title={g!r})",
     ]
 
@@ -400,12 +402,12 @@ def chart_code(
 
     chart = candidate["chart"]
     title = visualization_title(candidate)
-    extra: list[str] = []
+    plotly = "import plotly.express as px"
     data = chart_data(df, candidate) if data is None else data
 
     if chart == "scatter" and candidate.get("group"):
         body = _grouped_scatter_code(candidate, df)
-        extra = ["import plotly.graph_objects as go"]
+        plotly = "import plotly.graph_objects as go"  # px is not used
         title = (
             f"{candidate['x']} vs {candidate['y']} by {candidate['group']} "
             "(Simpson's paradox view)"
@@ -425,7 +427,7 @@ def chart_code(
     else:
         raise ValueError(f"Unsupported chart type: {chart!r}")
 
-    header = _header(title, source_name, extra)
+    header = _header(title, source_name, plotly)
     rows = f"# Rows: {data.usage.text()}"
 
     return "\n".join([*header[:1], rows, *header[1:], *body, "fig.show()"]) + "\n"
