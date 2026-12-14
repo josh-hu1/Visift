@@ -28,6 +28,7 @@ import plotly.graph_objects as go
 from visift.distributions import distribution_takeaway
 from visift.explain import ScoreBreakdown, score_breakdown
 from visift.export import chart_code, html_report
+from visift.frames import with_string_columns
 from visift.insight import plain_english_insight
 from visift.overview import correlation_overview
 from visift.paradox import Paradox
@@ -379,11 +380,16 @@ def recommend(
     inferred column types, e.g. {"zip": "categorical", "id": "identifier"}
     (see visift.semantic_types.OVERRIDE_TYPES; ValueError if a column can't
     take the type). source_name is the file name the code snippets read
-    from.
+    from. Column names are used as text (a column named 0 is "0"); repeated
+    names raise ValueError.
     """
 
     if target is not None and target not in df.columns:
         raise KeyError(f"target {target!r} is not a column of the DataFrame")
+
+    # Charts, code and takeaways name columns by text, as analysis does.
+    df = with_string_columns(df)
+    target = None if target is None else str(target)
 
     analysis = analyze(df, target=target, types=types, n_jobs=n_jobs)
     return _wrap(analysis, df, target, top, source_name)
