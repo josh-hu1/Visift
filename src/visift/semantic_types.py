@@ -71,10 +71,21 @@ def detect_datetime(series: pd.Series) -> bool:
 
         success_rate = converted.notna().mean()
 
-        return success_rate >= 0.90
-
     except Exception:
         return False
+
+    if success_rate < 0.90:
+        return False
+
+    # Text with no year in it ("Jan", "March", "Jan 5") parses to year 1.
+    # Those are calendar labels, not points in time: plotting them as dates
+    # would show the year 0001 on the axis and in takeaways.
+    try:
+        years = pd.DatetimeIndex(converted.dropna()).year
+    except (TypeError, ValueError):
+        return True
+
+    return not bool((years == 1).all())
 
 
 # ==================================================
