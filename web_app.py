@@ -1297,7 +1297,7 @@ def display_recommendation(df, candidate, rank):
     Render one polished recommendation card.
     """
 
-    title = visualization_title(candidate)
+    title = visualization_title(candidate, df)
 
     chart_name = chart_display_name(candidate["chart"])
 
@@ -1417,13 +1417,13 @@ def display_recommendation(df, candidate, rank):
 
                         if choice is not None:
                             view = views[choice][1]
-                            st.markdown(f"**{visualization_title(view)}**")
+                            st.markdown(f"**{visualization_title(view, df)}**")
                             view_fig = render_candidate(df, view)
                             set_header(view_fig, title=False, wrap=CARD_WRAP_CHARACTERS)
                             st.plotly_chart(
                                 view_fig,
                                 width="stretch",
-                                config=plotly_config(visualization_title(view)),
+                                config=plotly_config(visualization_title(view, df)),
                                 key=f"alternative_chart_{rank}_{chart_key(view)}",
                             )
 
@@ -1672,10 +1672,10 @@ def display_board_tab(df, source_name, stats_line, target, notes):
                 title = f"{chart['x']} vs {chart['y']} by {chart['group']}"
                 st.markdown(f"**{title}**  \n:orange-badge[Simpson's paradox]")
             elif pin["kind"] == "distribution":
-                title = visualization_title(chart)
+                title = visualization_title(chart, df)
                 st.markdown(f"**{title}** · distribution (not scored)")
             else:
-                title = visualization_title(chart)
+                title = visualization_title(chart, df)
                 st.markdown(f"**{title}** · score {chart['score']:.1f}")
 
             fig = render_candidate(df, chart)
@@ -1859,7 +1859,7 @@ def display_distributions(df, distributions, dataset_key):
 def display_distribution(df, chart):
     """One compact distribution card: title, takeaway, chart, pin."""
 
-    title = visualization_title(chart)
+    title = visualization_title(chart, df)
 
     st.markdown(f"**{title}**")
 
@@ -1982,7 +1982,7 @@ def display_notes_summary(notes):
     )
 
 
-def display_dataset_notes(notes, noted_charts):
+def display_dataset_notes(df, notes, noted_charts):
     """
     Redundant or trivially related columns, with their statistics, and the
     charts kept out of the ranking because of them.
@@ -2020,7 +2020,7 @@ def display_dataset_notes(notes, noted_charts):
             pd.DataFrame(
                 [
                     {
-                        "Chart": visualization_title(chart),
+                        "Chart": visualization_title(chart, df),
                         "Type": chart_display_name(chart["chart"]),
                         "Score": round(float(chart["score"]), 1),
                     }
@@ -2137,7 +2137,7 @@ def display_dataset_tab(df, profile, source_name, notes=(), noted_charts=()):
 
     st.caption(f"Source: {source_name}")
 
-    display_dataset_notes(list(notes), list(noted_charts))
+    display_dataset_notes(df, list(notes), list(noted_charts))
 
     display_correlation_overview(df, profile)
 

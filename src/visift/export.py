@@ -421,7 +421,7 @@ def chart_code(
     """
 
     chart = candidate["chart"]
-    title = visualization_title(candidate)
+    title = visualization_title(candidate, df)
     plotly = "import plotly.express as px"
     data = chart_data(df, candidate) if data is None else data
 
@@ -565,7 +565,7 @@ def html_report(
         parts.append("<div class='card'>")
         parts.append(
             f"<span class='score'>{score:.1f}</span>"
-            f"<h3>#{rank}: {esc(visualization_title(candidate))}</h3>"
+            f"<h3>#{rank}: {esc(visualization_title(candidate, df))}</h3>"
             + "".join(f"<span class='badge'>{esc(b)}</span>" for b in badges)
             + (
                 "<span class='badge paradox'>Simpson's paradox</span>"
@@ -598,7 +598,7 @@ def html_report(
         for chart in distributions:
             parts.append("<div class='card'>")
             parts.append(
-                f"<h3>{esc(visualization_title(chart))}</h3>"
+                f"<h3>{esc(visualization_title(chart, df))}</h3>"
                 f"<span class='badge'>{esc(chart_display_name(chart['chart']))}</span>"
             )
             parts.append(

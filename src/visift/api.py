@@ -320,7 +320,7 @@ def _wrap(
     items = [
         Recommendation(
             rank=rank,
-            title=visualization_title(r),
+            title=visualization_title(r, df),
             chart=r["chart"],
             x=r["x"],
             y=r.get("y"),
@@ -340,7 +340,7 @@ def _wrap(
     distributions = [
         Distribution(
             position=position,
-            title=visualization_title(d),
+            title=visualization_title(d, df),
             chart=d["chart"],
             x=d["x"],
             takeaway=distribution_takeaway(df, d),

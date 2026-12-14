@@ -56,7 +56,7 @@ def test_u_shape_scores_and_reads_as_both_ends():
     assert result["score"] >= 50
     takeaway = plain_english_insight(df, CANDIDATE)
     assert takeaway.endswith("it is higher at both ends.")
-    assert visualization_title(CANDIDATE) == "Average Subscribed by Age (binned)"
+    assert visualization_title(CANDIDATE) == "Subscribed rate by Age (binned)"
 
 
 def test_too_few_values_scores_zero_signal():
