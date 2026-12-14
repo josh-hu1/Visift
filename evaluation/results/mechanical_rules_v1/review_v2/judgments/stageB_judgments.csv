@@ -1,0 +1,4 @@
+line,item,judgement_true_relevant_irrelevant_misleading,comment
+1,2,true and relevant,"The chart excludes planets without recorded masses. Their different distance distribution indicates a selected sample, so the mass–period pattern may not generalize."
+2,4,true and relevant,"The selection difference directly concerns distance, one of the plotted variables, making the warning especially relevant."
+3,3,true and relevant,Missing masses restrict the plotted sample. Distance differences are relevant evidence of selection even though distance is not on either axis.
