@@ -37,9 +37,9 @@ from visift.visualization.renderer import (
     SCATTER_MAX_POINTS,
     ChartData,
     chart_data,
-    fit_top_margin,
     histogram_bin_count,
     render_candidate,
+    set_header,
     visualization_title,
 )
 
@@ -446,6 +446,7 @@ h1 { margin-bottom: 0.2rem; } .stats { color: #555; margin-top: 0; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0 1rem; }
 .grid .card { margin: 0.6rem 0; padding: 0.6rem 0.8rem; }
+@media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .badge { display: inline-block; border-radius: 6px; padding: 0 0.45rem;
          font-size: 0.85rem; background: #eef; margin-right: 0.3rem; }
 .badge.paradox { background: #fde7c8; } .score { float: right; font-weight: 700; }
@@ -523,7 +524,9 @@ def html_report(
                 "<span class='badge paradox'>Simpson's paradox</span>"
             )
             parts.append(f"<p class='insight'>{esc(paradox['sentence'])}</p>")
-            add_figure(render_candidate(df, grouped_chart))
+            fig = render_candidate(df, grouped_chart)
+            set_header(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
+            add_figure(fig)
             parts.append("</div>")
 
     parts.append("<h2>Recommended visualizations</h2>")
@@ -555,7 +558,10 @@ def html_report(
             parts.append(
                 "<ul>" + "".join(f"<li>{esc(r)}</li>" for r in reasons) + "</ul>"
             )
-        add_figure(render_candidate(df, candidate))
+        fig = render_candidate(df, candidate)
+        # The card's heading names the chart and wraps on a narrow screen.
+        set_header(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
+        add_figure(fig)
         parts.append("</div>")
 
     if distributions:
@@ -574,12 +580,8 @@ def html_report(
                 f"<p class='insight'>{esc(distribution_takeaway(df, chart))}</p>"
             )
             fig = render_candidate(df, chart)
-            fig.update_layout(height=300, title=None)
-            fig.update_layout(
-                margin={
-                    "t": fit_top_margin(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
-                }
-            )
+            fig.update_layout(height=300)
+            set_header(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
             add_figure(fig)
             parts.append("</div>")
         parts.append("</div>")

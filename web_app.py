@@ -29,11 +29,11 @@ from visift.target import split_by_target, suggest_target
 from visift.value_normalization import to_datetimes
 from visift.visualization.renderer import (
     CARD_WRAP_CHARACTERS,
-    fit_top_margin,
     humanize_column_name,
     is_currency_column,
     render_candidate,
     render_correlation_overview,
+    set_header,
     visualization_title,
 )
 
@@ -1328,6 +1328,8 @@ def display_recommendation(df, candidate, rank):
         # -----------------------------------
 
         fig = render_candidate(df, candidate)
+        # The heading above names the chart and wraps on a narrow screen.
+        set_header(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
 
         st.plotly_chart(fig, width="stretch", config=plotly_config(title))
 
@@ -1400,8 +1402,11 @@ def display_recommendation(df, candidate, rank):
 
                         if choice is not None:
                             view = views[choice][1]
+                            st.markdown(f"**{visualization_title(view)}**")
+                            view_fig = render_candidate(df, view)
+                            set_header(view_fig, title=False, wrap=CARD_WRAP_CHARACTERS)
                             st.plotly_chart(
-                                render_candidate(df, view),
+                                view_fig,
                                 width="stretch",
                                 config=plotly_config(visualization_title(view)),
                                 key=f"alternative_chart_{rank}_{chart_key(view)}",
@@ -1560,8 +1565,7 @@ def display_paradoxes(df, paradoxes):
 
             fig = render_candidate(df, grouped_chart)
             # The card heading above already names the chart (as on the board).
-            fig.update_layout(title_text="")
-            fig.update_layout(margin={"t": fit_top_margin(fig, title=False)})
+            set_header(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
 
             st.plotly_chart(
                 fig,
@@ -1661,14 +1665,8 @@ def display_board_tab(df, source_name, stats_line, target, notes):
 
             fig = render_candidate(df, chart)
 
-            # The card already shows the title; in a half-width column the
-            # figure's own title would collide with its legend.
-            fig.update_layout(title_text="")
-            fig.update_layout(
-                margin={
-                    "t": fit_top_margin(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
-                }
-            )
+            # The card already shows the title.
+            set_header(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
 
             st.plotly_chart(
                 fig,
@@ -1854,13 +1852,8 @@ def display_distribution(df, chart):
 
     fig = render_candidate(df, chart)
 
-    fig.update_layout(title_text="", height=260)
-    fig.update_layout(
-        margin={
-            "t": fit_top_margin(fig, title=False, wrap=CARD_WRAP_CHARACTERS),
-            "b": 10,
-        }
-    )
+    fig.update_layout(height=260)
+    set_header(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
 
     st.plotly_chart(
         fig,

@@ -21,12 +21,13 @@ from visift.datasets import load_sample
 from visift.export import chart_code, html_report
 from visift.row_usage import RowUsage
 from visift.visualization.renderer import (
-    ROW_LINE_NAME,
+    CARD_WRAP_CHARACTERS,
     chart_data,
-    fit_top_margin,
+    chart_title,
     humanize_column_name,
     render_candidate,
     row_usage,
+    set_header,
 )
 
 # --------------------------------------------------
@@ -634,19 +635,39 @@ def test_wording_is_counts_and_templates_only():
 
 
 @pytest.mark.parametrize("name", list(CHARTS))
-def test_one_row_line_and_room_for_it(name):
+def test_row_line_is_written_under_the_title(name):
     df = _faults()
     chart = CHARTS[name][0]
     fig = render_candidate(df, chart)
-    lines = [a for a in fig.layout.annotations if a.name == ROW_LINE_NAME]
-    assert len(lines) == 1
-    assert "<br>".join(row_usage(df, chart).wrapped()) == lines[0].text
-    assert all(len(line) <= 70 for line in lines[0].text.split("<br>"))
-    texts = " ".join(str(a.text) for a in fig.layout.annotations)
-    assert "Showing" not in texts and "Scoring uses" not in texts
-    room = (1 + lines[0].text.count("<br>")) * 15
-    assert fig.layout.margin.t >= room + 38  # title above the line
-    assert fit_top_margin(fig, title=False) >= room
+    lines = row_usage(df, chart).wrapped()
+    assert "<br>".join(lines) in fig.layout.title.text
+    assert fig.layout.title.text.startswith(chart_title(fig).split("<br>")[0][:10])
+    assert all(len(line) <= 70 for line in lines)
+    assert not fig.layout.annotations or all(
+        "rows" not in str(a.text) for a in fig.layout.annotations
+    )
+    assert "Showing" not in fig.layout.title.text
+    # Plotly grows the top margin to fit the header (title and row line)
+    # and the bottom margin to fit the legend, wherever they wrap.
+    assert fig.layout.title.automargin is True
+    assert fig.layout.title.xref == "container"
+    assert fig.layout.legend.yref == "container" and fig.layout.legend.y == 0
+
+
+@pytest.mark.parametrize("name", list(CHARTS))
+def test_card_header_is_the_row_line_alone_and_can_be_rebuilt(name):
+    df = _faults()
+    chart = CHARTS[name][0]
+    fig = render_candidate(df, chart)
+    own = chart_title(fig)
+    set_header(fig, title=False, wrap=CARD_WRAP_CHARACTERS)
+    lines = row_usage(df, chart).wrapped(CARD_WRAP_CHARACTERS)
+    assert fig.layout.title.text == "<br>".join(lines)
+    # Building it again, with or without the title, starts from the chart's
+    # own title, never from the header already written.
+    set_header(fig)
+    assert chart_title(fig) == own
+    assert fig.layout.title.text.count("rows used") == 1
 
 
 def test_histogram_meta_keeps_its_existing_key():
@@ -710,3 +731,68 @@ def test_sampled_scatter_snippet_draws_the_same_points(tmp_path):
             assert _same_values(getattr(want, field), getattr(have, field)), field
     assert len(namespace["shown"]) == 5000
     assert len(namespace["data"]) == row_usage(df, chart).trend_rows == n - 32
+
+
+# --------------------------------------------------
+# Header layout: nothing runs past a narrow chart
+# --------------------------------------------------
+
+
+def _long_exclusions():
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(
+        {
+            "Monthly Recurring Revenue (USD)": rng.normal(100, 20, 300),
+            "Customer Lifetime Value (USD, estimated)": rng.normal(1000, 200, 300),
+            "Customer Acquisition Channel": rng.choice(["Organic", "Paid", "Ref"], 300),
+        }
+    )
+    df.iloc[:20, 0] = np.nan
+    df.iloc[20:35, 1] = np.nan
+    df.iloc[35:40, 0] = np.inf
+    return df, {
+        "chart": "scatter",
+        "x": df.columns[0],
+        "y": df.columns[1],
+        "group": df.columns[2],
+    }
+
+
+@pytest.mark.parametrize("width", [CARD_WRAP_CHARACTERS, 62])
+def test_long_reasons_wrap_between_words(width):
+    df, chart = _long_exclusions()
+    usage = row_usage(df, chart)
+    lines = usage.wrapped(width)
+    assert max(len(line) for line in lines) <= width
+    # Nothing is lost or reordered: the lines put back together are the text.
+    assert " ".join(lines).replace(" · ", " ") == usage.text().replace(" · ", " ")
+
+
+def test_long_titles_and_axis_titles_wrap():
+    df, chart = _long_exclusions()
+    fig = render_candidate(df, chart)
+    title = fig.layout.title.text.split("<span")[0]
+    assert all(len(line) <= 34 for line in title.split("<br>") if line)
+    for axis in (fig.layout.xaxis, fig.layout.yaxis):
+        assert all(len(line) <= 28 for line in axis.title.text.split("<br>"))
+        assert axis.title.text.replace("<br>", " ") in {
+            humanize_column_name(chart["x"]),
+            humanize_column_name(chart["y"]),
+        }
+    assert fig.layout.legend.title.side == "top"
+
+
+def test_report_cards_show_titles_as_headings_and_stack_on_phones(tmp_path):
+    recs = recommend(load_sample("penguins"), target="species")
+    page = write_report(recs, tmp_path / "report.html").read_text(encoding="utf-8")
+    assert "@media (max-width: 640px)" in page
+    # Each figure's header is its row line; the title is the card's heading,
+    # which wraps, rather than a second, unwrapped copy inside the figure.
+    headers = [
+        text
+        for text in re.findall(r'"title":\{"text":"((?:[^"\\]|\\.)*)"', page)
+        if "rows used" in text
+    ]
+    assert len(headers) == len(recs) + len(recs.distributions) + len(recs.paradoxes)
+    # No figure repeats its title over the row line (as "<span" would show).
+    assert not any("u003cspan" in header for header in headers)
