@@ -9,7 +9,7 @@ Command line: visift analyze PATH [options]
 
 Files load through visift.io.load_table (encodings, delimiters, Excel, the
 same friendly errors as the app). Exit codes: 0 ok, 1 the file could not be
-read, 2 usage error.
+read, 2 usage error (including a --json or --html path that can't be written).
 """
 
 import argparse
@@ -17,7 +17,7 @@ import json
 import shutil
 import sys
 import textwrap
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -239,10 +239,45 @@ def _json_default(value: Any) -> Any:
     return str(value)
 
 
+def _output_problem(path: str) -> str | None:
+    """Why a report can't be written to path, or None (checked before analysis)."""
+
+    target = Path(path)
+    if target.is_dir():
+        return f"{path} is a folder"
+    if not target.parent.is_dir():
+        return f"the folder {target.parent} does not exist"
+    return None
+
+
+def _write(write: Callable[[], object], path: str) -> bool:
+    """Run write; on failure say why and return False."""
+
+    try:
+        write()
+    except OSError as error:
+        print(
+            f"visift: could not write {path}: {error.strerror or error}",
+            file=sys.stderr,
+        )
+        return False
+    return True
+
+
 def _analyze(args: argparse.Namespace) -> int:
     if args.top < 1:
         print("visift: --top must be at least 1", file=sys.stderr)
         return 2
+
+    # Find an unusable output path now, not after a long analysis.
+    for option, path in (("--json", args.json), ("--html", args.html)):
+        if path and path != "-":
+            problem = _output_problem(path)
+            if problem is not None:
+                print(
+                    f"visift: can't write {option} {path}: {problem}", file=sys.stderr
+                )
+                return 2
 
     try:
         df, source, notices, default_target = _load(args)
@@ -282,11 +317,13 @@ def _analyze(args: argparse.Namespace) -> int:
     else:
         _print_report(recs, source, notices, args)
         if args.json:
-            _write_json(recs, args.json)
+            if not _write(lambda: _write_json(recs, args.json), args.json):
+                return 2
             print(f"\nWrote {args.json}")
 
     if args.html:
-        write_report(recs, args.html)
+        if not _write(lambda: write_report(recs, args.html), args.html):
+            return 2
         stream = sys.stderr if args.json == "-" else sys.stdout
         print(f"Wrote {args.html}", file=stream)
 

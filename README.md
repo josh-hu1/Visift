@@ -460,7 +460,7 @@ visift samples                            # list the bundled samples
 cat data.csv | visift analyze -            # read a table from stdin
 ```
 
-It prints a ranked table (score, band, chart, columns and a one-line takeaway; drivers of the outcome are marked `*`), then any Simpson's paradoxes and dataset notes. `--html` writes the same offline report as the app, `--json -` prints machine-readable recommendations with their evidence and score breakdown. Exit codes: 0 ok, 1 the file could not be read (with a plain explanation), 2 usage error.
+It prints a ranked table (score, band, chart, columns and a one-line takeaway; drivers of the outcome are marked `*`), then any Simpson's paradoxes and dataset notes. `--html` writes the same offline report as the app, `--json -` prints machine-readable recommendations with their evidence and score breakdown. Exit codes: 0 ok, 1 the file could not be read (with a plain explanation), 2 usage error (including a `--json` or `--html` path that can't be written, which is checked before the analysis runs).
 
 **Notebook.**
 

@@ -155,3 +155,33 @@ def test_empty_stdin_exits_1(monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"")))
     assert main(["analyze", "-"]) == 1
     assert "empty" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("option", ["--json", "--html"])
+def test_unwritable_output_is_refused_before_the_analysis(
+    table, tmp_path, capsys, monkeypatch, option
+):
+    def no_analysis(*args, **kwargs):
+        raise AssertionError("analysis ran before the output path was checked")
+
+    monkeypatch.setattr("visift.cli.analyze", no_analysis)
+    for path, reason in (
+        (tmp_path / "missing" / "out.file", "does not exist"),
+        (tmp_path, "is a folder"),
+    ):
+        assert main(["analyze", str(table), option, str(path)]) == 2
+        err = capsys.readouterr().err
+        assert f"can't write {option}" in err and reason in err
+        assert "Traceback" not in err
+
+
+def test_a_failed_write_is_reported_without_a_traceback(
+    table, tmp_path, capsys, monkeypatch
+):
+    def full_disk(*args, **kwargs):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr("visift.cli.write_report", full_disk)
+    assert main(["analyze", str(table), "--html", str(tmp_path / "r.html")]) == 2
+    err = capsys.readouterr().err
+    assert "could not write" in err and "No space left on device" in err
