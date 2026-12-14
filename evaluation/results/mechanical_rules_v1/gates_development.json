@@ -1,0 +1,260 @@
+{
+ "freeze_sha": "f99a2e0cd3da41f5ffdd727e8de205e248f2d856",
+ "gates": [
+  {
+   "gate": "1 exact reproduction of development.json",
+   "pass": true,
+   "measured": {
+    "tables_compared": 24,
+    "tables_differing": []
+   }
+  },
+  {
+   "gate": "2a scores and candidates unchanged by the detectors",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "2b unsuppressed charts keep their relative order",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "3 every suppressed chart has a reason and evidence",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "4a pre-registered metrics met exactly",
+   "pass": true,
+   "measured": {
+    "no_outcome": {
+     "R@3": 14,
+     "CR@3": 40.0,
+     "R@5": 24,
+     "CR@5": 51.1,
+     "R@10": 33,
+     "CR@10": 68.8,
+     "MRR": 0.2964,
+     "n": 48
+    },
+    "outcome": {
+     "R@3": 24,
+     "CR@3": 68.6,
+     "R@5": 31,
+     "CR@5": 66.0,
+     "R@10": 44,
+     "CR@10": 91.7,
+     "MRR": 0.4123,
+     "n": 48
+    }
+   }
+  },
+  {
+   "gate": "4b R@k and CR@k not lower than main",
+   "pass": true,
+   "measured": {
+    "no_outcome": {
+     "R@3": 12,
+     "CR@3": 34.3,
+     "R@5": 22,
+     "CR@5": 46.8,
+     "R@10": 32,
+     "CR@10": 66.7,
+     "MRR": 0.2851,
+     "n": 48
+    },
+    "outcome": {
+     "R@3": 24,
+     "CR@3": 68.6,
+     "R@5": 31,
+     "CR@5": 66.0,
+     "R@10": 44,
+     "CR@10": 91.7,
+     "MRR": 0.4122,
+     "n": 48
+    }
+   }
+  },
+  {
+   "gate": "5a no expected insight suppressed (both modes)",
+   "pass": true,
+   "measured": {}
+  },
+  {
+   "gate": "5b NYC dew point vs temperature not suppressed",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "5c Trees get no R6 note",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "5d Auto MPG cylinders vs origin not flagged by R3",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "5e Pima Pregnancies not flagged by R3",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "5f US Economics uempmed vs unemploy gets no R4 caveat",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "5g Bike workingday, holiday, weathersit not flagged by R2 or R5",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "5h Tips day charts get no K2 caveat (known miss)",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "5i Bike weekday x workingday and Bank month x default get no K2",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "6 src, tests and frozen files unchanged since the freeze",
+   "pass": true,
+   "measured": []
+  },
+  {
+   "gate": "7 runtime (production gate; reference harness measured for information only)",
+   "pass": null,
+   "measured": {
+    "median_detect_over_analyze": 0.136,
+    "max_detect_over_analyze": 4.76,
+    "per_table_seconds_analyze_detect": [
+     [
+      "palmer_penguins|None",
+      0.5,
+      0.02
+     ],
+     [
+      "palmer_penguins|species",
+      0.44,
+      0.02
+     ],
+     [
+      "uci_bike_sharing_day|None",
+      0.78,
+      0.14
+     ],
+     [
+      "uci_bike_sharing_day|cnt",
+      0.74,
+      0.15
+     ],
+     [
+      "titanic3|None",
+      0.9,
+      0.03
+     ],
+     [
+      "titanic3|survived",
+      0.88,
+      0.03
+     ],
+     [
+      "uci_bank_marketing|None",
+      4.25,
+      0.92
+     ],
+     [
+      "uci_bank_marketing|y",
+      4.23,
+      0.52
+     ],
+     [
+      "restaurant_tips|None",
+      0.27,
+      0.06
+     ],
+     [
+      "restaurant_tips|tip",
+      0.27,
+      0.04
+     ],
+     [
+      "diamonds|None",
+      5.46,
+      0.1
+     ],
+     [
+      "diamonds|price",
+      5.36,
+      0.09
+     ],
+     [
+      "auto_mpg|None",
+      0.84,
+      0.13
+     ],
+     [
+      "auto_mpg|mpg",
+      0.82,
+      0.13
+     ],
+     [
+      "pima_diabetes|None",
+      0.73,
+      0.22
+     ],
+     [
+      "pima_diabetes|Outcome",
+      0.71,
+      0.2
+     ],
+     [
+      "cars93|None",
+      6.39,
+      0.57
+     ],
+     [
+      "cars93|Price",
+      6.45,
+      0.59
+     ],
+     [
+      "us_economics|None",
+      0.69,
+      0.09
+     ],
+     [
+      "us_economics|unemploy",
+      0.66,
+      0.09
+     ],
+     [
+      "black_cherry_trees|None",
+      0.11,
+      0.01
+     ],
+     [
+      "black_cherry_trees|Volume",
+      0.1,
+      0.0
+     ],
+     [
+      "nyc_weather_2013|None",
+      3.56,
+      16.7
+     ],
+     [
+      "nyc_weather_2013|temp",
+      3.59,
+      17.09
+     ]
+    ]
+   }
+  }
+ ]
+}
