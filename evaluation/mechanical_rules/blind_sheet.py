@@ -120,7 +120,13 @@ def render(
         d = d.sample(min(len(d), 5000), random_state=0)
         ax.scatter(d[x], d[y], s=6, alpha=0.5, color="#4a6fa5")
     elif kind == "line":
-        t = pd.to_datetime(df[x], errors="coerce", format="mixed")
+        if pd.api.types.is_numeric_dtype(df[x]):
+            t = _num(df[x])
+        else:
+            parsed = pd.to_datetime(df[x], errors="coerce", format="mixed", utc=True)
+            t = (
+                parsed.dt.year + (parsed.dt.dayofyear - 1) / 366
+            )  # decimal year, no date axis
         d = pd.DataFrame({"t": t, "v": _num(df[y])}).dropna().sort_values("t")
         ax.plot(d["t"], d["v"], lw=1, color="#4a6fa5")
     elif kind in ("box", "bar"):

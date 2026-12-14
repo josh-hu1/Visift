@@ -1,0 +1,17 @@
+PASS 1 exact reproduction of development.json {'tables_compared': 24, 'tables_differing': []}
+PASS 2a scores and candidates unchanged by the detectors []
+PASS 2b unsuppressed charts keep their relative order []
+PASS 3 every suppressed chart has a reason and evidence []
+PASS 4a pre-registered metrics met exactly {'no_outcome': {'R@3': 14, 'CR@3': 40.0, 'R@5': 24, 'CR@5': 51.1, 'R@10': 33, 'CR@10': 68.8, 'MRR': 0.2964, 'n': 48}, 'outcome': {'R@3': 24, 'CR@3': 68.6, 'R@5': 31, 'CR@5': 66.0, 'R@10': 44, 'CR@10': 91.7, 'MRR': 0.4123, 'n': 48}}
+PASS 4b R@k and CR@k not lower than main {'no_outcome': {'R@3': 12, 'CR@3': 34.3, 'R@5': 22, 'CR@5': 46.8, 'R@10': 32, 'CR@10': 66.7, 'MRR': 0.2851, 'n': 48}, 'outcome': {'R@3': 24, 'CR@3': 68.6, 'R@5': 31, 'CR@5': 66.0, 'R@10': 44, 'CR@10': 91.7, 'MRR': 0.4122, 'n': 48}}
+PASS 5a no expected insight suppressed (both modes) {}
+PASS 5b NYC dew point vs temperature not suppressed []
+PASS 5c Trees get no R6 note []
+PASS 5d Auto MPG cylinders vs origin not flagged by R3 []
+PASS 5e Pima Pregnancies not flagged by R3 []
+PASS 5f US Economics uempmed vs unemploy gets no R4 caveat []
+PASS 5g Bike workingday, holiday, weathersit not flagged by R2 or R5 []
+PASS 5h Tips day charts get no K2 caveat (known miss) []
+PASS 5i Bike weekday x workingday and Bank month x default get no K2 []
+PASS 6 src, tests and frozen files unchanged since the freeze []
+INFO 7 runtime 0.136 4.76
