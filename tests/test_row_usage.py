@@ -107,6 +107,7 @@ def _faults(n=300, seed=0):
     dates[50:53] = None
     dates[53:55] = "not a date"
     flag[60:62] = np.nan
+    flag[80] = np.inf
     yn[70] = None
 
     return pd.DataFrame(
@@ -505,6 +506,22 @@ def test_surfaces_agree(tmp_path, sample, target):
         assert text in page or json.dumps(text)[1:-1] in page
 
 
+def _same_values(a, b):
+    """Equal trace values: numbers within float tolerance, dates or labels."""
+
+    if a is None or b is None:
+        return a is None and b is None
+    a, b = np.asarray(a), np.asarray(b)
+    if a.shape != b.shape:
+        return False
+    if np.issubdtype(a.dtype, np.datetime64) or np.issubdtype(b.dtype, np.datetime64):
+        return bool((pd.to_datetime(a.ravel()) == pd.to_datetime(b.ravel())).all())
+    try:
+        return bool(np.allclose(a.astype(float), b.astype(float), equal_nan=True))
+    except (TypeError, ValueError):
+        return bool((a.astype(str) == b.astype(str)).all())
+
+
 @pytest.mark.slow
 def test_snippets_reproduce_cleaned_rows(tmp_path):
     """The exported code keeps exactly the chart's rows, faults included."""
@@ -521,12 +538,12 @@ def test_snippets_reproduce_cleaned_rows(tmp_path):
         exec(compile(code, "<snippet>", "exec"), namespace)  # noqa: S102
         expected = render_candidate(df, chart)
         got = namespace["fig"]
-        for want, have in zip(expected.data, got.data, strict=False):
-            for field in ("x", "y"):
-                a, b = getattr(want, field, None), getattr(have, field, None)
-                if a is None or b is None or name == "heatmap":
-                    continue
-                assert len(a) == len(b), (name, field)
+        assert len(expected.data) == len(got.data), name
+        for want, have in zip(expected.data, got.data, strict=True):
+            for field in ("x", "y", "z"):
+                assert _same_values(
+                    getattr(want, field, None), getattr(have, field, None)
+                ), (name, field)
         if name in ("scatter", "grouped", "box", "mean-bar", "binned-rate"):
             assert len(namespace["data"]) == data.usage.used, name
         if name == "histogram":
@@ -638,3 +655,26 @@ def test_load_notices_reach_report_and_json(tmp_path, monkeypatch):
         notes=[],
     )
     assert "Note:" not in plain
+
+
+@pytest.mark.slow
+def test_sampled_scatter_snippet_draws_the_same_points(tmp_path):
+    rng = np.random.default_rng(11)
+    n = 6000
+    frame = pd.DataFrame({"x": rng.normal(size=n), "y": rng.normal(size=n)})
+    frame.loc[:29, "x"] = np.nan
+    frame.loc[30:31, "y"] = np.inf
+    csv = tmp_path / "big.csv"
+    frame.to_csv(csv, index=False)
+    df = pd.read_csv(csv)
+    chart = {"chart": "scatter", "x": "x", "y": "y"}
+
+    namespace: dict = {}
+    exec(compile(chart_code(chart, str(csv), df), "<snippet>", "exec"), namespace)  # noqa: S102
+    expected = render_candidate(df, chart)
+    got = namespace["fig"]
+    for want, have in zip(expected.data, got.data, strict=True):
+        for field in ("x", "y"):
+            assert _same_values(getattr(want, field), getattr(have, field)), field
+    assert len(namespace["shown"]) == 5000
+    assert len(namespace["data"]) == row_usage(df, chart).trend_rows == n - 32

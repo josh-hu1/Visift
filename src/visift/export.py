@@ -291,7 +291,7 @@ def _bar_code(candidate: Mapping[str, Any], df: pd.DataFrame) -> list[str]:
             f"data[{x!r}] = pd.to_numeric(data[{x!r}], errors='coerce')",
             _numeric_conversion(df[y], y),
             f"data = data.dropna(subset=[{x!r}, {y!r}])",
-            *_finite_rows(df, [x]),
+            *_finite_rows(df, [x, y]),
             "# Quintiles of x; each bin labeled by its smallest and largest value",
             f"data['bin'] = pd.qcut(data[{x!r}], 5, labels=False, duplicates='drop')",
             f"rates = data.groupby('bin').agg(low=({x!r}, 'min'), "
