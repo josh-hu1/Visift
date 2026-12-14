@@ -204,7 +204,11 @@ def test_paradox_card_shows_its_title_once():
         and s["data"][0]["type"] == "scatter"
         for s in specs
     )
-    assert any("Average Bill Length (mm)" in t for t in titles)
+    # Recommendation cards name the chart in their heading (which wraps on a
+    # phone); every figure's own header is just its row line.
+    assert any(m.value.startswith("### #1 — Average ") for m in app.markdown)
+    assert not any("Average Bill Length (mm)" in t for t in titles)
+    assert all("rows used" in t for t in titles if t)
 
 
 def test_dataset_tab_shows_the_correlation_overview():

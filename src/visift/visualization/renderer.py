@@ -1668,99 +1668,115 @@ def row_usage(df: pd.DataFrame, candidate: Mapping[str, Any]) -> RowUsage:
     return chart_data(df, candidate).usage
 
 
-# The row line sits at the top left, between the title and the plot, above
-# the legend when there is one. Cards narrower than a full chart rewrap it
-# (fit_top_margin(wrap=CARD_WRAP_CHARACTERS)).
+# The chart's header, written as the Plotly title anchored at the figure's
+# left edge: the title (unless the page shows it as a heading) and, below it,
+# the row line in small muted type. Plotly grows the top margin to fit it
+# (title.automargin), and the legend sits under the plot, where Plotly grows
+# the bottom margin to fit however many rows it wraps to. Nothing in the top
+# margin depends on the legend or on the width, so nothing overlaps.
+#
+# Plotly can't wrap text, so both are wrapped by characters: the title to
+# TITLE_WRAP_CHARACTERS, and the row line to CARD_WRAP_CHARACTERS when the
+# chart can be narrow (a phone, a board column or a report grid card: about
+# 300 px of text at 11 px).
 CARD_WRAP_CHARACTERS = 44
-ROW_LINE_NAME = "row_usage"
-ROW_LINE_HEIGHT = 15
-LEGEND_HEIGHT = 30
-TITLE_LINE_HEIGHT = 24
-TITLE_EXTRA_LINE_HEIGHT = 20
+TITLE_WRAP_CHARACTERS = 34
+AXIS_TITLE_WRAP_CHARACTERS = 28
+ROW_LINE_SIZE = 11
+TITLE_SIZE = 18
 
 
 def attach_row_usage(fig: go.Figure, usage: RowUsage) -> None:
     """
     Store usage in fig.layout.meta["row_usage"] (beside any other meta) and
-    write it as one muted annotation, wrapped to fit a half-width card.
+    write it under the title (see set_header).
     """
 
     meta = dict(fig.layout.meta) if isinstance(fig.layout.meta, dict) else {}
     meta["row_usage"] = usage.to_dict()
     fig.update_layout(meta=meta)
 
-    fig.add_annotation(
-        name=ROW_LINE_NAME,
-        text="<br>".join(usage.wrapped()),
-        x=0,
-        y=1,
-        xref="paper",
-        yref="paper",
-        xanchor="left",
-        yanchor="bottom",
-        align="left",
-        showarrow=False,
-        font=dict(color=TEXT_MUTED, size=11),
-    )
+
+def _wrap_title(title: str, width: int) -> str:
+    """Each <br>-separated line of title wrapped to about width characters
+    at spaces (a word longer than width keeps its own line)."""
+
+    lines: list[str] = []
+    for line in title.split("<br>"):
+        current = ""
+        for word in line.split(" "):
+            candidate = f"{current} {word}" if current else word
+            if current and len(candidate) > width:
+                lines.append(current)
+                current = word
+            else:
+                current = candidate
+        lines.append(current)
+    return "<br>".join(lines)
 
 
-def _row_line(fig: go.Figure) -> Any:
-    for annotation in fig.layout.annotations:
-        if annotation.name == ROW_LINE_NAME:
-            return annotation
-    return None
+def row_line(fig: go.Figure, wrap: int | None = None) -> list[str]:
+    """The figure's row line, wrapped (to wrap characters, or the default)."""
+
+    meta = fig.layout.meta if isinstance(fig.layout.meta, dict) else {}
+    text = meta.get("row_usage", {}).get("text")
+    if not text:
+        return []
+    parts = text.split(SEPARATOR)
+    return wrap_parts(parts) if wrap is None else wrap_parts(parts, wrap)
 
 
-def _legend_shown(fig: go.Figure) -> bool:
-    if fig.layout.showlegend is not None:
-        return bool(fig.layout.showlegend)
+def chart_title(fig: go.Figure) -> str:
+    """The chart's own title (without the row line), as its builder set it."""
 
-    # Plotly's default: a legend when two traces would be listed, or one
-    # is listed explicitly.
-    listed = [trace.showlegend for trace in fig.data if trace.showlegend is not False]
-
-    return len(listed) >= 2 or True in listed
+    meta = fig.layout.meta if isinstance(fig.layout.meta, dict) else {}
+    if "title" in meta:
+        return str(meta["title"])
+    return str(fig.layout.title.text or "")
 
 
-def fit_top_margin(
-    fig: go.Figure, *, title: bool = True, wrap: int | None = None
-) -> int:
+def set_header(fig: go.Figure, *, title: bool = True, wrap: int | None = None) -> None:
     """
-    Stack, upwards from the plot: the legend (if any), the row line and,
-    when title is True, the title; return the top margin, in pixels, that
-    fits them. wrap: rewrap the row line to about this many characters a
-    line (for narrow cards). Call it again after changing the title, the
-    legend or the width.
+    Write the header: the chart's title (when title is True; pages that show
+    it as a heading pass False) over the row line, wrapped to wrap characters
+    (CARD_WRAP_CHARACTERS for a chart that can be narrow). Call it again to
+    change either; it always starts from the chart's own title.
     """
 
-    legend = LEGEND_HEIGHT if _legend_shown(fig) else 0
-    room = legend + 6
+    meta = dict(fig.layout.meta) if isinstance(fig.layout.meta, dict) else {}
+    own = chart_title(fig)
+    meta["title"] = own
+    fig.update_layout(meta=meta)
 
-    line = _row_line(fig)
-
-    if line is not None and wrap is not None:
-        meta = fig.layout.meta if isinstance(fig.layout.meta, dict) else {}
-        text = meta.get("row_usage", {}).get("text")
-        if text:
-            line.text = "<br>".join(wrap_parts(text.split(SEPARATOR), wrap))
-
-    if line is not None:
-        lines = 1 + str(line.text).count("<br>")
-        line.yshift = legend + 4
-        room += lines * ROW_LINE_HEIGHT
-
-    if title:
-        # The title sits just above the row line, whatever the height.
-        # Plotly anchors a title by its first line, so the lines below it
-        # (a line chart's "Monthly average") need room of their own.
-        extra_lines = str(fig.layout.title.text or "").count("<br>")
-        pad = room + 6 + extra_lines * TITLE_EXTRA_LINE_HEIGHT
-        fig.update_layout(
-            title={"yref": "paper", "y": 1, "yanchor": "bottom", "pad": {"b": pad}}
+    rows = "<br>".join(row_line(fig, wrap))
+    heading = _wrap_title(own, TITLE_WRAP_CHARACTERS) if title and own else ""
+    if heading and rows:
+        text = (
+            f"{heading}<br><span style='font-size:{ROW_LINE_SIZE}px;"
+            f"color:{TEXT_MUTED}'>{rows}</span>"
         )
-        room = pad + TITLE_LINE_HEIGHT + 12
+    else:
+        text = heading or rows
 
-    return room
+    fig.update_layout(
+        title={
+            "text": text,
+            "xref": "container",
+            "x": 0,
+            "xanchor": "left",
+            "yref": "paper",
+            "y": 1,
+            "yanchor": "bottom",
+            "pad": {"l": 10, "b": 8},
+            "automargin": True,
+            "font": (
+                {"size": TITLE_SIZE, "color": NEON_GREEN}
+                if heading
+                else {"size": ROW_LINE_SIZE, "color": TEXT_MUTED}
+            ),
+        },
+        margin={"t": 10},
+    )
 
 
 # ==================================================
@@ -1807,13 +1823,17 @@ def render_candidate(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figur
     # -----------------------------------
 
     fig.update_layout(
-        margin={"l": 25, "r": 25, "t": fit_top_margin(fig), "b": 25},
+        margin={"l": 25, "r": 25, "b": 10},
         legend={
             "orientation": "h",
+            "xref": "container",
+            "yref": "container",
             "yanchor": "bottom",
-            "y": 1.02,
-            "xanchor": "right",
-            "x": 1,
+            "y": 0,
+            "xanchor": "left",
+            "x": 0,
+            # A legend title above the entries leaves them the full width.
+            "title": {"side": "top"},
         },
     )
 
@@ -1822,6 +1842,15 @@ def render_candidate(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figur
     # -----------------------------------
 
     fig = apply_plot_theme(fig)
+
+    # A long axis title wraps rather than running past a short plot (a
+    # narrow chart, or one whose header and legend take several lines).
+    for axis in (fig.layout.xaxis, fig.layout.yaxis):
+        text = axis.title.text
+        if text and len(text) > AXIS_TITLE_WRAP_CHARACTERS and "<br>" not in text:
+            axis.title.text = _wrap_title(text, AXIS_TITLE_WRAP_CHARACTERS)
+
+    set_header(fig)
 
     # Keep grids subtle rather than
     # overwhelming the neon data.

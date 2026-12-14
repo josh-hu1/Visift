@@ -186,13 +186,22 @@ def _listed(label: str, reasons: tuple[tuple[str, int], ...]) -> str:
 
 
 def _split_long(part: str, width: int) -> list[str]:
-    """A part longer than width, split after its commas (the reasons)."""
+    """
+    A part longer than width, split after its commas (the reasons), and a
+    reason still longer than width split between its words, so that no line
+    is longer than width unless a single word is.
+    """
 
-    if len(part) <= width or ", " not in part:
+    if len(part) <= width:
         return [part]
     pieces = part.split(", ")
-    return [
+    pieces = [
         piece + ("," if i < len(pieces) - 1 else "") for i, piece in enumerate(pieces)
+    ]
+    return [
+        word
+        for piece in pieces
+        for word in (piece.split(" ") if len(piece) > width else [piece])
     ]
 
 
