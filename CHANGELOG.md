@@ -62,6 +62,17 @@ The first packaged version. Install it with
 - `visift samples` lists the bundled datasets, and `visift analyze -` reads a table from stdin [#29].
 - Row usage on every surface: `Recommendation.row_usage` and `Distribution.row_usage` (a `visift.row_usage.RowUsage`), a `row_usage` key in `to_dict()` and the CLI JSON (which also gains `notices`), a bracketed line under each takeaway in the CLI, and a `# Rows:` comment in exported code, whose cleaning now drops infinite values as the chart does.
 
+### Fixes
+
+- Infinite values (±inf in a numeric column) are treated as missing everywhere: type inference, scores, rankings, binning and takeaways, not only the chart inputs. Text labels such as "inf" in a category column are kept [#73].
+- A distribution takeaway says which values were missing, not numbers, or infinite, instead of one "no value" count [#72].
+- Tables whose column names are numbers (`0, 1, 2`, or years) no longer crash; repeated names are refused with a message naming them [#74].
+- The CLI checks that the `--json` and `--html` paths can be written before the analysis, and reports a failed write without a traceback [#75].
+- A constant column no longer prints SciPy runtime warnings in the CLI or a notebook [#76].
+- Month names and other dates without a year ("Jan", "Jan 5") are read as categories whatever the column is called, instead of dates in the year 0001 [#77].
+- `visift analyze ... | head` no longer ends in a traceback, and still writes its `--json` and `--html` files [#78].
+- A takeaway never rounds a share to 100% or 0% unless it is exactly that (the Bank sample said "100% of rows with Contact unknown" for 99.5%) [#79].
+
 ### Speed
 
 All of these leave every score unchanged.
