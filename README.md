@@ -8,13 +8,39 @@
 
 **Visualization recommendations, ranked by insight.**
 
-Visift is an explainable visualization recommendation engine that automatically profiles a CSV dataset, generates semantically valid chart candidates, scores how informative each visualization is likely to be, and ranks the strongest recommendations.
+Visift is an explainable visualization recommendation engine. It profiles a table (CSV, Excel, JSON or Parquet), generates the charts that make sense for its columns, scores how informative each one is likely to be, and ranks a short list with the evidence behind each chart.
 
-Instead of showing every chart that *can* be made, Visift prioritizes the charts most likely to reveal useful structure.
+**Who it's for:** someone exploring an unfamiliar table, such as an analyst or a student handed a new dataset, who wants to know which charts to look at first instead of building every possible chart by hand. It suggests where to look; it does not replace checking the data or knowing the domain.
 
-**Results so far:** on a small, pre-registered real-world benchmark (4 public datasets, 20 expected insights), Visift puts all 20 expected insights in its top 10 when you name the outcome you care about, versus 75% for a baseline that sorts the same charts by plain effect size. Without an outcome it is only modestly ahead of that baseline (55% vs 45% in the top 10). Details in [Evaluation](#evaluation).
+**Results so far:** on 12 public datasets with 48 expected relationships written down before Visift was run on each, Visift places 92% of them in its top 10 when you name the outcome you care about, against 71% for a baseline that sorts the same charts by plain effect size. Without an outcome it is 67% against 46%, and level in the top 3 (25% each). The expectations were written by Visift's author, and every dataset has since been used during development, so this is a small development benchmark. It has not been tested with users. Details in [Evaluation](#evaluation).
 
 [Live Demo](https://visift.streamlit.app/) · [Design doc](docs/design.md) · [GitHub Repository](https://github.com/josh-hu1/Visift)
+
+---
+
+## Try It in Two Minutes
+
+- **In the browser:** open the [live demo](https://visift.streamlit.app/). It opens on Palmer Penguins; for the example below, open [Titanic, who survived?](https://visift.streamlit.app/?dataset=titanic&target=survived).
+- **On your machine** (Python 3.10+):
+
+  ```bash
+  pip install "git+https://github.com/josh-hu1/Visift"
+  visift analyze --sample titanic --top 5
+  ```
+
+### Example finding
+
+The Titanic sample preselects `survived` as the outcome. The #1 chart is **Survived rate by Sex**, scored 73.4 out of 100 (Strong), with this takeaway:
+
+> Survived is 73% for female against 19% for male (38% overall).
+
+The evidence behind it is under **Recommendation details** in the app and in the `--json` output:
+
+- All 1,309 rows used, averaged into 2 bars, one per Sex; the smallest group has 466 passengers.
+- Score: 73.4 = 100 chart suitability × 0.73 pattern factor (pattern strength 59 out of 100).
+- A **Python code** tab rebuilds the chart's data with pandas and Plotly.
+
+This is a well-known pattern in a well-known dataset. It shows how Visift reports a finding and its evidence, not that Visift finds patterns an analyst would miss.
 
 ---
 
@@ -26,7 +52,7 @@ Instead of showing every chart that *can* be made, Visift prioritizes the charts
 
 ![Visift opening on Palmer Penguins: a Simpson's paradox chart above the fold](assets/app-preview.png)
 
-The app opens on Palmer Penguins, where bill depth and body mass go in opposite directions overall but together within every species. Four more public datasets are one click away, and every sample view has its own link: [Titanic, who survived?](https://visift.streamlit.app/?dataset=titanic&target=survived) · [Bike Sharing, what drives rentals?](https://visift.streamlit.app/?dataset=bike&target=cnt) · [Bank Marketing, who subscribes?](https://visift.streamlit.app/?dataset=bank&target=y).
+The app opens on Palmer Penguins, where bill depth and body mass go in opposite directions overall (Spearman ρ = −0.43) but together within every species (ρ = +0.65). Four more public datasets are one click away, and every sample view has its own link: [Titanic, who survived?](https://visift.streamlit.app/?dataset=titanic&target=survived) · [Bike Sharing, what drives rentals?](https://visift.streamlit.app/?dataset=bike&target=cnt) · [Bank Marketing, who subscribes?](https://visift.streamlit.app/?dataset=bank&target=y).
 
 ---
 
@@ -62,7 +88,7 @@ The result is a short, explainable list of recommended visualizations rather tha
 - **Pattern-aware explanations** describing why a chart was recommended
 - **Alternative-view detection** to avoid ranking redundant charts separately
 - **Dataset notes for redundant columns:** near-duplicates (e.g. `temp` and `atemp`, Spearman 0.99) count as one variable, and charts between trivially related columns are set aside with the statistic that explains why instead of topping the ranking. That includes a column determined by two others together, such as `workingday` from `weekday` and `holiday`, or a total that is the sum of two other columns
-- **Target-aware ranking:** optionally pick an outcome column (Visift suggests one, e.g. a binary `churned` or `y`) to get a "Drivers of <target>" section first; on the real-world benchmark this lifts Recall@10 from 55% to 100% with pre-registered targets (an effect-size baseline reaches 75% in the same setting)
+- **Target-aware ranking:** optionally pick an outcome column (Visift suggests one, e.g. a binary `churned` or `y`) to get a "Drivers of <target>" section first; on the 12-dataset real-world benchmark this lifts Recall@10 from 67% to 92% (an effect-size baseline goes from 46% to 71% in the same setting)
 - **Missing-data and sample-size reliability adjustments**
 - **Sample gallery:** Palmer Penguins, Titanic, Bike Sharing, a Bank Marketing sample and synthetic sales load in one click, with their known outcome preselected ([sources and licenses](src/visift/samples/README.md))
 - **Interactive Streamlit interface** with file upload (CSV, TSV, Excel, JSON, JSON Lines or Parquet), filtering, score breakdowns, and Plotly charts; the first chart is visible without scrolling on a laptop screen
@@ -241,6 +267,8 @@ Worked example (synthetic sales, #1, Units vs Revenue): chart suitability 99.6 a
 
 Twelve public datasets in three suites, each with **expected insights written down before Visift was run on it** ([original](evaluation/real_world/expectations.py), [held-out](evaluation/real_world/holdout_expectations.py), [confirmation](evaluation/real_world/confirmation_expectations.py); the rule is never to add an expectation because Visift ranked it highly). A recommendation counts if it shows the expected variables with an acceptable chart type. The insights and each dataset's outcome column were chosen by the same person who built Visift. Every dataset has since been used while developing some change, so **all twelve are now development data, not a clean held-out test**. Treat these numbers as a small, honest sample rather than a definitive score.
 
+What it establishes: whether charts showing relationships someone expected in advance rank near the top, compared with a plain effect-size sort. What it does not establish: whether Visift helps people find or understand things faster. No user study has been run, and automated walkthroughs of the app are not a substitute for one.
+
 Ranking metrics cover the **48 relationship insights** (two or more columns). Visift lists every column's histogram or count bar unscored, in column order, so the 8 single-column insights are checked as *listed*, and all 8 are. R@k is the share of expected insights in the top k; MRR is the mean reciprocal rank. CR@k (capacity-adjusted recall) divides the hits in the top k by the most that could be there: a dataset with n expected insights can place at most min(k, n) of them in a top k, so with 2 to 6 insights per dataset R@3 can reach at most 73%, while CR@k reaches 100%. Bank Marketing uses the full 45,211-row file.
 
 Five systems are compared on the same candidate charts:
@@ -301,12 +329,11 @@ python -m evaluation.real_world.download_datasets      # also download_holdout, 
 python -m evaluation.real_world.benchmark --suite original --ranker all   # likewise --suite holdout, confirmation
 ```
 
-**Where it still misses** (with an outcome, 5 of 48 insights are outside the top 10):
+**Where it still misses** (with an outcome, 4 of 48 insights are outside the top 10):
 
-- **NYC Weather, temperature by month** is never shown. The integer `month` column is read as a time column, so no box or bar of temperature by month is generated. Overriding its type to categorical (`types={"month": "categorical"}`) brings the bar of mean temperature by month in at 4th with temperature as the outcome, and 8th without one.
-- **Cars93, city MPG** against weight, horsepower and car type ranks 28th, 47th and 81st when Price is the outcome. These charts don't involve the outcome, so target mode drops them, by design.
+- **Cars93, city MPG** against weight, horsepower and car type ranks 27th, 46th and 80th when Price is the outcome. These charts don't involve the outcome, so target mode drops them, by design.
 - **Diamonds, carat by cut** ranks 14th with price as the outcome, for the same reason.
-- **Without an outcome, Bank Marketing** finds 2 of 6 expected insights in the top 10. All six are about the subscription outcome and compete with every unrelated pair; age by subscription ranks 50th, because the effect is U-shaped and the box plot misses it.
+- **Without an outcome, Bank Marketing** finds 2 of 6 expected insights in the top 10. All six are about the subscription outcome and compete with every unrelated pair; age by subscription ranks 55th, because the effect is U-shaped and the box plot misses it.
 
 Earlier versions of these tables are kept in [`docs/benchmark_history.md`](docs/benchmark_history.md), and their result files in [`evaluation/results/history/`](evaluation/results/history/).
 
@@ -555,14 +582,14 @@ Visift was built around several principles:
 
 ## Current Limitations
 
-Visift currently focuses on tabular CSV data and six chart types.
+Visift currently focuses on tabular data and six chart types.
 
 Known limitations include:
 
 - seasonality on unevenly spaced time steps is checked on an interpolated, evenly spaced copy of the series, but only from 100 points up; shorter uneven series get no seasonality check ([evaluation](evaluation/results/irregular_seasonality_v2/README.md))
 - the [real-world benchmark](evaluation/real_world/README.md) covers 12 datasets and 48 relationship insights, written by the same person who built Visift, and all 12 have been used during development, so none is a clean held-out test
-- without an outcome column, ranking beats plain effect size clearly at R@10 (67% vs 48%) but only modestly at R@3 (25% vs 23%), and effect size still wins on simple, strongly correlated data such as Palmer Penguins (see [Evaluation](#evaluation))
-- an integer month column is read as time, so charts of a measure by month are not generated unless its type is overridden to categorical
+- Visift has not been evaluated with users; the benchmark measures ranking against expectations written in advance, not usefulness to people
+- without an outcome column, ranking beats plain effect size clearly at R@10 (67% vs 46%) but not at R@3 (25% each), and effect size still wins on simple, strongly correlated data such as Palmer Penguins (see [Evaluation](#evaluation))
 - trivial relationships are caught for single columns and for one column determined by two others; definitions that need three or more columns are not
 - non-monotonic group effects (e.g. a U-shaped rate by age) are underrated by the box-plot scorer
 - with very small groups (~20 rows each), pure noise still reaches "Moderate" in up to about 1% of box plots, and genuine spread differences that small are often missed because the significance test has little power there
