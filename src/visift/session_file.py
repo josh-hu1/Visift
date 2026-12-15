@@ -322,9 +322,9 @@ def _gunzip(data: bytes) -> bytearray:
                 "need more memory than Visift allows.",
                 hint=_TOO_LARGE_HINT,
                 detail=(
-                    f"Over {min(estimate, MAX_PARSE_BYTES + 1) // (1024 * 1024):,}"
-                    f" MB to read after {size:,} bytes; the limit is "
-                    f"{MAX_PARSE_BYTES // (1024 * 1024):,} MB."
+                    f"Stopped after {size:,} bytes unpacked (limit "
+                    f"{MAX_JSON_BYTES:,}), estimated {estimate:,} bytes to read "
+                    f"(limit {MAX_PARSE_BYTES:,})."
                 ),
             )
 
@@ -335,6 +335,8 @@ def _gunzip(data: bytes) -> bytearray:
 
     def copy(chunk: bytes) -> None:
         nonlocal position
+        if position + len(chunk) > size:  # can't happen: both passes match
+            raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail="gzip size")
         view[position : position + len(chunk)] = chunk
         position += len(chunk)
 

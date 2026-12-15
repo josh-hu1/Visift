@@ -558,6 +558,7 @@ def test_files_that_would_need_too_much_memory_are_refused_while_unpacking(unit,
     read = int(
         caught.value.detail.split("after ")[1].split(" bytes")[0].replace(",", "")
     )
+    assert "estimated" in caught.value.detail
     assert read < len(unit) * count
     assert "Save analysis only writes files Visift can reopen" in caught.value.hint
 
