@@ -569,6 +569,64 @@ def export_csv_name():
     return st.session_state.get("export_csv_name", "data.csv")
 
 
+def exported_code(chart, df):
+    """
+    chart_code for the data on screen. A reopened analysis has no CSV of its
+    own: the code reads the .visift file it was reopened from, which holds the
+    table exactly as analyzed, and says how that differs from the original.
+    """
+
+    name = export_csv_name()
+    code = chart_code(chart, name, df)
+    restore = st.session_state.get(RESTORE_KEY)
+
+    if restore is None or restore["source_name"] != name:
+        return code
+
+    return code.replace(
+        f"df = pd.read_csv({name!r})", "\n".join(reopened_data_lines(restore, df))
+    )
+
+
+def reopened_data_lines(restore, df):
+    """The lines that load a reopened analysis's table in exported code."""
+
+    source = restore["saved"]["source"]
+    rows, columns = df.shape
+    file_name = restore["file_name"]
+    lines = [
+        f"# The table exactly as Visift analyzed it ({rows:,} rows × {columns} "
+        "columns),",
+        f"# read from the saved analysis {file_name!r} (needs the visift package).",
+    ]
+
+    if source["rows_in_file"] > rows:
+        lines.append(
+            f"# It is a random sample of {rows:,} of the {source['rows_in_file']:,} "
+            f"rows in {source['name']!r}."
+        )
+
+    if source["columns_in_file"] > columns:
+        lines.append(
+            f"# It has {columns} of the {source['columns_in_file']} columns in "
+            f"{source['name']!r}."
+        )
+
+    if restore["saved"]["notices"]:
+        lines.append(
+            f"# Visift cleaned values in {source['name']!r} when loading it (see the "
+            "notices), so that file differs from this table."
+        )
+
+    return [
+        *lines,
+        "from visift.session_file import loads_session",
+        "",
+        f'with open({file_name!r}, "rb") as file:',
+        '    df = loads_session(file.read())["df"]',
+    ]
+
+
 # One-click sample datasets: label -> (file, outcome to preselect, hook, credit).
 SAMPLES = {
     "Palmer Penguins": (
@@ -675,6 +733,10 @@ LOAD_NOTICES_KEY = "load_notices"
 # Session key of where the current data came from, for Save analysis:
 # {"name", "kind" ("sample" or "upload"), "rows_in_file", "columns_in_file"}.
 LOADED_SOURCE_KEY = "loaded_source"
+# Session key of which load the current data came from (upload, sheet, sample
+# or reopened file), so a prepared saved analysis is never offered for other
+# data. Not written to the file.
+LOADED_ID_KEY = "loaded_id"
 
 
 def load_upload():
@@ -780,6 +842,7 @@ def load_upload():
         "rows_in_file": table["rows_in_file"],
         "columns_in_file": table["df"].shape[1],
     }
+    st.session_state[LOADED_ID_KEY] = ("upload", uploaded_file.file_id, table["sheet"])
 
     return (df, uploaded_file.name)
 
@@ -833,6 +896,7 @@ def load_data():
         "rows_in_file": len(df),
         "columns_in_file": df.shape[1],
     }
+    st.session_state[LOADED_ID_KEY] = ("sample", choice)
 
     return (df, choice, outcome)
 
@@ -1253,7 +1317,9 @@ def load_saved_analysis():
 
     restore = st.session_state.get(RESTORE_KEY)
     if restore is None or restore["id"] != uploaded_file.file_id:
-        restore = begin_restore(df, saved, source_name, uploaded_file.file_id)
+        restore = begin_restore(
+            df, saved, source_name, uploaded_file.file_id, uploaded_file.name
+        )
 
     for notice in saved["notices"]:
         st.caption(f"ℹ️ {notice}")
@@ -1263,11 +1329,12 @@ def load_saved_analysis():
         key: saved["source"][key]
         for key in ("name", "kind", "rows_in_file", "columns_in_file")
     }
+    st.session_state[LOADED_ID_KEY] = ("reopen", uploaded_file.file_id)
 
     return (df, source_name, restore["target"])
 
 
-def begin_restore(df, saved, source_name, restore_id):
+def begin_restore(df, saved, source_name, restore_id, file_name):
     """
     Put a saved analysis's settings in place for a fresh start on its data:
     column types and Show all now; the outcome through the target picker's
@@ -1277,6 +1344,12 @@ def begin_restore(df, saved, source_name, restore_id):
 
     messages = []
     settings = saved["settings"]
+
+    if saved["ignored"]:
+        messages.append(
+            "This version of Visift doesn't use these saved items, so they were "
+            "ignored: " + ", ".join(saved["ignored"]) + "."
+        )
 
     overrides = type_overrides(source_name)
     overrides.clear()
@@ -1316,6 +1389,7 @@ def begin_restore(df, saved, source_name, restore_id):
 
     restore = {
         "id": restore_id,
+        "file_name": file_name,
         "source_name": source_name,
         "saved": saved,
         "target": settings["target"],
@@ -1374,8 +1448,9 @@ def fit_saved_filters(restore, recommendations):
     if saved["chart_types"] is None:
         chart_types = available
     else:
-        chart_types = [chart for chart in saved["chart_types"] if chart in available]
-        missing = [chart for chart in saved["chart_types"] if chart not in available]
+        listed = list(dict.fromkeys(saved["chart_types"]))  # once each, in order
+        chart_types = [chart for chart in listed if chart in available]
+        missing = [chart for chart in listed if chart not in available]
 
         if missing:
             names = ", ".join(chart_display_name(chart) for chart in missing)
@@ -1455,12 +1530,19 @@ def restore_pins(restore, recommendations, paradoxes, distributions):
         }
 
     pins = board_pins(restore["source_name"])
+    seen = set()
 
     for saved_pin in restore["saved"]["pins"]:
         title = saved_pin["title"] or pin_key(saved_pin)
-        snapshot = available.get((saved_pin["kind"], pin_key(saved_pin)))
+        identity = (saved_pin["kind"], pin_key(saved_pin))
+        snapshot = available.get(identity)
 
-        if snapshot is None:
+        if identity in seen:
+            restore["messages"].append(
+                f"Pinned chart “{title}” is in the file more than once, so it is "
+                "on the board once."
+            )
+        elif snapshot is None:
             restore["messages"].append(
                 f"Pinned chart “{title}” isn't generated by this version of Visift "
                 "for this data, so it isn't on the board."
@@ -1471,6 +1553,8 @@ def restore_pins(restore, recommendations, paradoxes, distributions):
             )
         else:
             pins.append(snapshot)
+
+        seen.add(identity)
 
     restore["restored_pins"] = len(pins)
 
@@ -1628,6 +1712,10 @@ def display_save_analysis(df, source_name, target, filters):
     # so a problem is said here instead of the download silently failing.
     fingerprint = repr(
         (
+            st.session_state.get(LOADED_ID_KEY),
+            df.shape,
+            list(df.columns),
+            notices,
             source,
             target,
             sorted(overrides.items()),
@@ -1936,7 +2024,7 @@ def display_recommendation(df, candidate, rank):
                     "(styling left out). Copy it with the button on the code."
                 )
 
-                st.code(chart_code(candidate, export_csv_name(), df), language="python")
+                st.code(exported_code(candidate, df), language="python")
 
 
 # ==================================================
@@ -2109,9 +2197,7 @@ def display_paradoxes(df, paradoxes):
             )
 
             with st.expander("Python code"):
-                st.code(
-                    chart_code(grouped_chart, export_csv_name(), df), language="python"
-                )
+                st.code(exported_code(grouped_chart, df), language="python")
 
             with st.expander("Group-level evidence"):
                 st.dataframe(

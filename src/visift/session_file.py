@@ -38,6 +38,12 @@ FILE_SUFFIX = ".visift"
 MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 # Unpacked JSON: 100,000 rows x 50 columns of long text stays well under this.
 MAX_JSON_BYTES = 300 * 1024 * 1024
+# Parsing memory grows with the number of JSON values, not just bytes ("{}," is
+# three bytes but a whole dict), so their separators and brackets are counted
+# before parsing: up to four values and two containers per cell of the largest
+# table. A saved analysis needs about one value per cell.
+MAX_JSON_SEPARATORS = 4 * MAX_ROWS * MAX_COLUMNS
+MAX_JSON_CONTAINERS = 2 * MAX_ROWS * MAX_COLUMNS
 MAX_NOTICES = 100
 MAX_SAVED_PINS = 100
 PIN_KINDS = ("recommendation", "paradox", "distribution")
@@ -67,6 +73,9 @@ class SavedSession(TypedDict):
     pins: list[dict[str, Any]]
     saved_with: str
     saved_at: str
+    # Settings in the file that this version doesn't know, as paths such as
+    # "settings.filters.palette": reported on reopening, never applied.
+    ignored: list[str]
 
 
 # --------------------------------------------------
@@ -149,10 +158,16 @@ def dumps_session(
     text = json.dumps(document, ensure_ascii=False, allow_nan=False).encode("utf-8")
     packed = gzip.compress(text, compresslevel=6, mtime=0)
 
-    if len(packed) > MAX_FILE_BYTES or len(text) > MAX_JSON_BYTES:
+    if len(packed) > MAX_FILE_BYTES:
         raise CannotSave(
             f"The saved file would be larger than Visift can reopen "
             f"({MAX_UPLOAD_MB} MB). Choose fewer columns, then save again."
+        )
+
+    if _json_too_large(text):
+        raise CannotSave(
+            "The saved file would hold more values than Visift can reopen. "
+            "Choose fewer columns, then save again."
         )
 
     return packed
@@ -209,10 +224,27 @@ def loads_session(data: bytes) -> SavedSession:
             NOT_A_SESSION, hint=NOT_A_SESSION_HINT, detail="Not gzip-compressed."
         )
 
-    text = _gunzip(data)
+    raw = _gunzip(data)
+
+    if _json_too_large(raw):
+        raise UploadError(
+            "This saved analysis holds more values than Visift can reopen.",
+            hint=_TOO_LARGE_HINT,
+        )
 
     try:
-        document = json.loads(text, parse_constant=_reject_constant)
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise UploadError(
+            DAMAGED, hint=DAMAGED_HINT, detail=f"UTF-8: {error}"
+        ) from None
+
+    del raw
+
+    try:
+        document = json.loads(
+            text, parse_constant=_reject_constant, parse_int=_parse_int
+        )
     except (ValueError, RecursionError) as error:
         raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"JSON: {error}") from None
 
@@ -243,11 +275,27 @@ def loads_session(data: bytes) -> SavedSession:
     return _read_document(document)
 
 
-def _gunzip(data: bytes) -> str:
+_TOO_LARGE_HINT = (
+    f"Saved analyses hold at most {MAX_ROWS:,} rows and {MAX_COLUMNS} columns; "
+    "this file wasn't made by Save analysis, or was changed."
+)
+
+
+def _json_too_large(text: bytes | bytearray) -> bool:
+    """Over the byte, value or container limits (see MAX_JSON_SEPARATORS)."""
+
+    return (
+        len(text) > MAX_JSON_BYTES
+        or text.count(b",") + text.count(b":") > MAX_JSON_SEPARATORS
+        or text.count(b"{") + text.count(b"[") > MAX_JSON_CONTAINERS
+    )
+
+
+def _gunzip(data: bytes) -> bytearray:
     """Unpack with a running size cap, so a small bomb can't fill memory."""
 
     inflater = zlib.decompressobj(16 + zlib.MAX_WBITS)
-    chunks = []
+    unpacked = bytearray()
     total = 0
 
     try:
@@ -256,17 +304,13 @@ def _gunzip(data: bytes) -> str:
                 data[start : start + (1 << 20)], MAX_JSON_BYTES + 1 - total
             )
             total += len(chunk)
-            chunks.append(chunk)
+            unpacked += chunk
 
             if total > MAX_JSON_BYTES or inflater.unconsumed_tail:
                 raise UploadError(
                     "This saved analysis is too large to reopen "
                     f"(over {MAX_JSON_BYTES // (1024 * 1024)} MB once unpacked).",
-                    hint=(
-                        f"Saved analyses hold at most {MAX_ROWS:,} rows and "
-                        f"{MAX_COLUMNS} columns; this file wasn't made by Save "
-                        "analysis, or was changed."
-                    ),
+                    hint=_TOO_LARGE_HINT,
                 )
 
         if not inflater.eof or inflater.unused_data:
@@ -274,18 +318,24 @@ def _gunzip(data: bytes) -> str:
                 DAMAGED, hint=DAMAGED_HINT, detail="The file is cut short."
             )
 
-        return b"".join(chunks).decode("utf-8")
+        return unpacked
 
     except zlib.error as error:
         raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"gzip: {error}") from None
-    except UnicodeDecodeError as error:
-        raise UploadError(
-            DAMAGED, hint=DAMAGED_HINT, detail=f"UTF-8: {error}"
-        ) from None
 
 
 def _reject_constant(name: str) -> None:
     raise ValueError(f"{name} is not allowed")
+
+
+# Python 3.11+ refuses longer integer literals; 3.10 would parse them slowly.
+_MAX_INT_DIGITS = 4300
+
+
+def _parse_int(text: str) -> int:
+    if len(text) > _MAX_INT_DIGITS:
+        raise ValueError(f"an integer with {len(text):,} digits is not allowed")
+    return int(text)
 
 
 class _Damaged(Exception):
@@ -305,11 +355,31 @@ def _optional_str(value: Any) -> bool:
     return value is None or isinstance(value, str)
 
 
+def _one_of(value: Any, allowed: set[str]) -> bool:
+    """Membership for a value read from the file (which may be unhashable)."""
+
+    return isinstance(value, str) and value in allowed
+
+
 def _read_document(document: dict[str, Any]) -> SavedSession:
     try:
         return _read_document_checked(document)
     except _Damaged as where:
         raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"At {where}.") from None
+    except (
+        TypeError,
+        ValueError,
+        LookupError,
+        AttributeError,
+        OverflowError,
+        RecursionError,
+        decimal.InvalidOperation,
+    ) as error:
+        # The checks above should catch every malformed file; this keeps one
+        # they missed from surfacing as a crash instead of a plain refusal.
+        raise UploadError(
+            DAMAGED, hint=DAMAGED_HINT, detail=f"{type(error).__name__}: {error}"
+        ) from None
 
 
 def _read_document_checked(document: dict[str, Any]) -> SavedSession:
@@ -402,6 +472,7 @@ def _read_document_checked(document: dict[str, Any]) -> SavedSession:
         _need(isinstance(pin.get("title", ""), str), f"{where}.title")
 
     return {
+        "ignored": _unknown_keys(document, settings, filters, pins),
         "df": df,
         "source": dict(source),
         "notices": list(notices),
@@ -428,6 +499,42 @@ def _read_document_checked(document: dict[str, Any]) -> SavedSession:
     }
 
 
+_DOCUMENT_KEYS = {
+    "format", "format_version", "saved_with", "saved_at", "source",
+    "load_notices", "data", "settings", "pins",
+}  # fmt: skip
+_SETTINGS_KEYS = {"target", "type_overrides", "filters"}
+_FILTER_KEYS = {
+    "chart_types", "minimum_score", "max_recommendations", "show_all_distributions"
+}  # fmt: skip
+_PIN_KEYS = {"kind", *PIN_FIELDS, "title"}
+
+
+def _unknown_keys(
+    document: dict[str, Any],
+    settings: dict[str, Any],
+    filters: dict[str, Any],
+    pins: list[dict[str, Any]],
+) -> list[str]:
+    found = [
+        f"{prefix}{key}"
+        for prefix, node, known in (
+            ("", document, _DOCUMENT_KEYS),
+            ("settings.", settings, _SETTINGS_KEYS),
+            ("settings.filters.", filters, _FILTER_KEYS),
+        )
+        for key in node
+        if key not in known
+    ]
+    found += [
+        f"pins[{index}].{key}"
+        for index, pin in enumerate(pins)
+        for key in pin
+        if key not in _PIN_KEYS
+    ]
+    return found
+
+
 # --------------------------------------------------
 # Columns
 # --------------------------------------------------
@@ -439,6 +546,7 @@ _MASKED_DTYPES = {
     "Float32", "Float64", "boolean",
 }  # fmt: skip
 _TIME_UNITS = {"s", "ms", "us", "ns"}
+_NP_SCALAR_DTYPES = {"bool", *_INT_DTYPES, *_FLOAT_DTYPES}
 
 
 def _encode_float(value: float) -> float | str | None:
@@ -609,7 +717,7 @@ def _decode_column(column_type: Any, values: Any, rows: int, where: str) -> pd.S
 
     if kind in ("datetime", "timedelta"):
         unit = column_type.get("unit")
-        _need(unit in _TIME_UNITS, f"{where}.type.unit")
+        _need(_one_of(unit, _TIME_UNITS), f"{where}.type.unit")
         _need(
             all(value is None or _is_int(value) for value in values), f"{where}.values"
         )
@@ -639,7 +747,7 @@ def _decode_column(column_type: Any, values: Any, rows: int, where: str) -> pd.S
 
     if kind == "masked":
         name = column_type.get("dtype")
-        _need(name in _MASKED_DTYPES, f"{where}.type.dtype")
+        _need(_one_of(name, _MASKED_DTYPES), f"{where}.type.dtype")
         decoded: list[Any] = []
         for value in values:
             if value is None:
@@ -661,7 +769,7 @@ def _decode_column(column_type: Any, values: Any, rows: int, where: str) -> pd.S
 
     if kind == "int":
         name = column_type.get("dtype")
-        _need(name in _INT_DTYPES, f"{where}.type.dtype")
+        _need(_one_of(name, _INT_DTYPES), f"{where}.type.dtype")
         _need(all(_is_int(value) for value in values), f"{where}.values")
         info = np.iinfo(name)
         _need(all(info.min <= value <= info.max for value in values), f"{where}.values")
@@ -669,7 +777,7 @@ def _decode_column(column_type: Any, values: Any, rows: int, where: str) -> pd.S
 
     if kind == "float":
         name = column_type.get("dtype")
-        _need(name in _FLOAT_DTYPES, f"{where}.type.dtype")
+        _need(_one_of(name, _FLOAT_DTYPES), f"{where}.type.dtype")
         floats = [_decode_float(value, f"{where}.values") for value in values]
         return pd.Series(np.array(floats, dtype="float64").astype(name))
 
@@ -836,8 +944,8 @@ def _decode_value(value: Any, where: str) -> Any:
             _need(payload in ("inf", "-inf"), where)
             return _decode_float(payload, where)
         if tag == "np":
-            dtype = np.dtype(value.get("dtype"))
-            _need(dtype.kind in "biuf", where)
+            _need(_one_of(value.get("dtype"), _NP_SCALAR_DTYPES), where)
+            dtype = np.dtype(value["dtype"])
             if dtype.kind == "f":
                 payload = (
                     math.nan if payload == "nan" else _decode_float(payload, where)
@@ -848,7 +956,7 @@ def _decode_value(value: Any, where: str) -> Any:
         if tag == "timestamp":
             ns = value.get("ns")
             unit = value.get("unit")
-            _need(_is_int(ns) and unit in _TIME_UNITS, where)
+            _need(_is_int(ns) and _one_of(unit, _TIME_UNITS), where)
             stamp = pd.Timestamp(ns, unit="ns")
             if value.get("tz") is not None:
                 stamp = stamp.tz_localize("UTC").tz_convert(
@@ -858,7 +966,7 @@ def _decode_value(value: Any, where: str) -> Any:
         if tag == "pd_timedelta":
             ns = value.get("ns")
             unit = value.get("unit")
-            _need(_is_int(ns) and unit in _TIME_UNITS, where)
+            _need(_is_int(ns) and _one_of(unit, _TIME_UNITS), where)
             return pd.Timedelta(ns, unit="ns").as_unit(unit)
         if tag == "datetime":
             _need(isinstance(payload, str), where)
@@ -891,7 +999,13 @@ def _decode_value(value: Any, where: str) -> Any:
                 except TypeError:
                     raise _Damaged(where) from None
             return result
-    except (TypeError, ValueError, OverflowError, decimal.InvalidOperation):
+    except (
+        TypeError,
+        ValueError,
+        LookupError,  # includes an unknown time zone
+        OverflowError,
+        decimal.InvalidOperation,
+    ):
         raise _Damaged(where) from None
 
     raise _Damaged(f"{where} (unknown tag {tag!r})")

@@ -1,10 +1,12 @@
 """Saved analyses (.visift): exact round trips, strict validation, clear errors."""
 
+import copy
 import datetime as dt
 import decimal
 import gzip
 import io
 import json
+import random
 
 import numpy as np
 import pandas as pd
@@ -436,6 +438,41 @@ INVALID = {
         _edit(_set(["source", "rows_in_file"], 1)),
         "damaged or incomplete",
     ),
+    # Values that aren't hashable where a name is expected.
+    "time unit not text": (
+        _edit(_set(["data", "columns", 0, "type"], {"kind": "datetime", "unit": {}})),
+        "damaged or incomplete",
+    ),
+    "dtype not text": (
+        _edit(_set(["data", "columns", 0, "type"], {"kind": "int", "dtype": ["x"]})),
+        "damaged or incomplete",
+    ),
+    "unknown time zone in a value": (
+        _edit(
+            _set(
+                ["data", "columns", 2, "values"],
+                [1, {"$": "timestamp", "ns": 0, "unit": "ns", "tz": "Mars/Base"}, None],
+            )
+        ),
+        "damaged or incomplete",
+    ),
+    "numpy value without a dtype": (
+        _edit(_set(["data", "columns", 2, "values"], [1, {"$": "np", "v": 1}, None])),
+        "damaged or incomplete",
+    ),
+    "numpy value of another dtype": (
+        _edit(
+            _set(
+                ["data", "columns", 2, "values"],
+                [1, {"$": "np", "dtype": "object", "v": 1}, None],
+            )
+        ),
+        "damaged or incomplete",
+    ),
+    "a 5,000-digit number": (
+        gzip.compress(json.dumps(_document()).replace('"a"', "9" * 5_000).encode()),
+        "damaged or incomplete",
+    ),
 }
 
 
@@ -491,3 +528,82 @@ def test_too_many_rows_are_refused(monkeypatch):
         loads_session(data)
 
     assert "data.rows" in caught.value.detail
+
+
+def test_a_file_with_too_many_values_is_refused_before_parsing(monkeypatch):
+    data = _save(pd.DataFrame({"x": range(10), "y": range(10)}))
+    monkeypatch.setattr(session_file, "MAX_JSON_SEPARATORS", 15)
+
+    with pytest.raises(UploadError, match="more values than Visift can reopen"):
+        loads_session(data)
+
+    # Save applies the same limit, so it never writes a file it can't reopen.
+    with pytest.raises(CannotSave, match="more values than Visift can reopen"):
+        _save(pd.DataFrame({"x": range(10), "y": range(10)}))
+
+
+def test_a_small_file_of_empty_containers_is_refused(monkeypatch):
+    monkeypatch.setattr(session_file, "MAX_JSON_CONTAINERS", 1_000)
+    bomb = gzip.compress(
+        b'{"format": "visift-session", "pad": [' + b"{}," * 100_000 + b"{}]}"
+    )
+
+    with pytest.raises(UploadError, match="more values than Visift can reopen"):
+        loads_session(bomb)
+
+
+def test_deeply_nested_values_are_read_or_refused():
+    for depth in (50, 400, 2_000):
+        text = json.dumps(_document()).replace(
+            '"a"', '{"$": "list", "v": [' * depth + "1" + "]}" * depth
+        )
+        try:
+            loads_session(gzip.compress(text.encode()))
+        except UploadError as error:
+            assert "damaged or incomplete" in error.message
+
+
+def test_randomly_damaged_files_are_refused_not_crashed():
+    rng = random.Random(89)
+    base = _document()
+    replacements = [
+        None, True, 0, -1, 2**63, 1.5, "", "x", "nan", "Mars/Base", [], [None],
+        {}, {"$": "np"}, {"$": "dict", "v": [[{"$": "list", "v": []}, 1]]},
+        {"$": "timedelta", "us": 10**20}, {"kind": "category"},
+        {"kind": "datetime", "unit": [], "tz": {}},
+    ]  # fmt: skip
+
+    def paths(node, path=()):
+        if path:
+            yield path
+        children = (
+            node.items() if isinstance(node, dict)
+            else enumerate(node) if isinstance(node, list)
+            else ()
+        )  # fmt: skip
+        for key, child in children:
+            yield from paths(child, (*path, key))
+
+    every_path = list(paths(base))
+    for _ in range(400):
+        document = copy.deepcopy(base)
+        path = rng.choice(every_path)
+        _set(list(path), copy.deepcopy(rng.choice(replacements)))(document)
+        try:
+            loads_session(_pack(document))
+        except UploadError:
+            pass
+
+
+def test_settings_this_version_does_not_know_are_reported():
+    document = _document()
+    document["notes"] = "x"
+    document["settings"]["filters"]["palette"] = "dark"
+    document["pins"][0]["note"] = "keep"
+
+    assert loads_session(_pack(document))["ignored"] == [
+        "notes",
+        "settings.filters.palette",
+        "pins[0].note",
+    ]
+    assert loads_session(_pack(_document()))["ignored"] == []
