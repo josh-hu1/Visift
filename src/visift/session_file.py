@@ -24,6 +24,7 @@ import gzip
 import json
 import math
 import zlib
+from collections.abc import Callable
 from typing import Any, TypedDict
 
 import numpy as np
@@ -36,14 +37,18 @@ FORMAT_VERSION = 1
 FILE_SUFFIX = ".visift"
 
 MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
-# Unpacked JSON: 100,000 rows x 50 columns of long text stays well under this.
-MAX_JSON_BYTES = 300 * 1024 * 1024
-# Parsing memory grows with the number of JSON values, not just bytes ("{}," is
-# three bytes but a whole dict), so their separators and brackets are counted
-# before parsing: up to four values and two containers per cell of the largest
-# table. A saved analysis needs about one value per cell.
-MAX_JSON_SEPARATORS = 4 * MAX_ROWS * MAX_COLUMNS
-MAX_JSON_CONTAINERS = 2 * MAX_ROWS * MAX_COLUMNS
+# Reopening has to fit a small hosted app. Streamlit Community Cloud
+# guarantees 690 MB; Visift idles at about 270 MB, and uploading its largest
+# tables peaks at 605-688 MB. So reading a saved analysis is capped while
+# unpacking, before anything is kept or parsed, to stay within what those
+# uploads take. For B bytes of JSON with S separators ("," and ":") and C
+# opening brackets, parsing takes about 2*B (the text and its parsed strings)
+# + 40*S (a float and its list slot per value) + 72*C (an empty dict per
+# bracket). Text costs more again once in the app, so B has its own, lower
+# cap. Measurements: docs/saved_analysis_memory.md. Save applies the same
+# limits, so it never writes a file it can't reopen.
+MAX_PARSE_BYTES = 300 * 1024 * 1024
+MAX_JSON_BYTES = 64 * 1024 * 1024
 MAX_NOTICES = 100
 MAX_SAVED_PINS = 100
 PIN_KINDS = ("recommendation", "paradox", "distribution")
@@ -164,10 +169,10 @@ def dumps_session(
             f"({MAX_UPLOAD_MB} MB). Choose fewer columns, then save again."
         )
 
-    if _json_too_large(text):
+    if len(text) > MAX_JSON_BYTES or _parse_estimate(text) > MAX_PARSE_BYTES:
         raise CannotSave(
-            "The saved file would hold more values than Visift can reopen. "
-            "Choose fewer columns, then save again."
+            "This analysis is too large to save: reopening it would need more "
+            "memory than Visift allows. Choose fewer columns, then save again."
         )
 
     return packed
@@ -224,13 +229,7 @@ def loads_session(data: bytes) -> SavedSession:
             NOT_A_SESSION, hint=NOT_A_SESSION_HINT, detail="Not gzip-compressed."
         )
 
-    raw = _gunzip(data)
-
-    if _json_too_large(raw):
-        raise UploadError(
-            "This saved analysis holds more values than Visift can reopen.",
-            hint=_TOO_LARGE_HINT,
-        )
+    raw = _gunzip(data)  # refuses files over the limits before holding them
 
     try:
         text = raw.decode("utf-8")
@@ -247,6 +246,8 @@ def loads_session(data: bytes) -> SavedSession:
         )
     except (ValueError, RecursionError) as error:
         raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"JSON: {error}") from None
+
+    del text  # parsed now; free it before the columns are decoded
 
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise UploadError(
@@ -276,49 +277,89 @@ def loads_session(data: bytes) -> SavedSession:
 
 
 _TOO_LARGE_HINT = (
-    f"Saved analyses hold at most {MAX_ROWS:,} rows and {MAX_COLUMNS} columns; "
-    "this file wasn't made by Save analysis, or was changed."
+    "Save analysis only writes files Visift can reopen, so this file was changed "
+    "or saved by an earlier version with looser limits. Reopen the original "
+    "data and save the analysis again, with fewer columns if needed."
 )
 
 
-def _json_too_large(text: bytes | bytearray) -> bool:
-    """Over the byte, value or container limits (see MAX_JSON_SEPARATORS)."""
+def _estimate(size: int, separators: int, brackets: int) -> int:
+    """Bytes that parsing JSON of this shape would take (see MAX_PARSE_BYTES)."""
 
-    return (
-        len(text) > MAX_JSON_BYTES
-        or text.count(b",") + text.count(b":") > MAX_JSON_SEPARATORS
-        or text.count(b"{") + text.count(b"[") > MAX_JSON_CONTAINERS
+    return 2 * size + 40 * separators + 72 * brackets
+
+
+def _parse_estimate(text: bytes) -> int:
+    return _estimate(
+        len(text),
+        text.count(b",") + text.count(b":"),
+        text.count(b"{") + text.count(b"["),
     )
 
 
 def _gunzip(data: bytes) -> bytearray:
-    """Unpack with a running size cap, so a small bomb can't fill memory."""
+    """
+    Unpack in two passes. The first keeps nothing: it measures the size and
+    the parse estimate chunk by chunk, so a file over the limits is refused
+    before any of it is held. The second unpacks into a buffer of exactly that
+    size (no growing and copying).
+    """
+
+    size = 0
+    separators = 0
+    brackets = 0
+
+    def measure(chunk: bytes) -> None:
+        nonlocal size, separators, brackets
+        size += len(chunk)
+        separators += chunk.count(b",") + chunk.count(b":")
+        brackets += chunk.count(b"{") + chunk.count(b"[")
+        estimate = _estimate(size, separators, brackets)
+
+        if size > MAX_JSON_BYTES or estimate > MAX_PARSE_BYTES:
+            raise UploadError(
+                "This saved analysis is too large to reopen: reading it would "
+                "need more memory than Visift allows.",
+                hint=_TOO_LARGE_HINT,
+                detail=(
+                    f"Over {min(estimate, MAX_PARSE_BYTES + 1) // (1024 * 1024):,}"
+                    f" MB to read after {size:,} bytes; the limit is "
+                    f"{MAX_PARSE_BYTES // (1024 * 1024):,} MB."
+                ),
+            )
+
+    _inflate(data, measure)
+    unpacked = bytearray(size)
+    view = memoryview(unpacked)
+    position = 0
+
+    def copy(chunk: bytes) -> None:
+        nonlocal position
+        view[position : position + len(chunk)] = chunk
+        position += len(chunk)
+
+    _inflate(data, copy)
+    view.release()
+    return unpacked
+
+
+def _inflate(data: bytes, sink: Callable[[bytes], None]) -> None:
+    """Decompress data, passing at most 1 MB at a time to sink."""
 
     inflater = zlib.decompressobj(16 + zlib.MAX_WBITS)
-    unpacked = bytearray()
-    total = 0
 
     try:
         for start in range(0, len(data), 1 << 20):
-            chunk = inflater.decompress(
-                data[start : start + (1 << 20)], MAX_JSON_BYTES + 1 - total
-            )
-            total += len(chunk)
-            unpacked += chunk
+            pending = data[start : start + (1 << 20)]
 
-            if total > MAX_JSON_BYTES or inflater.unconsumed_tail:
-                raise UploadError(
-                    "This saved analysis is too large to reopen "
-                    f"(over {MAX_JSON_BYTES // (1024 * 1024)} MB once unpacked).",
-                    hint=_TOO_LARGE_HINT,
-                )
+            while pending:
+                sink(inflater.decompress(pending, 1 << 20))
+                pending = inflater.unconsumed_tail
 
         if not inflater.eof or inflater.unused_data:
             raise UploadError(
                 DAMAGED, hint=DAMAGED_HINT, detail="The file is cut short."
             )
-
-        return unpacked
 
     except zlib.error as error:
         raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"gzip: {error}") from None
@@ -423,8 +464,9 @@ def _read_document_checked(document: dict[str, Any]) -> SavedSession:
         frame[name] = _decode_column(
             column.get("type"), column.get("values"), rows, where
         )
+        column["values"] = None  # free the parsed list as the table grows
 
-    df = pd.DataFrame(frame)
+    df = pd.DataFrame(frame, copy=False)  # the columns are new; no second copy
     _need(df.shape == (rows, len(columns)), "data")
 
     settings: Any = document.get("settings")

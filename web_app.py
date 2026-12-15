@@ -1278,9 +1278,12 @@ RESTORE_KEY = "restore"
 SAVED_SUFFIX = " (saved analysis)"
 
 
-@st.cache_data(show_spinner=False, max_entries=2)
+@st.cache_data(show_spinner=False, max_entries=1)
 def read_saved_analysis(data):
-    """Cached loads_session, so filter changes don't re-read the file."""
+    """
+    Cached loads_session, so filter changes don't re-read the file. One entry:
+    each holds a copy of the table, and only one saved analysis is open.
+    """
 
     return loads_session(data)
 

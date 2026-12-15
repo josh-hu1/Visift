@@ -14,7 +14,7 @@ import pytest
 
 from visift import session_file
 from visift.datasets import load_sample
-from visift.io import UploadError, load_table
+from visift.io import MAX_COLUMNS, MAX_ROWS, UploadError, load_table
 from visift.pipeline import analyze
 from visift.session_file import (
     CannotSave,
@@ -530,26 +530,68 @@ def test_too_many_rows_are_refused(monkeypatch):
     assert "data.rows" in caught.value.detail
 
 
-def test_a_file_with_too_many_values_is_refused_before_parsing(monkeypatch):
-    data = _save(pd.DataFrame({"x": range(10), "y": range(10)}))
-    monkeypatch.setattr(session_file, "MAX_JSON_SEPARATORS", 15)
+def _bomb(unit, count, tail=b"0"):
+    """A tiny gzip file whose JSON holds count copies of unit in a list."""
 
-    with pytest.raises(UploadError, match="more values than Visift can reopen"):
-        loads_session(data)
-
-    # Save applies the same limit, so it never writes a file it can't reopen.
-    with pytest.raises(CannotSave, match="more values than Visift can reopen"):
-        _save(pd.DataFrame({"x": range(10), "y": range(10)}))
-
-
-def test_a_small_file_of_empty_containers_is_refused(monkeypatch):
-    monkeypatch.setattr(session_file, "MAX_JSON_CONTAINERS", 1_000)
-    bomb = gzip.compress(
-        b'{"format": "visift-session", "pad": [' + b"{}," * 100_000 + b"{}]}"
+    return gzip.compress(
+        b'{"format": "visift-session", "pad": [' + unit * count + tail + b"]}"
     )
 
-    with pytest.raises(UploadError, match="more values than Visift can reopen"):
-        loads_session(bomb)
+
+@pytest.mark.parametrize(
+    ("unit", "tail"),
+    [(b"1.5,", b"0"), (b"{},", b"{}"), (b"[],", b"[]")],
+    ids=["numbers", "dicts", "lists"],
+)
+def test_files_that_would_need_too_much_memory_are_refused_while_unpacking(unit, tail):
+    # Real limits: each of these is under 100 KB packed and under the byte
+    # limit unpacked, but parsing it would take over 300 MB.
+    count = session_file.MAX_PARSE_BYTES // 40
+    data = _bomb(unit, count, tail)
+    assert len(data) < 100_000
+    assert len(unit) * count < session_file.MAX_JSON_BYTES
+
+    with pytest.raises(UploadError, match="too large to reopen") as caught:
+        loads_session(data)
+
+    # Stopped part way through the first pass, before anything was kept.
+    read = int(
+        caught.value.detail.split("after ")[1].split(" bytes")[0].replace(",", "")
+    )
+    assert read < len(unit) * count
+    assert "Save analysis only writes files Visift can reopen" in caught.value.hint
+
+
+def test_the_estimate_follows_the_documented_costs():
+    text = b'{"a": [1.5, {}, []]}'
+    # 20 bytes; separators ":" "," ","; brackets "{" "[" "{" "[" (closing
+    # brackets aren't counted).
+    assert session_file._parse_estimate(text) == 2 * 20 + 40 * 3 + 72 * 4
+
+
+def test_save_refuses_what_reopening_would_refuse(monkeypatch):
+    df = pd.DataFrame({"x": range(10), "y": range(10)})
+    estimate = session_file._parse_estimate(gzip.decompress(_save(df)))
+    monkeypatch.setattr(session_file, "MAX_PARSE_BYTES", estimate - 1)
+
+    with pytest.raises(CannotSave, match="too large to save: reopening it would"):
+        _save(df)
+
+
+@pytest.mark.slow
+def test_the_largest_table_of_rounded_numbers_fits_and_full_precision_does_not():
+    # The documented tradeoff (docs/saved_analysis_memory.md), at real limits:
+    # 100,000 x 50 numbers with 4 decimals save and reopen; the same table at
+    # full float precision needs more memory to read and isn't written.
+    rng = np.random.default_rng(0)
+    values = rng.normal(100, 15, size=(MAX_ROWS, MAX_COLUMNS))
+    columns = [f"m{i}" for i in range(MAX_COLUMNS)]
+
+    rounded = pd.DataFrame(np.round(values, 4), columns=columns)
+    assert loads_session(_save(rounded))["df"].shape == rounded.shape
+
+    with pytest.raises(CannotSave, match="too large to save"):
+        _save(pd.DataFrame(values, columns=columns))
 
 
 def test_deeply_nested_values_are_read_or_refused():
