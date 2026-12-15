@@ -49,6 +49,7 @@ The first packaged version. Install it with
 - Export: Python code for each chart, a self-contained HTML report and PNG downloads [#14].
 - Robust uploads: encodings, delimiters, Excel, size limits and plain error messages [#16]; JSON, JSON Lines and Parquet as well [#29, #30].
 - "My board": pin up to 4 charts and compare them side by side [#17].
+- Save and reopen: **Save analysis** downloads a `.visift` file (gzip-compressed JSON, never pickle) with the analyzed data, outcome, column types, filters and pinned charts, saying first that it contains the data as analyzed (a sample or a column subset if that is what was analyzed); **Reopen a saved analysis** validates the file, recomputes the analysis and restores the rest, listing anything this version can't restore [#89].
 - 👍 / 👎 feedback on recommendations, stored locally without any data values [#18].
 - Presentation: demo GIF, design notes, Streamlit badge and unit labels such as "Bill Depth (mm)" [#19].
 - Shareable links: `?dataset=titanic&target=survived` opens that view [#28].

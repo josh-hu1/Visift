@@ -1612,14 +1612,67 @@ def display_save_analysis(df, source_name, target, filters):
         return
 
     stem = source["name"].rsplit(".", 1)[0] if "." in source["name"] else source["name"]
+    download = {
+        "label": "Save analysis",
+        "file_name": f"{stem}{FILE_SUFFIX}",
+        "mime": "application/gzip",
+        "icon": "💾",
+    }
 
-    st.download_button(
-        "Save analysis",
-        data=build_saved_analysis,
-        file_name=f"{stem}{FILE_SUFFIX}",
-        mime="application/gzip",
-        icon="💾",
+    if table_bytes(df, source_name) <= EAGER_SAVE_BYTES:
+        # Small enough that the file always fits: build it on click.
+        st.download_button(data=build_saved_analysis, **download)
+        return
+
+    # A large table could exceed what Visift can reopen. Build the file first,
+    # so a problem is said here instead of the download silently failing.
+    fingerprint = repr(
+        (
+            source,
+            target,
+            sorted(overrides.items()),
+            filters,
+            show_all,
+            [chart_key(pin["chart"]) for pin in pins],
+        )
     )
+
+    if st.button("Prepare saved analysis", icon="💾", key="prepare_saved_analysis"):
+        with st.spinner("Preparing the file..."):
+            try:
+                prepared = build_saved_analysis()
+            except CannotSave as problem:
+                prepared = problem
+        st.session_state[PREPARED_SAVE_KEY] = (fingerprint, prepared)
+
+    stored = st.session_state.get(PREPARED_SAVE_KEY)
+
+    if stored is None or stored[0] != fingerprint:
+        return
+
+    if isinstance(stored[1], CannotSave):
+        st.caption(f"This analysis can't be saved: {stored[1]}")
+    else:
+        st.download_button(data=stored[1], **download)
+
+
+# Above this much table memory, Save analysis builds the file before offering
+# the download (see display_save_analysis).
+EAGER_SAVE_BYTES = 25 * 1024 * 1024
+PREPARED_SAVE_KEY = "prepared_saved_analysis"
+
+
+def table_bytes(df, source_name):
+    """In-memory size of the table, worked out once per dataset."""
+
+    key = (source_name, df.shape)
+    cached = st.session_state.get("table_bytes")
+
+    if cached is None or cached[0] != key:
+        cached = (key, int(df.memory_usage(deep=True).sum()))
+        st.session_state["table_bytes"] = cached
+
+    return cached[1]
 
 
 # ==================================================

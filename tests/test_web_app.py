@@ -11,7 +11,7 @@ import pytest
 AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
 import web_app  # noqa: E402
-from visift.session_file import pin_key  # noqa: E402
+from visift.session_file import loads_session, pin_key  # noqa: E402
 
 APP = str(Path(__file__).resolve().parent.parent / "web_app.py")
 
@@ -643,3 +643,45 @@ def test_pins_are_saved_by_chart_identity():
         "score": 73.4,
     }
     assert pin_key(chart) == web_app.chart_key(chart)
+
+
+def _prepare_script():
+    from unittest import mock
+
+    import streamlit as st
+
+    import web_app
+    from visift import session_file
+
+    limit = st.session_state.get("_max_file_bytes", session_file.MAX_FILE_BYTES)
+    with (
+        mock.patch.object(web_app, "EAGER_SAVE_BYTES", 0),
+        mock.patch.object(session_file, "MAX_FILE_BYTES", limit),
+    ):
+        web_app.main()
+
+
+def _prepare(max_file_bytes=None):
+    app = AppTest.from_function(_prepare_script, default_timeout=240)
+    if max_file_bytes is not None:
+        app.session_state["_max_file_bytes"] = max_file_bytes
+    app = _run(app)
+    prepare = next(b for b in app.button if b.label == "Prepare saved analysis")
+    return _click(app, prepare)
+
+
+def test_large_tables_build_the_file_before_offering_it():
+    app = _prepare()
+    _, prepared = app.session_state[web_app.PREPARED_SAVE_KEY]
+
+    assert isinstance(prepared, bytes)
+    assert loads_session(prepared)["source"]["name"] == "Palmer Penguins"
+    assert not any("can't be saved" in c.value for c in app.caption)
+
+
+def test_a_file_too_large_to_reopen_is_explained_instead_of_downloaded():
+    app = _prepare(max_file_bytes=100)
+
+    assert any(
+        "can't be saved: The saved file would be larger" in c.value for c in app.caption
+    )
