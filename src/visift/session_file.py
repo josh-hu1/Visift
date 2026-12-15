@@ -1,0 +1,897 @@
+"""
+Saved analyses: a .visift file holds the analyzed data and the user's
+settings, so an analysis can be downloaded and reopened later.
+
+The file is gzip-compressed JSON (never pickle): nothing in it is executed,
+and `gunzip -c file.visift` shows exactly what it holds. Every column is
+written with an explicit type descriptor, so the DataFrame comes back with
+the same dtypes and values, including mixed-type object columns and the
+difference between NaN, None, pd.NA and NaT.
+
+Scores are not stored. The app recomputes the analysis on reopening and
+matches pinned charts by their identity (chart type, columns, aggregation,
+grouping).
+
+Reading is defensive: size limits are checked before and while unpacking,
+the JSON is parsed strictly, and the schema, format version and every
+column's values are validated. Problems raise UploadError with a plain
+message, a hint and the technical detail, like any other upload.
+"""
+
+import datetime as dt
+import decimal
+import gzip
+import json
+import math
+import zlib
+from typing import Any, TypedDict
+
+import numpy as np
+import pandas as pd
+
+from visift.io import MAX_COLUMNS, MAX_ROWS, MAX_UPLOAD_MB, UploadError
+
+FORMAT = "visift-session"
+FORMAT_VERSION = 1
+FILE_SUFFIX = ".visift"
+
+MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+# Unpacked JSON: 100,000 rows x 50 columns of long text stays well under this.
+MAX_JSON_BYTES = 300 * 1024 * 1024
+MAX_NOTICES = 100
+MAX_SAVED_PINS = 100
+PIN_KINDS = ("recommendation", "paradox", "distribution")
+PIN_FIELDS = ("chart", "x", "y", "aggregation", "group")
+
+NOT_A_SESSION = "This file isn't a Visift saved analysis."
+NOT_A_SESSION_HINT = (
+    "Choose a .visift file made with Save analysis. To analyze a data file "
+    "(CSV, Excel, JSON or Parquet), choose Upload your own file instead."
+)
+DAMAGED = "This saved analysis is damaged or incomplete, so it can't be reopened."
+DAMAGED_HINT = (
+    "Save the analysis again in Visift. Files that were edited by hand or cut "
+    "short can't be reopened."
+)
+
+
+class CannotSave(ValueError):
+    """The analysis can't be saved exactly (a column type, or the size)."""
+
+
+class SavedSession(TypedDict):
+    df: pd.DataFrame
+    source: dict[str, Any]
+    notices: list[str]
+    settings: dict[str, Any]
+    pins: list[dict[str, Any]]
+    saved_with: str
+    saved_at: str
+
+
+# --------------------------------------------------
+# Writing
+# --------------------------------------------------
+
+
+def dumps_session(
+    df: pd.DataFrame,
+    *,
+    source_name: str,
+    source_kind: str,
+    rows_in_file: int,
+    columns_in_file: int,
+    notices: list[str],
+    target: str | None,
+    type_overrides: dict[str, str],
+    filters: dict[str, Any],
+    pins: list[dict[str, Any]],
+    saved_at: str | None = None,
+) -> bytes:
+    """
+    The .visift file for an analysis, as bytes.
+
+    df must be the analyzed table with a default 0..n-1 index. Raises
+    CannotSave (naming the column) if a column can't be written
+    exactly; nothing is ever saved approximately.
+    """
+
+    from visift import __version__
+
+    if not df.index.equals(pd.RangeIndex(len(df))):
+        raise ValueError("Saved analyses need a default 0..n-1 row index.")
+
+    columns = []
+
+    for name in df.columns:
+        if not isinstance(name, str):
+            raise CannotSave(f"Column name {name!r} is not text.")
+
+        series = df[name]
+        column_type, values = _encode_column(series, name)
+        # Prove the column comes back exactly before promising it will.
+        try:
+            decoded = _decode_column(column_type, values, len(df), name)
+        except _Damaged:
+            raise CannotSave(f"{name}: values don't round-trip exactly.") from None
+        _check_round_trip(series, decoded)
+        columns.append({"name": name, "type": column_type, "values": values})
+
+    document = {
+        "format": FORMAT,
+        "format_version": FORMAT_VERSION,
+        "saved_with": {"visift": __version__},
+        "saved_at": saved_at
+        or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "source": {
+            "name": source_name,
+            "kind": source_kind,
+            "rows_in_file": int(rows_in_file),
+            "columns_in_file": int(columns_in_file),
+        },
+        "load_notices": list(notices),
+        "data": {"rows": len(df), "columns": columns},
+        "settings": {
+            "target": target,
+            "type_overrides": dict(type_overrides),
+            "filters": dict(filters),
+        },
+        "pins": [
+            {
+                "kind": pin["kind"],
+                **{field: pin.get(field) for field in PIN_FIELDS},
+                "title": pin.get("title", ""),
+            }
+            for pin in pins
+        ],
+    }
+
+    text = json.dumps(document, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    packed = gzip.compress(text, compresslevel=6, mtime=0)
+
+    if len(packed) > MAX_FILE_BYTES or len(text) > MAX_JSON_BYTES:
+        raise CannotSave(
+            f"The saved file would be larger than Visift can reopen "
+            f"({MAX_UPLOAD_MB} MB). Choose fewer columns, then save again."
+        )
+
+    return packed
+
+
+def check_saveable(df: pd.DataFrame) -> None:
+    """
+    Quick check that dumps_session can write df: raises CannotSave naming the
+    problem. Object columns are encoded to check each value's type; other
+    columns are checked by dtype only (dumps_session still verifies every
+    column exactly when saving).
+    """
+
+    for name in df.columns:
+        if not isinstance(name, str):
+            raise CannotSave(f"Column name {name!r} is not text.")
+
+        series = df[name]
+        dtype = series.dtype
+
+        if isinstance(dtype, np.dtype) and dtype == np.object_:
+            _encode_column(series, name)
+        elif not (
+            isinstance(dtype, (pd.CategoricalDtype, pd.StringDtype, pd.DatetimeTZDtype))
+            or str(dtype) in _MASKED_DTYPES | _INT_DTYPES | _FLOAT_DTYPES
+            or (isinstance(dtype, np.dtype) and dtype.kind in "bmM")
+        ):
+            raise CannotSave(f"{name}: columns of type {dtype} can't be saved yet.")
+
+
+def pin_key(pin: dict[str, Any]) -> str:
+    """A pin's identity, spelled like the app's chart_key."""
+
+    return "|".join(str(pin.get(field) or "") for field in PIN_FIELDS)
+
+
+# --------------------------------------------------
+# Reading
+# --------------------------------------------------
+
+
+def loads_session(data: bytes) -> SavedSession:
+    """Read and validate a .visift file. Raises UploadError on any problem."""
+
+    if len(data) > MAX_FILE_BYTES:
+        raise UploadError(
+            f"This file is larger than {MAX_UPLOAD_MB} MB, the most Visift can reopen.",
+            hint="Saved analyses are smaller than that; check that this is the right file.",
+            detail=f"{len(data):,} bytes",
+        )
+
+    if not data.startswith(b"\x1f\x8b"):
+        raise UploadError(
+            NOT_A_SESSION, hint=NOT_A_SESSION_HINT, detail="Not gzip-compressed."
+        )
+
+    text = _gunzip(data)
+
+    try:
+        document = json.loads(text, parse_constant=_reject_constant)
+    except (ValueError, RecursionError) as error:
+        raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"JSON: {error}") from None
+
+    if not isinstance(document, dict) or document.get("format") != FORMAT:
+        raise UploadError(
+            NOT_A_SESSION, hint=NOT_A_SESSION_HINT, detail="Missing format marker."
+        )
+
+    version = document.get("format_version")
+
+    if not isinstance(version, int) or isinstance(version, bool):
+        raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail="format_version")
+
+    if version > FORMAT_VERSION:
+        raise UploadError(
+            f"This analysis was saved by a newer version of Visift (file format "
+            f"{version}); this version reads format {FORMAT_VERSION}.",
+            hint="Update Visift, then reopen the file.",
+            detail=f"saved_with: {document.get('saved_with')}",
+        )
+
+    if version < FORMAT_VERSION:
+        raise UploadError(
+            f"File format {version} isn't supported.",
+            hint=f"This version of Visift reads format {FORMAT_VERSION}.",
+        )
+
+    return _read_document(document)
+
+
+def _gunzip(data: bytes) -> str:
+    """Unpack with a running size cap, so a small bomb can't fill memory."""
+
+    inflater = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    chunks = []
+    total = 0
+
+    try:
+        for start in range(0, len(data), 1 << 20):
+            chunk = inflater.decompress(
+                data[start : start + (1 << 20)], MAX_JSON_BYTES + 1 - total
+            )
+            total += len(chunk)
+            chunks.append(chunk)
+
+            if total > MAX_JSON_BYTES or inflater.unconsumed_tail:
+                raise UploadError(
+                    "This saved analysis is too large to reopen "
+                    f"(over {MAX_JSON_BYTES // (1024 * 1024)} MB once unpacked).",
+                    hint=(
+                        f"Saved analyses hold at most {MAX_ROWS:,} rows and "
+                        f"{MAX_COLUMNS} columns; this file wasn't made by Save "
+                        "analysis, or was changed."
+                    ),
+                )
+
+        if not inflater.eof or inflater.unused_data:
+            raise UploadError(
+                DAMAGED, hint=DAMAGED_HINT, detail="The file is cut short."
+            )
+
+        return b"".join(chunks).decode("utf-8")
+
+    except zlib.error as error:
+        raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"gzip: {error}") from None
+    except UnicodeDecodeError as error:
+        raise UploadError(
+            DAMAGED, hint=DAMAGED_HINT, detail=f"UTF-8: {error}"
+        ) from None
+
+
+def _reject_constant(name: str) -> None:
+    raise ValueError(f"{name} is not allowed")
+
+
+class _Damaged(Exception):
+    """Internal: where the document breaks the schema."""
+
+
+def _need(condition: bool, where: str) -> None:
+    if not condition:
+        raise _Damaged(where)
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _optional_str(value: Any) -> bool:
+    return value is None or isinstance(value, str)
+
+
+def _read_document(document: dict[str, Any]) -> SavedSession:
+    try:
+        return _read_document_checked(document)
+    except _Damaged as where:
+        raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"At {where}.") from None
+
+
+def _read_document_checked(document: dict[str, Any]) -> SavedSession:
+    saved_with: Any = document.get("saved_with")
+    _need(isinstance(saved_with, dict), "saved_with")
+    _need(isinstance(saved_with.get("visift"), str), "saved_with.visift")
+    _need(isinstance(document.get("saved_at"), str), "saved_at")
+
+    source: Any = document.get("source")
+    _need(isinstance(source, dict), "source")
+    _need(isinstance(source.get("name"), str) and source["name"].strip(), "source.name")
+    _need(len(source["name"]) <= 500, "source.name")
+    _need(source.get("kind") in ("upload", "sample"), "source.kind")
+
+    notices: Any = document.get("load_notices")
+    _need(isinstance(notices, list) and len(notices) <= MAX_NOTICES, "load_notices")
+    _need(all(isinstance(notice, str) for notice in notices), "load_notices")
+
+    data: Any = document.get("data")
+    _need(isinstance(data, dict), "data")
+    rows: Any = data.get("rows")
+    columns: Any = data.get("columns")
+    _need(_is_int(rows) and 1 <= rows <= MAX_ROWS, "data.rows")
+    _need(
+        isinstance(columns, list) and 1 <= len(columns) <= MAX_COLUMNS, "data.columns"
+    )
+
+    for field in ("rows_in_file", "columns_in_file"):
+        _need(_is_int(source.get(field)), f"source.{field}")
+    _need(source["rows_in_file"] >= rows, "source.rows_in_file")
+    _need(source["columns_in_file"] >= len(columns), "source.columns_in_file")
+
+    frame = {}
+
+    for index, column in enumerate(columns):
+        where = f"data.columns[{index}]"
+        _need(isinstance(column, dict), where)
+        name = column.get("name")
+        _need(isinstance(name, str) and name != "", f"{where}.name")
+        _need(name not in frame, f"{where}.name (duplicate)")
+        frame[name] = _decode_column(
+            column.get("type"), column.get("values"), rows, where
+        )
+
+    df = pd.DataFrame(frame)
+    _need(df.shape == (rows, len(columns)), "data")
+
+    settings: Any = document.get("settings")
+    _need(isinstance(settings, dict), "settings")
+    _need(_optional_str(settings.get("target")), "settings.target")
+
+    overrides: Any = settings.get("type_overrides")
+    _need(isinstance(overrides, dict), "settings.type_overrides")
+    _need(
+        all(isinstance(value, str) for value in overrides.values()),
+        "settings.type_overrides",
+    )
+
+    filters: Any = settings.get("filters")
+    _need(isinstance(filters, dict), "settings.filters")
+    chart_types: Any = filters.get("chart_types")
+    _need(
+        chart_types is None
+        or (
+            isinstance(chart_types, list)
+            and all(isinstance(chart, str) for chart in chart_types)
+        ),
+        "settings.filters.chart_types",
+    )
+    for field in ("minimum_score", "max_recommendations"):
+        _need(
+            filters.get(field) is None or _is_int(filters[field]),
+            f"settings.filters.{field}",
+        )
+    _need(
+        isinstance(filters.get("show_all_distributions", False), bool),
+        "settings.filters.show_all_distributions",
+    )
+
+    pins: Any = document.get("pins")
+    _need(isinstance(pins, list) and len(pins) <= MAX_SAVED_PINS, "pins")
+
+    for index, pin in enumerate(pins):
+        where = f"pins[{index}]"
+        _need(isinstance(pin, dict), where)
+        _need(pin.get("kind") in PIN_KINDS, f"{where}.kind")
+        _need(isinstance(pin.get("chart"), str), f"{where}.chart")
+        for field in PIN_FIELDS[1:]:
+            _need(_optional_str(pin.get(field)), f"{where}.{field}")
+        _need(isinstance(pin.get("title", ""), str), f"{where}.title")
+
+    return {
+        "df": df,
+        "source": dict(source),
+        "notices": list(notices),
+        "settings": {
+            "target": settings.get("target"),
+            "type_overrides": dict(overrides),
+            "filters": {
+                "chart_types": chart_types,
+                "minimum_score": filters.get("minimum_score"),
+                "max_recommendations": filters.get("max_recommendations"),
+                "show_all_distributions": filters.get("show_all_distributions", False),
+            },
+        },
+        "pins": [
+            {
+                "kind": pin["kind"],
+                **{field: pin.get(field) for field in PIN_FIELDS},
+                "title": pin.get("title", ""),
+            }
+            for pin in pins
+        ],
+        "saved_with": saved_with["visift"],
+        "saved_at": document["saved_at"],
+    }
+
+
+# --------------------------------------------------
+# Columns
+# --------------------------------------------------
+
+_INT_DTYPES = {"int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64"}
+_FLOAT_DTYPES = {"float16", "float32", "float64"}
+_MASKED_DTYPES = {
+    "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16", "UInt32", "UInt64",
+    "Float32", "Float64", "boolean",
+}  # fmt: skip
+_TIME_UNITS = {"s", "ms", "us", "ns"}
+
+
+def _encode_float(value: float) -> float | str | None:
+    if math.isnan(value):
+        return None
+    if math.isinf(value):
+        return "inf" if value > 0 else "-inf"
+    return value
+
+
+def _decode_float(value: Any, where: str) -> float:
+    if value is None:
+        return math.nan
+    if value == "inf":
+        return math.inf
+    if value == "-inf":
+        return -math.inf
+    _need(isinstance(value, (int, float)) and not isinstance(value, bool), where)
+    return float(value)
+
+
+def _tz_spec(tz: Any) -> Any:
+    """A JSON-safe spelling of a time zone that DatetimeTZDtype accepts back."""
+
+    if isinstance(tz, dt.timezone) and tz is not dt.timezone.utc:
+        offset = tz.utcoffset(None)
+        return {"offset_seconds": int(offset.total_seconds())}
+
+    return getattr(tz, "key", None) or getattr(tz, "zone", None) or str(tz)
+
+
+def _tz_from_spec(spec: Any, where: str) -> Any:
+    if isinstance(spec, dict):
+        seconds: Any = spec.get("offset_seconds")
+        _need(_is_int(seconds) and abs(seconds) < 86_400, where)
+        return dt.timezone(dt.timedelta(seconds=seconds))
+
+    _need(isinstance(spec, str) and spec != "", where)
+    return spec
+
+
+def _encode_column(series: pd.Series, name: str) -> tuple[dict[str, Any], list[Any]]:
+    dtype = series.dtype
+    missing = series.isna().to_numpy()  # noqa: F841 (used below by some kinds)
+
+    if isinstance(dtype, pd.CategoricalDtype):
+        categories = pd.Series(dtype.categories)
+        category_type, category_values = _encode_column(categories, name)
+        column_type = {
+            "kind": "category",
+            "ordered": bool(dtype.ordered),
+            "categories": {"type": category_type, "values": category_values},
+        }
+        return column_type, series.cat.codes.astype("int64").tolist()
+
+    if isinstance(dtype, pd.StringDtype):
+        na_value = getattr(dtype, "na_value", pd.NA)
+        column_type = {
+            "kind": "string",
+            "storage": dtype.storage,
+            "na": "NA" if na_value is pd.NA else "nan",
+        }
+        values = series.astype(object).tolist()
+        return column_type, [
+            None if gone else value for value, gone in zip(values, missing, strict=True)
+        ]
+
+    if isinstance(dtype, pd.DatetimeTZDtype) or (
+        isinstance(dtype, np.dtype) and dtype.kind in "mM"
+    ):
+        if isinstance(dtype, pd.DatetimeTZDtype):
+            kind, unit, tz = "datetime", str(dtype.unit), _tz_spec(dtype.tz)
+        else:
+            kind = "datetime" if dtype.kind == "M" else "timedelta"
+            unit, tz = str(np.datetime_data(dtype.str)[0]), None
+
+        if unit not in _TIME_UNITS:
+            raise CannotSave(f"{name}: time unit {unit!r} can't be saved.")
+
+        ticks = np.asarray(series.array.asi8 if tz else series.to_numpy().view("int64"))
+        values = [
+            None if gone else int(tick)
+            for tick, gone in zip(ticks, missing, strict=True)
+        ]
+        return {"kind": kind, "unit": unit, "tz": tz}, values
+
+    if str(dtype) in _MASKED_DTYPES:
+        values = []
+        for value in series.astype(object).tolist():
+            if value is pd.NA:
+                values.append(None)
+            elif str(dtype) == "boolean":
+                values.append(bool(value))
+            elif str(dtype).startswith("Float"):
+                values.append("nan" if math.isnan(value) else _encode_float(value))
+            else:
+                values.append(int(value))
+        return {"kind": "masked", "dtype": str(dtype)}, values
+
+    if isinstance(dtype, np.dtype) and str(dtype) in _INT_DTYPES:
+        return {"kind": "int", "dtype": str(dtype)}, series.tolist()
+
+    if isinstance(dtype, np.dtype) and str(dtype) in _FLOAT_DTYPES:
+        return {"kind": "float", "dtype": str(dtype)}, [
+            _encode_float(value) for value in series.astype("float64").tolist()
+        ]
+
+    if isinstance(dtype, np.dtype) and dtype == np.bool_:
+        return {"kind": "bool"}, [bool(value) for value in series.tolist()]
+
+    if isinstance(dtype, np.dtype) and dtype == np.object_:
+        return {"kind": "object"}, [
+            _encode_value(value, name) for value in series.tolist()
+        ]
+
+    raise CannotSave(f"{name}: columns of type {dtype} can't be saved yet.")
+
+
+def _decode_column(column_type: Any, values: Any, rows: int, where: str) -> pd.Series:
+    _need(isinstance(column_type, dict), f"{where}.type")
+    _need(isinstance(values, list) and len(values) == rows, f"{where}.values")
+
+    kind = column_type.get("kind")
+
+    if kind == "category":
+        categories_spec = column_type.get("categories")
+        _need(isinstance(categories_spec, dict), f"{where}.type.categories")
+        category_values = categories_spec.get("values")
+        _need(isinstance(category_values, list), f"{where}.type.categories")
+        categories = _decode_column(
+            categories_spec.get("type"),
+            category_values,
+            len(category_values),
+            f"{where}.type.categories",
+        )
+        _need(
+            bool(categories.notna().all()) and categories.is_unique,
+            f"{where}.type.categories",
+        )
+        _need(isinstance(column_type.get("ordered"), bool), f"{where}.type.ordered")
+        _need(
+            all(_is_int(code) and -1 <= code < len(categories) for code in values),
+            f"{where}.values",
+        )
+        category_dtype = pd.CategoricalDtype(
+            pd.Index(categories), ordered=column_type["ordered"]
+        )
+        return pd.Series(pd.Categorical.from_codes(values, dtype=category_dtype))
+
+    if kind == "string":
+        storage = column_type.get("storage")
+        na = column_type.get("na")
+        _need(storage in ("python", "pyarrow") and na in ("NA", "nan"), f"{where}.type")
+        _need(all(_optional_str(value) for value in values), f"{where}.values")
+        try:
+            dtype = (
+                pd.StringDtype(storage, na_value=np.nan)
+                if na == "nan"
+                else pd.StringDtype(storage)
+            )
+        except TypeError:  # pandas before 2.3 has no na_value
+            dtype = pd.StringDtype(storage)
+        except ImportError:  # saved with pyarrow, reopened without it
+            return _decode_column(
+                {**column_type, "storage": "python"}, values, rows, where
+            )
+        return pd.Series(values, dtype=dtype)
+
+    if kind in ("datetime", "timedelta"):
+        unit = column_type.get("unit")
+        _need(unit in _TIME_UNITS, f"{where}.type.unit")
+        _need(
+            all(value is None or _is_int(value) for value in values), f"{where}.values"
+        )
+        nat = np.iinfo(np.int64).min
+        _need(
+            all(
+                value is None or nat < value <= np.iinfo(np.int64).max
+                for value in values
+            ),
+            f"{where}.values",
+        )
+        ticks = np.array(
+            [nat if value is None else value for value in values], dtype="int64"
+        )
+        letter = "M" if kind == "datetime" else "m"
+        series = pd.Series(ticks.view(f"{letter}8[{unit}]"))
+        tz = column_type.get("tz")
+        if tz is not None:
+            _need(kind == "datetime", f"{where}.type.tz")
+            try:
+                series = series.dt.tz_localize("UTC").dt.tz_convert(
+                    _tz_from_spec(tz, f"{where}.type.tz")
+                )
+            except (ValueError, KeyError, LookupError) as error:
+                raise _Damaged(f"{where}.type.tz ({error})") from None
+        return series
+
+    if kind == "masked":
+        name = column_type.get("dtype")
+        _need(name in _MASKED_DTYPES, f"{where}.type.dtype")
+        decoded: list[Any] = []
+        for value in values:
+            if value is None:
+                decoded.append(pd.NA)
+            elif name == "boolean":
+                _need(isinstance(value, bool), f"{where}.values")
+                decoded.append(value)
+            elif name.startswith("Float"):
+                decoded.append(
+                    math.nan if value == "nan" else _decode_float(value, where)
+                )
+            else:
+                _need(_is_int(value), f"{where}.values")
+                decoded.append(value)
+        try:
+            return pd.Series(pd.array(decoded, dtype=name))
+        except (TypeError, ValueError, OverflowError):
+            raise _Damaged(f"{where}.values") from None
+
+    if kind == "int":
+        name = column_type.get("dtype")
+        _need(name in _INT_DTYPES, f"{where}.type.dtype")
+        _need(all(_is_int(value) for value in values), f"{where}.values")
+        info = np.iinfo(name)
+        _need(all(info.min <= value <= info.max for value in values), f"{where}.values")
+        return pd.Series(np.array(values, dtype=name))
+
+    if kind == "float":
+        name = column_type.get("dtype")
+        _need(name in _FLOAT_DTYPES, f"{where}.type.dtype")
+        floats = [_decode_float(value, f"{where}.values") for value in values]
+        return pd.Series(np.array(floats, dtype="float64").astype(name))
+
+    if kind == "bool":
+        _need(all(isinstance(value, bool) for value in values), f"{where}.values")
+        return pd.Series(np.array(values, dtype=bool))
+
+    if kind == "object":
+        cells = np.empty(rows, dtype=object)
+        for index, value in enumerate(values):
+            cells[index] = _decode_value(value, f"{where}.values")
+        return pd.Series(cells, dtype=object)
+
+    raise _Damaged(f"{where}.type.kind")
+
+
+def _check_round_trip(original: pd.Series, decoded: pd.Series) -> None:
+    name = original.name
+
+    if str(original.dtype) != str(decoded.dtype):
+        raise CannotSave(f"{name}: type {original.dtype} doesn't round-trip.")
+
+    if original.dtype == np.object_:
+        for before, after in zip(original.tolist(), decoded.tolist(), strict=True):
+            if not _same_value(before, after):
+                raise CannotSave(f"{name}: value {before!r} doesn't round-trip.")
+        return
+
+    try:
+        pd.testing.assert_series_equal(
+            original.reset_index(drop=True).rename(str(name)),
+            decoded.set_axis(range(len(decoded))).rename(str(name)),
+            check_exact=True,
+            check_dtype=False,
+            check_categorical=True,
+        )
+    except AssertionError:
+        raise CannotSave(f"{name}: values don't round-trip exactly.") from None
+
+
+def _same_value(before: Any, after: Any) -> bool:
+    if type(before) is not type(after):
+        return False
+    if isinstance(before, float) and math.isnan(before):
+        return math.isnan(after)
+    if isinstance(before, (list, tuple)):
+        return len(before) == len(after) and all(map(_same_value, before, after))
+    if isinstance(before, dict):
+        return list(before) == list(after) and all(
+            _same_value(before[key], after[key]) for key in before
+        )
+    if before is pd.NA or before is pd.NaT:
+        return after is before
+    if isinstance(before, (dt.datetime, dt.time)):
+        return before == after and str(before.tzinfo) == str(after.tzinfo)
+    return bool(before == after)
+
+
+# --------------------------------------------------
+# Values of object columns (tagged where JSON alone would be ambiguous)
+# --------------------------------------------------
+
+
+def _encode_value(value: Any, name: str) -> Any:
+    if value is None or isinstance(value, (str, bool)):
+        return value
+
+    if value is pd.NA:
+        return {"$": "NA"}
+
+    if value is pd.NaT:
+        return {"$": "NaT"}
+
+    if isinstance(value, int):
+        return value
+
+    if isinstance(value, float):
+        if math.isnan(value):
+            return {"$": "nan"}
+        if math.isinf(value):
+            return {"$": "float", "v": _encode_float(value)}
+        return value
+
+    if isinstance(value, np.generic) and not isinstance(
+        value, (np.datetime64, np.timedelta64)
+    ):
+        item = value.item()
+        if isinstance(item, float):
+            item = _encode_float(item) if not math.isnan(item) else "nan"
+        return {"$": "np", "dtype": str(value.dtype), "v": item}
+
+    if isinstance(value, pd.Timestamp):
+        return {
+            "$": "timestamp",
+            "ns": int(value.value),
+            "unit": value.unit,
+            "tz": None if value.tzinfo is None else _tz_spec(value.tzinfo),
+        }
+
+    if isinstance(value, pd.Timedelta):
+        return {"$": "pd_timedelta", "ns": int(value.value), "unit": value.unit}
+
+    if isinstance(value, dt.datetime):
+        if value.tzinfo is not None and not isinstance(value.tzinfo, dt.timezone):
+            raise CannotSave(
+                f"{name}: a date with time zone {value.tzinfo} can't be saved."
+            )
+        return {"$": "datetime", "v": value.isoformat()}
+
+    if isinstance(value, dt.date):
+        return {"$": "date", "v": value.isoformat()}
+
+    if isinstance(value, dt.time):
+        if value.tzinfo is not None:
+            raise CannotSave(f"{name}: a time of day with a time zone can't be saved.")
+        return {"$": "time", "v": value.isoformat()}
+
+    if isinstance(value, dt.timedelta):
+        return {
+            "$": "timedelta",
+            "us": (value.days * 86_400 + value.seconds) * 1_000_000
+            + value.microseconds,
+        }
+
+    if isinstance(value, decimal.Decimal):
+        return {"$": "decimal", "v": str(value)}
+
+    if isinstance(value, (list, tuple)):
+        return {
+            "$": "list" if isinstance(value, list) else "tuple",
+            "v": [_encode_value(item, name) for item in value],
+        }
+
+    if isinstance(value, dict):
+        return {
+            "$": "dict",
+            "v": [
+                [_encode_value(key, name), _encode_value(item, name)]
+                for key, item in value.items()
+            ],
+        }
+
+    raise CannotSave(
+        f"{name}: values of type {type(value).__name__} can't be saved yet."
+    )
+
+
+def _decode_value(value: Any, where: str) -> Any:
+    if value is None or isinstance(value, (str, bool, int, float)):
+        return value
+
+    _need(isinstance(value, dict) and isinstance(value.get("$"), str), where)
+    tag = value["$"]
+    payload = value.get("v")
+
+    try:
+        if tag == "NA":
+            return pd.NA
+        if tag == "NaT":
+            return pd.NaT
+        if tag == "nan":
+            return math.nan
+        if tag == "float":
+            _need(payload in ("inf", "-inf"), where)
+            return _decode_float(payload, where)
+        if tag == "np":
+            dtype = np.dtype(value.get("dtype"))
+            _need(dtype.kind in "biuf", where)
+            if dtype.kind == "f":
+                payload = (
+                    math.nan if payload == "nan" else _decode_float(payload, where)
+                )
+            else:
+                _need(isinstance(payload, (bool, int)), where)
+            return dtype.type(payload)
+        if tag == "timestamp":
+            ns = value.get("ns")
+            unit = value.get("unit")
+            _need(_is_int(ns) and unit in _TIME_UNITS, where)
+            stamp = pd.Timestamp(ns, unit="ns")
+            if value.get("tz") is not None:
+                stamp = stamp.tz_localize("UTC").tz_convert(
+                    _tz_from_spec(value["tz"], where)
+                )
+            return stamp.as_unit(unit)
+        if tag == "pd_timedelta":
+            ns = value.get("ns")
+            unit = value.get("unit")
+            _need(_is_int(ns) and unit in _TIME_UNITS, where)
+            return pd.Timedelta(ns, unit="ns").as_unit(unit)
+        if tag == "datetime":
+            _need(isinstance(payload, str), where)
+            return dt.datetime.fromisoformat(payload)
+        if tag == "date":
+            _need(isinstance(payload, str), where)
+            return dt.date.fromisoformat(payload)
+        if tag == "time":
+            _need(isinstance(payload, str), where)
+            return dt.time.fromisoformat(payload)
+        if tag == "timedelta":
+            micros = value.get("us")
+            _need(_is_int(micros), where)
+            return dt.timedelta(microseconds=micros)
+        if tag == "decimal":
+            _need(isinstance(payload, str), where)
+            return decimal.Decimal(payload)
+        if tag in ("list", "tuple"):
+            _need(isinstance(payload, list), where)
+            items = [_decode_value(item, where) for item in payload]
+            return items if tag == "list" else tuple(items)
+        if tag == "dict":
+            _need(isinstance(payload, list), where)
+            result = {}
+            for pair in payload:
+                _need(isinstance(pair, list) and len(pair) == 2, where)
+                key = _decode_value(pair[0], where)
+                try:
+                    result[key] = _decode_value(pair[1], where)
+                except TypeError:
+                    raise _Damaged(where) from None
+            return result
+    except (TypeError, ValueError, OverflowError, decimal.InvalidOperation):
+        raise _Damaged(where) from None
+
+    raise _Damaged(f"{where} (unknown tag {tag!r})")

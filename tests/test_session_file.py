@@ -1,0 +1,493 @@
+"""Saved analyses (.visift): exact round trips, strict validation, clear errors."""
+
+import datetime as dt
+import decimal
+import gzip
+import io
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from visift import session_file
+from visift.datasets import load_sample
+from visift.io import UploadError, load_table
+from visift.pipeline import analyze
+from visift.session_file import (
+    CannotSave,
+    check_saveable,
+    dumps_session,
+    loads_session,
+    pin_key,
+)
+
+SETTINGS = {
+    "target": "churned",
+    "type_overrides": {"zip": "categorical"},
+    "filters": {
+        "chart_types": ["bar", "box"],
+        "minimum_score": 20,
+        "max_recommendations": 7,
+        "show_all_distributions": True,
+    },
+}
+PINS = [
+    {
+        "kind": "recommendation",
+        "chart": "bar",
+        "x": "region",
+        "y": "churned",
+        "aggregation": "mean",
+        "group": None,
+        "title": "Churned rate by Region",
+    },
+    {
+        "kind": "distribution",
+        "chart": "histogram",
+        "x": "spend",
+        "y": None,
+        "aggregation": None,
+        "group": None,
+        "title": "Spend Distribution",
+    },
+]
+
+
+def _save(df, **overrides):
+    arguments = {
+        "source_name": "data.csv",
+        "source_kind": "upload",
+        "rows_in_file": len(df),
+        "columns_in_file": df.shape[1],
+        "notices": ["Read “spend” as numbers (written like $1,200.50)."],
+        "target": SETTINGS["target"],
+        "type_overrides": SETTINGS["type_overrides"],
+        "filters": SETTINGS["filters"],
+        "pins": PINS,
+        "saved_at": "2026-12-15T07:00:00Z",
+    }
+    arguments.update(overrides)
+    return dumps_session(df, **arguments)
+
+
+def _assert_same_frame(before, after):
+    pd.testing.assert_frame_equal(before, after, check_exact=True)
+    assert [str(t) for t in before.dtypes] == [str(t) for t in after.dtypes]
+
+    for column in before.columns:
+        if before[column].dtype == object:
+            # assert_frame_equal treats 1 == 1.0 == True; the file must not.
+            assert [type(v) for v in before[column]] == [
+                type(v) for v in after[column]
+            ], column
+
+
+def _round_trip(df):
+    saved = loads_session(_save(df))
+    _assert_same_frame(df, saved["df"])
+    return saved
+
+
+# --------------------------------------------------
+# Round trips
+# --------------------------------------------------
+
+
+def _excel_bytes():
+    pytest.importorskip("openpyxl")
+    buffer = io.BytesIO()
+    pd.DataFrame(
+        {
+            "mixed": [1, "a", 2.5, None],
+            "when": pd.to_datetime(["2024-01-01", None, "2024-01-03", "2024-01-04"]),
+            "flag": [True, False, None, True],
+        }
+    ).to_excel(buffer, index=False)
+    return buffer.getvalue()
+
+
+def _parquet_bytes():
+    pytest.importorskip("pyarrow")
+    buffer = io.BytesIO()
+    pd.DataFrame(
+        {
+            "tz": pd.date_range("2024-01-01", periods=4, tz="Europe/Paris"),
+            "cat": pd.Categorical(["a", "b", "a", None]),
+            "nullable_int": pd.array([1, None, 3, 4], dtype="Int64"),
+            "float": [1.0, np.inf, -np.inf, np.nan],
+            "duration": pd.to_timedelta([1, 2, 3, None], unit="h"),
+            "nullable_bool": pd.array([True, None, False, True], dtype="boolean"),
+        }
+    ).to_parquet(buffer)
+    return buffer.getvalue()
+
+
+UPLOADS = {
+    "ids_and_missing.csv": lambda: (
+        b"id,count,ratio,answer,when,note\n"
+        b"001,1,1.5,yes,2024-01-02,x\n"
+        b"002,2,,no,2024-02-03,\n"
+        b"003,3,inf,N/A,,z\n"
+    ),
+    "currency.csv": lambda: (
+        b'amount,name\n"$1,200.50",a\n"$300.00",b\n,c\n"-$45.10",d\n'
+    ),
+    "decimal_comma.csv": lambda: b"betrag;name\n1.234,50;a\n-12,00;b\n;c\n7,25;d\n",
+    "mixed.json": lambda: json.dumps(
+        [
+            {"a": 1, "b": "x", "nested": {"k": 1}, "tags": ["p", 2]},
+            {"a": "two", "b": None, "nested": {"k": None}, "tags": []},
+            {"a": 3.5, "b": True},
+        ]
+    ).encode(),
+    "mixed.xlsx": _excel_bytes,
+    "typed.parquet": _parquet_bytes,
+}
+
+
+@pytest.mark.parametrize("name", list(UPLOADS))
+def test_every_loader_output_round_trips_exactly(name):
+    table = load_table(UPLOADS[name](), name)
+    _round_trip(table["df"])
+
+
+def test_numpy_and_nullable_dtypes_round_trip():
+    df = pd.DataFrame(
+        {
+            "int8": np.array(range(5), dtype="int8"),
+            "uint64": np.array([0, 1, 2**64 - 1, 3, 4], dtype="uint64"),
+            "float32": np.array([1.1, np.nan, np.inf, -0.0, 3], dtype="float32"),
+            "Float64": pd.array([1.5, None, 3.0, 2, 1], dtype="Float64"),
+            "boolean": pd.array([True, None, False, True, False], dtype="boolean"),
+            "string": pd.array(["a", None, "c", "d", "e"], dtype="string"),
+            "ns": pd.to_datetime(
+                [
+                    "2024-01-01 00:00:00.000000001",
+                    None,
+                    "1970-01-01",
+                    "2262-01-01",
+                    "1677-09-22",
+                ],
+                format="ISO8601",
+            ).as_unit("ns"),
+            "timedelta": pd.to_timedelta([1, None, 3, 4, 5], unit="D"),
+            "ordered": pd.Categorical(
+                ["lo", "hi", None, "lo", "mid"],
+                categories=["lo", "mid", "hi"],
+                ordered=True,
+            ),
+            "int_categories": pd.Categorical([1, 2, None, 1, 2]),
+            "fixed_offset": pd.Series(
+                pd.date_range(
+                    "2024-01-01", periods=5, tz=dt.timezone(dt.timedelta(hours=-5))
+                )
+            ),
+            "bool": [True, False, True, True, False],
+        }
+    )
+    _round_trip(df)
+
+
+def test_mixed_values_and_every_kind_of_missing_stay_distinct():
+    df = pd.DataFrame(
+        {
+            "mixed": pd.Series(
+                [
+                    1,
+                    1.0,
+                    "1",
+                    True,
+                    None,
+                    np.nan,
+                    pd.NA,
+                    pd.NaT,
+                    pd.Timestamp("2024-01-01 10:00", tz="UTC"),
+                    dt.date(2024, 1, 2),
+                    dt.time(3, 4, 5),
+                    dt.timedelta(hours=2),
+                    decimal.Decimal("1.10"),
+                    [1, "a", [2]],
+                    {"k": 1, 2: "b"},
+                    np.int64(7),
+                    np.float32(1.5),
+                    float("-inf"),
+                    pd.Timedelta("1h"),
+                    dt.datetime(2024, 1, 1, tzinfo=dt.timezone(dt.timedelta(hours=2))),
+                ],
+                dtype=object,
+            )
+        }
+    )
+    after = _round_trip(df)["df"]["mixed"].tolist()
+    assert after[4] is None and after[6] is pd.NA and after[7] is pd.NaT
+    assert isinstance(after[5], float) and np.isnan(after[5])
+
+
+def test_settings_pins_source_and_notices_come_back():
+    df = pd.DataFrame({"region": ["N", "S"], "churned": [0, 1]})
+    saved = loads_session(_save(df, rows_in_file=250_000, columns_in_file=60))
+
+    assert saved["settings"] == SETTINGS
+    assert saved["pins"] == PINS
+    assert saved["source"] == {
+        "name": "data.csv",
+        "kind": "upload",
+        "rows_in_file": 250_000,
+        "columns_in_file": 60,
+    }
+    assert saved["notices"] == ["Read “spend” as numbers (written like $1,200.50)."]
+    assert saved["saved_at"] == "2026-12-15T07:00:00Z"
+
+
+def test_files_are_deterministic_and_hold_no_scores():
+    df = pd.DataFrame({"region": ["N", "S"], "churned": [0, 1]})
+    assert _save(df) == _save(df)
+
+    document = json.loads(gzip.decompress(_save(df)))
+    assert "score" not in json.dumps(document["pins"])
+    assert set(document) == {
+        "format",
+        "format_version",
+        "saved_with",
+        "saved_at",
+        "source",
+        "load_notices",
+        "data",
+        "settings",
+        "pins",
+    }
+
+
+def test_sampled_upload_keeps_the_size_of_the_original_file():
+    rows = session_file.MAX_ROWS + 50
+    csv = "x,y\n" + "".join(f"{i},{i % 7}\n" for i in range(rows))
+    table = load_table(csv.encode(), "big.csv")
+
+    assert len(table["df"]) == session_file.MAX_ROWS
+    assert table["rows_in_file"] == rows
+
+    saved = loads_session(_save(table["df"], rows_in_file=table["rows_in_file"]))
+    assert saved["source"]["rows_in_file"] == rows
+    _assert_same_frame(table["df"], saved["df"])
+
+
+@pytest.mark.parametrize(
+    ("sample", "target"), [("titanic", "survived"), ("penguins", "species")]
+)
+def test_reopened_data_gives_the_same_analysis(sample, target):
+    df = load_sample(sample)
+    restored = loads_session(_save(df))["df"]
+
+    def summary(result):
+        return (
+            [(pin_key(r), r["score"]) for r in result["recommendations"]],
+            [(p["x"], p["y"], p["group"]) for p in result["paradoxes"]],
+            [pin_key(d) for d in result["distributions"]],
+        )
+
+    assert summary(analyze(restored, target)) == summary(analyze(df, target))
+
+
+def test_currency_upload_gives_the_same_analysis_after_reopening():
+    rows = "\n".join(
+        f'"${100 + 7 * i:,}.{i % 100:02d}",{"NSEW"[i % 4]},{int(i % 5 == 0)}'
+        for i in range(200)
+    )
+    table = load_table(f"spend,region,churned\n{rows}\n".encode(), "money.csv")
+    assert table["df"]["spend"].dtype == "float64"
+
+    restored = loads_session(_save(table["df"]))["df"]
+    before = analyze(table["df"], "churned")["recommendations"]
+    after = analyze(restored, "churned")["recommendations"]
+    assert [(pin_key(r), r["score"]) for r in after] == [
+        (pin_key(r), r["score"]) for r in before
+    ]
+
+
+def test_pin_key_matches_the_chart_identity_fields():
+    pin = {"chart": "bar", "x": "a", "y": "b", "aggregation": "mean", "group": None}
+    assert pin_key(pin) == "bar|a|b|mean|"
+
+
+# --------------------------------------------------
+# What can't be saved
+# --------------------------------------------------
+
+
+def test_unsupported_columns_are_refused_by_name():
+    df = pd.DataFrame(
+        {"ok": [1, 2], "period": pd.period_range("2024-01", periods=2, freq="M")}
+    )
+
+    with pytest.raises(CannotSave, match="period"):
+        check_saveable(df)
+    with pytest.raises(CannotSave, match="period"):
+        _save(df)
+
+
+def test_unsupported_object_values_are_refused_by_name():
+    df = pd.DataFrame({"blob": pd.Series([b"raw", b"bytes"], dtype=object)})
+
+    with pytest.raises(CannotSave, match="blob"):
+        check_saveable(df)
+
+
+def test_only_default_row_index():
+    with pytest.raises(ValueError, match="index"):
+        _save(pd.DataFrame({"x": [1, 2]}, index=[5, 9]))
+
+
+def test_a_file_too_large_to_reopen_is_not_written(monkeypatch):
+    monkeypatch.setattr(session_file, "MAX_FILE_BYTES", 100)
+    df = pd.DataFrame({"x": np.arange(5_000)})
+
+    with pytest.raises(CannotSave, match="larger than"):
+        _save(df)
+
+
+# --------------------------------------------------
+# What can't be reopened
+# --------------------------------------------------
+
+
+def _document():
+    df = pd.DataFrame(
+        {
+            "region": ["N", "S", "E"],
+            "level": pd.Categorical(["lo", "hi", "lo"]),
+            "mixed": pd.Series([1, "a", None], dtype=object),
+        }
+    )
+    return json.loads(gzip.decompress(_save(df)))
+
+
+def _pack(document):
+    return gzip.compress(json.dumps(document).encode())
+
+
+def _edit(change):
+    document = _document()
+    change(document)
+    return _pack(document)
+
+
+def _set(path, value):
+    def change(document):
+        node = document
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = value
+
+    return change
+
+
+INVALID = {
+    "a CSV file": (b"a,b\n1,2\n", "isn't a Visift saved analysis"),
+    "gzip of text": (gzip.compress(b"hello"), "damaged or incomplete"),
+    "JSON with NaN": (gzip.compress(b'{"format": NaN}'), "damaged or incomplete"),
+    "another JSON format": (
+        _pack({"format": "other"}),
+        "isn't a Visift saved analysis",
+    ),
+    "cut short": (_pack(_document())[:-40], "damaged or incomplete"),
+    "trailing bytes": (_pack(_document()) + b"junk", "damaged or incomplete"),
+    "newer version": (_edit(_set(["format_version"], 2)), "newer version of Visift"),
+    "older version": (_edit(_set(["format_version"], 0)), "format 0 isn't supported"),
+    "no data": (_edit(lambda d: d.pop("data")), "damaged or incomplete"),
+    "row count": (_edit(_set(["data", "rows"], 4)), "damaged or incomplete"),
+    "duplicate column": (
+        _edit(lambda d: d["data"]["columns"].append(d["data"]["columns"][0])),
+        "damaged or incomplete",
+    ),
+    "unknown column kind": (
+        _edit(_set(["data", "columns", 0, "type", "kind"], "pickle")),
+        "damaged or incomplete",
+    ),
+    "category code out of range": (
+        _edit(_set(["data", "columns", 1, "values"], [0, 1, 9])),
+        "damaged or incomplete",
+    ),
+    "unknown value tag": (
+        _edit(_set(["data", "columns", 2, "values"], [1, {"$": "exec"}, None])),
+        "damaged or incomplete",
+    ),
+    "text in a number column": (
+        _edit(
+            lambda d: d["data"]["columns"].append(
+                {
+                    "name": "n",
+                    "type": {"kind": "int", "dtype": "int64"},
+                    "values": [1, "2", 3],
+                }
+            )
+        ),
+        "damaged or incomplete",
+    ),
+    "unknown pin kind": (
+        _edit(_set(["pins", 0, "kind"], "macro")),
+        "damaged or incomplete",
+    ),
+    "filters not a dict": (
+        _edit(_set(["settings", "filters"], ["bar"])),
+        "damaged or incomplete",
+    ),
+    "rows_in_file below rows": (
+        _edit(_set(["source", "rows_in_file"], 1)),
+        "damaged or incomplete",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", list(INVALID))
+def test_bad_files_are_refused_with_a_reason_and_a_next_step(case):
+    data, message = INVALID[case]
+
+    with pytest.raises(UploadError) as caught:
+        loads_session(data)
+
+    assert message in caught.value.message
+    assert caught.value.hint
+
+
+def test_newer_version_says_to_update():
+    with pytest.raises(UploadError) as caught:
+        loads_session(_edit(_set(["format_version"], 2)))
+
+    assert caught.value.hint == "Update Visift, then reopen the file."
+
+
+def test_damaged_files_say_where(monkeypatch):
+    with pytest.raises(UploadError) as caught:
+        loads_session(_edit(_set(["data", "columns", 1, "values"], [0, 1, 9])))
+
+    assert "data.columns[1]" in caught.value.detail
+
+
+def test_oversized_files_are_refused_before_unpacking(monkeypatch):
+    data = _pack(_document())
+    monkeypatch.setattr(session_file, "MAX_FILE_BYTES", 100)
+
+    with pytest.raises(UploadError, match="larger than"):
+        loads_session(data)
+
+
+def test_a_small_file_that_unpacks_huge_is_stopped(monkeypatch):
+    monkeypatch.setattr(session_file, "MAX_JSON_BYTES", 10_000)
+    bomb = gzip.compress(
+        b'{"format": "visift-session", "pad": "' + b" " * 10_000_000 + b'"}'
+    )
+    assert len(bomb) < 20_000
+
+    with pytest.raises(UploadError, match="too large to reopen"):
+        loads_session(bomb)
+
+
+def test_too_many_rows_are_refused(monkeypatch):
+    data = _save(pd.DataFrame({"x": range(10)}))
+    monkeypatch.setattr(session_file, "MAX_ROWS", 5)
+
+    with pytest.raises(UploadError) as caught:
+        loads_session(data)
+
+    assert "data.rows" in caught.value.detail

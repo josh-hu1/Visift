@@ -59,6 +59,8 @@ class LoadedTable(TypedDict):
     # Excel only: every sheet name and the one that was read.
     sheet_names: list[str]
     sheet: str | None
+    # Rows in the file before any sampling (len(df) unless sampled).
+    rows_in_file: int
 
 
 # --------------------------------------------------
@@ -475,6 +477,8 @@ def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTa
             detail=f"File name: {filename}",
         )
 
+    rows_in_file = len(df)
+
     if len(df) > MAX_ROWS:
         notices.append(
             f"The file has {len(df):,} rows; Visift analyzes a random sample of "
@@ -483,4 +487,10 @@ def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTa
         df = df.sample(n=MAX_ROWS, random_state=SAMPLE_SEED).sort_index()
         df = df.reset_index(drop=True)
 
-    return {"df": df, "notices": notices, "sheet_names": sheet_names, "sheet": chosen}
+    return {
+        "df": df,
+        "notices": notices,
+        "sheet_names": sheet_names,
+        "sheet": chosen,
+        "rows_in_file": rows_in_file,
+    }

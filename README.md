@@ -93,6 +93,7 @@ The result is a short, explainable list of recommended visualizations rather tha
 - **Sample gallery:** Palmer Penguins, Titanic, Bike Sharing, a Bank Marketing sample and synthetic sales load in one click, with their known outcome preselected ([sources and licenses](src/visift/samples/README.md))
 - **Interactive Streamlit interface** with file upload (CSV, TSV, Excel, JSON, JSON Lines or Parquet), filtering, score breakdowns, and Plotly charts; the first chart is visible without scrolling on a laptop screen
 - **My board:** pin up to 4 charts from any dataset view and compare them side by side on a **My board** tab (pins survive outcome and filter changes), then download the board as one HTML page
+- **Save and reopen:** **Save analysis** downloads a `.visift` file with the analyzed data, outcome, column types, filters and pinned charts; **Reopen a saved analysis** recomputes the analysis from it and restores the rest, saying what (if anything) couldn't be restored ([how](#save-an-analysis-and-reopen-it-later))
 - **Export:** every chart has a **Python code** tab with a short pandas + Plotly snippet that rebuilds its data (checked to match the app's chart data exactly on 98 charts across all samples), a **Download HTML report** button saves a self-contained, offline page of the charts shown, and each chart's camera button downloads a sharp PNG
 - **Fix a misread column:** if an ID or ZIP code is read as a number, or ratings 1–5 as a measurement, set its type in the Dataset tab, with `types=` in the notebook API or with `--type col=type` on the command line. Each change is checked against the values and refused with a reason if it doesn't fit
 - **Shareable links:** every sample view has its own link (`?dataset=titanic&target=survived`), and the address bar follows your choices; uploads are never put in a link
@@ -563,6 +564,23 @@ mypy                      # type-checks src/visift
 8. Click **📌 Pin to board** under up to 4 charts to compare them on the **My board** tab; it has its own **Download board as HTML** button.
 9. Save what you found: **Download HTML report** (sidebar) for a one-page, offline report of the charts shown, or hover any chart and click its camera icon for a PNG at 2× resolution.
 10. Rate recommendations with 👍 / 👎 next to **Pin to board**; after a 👎 you can say why (obvious, wrong chart type, misleading, not interesting). Votes help tune the ranking and store no data values (see the **How it works** tab).
+11. Click **Save analysis** (sidebar) to download a `.visift` file, and reopen it later from **Choose a dataset → Reopen a saved analysis** (see below).
+
+### Save an analysis and reopen it later
+
+For example, with `customers.csv`:
+
+1. Upload `customers.csv`, pick **Churned** under **Focus on an outcome**, lower **Minimum score** to 25, set `Support calls` to Categorical in the Dataset tab, and pin two charts to **My board**.
+2. Read the note above **Save analysis** in the sidebar, then click it to download `customers.visift`.
+3. Later, in a new browser session, choose **Choose a dataset → Reopen a saved analysis** and pick `customers.visift`. Visift recomputes the analysis from the saved data, then restores the outcome, column types, filters and board. A note at the top says what was reopened and lists anything this version of Visift couldn't restore (for example a pinned chart it no longer generates).
+
+What the file holds:
+
+- **The data exactly as analyzed**, with its column types and missing values, plus the file name and the load notices. For a file over 100,000 rows this is the random sample Visift analyzed, not the original upload. For a wide table, it is only the columns you chose. Anyone with the file can read that data, so share it as you would the data itself.
+- **Your choices:** outcome, column types, filters and pinned charts, which are identified by chart type and columns.
+- **No scores or rankings.** They are always recomputed, so a reopened analysis can't show stale numbers.
+
+It is gzip-compressed JSON with a format version (`gunzip -c customers.visift | head -c 500` shows the start), never a pickle, and nothing in it is executed. Damaged files, files that aren't saved analyses, and files from a newer Visift are refused with a reason and a next step.
 
 ---
 
