@@ -1,5 +1,7 @@
 """Streamlit app behavior (headless AppTest): sample gallery and outcome picker."""
 
+import gzip
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -9,6 +11,7 @@ import pytest
 AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
 import web_app  # noqa: E402
+from visift.session_file import loads_session, pin_key  # noqa: E402
 
 APP = str(Path(__file__).resolve().parent.parent / "web_app.py")
 
@@ -461,3 +464,375 @@ def test_distributions_without_an_outcome_and_on_every_sample():
         app = _run(app)
         assert "Distributions" in [s.value for s in app.subheader]
         assert 1 <= len(_distribution_pins(app)) <= 6
+
+
+# --------------------------------------------------
+# Save analysis / Reopen a saved analysis
+# --------------------------------------------------
+
+
+def _reopen_script():
+    import importlib
+    from unittest import mock
+
+    import streamlit as st
+
+    import web_app
+
+    # Register the app's components with this test runtime (Streamlit 1.65
+    # keeps them per runtime, and web_app was first imported outside it).
+    web_app = importlib.reload(web_app)
+
+    class _Upload:
+        file_id = st.session_state.get("_file_id", "saved-1")
+        name = "saved.visift"
+
+        def getvalue(self):
+            return st.session_state["_file"]
+
+    eager = st.session_state.get("_eager_save_bytes", web_app.EAGER_SAVE_BYTES)
+    with (
+        mock.patch.object(st, "file_uploader", return_value=_Upload()),
+        mock.patch.object(web_app, "EAGER_SAVE_BYTES", eager),
+    ):
+        web_app.main()
+
+
+def _reopen(data):
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = data
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+    return _run(app)
+
+
+def _headings(app):
+    return [m.value for m in app.markdown if m.value.startswith("### #")]
+
+
+def _saved_titanic_session():
+    """Explore Titanic like a user, then build the file Save analysis would."""
+
+    app = _run_with_link(dataset="titanic", target="survived")
+    next(s for s in app.slider if s.label == "Minimum score").set_value(20)
+    types = next(m for m in app.multiselect if m.label == "Chart types")
+    types.set_value([chart for chart in types.value if chart != "box"])
+    app = _run(app)
+
+    next(s for s in app.selectbox if s.label == "Column").set_value("pclass")
+    next(s for s in app.selectbox if s.label == "Treat as").set_value("categorical")
+    next(b for b in app.button if b.label == "Apply").click()
+    app = _run(app)
+
+    app = _click(app, _pin_buttons(app)[0])
+    distribution_pins = [
+        b for b in app.button if (b.key or "").startswith("pin::distribution::")
+    ]
+    app = _click(app, distribution_pins[-1])
+
+    filters = {
+        "chart_types": next(
+            m for m in app.multiselect if m.label == "Chart types"
+        ).value,
+        "minimum_score": next(
+            s for s in app.slider if s.label == "Minimum score"
+        ).value,
+        "max_recommendations": next(
+            s for s in app.slider if s.label == "Maximum recommendations"
+        ).value,
+        "show_all_distributions": True,
+    }
+    df = pd.read_csv(Path(APP).parent / web_app.SAMPLES["Titanic"][0])
+    data = web_app.saved_analysis_bytes(
+        df,
+        app.session_state["loaded_source"],
+        notices=[],
+        target="survived",
+        overrides=app.session_state["type_overrides"]["Titanic"],
+        filters=filters,
+        pins=_board(app),
+    )
+    return app, filters, data
+
+
+def test_saved_analysis_reopens_with_its_settings_and_board():
+    before, filters, data = _saved_titanic_session()
+    assert len(_board(before)) == 2
+
+    app = _reopen(data)
+    name = "Titanic" + web_app.SAVED_SUFFIX
+
+    assert any("Reopened **Titanic**" in s.value for s in app.success)
+    assert not app.warning
+    assert app.selectbox(key=f"target::{name}").value == "survived"
+    assert (
+        next(m for m in app.multiselect if m.label == "Chart types").value
+        == (filters["chart_types"])
+    )
+    assert next(s for s in app.slider if s.label == "Minimum score").value == 20
+    assert app.session_state["type_overrides"][name] == {"pclass": "categorical"}
+    assert app.session_state[web_app.show_all_key(name)] is True
+
+    # Same charts in the same order, recomputed rather than read from the file.
+    assert [web_app.chart_key(p["chart"]) for p in _board(app)] == [
+        web_app.chart_key(p["chart"]) for p in _board(before)
+    ]
+    assert [p["chart"].get("score") for p in _board(app)] == [
+        p["chart"].get("score") for p in _board(before)
+    ]
+    assert _headings(app) == _headings(before)
+    assert "dataset" not in app.query_params
+
+
+def test_reopen_lists_what_could_not_be_restored():
+    _, _, data = _saved_titanic_session()
+    document = json.loads(gzip.decompress(data))
+    document["saved_with"]["visift"] = "0.0.1"
+    document["settings"]["target"] = "nope"
+    document["settings"]["type_overrides"]["ghost"] = "categorical"
+    document["settings"]["filters"]["chart_types"].append("pie")
+    document["settings"]["filters"]["chart_types"].append("bar")
+    document["settings"]["filters"]["max_recommendations"] = 99
+    document["settings"]["filters"]["palette"] = "dark"
+    document["notes"] = "from a newer Visift"
+    document["pins"].append(dict(document["pins"][0]))
+    document["pins"].append(
+        {
+            "kind": "recommendation",
+            "chart": "scatter",
+            "x": "ghost",
+            "y": "age",
+            "aggregation": None,
+            "group": None,
+            "title": "Ghost vs Age",
+        }
+    )
+
+    app = _reopen(gzip.compress(json.dumps(document).encode()))
+    warning = " ".join(w.value for w in app.warning)
+
+    assert "saved 2026" not in warning
+    assert any("This is Visift" in s.value for s in app.success)
+    assert any("2 of 4 pinned charts" in s.value for s in app.success)
+    first_pin = document["pins"][0]["title"]
+    for expected in (
+        "“ghost” wasn't applied: the column isn't in the data",
+        "Outcome “nope” can't be selected",
+        "pie isn't among this analysis's recommendations",
+        "Maximum recommendations was 99",
+        "Pinned chart “Ghost vs Age” isn't generated",
+        f"Pinned chart “{first_pin}” is in the file more than once",
+        "so they were ignored: notes, settings.filters.palette.",
+    ):
+        assert expected in warning
+    assert len(_board(app)) == 2
+    assert (
+        next(m for m in app.multiselect if m.label == "Chart types").value.count("bar")
+        == 1
+    )
+
+
+def test_reopening_a_refused_file_leaves_the_current_analysis_as_it_was():
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = gzip.compress(b'{"format": "visift-session"}')
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    app = _run(app)
+    next(s for s in app.selectbox if s.label == "Column").set_value("pclass")
+    next(s for s in app.selectbox if s.label == "Treat as").set_value("categorical")
+    next(b for b in app.button if b.label == "Apply").click()
+    app = _run(app)
+    app = _click(app, _pin_buttons(app)[0])
+    board = [web_app.chart_key(p["chart"]) for p in _board(app)]
+    headings = _headings(app)
+    assert board
+
+    _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+    app = _run(app)
+    assert any("damaged or incomplete" in e.value for e in app.error)
+    assert not app.tabs
+
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    app = _run(app)
+    assert [web_app.chart_key(p["chart"]) for p in _board(app)] == board
+    assert app.session_state["type_overrides"]["Titanic"] == {"pclass": "categorical"}
+    assert _headings(app) == headings
+
+
+def test_code_from_a_reopened_analysis_reads_the_saved_file(tmp_path, monkeypatch):
+    before, _, data = _saved_titanic_session()
+    app = _reopen(data)
+    reopened = [c.value for c in app.code if "fig.show()" in c.value]
+    original = [c.value for c in before.code if "fig.show()" in c.value]
+
+    assert reopened and len(reopened) == len(original)
+    assert not any(web_app.SAVED_SUFFIX in code for code in reopened)
+    assert all("pd.read_csv" not in code for code in reopened)
+    assert "with open('saved.visift', \"rb\") as file:" in reopened[0]
+    assert "random sample" not in reopened[0]
+
+    # Run against the saved file, the snippet draws what the original does.
+    (tmp_path / "saved.visift").write_bytes(data)
+    csv = Path(APP).parent / web_app.SAMPLES["Titanic"][0]
+    (tmp_path / csv.name).write_bytes(csv.read_bytes())
+    monkeypatch.chdir(tmp_path)
+    figures = []
+    for code in (reopened[0], original[0]):
+        namespace: dict = {}
+        exec(compile(code, "<snippet>", "exec"), namespace)  # noqa: S102
+        figures.append(namespace["fig"].to_plotly_json()["data"])
+    assert figures[0] == figures[1]
+
+
+def test_code_from_a_reopened_sample_says_how_it_differs_from_the_original():
+    df = pd.DataFrame({"x": range(3), "y": range(3)})
+    restore = {
+        "file_name": "sales.visift",
+        "saved": {
+            "source": {
+                "name": "sales.csv",
+                "rows_in_file": 250_000,
+                "columns_in_file": 9,
+            },
+            "notices": ["Read “$1,200” as numbers in 1 column (price)."],
+        },
+    }
+    lines = "\n".join(web_app.reopened_data_lines(restore, df))
+
+    assert "(3 rows × 2 columns)" in lines
+    assert "random sample of 3 of the 250,000 rows in 'sales.csv'" in lines
+    assert "2 of the 9 columns in 'sales.csv'" in lines
+    assert "cleaned values in 'sales.csv'" in lines
+    assert "open('sales.visift', \"rb\")" in lines
+
+
+def test_reopen_explains_a_refused_file():
+    app = _reopen(b"id,name\n1,a\n")
+
+    assert any("isn't a Visift saved analysis" in e.value for e in app.error)
+    assert not app.tabs
+
+
+def test_save_wording_discloses_sampling_and_chosen_columns():
+    df = pd.DataFrame({"x": range(3), "y": range(3)})
+    whole = {"name": "a.csv", "kind": "upload", "rows_in_file": 3, "columns_in_file": 2}
+    assert "random sample" not in web_app.save_wording(df, whole)
+    assert "(3 rows × 2 columns)" in web_app.save_wording(df, whole)
+    assert "Anyone you share it with can read that data" in web_app.save_wording(
+        df, whole
+    )
+
+    sampled = {**whole, "rows_in_file": 250_000, "columns_in_file": 60}
+    wording = web_app.save_wording(df, sampled)
+    assert "3 of the 250,000 rows in your file, not your original upload" in wording
+    assert "Only the 2 columns you chose are included" in wording
+
+
+def test_pins_are_saved_by_chart_identity():
+    chart = {
+        "chart": "bar",
+        "x": "sex",
+        "y": "survived",
+        "aggregation": "mean",
+        "score": 73.4,
+    }
+    assert pin_key(chart) == web_app.chart_key(chart)
+
+
+def _prepare_script():
+    import importlib
+    from unittest import mock
+
+    import streamlit as st
+
+    import web_app
+    from visift import session_file
+
+    web_app = importlib.reload(web_app)  # see _reopen_script
+    limit = st.session_state.get("_max_file_bytes", session_file.MAX_FILE_BYTES)
+    with (
+        mock.patch.object(web_app, "EAGER_SAVE_BYTES", 0),
+        mock.patch.object(session_file, "MAX_FILE_BYTES", limit),
+    ):
+        web_app.main()
+
+
+def _prepare(max_file_bytes=None):
+    app = AppTest.from_function(_prepare_script, default_timeout=240)
+    if max_file_bytes is not None:
+        app.session_state["_max_file_bytes"] = max_file_bytes
+    app = _run(app)
+    prepare = next(b for b in app.button if b.label == "Prepare saved analysis")
+    return _click(app, prepare)
+
+
+def test_large_tables_build_the_file_before_offering_it():
+    app = _prepare()
+    _, prepared = app.session_state[web_app.PREPARED_SAVE_KEY]
+
+    assert isinstance(prepared, bytes)
+    assert loads_session(prepared)["source"]["name"] == "Palmer Penguins"
+    assert not any("can't be saved" in c.value for c in app.caption)
+
+
+def _save_buttons(app):
+    return [e for e in app.get("download_button") if e.proto.label == "Save analysis"]
+
+
+def test_a_prepared_file_is_never_offered_after_the_analysis_changes():
+    app = _prepare()
+    assert len(_save_buttons(app)) == 1
+
+    # A setting changed after preparing: prepare again before downloading.
+    next(s for s in app.slider if s.label == "Minimum score").set_value(50)
+    app = _run(app)
+    assert not _save_buttons(app)
+    assert any(b.label == "Prepare saved analysis" for b in app.button)
+
+
+def _titanic_file(df):
+    source = {
+        "name": "Titanic",
+        "kind": "sample",
+        "rows_in_file": len(df),
+        "columns_in_file": df.shape[1],
+    }
+    filters = {
+        "chart_types": ["bar", "histogram"],
+        "minimum_score": 0,
+        "max_recommendations": 10,
+        "show_all_distributions": False,
+    }
+    return web_app.saved_analysis_bytes(
+        df, source, [], "survived", {}, filters, pins=[]
+    )
+
+
+def test_a_prepared_file_is_never_offered_for_other_data():
+    df = pd.read_csv(Path(APP).parent / web_app.SAMPLES["Titanic"][0])
+    edited = df.copy()
+    edited.loc[0, "age"] = 99.0
+
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = _titanic_file(df)
+    app.session_state["_eager_save_bytes"] = 0
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+    app = _run(app)
+    prepare = next(b for b in app.button if b.label == "Prepare saved analysis")
+    app = _click(app, prepare)
+    assert len(_save_buttons(app)) == 1
+
+    # Another file with the same name, size and settings but different data.
+    app.session_state["_file"] = _titanic_file(edited)
+    app.session_state["_file_id"] = "saved-2"
+    app = _run(app)
+    assert not _save_buttons(app)
+
+
+def test_a_file_too_large_to_reopen_is_explained_instead_of_downloaded():
+    app = _prepare(max_file_bytes=100)
+
+    assert any(
+        "can't be saved: The saved file would be larger" in c.value for c in app.caption
+    )

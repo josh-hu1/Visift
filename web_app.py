@@ -24,6 +24,14 @@ from visift.scoring.engine import (
     summary_reasons,
 )
 from visift.semantic_types import OVERRIDE_TYPES, check_type_override
+from visift.session_file import (
+    FILE_SUFFIX,
+    CannotSave,
+    check_saveable,
+    dumps_session,
+    loads_session,
+    pin_key,
+)
 from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
 from visift.value_normalization import to_datetimes
@@ -525,6 +533,7 @@ def format_semantic_type(value):
 APP_DIR = Path(__file__).resolve().parent
 
 UPLOAD_OPTION = "Upload your own file"
+REOPEN_OPTION = "Reopen a saved analysis"
 
 
 def plotly_config(title):
@@ -558,6 +567,64 @@ def export_csv_name():
     """File name the exported code reads (the sample's file or the upload)."""
 
     return st.session_state.get("export_csv_name", "data.csv")
+
+
+def exported_code(chart, df):
+    """
+    chart_code for the data on screen. A reopened analysis has no CSV of its
+    own: the code reads the .visift file it was reopened from, which holds the
+    table exactly as analyzed, and says how that differs from the original.
+    """
+
+    name = export_csv_name()
+    code = chart_code(chart, name, df)
+    restore = st.session_state.get(RESTORE_KEY)
+
+    if restore is None or restore["source_name"] != name:
+        return code
+
+    return code.replace(
+        f"df = pd.read_csv({name!r})", "\n".join(reopened_data_lines(restore, df))
+    )
+
+
+def reopened_data_lines(restore, df):
+    """The lines that load a reopened analysis's table in exported code."""
+
+    source = restore["saved"]["source"]
+    rows, columns = df.shape
+    file_name = restore["file_name"]
+    lines = [
+        f"# The table exactly as Visift analyzed it ({rows:,} rows × {columns} "
+        "columns),",
+        f"# read from the saved analysis {file_name!r} (needs the visift package).",
+    ]
+
+    if source["rows_in_file"] > rows:
+        lines.append(
+            f"# It is a random sample of {rows:,} of the {source['rows_in_file']:,} "
+            f"rows in {source['name']!r}."
+        )
+
+    if source["columns_in_file"] > columns:
+        lines.append(
+            f"# It has {columns} of the {source['columns_in_file']} columns in "
+            f"{source['name']!r}."
+        )
+
+    if restore["saved"]["notices"]:
+        lines.append(
+            f"# Visift cleaned values in {source['name']!r} when loading it (see the "
+            "notices), so that file differs from this table."
+        )
+
+    return [
+        *lines,
+        "from visift.session_file import loads_session",
+        "",
+        f'with open({file_name!r}, "rb") as file:',
+        '    df = loads_session(file.read())["df"]',
+    ]
 
 
 # One-click sample datasets: label -> (file, outcome to preselect, hook, credit).
@@ -663,6 +730,13 @@ def show_upload_error(error):
 
 # Session key of the notices from loading the current upload (none for samples).
 LOAD_NOTICES_KEY = "load_notices"
+# Session key of where the current data came from, for Save analysis:
+# {"name", "kind" ("sample" or "upload"), "rows_in_file", "columns_in_file"}.
+LOADED_SOURCE_KEY = "loaded_source"
+# Session key of which load the current data came from (upload, sheet, sample
+# or reopened file), so a prepared saved analysis is never offered for other
+# data. Not written to the file.
+LOADED_ID_KEY = "loaded_id"
 
 
 def load_upload():
@@ -762,6 +836,13 @@ def load_upload():
 
     # The HTML report repeats these under its stats line.
     st.session_state[LOAD_NOTICES_KEY] = list(table["notices"])
+    st.session_state[LOADED_SOURCE_KEY] = {
+        "name": uploaded_file.name,
+        "kind": "upload",
+        "rows_in_file": table["rows_in_file"],
+        "columns_in_file": table["df"].shape[1],
+    }
+    st.session_state[LOADED_ID_KEY] = ("upload", uploaded_file.file_id, table["sheet"])
 
     return (df, uploaded_file.name)
 
@@ -776,7 +857,7 @@ def load_data():
     with st.sidebar:
         st.header("Dataset")
 
-        options = [*SAMPLES, UPLOAD_OPTION]
+        options = [*SAMPLES, UPLOAD_OPTION, REOPEN_OPTION]
         requested, _ = link_request()
 
         choice = st.selectbox(
@@ -787,6 +868,9 @@ def load_data():
 
         if choice == UPLOAD_OPTION:
             return (*load_upload(), None)
+
+        if choice == REOPEN_OPTION:
+            return load_saved_analysis()
 
         st.session_state[LOAD_NOTICES_KEY] = []
 
@@ -805,6 +889,14 @@ def load_data():
             st.error(f"{path} could not be found.")
 
             st.stop()
+
+    st.session_state[LOADED_SOURCE_KEY] = {
+        "name": choice,
+        "kind": "sample",
+        "rows_in_file": len(df),
+        "columns_in_file": df.shape[1],
+    }
+    st.session_state[LOADED_ID_KEY] = ("sample", choice)
 
     return (df, choice, outcome)
 
@@ -1178,6 +1270,502 @@ def pin_button(snapshot, context):
 
 
 # ==================================================
+# SAVED ANALYSES (download a .visift file, reopen it later)
+# ==================================================
+
+# Session key of the reopened analysis being restored (see begin_restore).
+RESTORE_KEY = "restore"
+SAVED_SUFFIX = " (saved analysis)"
+
+
+@st.cache_data(show_spinner=False, max_entries=2)
+def read_saved_analysis(data):
+    """Cached loads_session, so filter changes don't re-read the file."""
+
+    return loads_session(data)
+
+
+def load_saved_analysis():
+    """
+    Upload widget for a .visift file. Restores its settings the first time
+    each file is opened. Returns (df, source name, outcome to preselect).
+    """
+
+    uploaded_file = st.file_uploader(
+        "Saved analysis",
+        type=[FILE_SUFFIX.lstrip(".")],
+        help="A .visift file made with Save analysis.",
+    )
+
+    if uploaded_file is None:
+        st.info(
+            "Choose a .visift file made with **Save analysis** to pick up where "
+            "you left off."
+        )
+
+        st.stop()
+
+    try:
+        saved = read_saved_analysis(uploaded_file.getvalue())
+    except UploadError as error:
+        show_upload_error(error)
+
+        st.stop()
+
+    df = saved["df"]
+    source_name = saved["source"]["name"] + SAVED_SUFFIX
+
+    restore = st.session_state.get(RESTORE_KEY)
+    if restore is None or restore["id"] != uploaded_file.file_id:
+        restore = begin_restore(
+            df, saved, source_name, uploaded_file.file_id, uploaded_file.name
+        )
+
+    for notice in saved["notices"]:
+        st.caption(f"ℹ️ {notice}")
+
+    st.session_state[LOAD_NOTICES_KEY] = list(saved["notices"])
+    st.session_state[LOADED_SOURCE_KEY] = {
+        key: saved["source"][key]
+        for key in ("name", "kind", "rows_in_file", "columns_in_file")
+    }
+    st.session_state[LOADED_ID_KEY] = ("reopen", uploaded_file.file_id)
+
+    return (df, source_name, restore["target"])
+
+
+def begin_restore(df, saved, source_name, restore_id, file_name):
+    """
+    Put a saved analysis's settings in place for a fresh start on its data:
+    column types and Show all now; the outcome through the target picker's
+    default; filters and pins once the analysis has run (they depend on it).
+    Anything that can't be restored is listed in restore["messages"].
+    """
+
+    messages = []
+    settings = saved["settings"]
+
+    if saved["ignored"]:
+        ignored = saved["ignored"]
+        more = f" and {len(ignored) - 10:,} more" if len(ignored) > 10 else ""
+        messages.append(
+            "This version of Visift doesn't use these saved items, so they were "
+            f"ignored: {', '.join(ignored[:10])}{more}."
+        )
+
+    overrides = type_overrides(source_name)
+    overrides.clear()
+
+    for column, semantic_type in settings["type_overrides"].items():
+        if column not in df.columns:
+            messages.append(
+                f"Column type for “{column}” wasn't applied: the column isn't in "
+                "the data."
+            )
+            continue
+
+        if semantic_type not in OVERRIDE_TYPES:
+            messages.append(
+                f"“{column}” → {semantic_type} wasn't applied: this version of "
+                "Visift doesn't offer that type."
+            )
+            continue
+
+        problem = check_type_override(df[column], semantic_type)
+
+        if problem is not None:
+            messages.append(
+                f"“{column}” → {format_semantic_type(semantic_type)} wasn't "
+                f"applied: {problem}."
+            )
+            continue
+
+        overrides[column] = semantic_type
+
+    # Start the outcome picker from the saved outcome, not a previous choice.
+    st.session_state.pop(f"target::{source_name}", None)
+    st.session_state[show_all_key(source_name)] = bool(
+        settings["filters"]["show_all_distributions"]
+    )
+    st.session_state["board"] = {"dataset": source_name, "pins": []}
+
+    restore = {
+        "id": restore_id,
+        "file_name": file_name,
+        "source_name": source_name,
+        "saved": saved,
+        "target": settings["target"],
+        "applied_overrides": dict(overrides),
+        "messages": messages,
+        "pending": {"target", "filters", "pins"},
+        "filters": None,
+        "restored_pins": 0,
+    }
+    st.session_state[RESTORE_KEY] = restore
+
+    return restore
+
+
+def active_restore(source_name):
+    """The restore record when the reopened analysis is on screen, else None."""
+
+    restore = st.session_state.get(RESTORE_KEY)
+
+    if restore is None or restore["source_name"] != source_name:
+        return None
+
+    return restore
+
+
+def check_restored_target(restore, target):
+    """Once: say so if the saved outcome couldn't be selected."""
+
+    if "target" not in restore["pending"]:
+        return
+
+    restore["pending"].discard("target")
+    saved_target = restore["target"]
+
+    if saved_target is not None and target != saved_target:
+        restore["messages"].append(
+            f"Outcome “{saved_target}” can't be selected in this version of "
+            "Visift (it isn't offered as an outcome for this data), so no outcome "
+            "is selected."
+        )
+
+
+def fit_saved_filters(restore, recommendations):
+    """
+    Once: the saved filters, fitted to this analysis's recommendations, with
+    a message for each value that had to change.
+    """
+
+    if "filters" not in restore["pending"]:
+        return restore["filters"]
+
+    restore["pending"].discard("filters")
+    saved = restore["saved"]["settings"]["filters"]
+    available = sorted({candidate["chart"] for candidate in recommendations})
+
+    if saved["chart_types"] is None:
+        chart_types = available
+    else:
+        listed = list(dict.fromkeys(saved["chart_types"]))  # once each, in order
+        chart_types = [chart for chart in listed if chart in available]
+        missing = [chart for chart in listed if chart not in available]
+
+        if missing:
+            names = ", ".join(chart_display_name(chart) for chart in missing)
+            restore["messages"].append(
+                f"Chart type filter: {names} isn't among this analysis's "
+                "recommendations, so it can't be selected."
+            )
+
+    minimum_score = saved["minimum_score"]
+    if minimum_score is None:
+        minimum_score = 35
+    elif not 0 <= minimum_score <= 100:
+        fitted = min(max(minimum_score, 0), 100)
+        restore["messages"].append(
+            f"Minimum score {minimum_score} is outside 0–100, so it is set to {fitted}."
+        )
+        minimum_score = fitted
+
+    maximum_display = min(15, len(recommendations))
+    top_n = saved["max_recommendations"]
+    if top_n is None:
+        top_n = min(5, maximum_display)
+    elif top_n > maximum_display or top_n < 1:
+        fitted = min(max(top_n, 1), max(maximum_display, 1))
+        restore["messages"].append(
+            f"Maximum recommendations was {top_n}; this analysis can show "
+            f"{maximum_display}, so it is set to {fitted}."
+        )
+        top_n = fitted
+
+    restore["filters"] = {
+        "key": restore["id"],
+        "chart_types": chart_types,
+        "minimum_score": minimum_score,
+        "max_recommendations": top_n,
+    }
+
+    return restore["filters"]
+
+
+def restore_pins(restore, recommendations, paradoxes, distributions):
+    """
+    Once: put the saved pins back on the board, matched by chart identity
+    against the freshly computed charts (never the saved scores).
+    """
+
+    if "pins" not in restore["pending"]:
+        return
+
+    restore["pending"].discard("pins")
+
+    available = {}
+
+    for candidate in recommendations:
+        available[("recommendation", chart_key(candidate))] = {
+            "kind": "recommendation",
+            "chart": dict(candidate),
+        }
+
+    for paradox in paradoxes:
+        grouped_chart = {
+            "chart": "scatter",
+            "x": paradox["x"],
+            "y": paradox["y"],
+            "group": paradox["group"],
+        }
+        available[("paradox", chart_key(grouped_chart))] = {
+            "kind": "paradox",
+            "chart": grouped_chart,
+            "paradox": dict(paradox),
+        }
+
+    for chart in distributions:
+        available[("distribution", chart_key(chart))] = {
+            "kind": "distribution",
+            "chart": dict(chart),
+        }
+
+    pins = board_pins(restore["source_name"])
+    seen = set()
+
+    for saved_pin in restore["saved"]["pins"]:
+        title = saved_pin["title"] or pin_key(saved_pin)
+        identity = (saved_pin["kind"], pin_key(saved_pin))
+        snapshot = available.get(identity)
+
+        if identity in seen:
+            restore["messages"].append(
+                f"Pinned chart “{title}” is in the file more than once, so it is "
+                "on the board once."
+            )
+        elif snapshot is None:
+            restore["messages"].append(
+                f"Pinned chart “{title}” isn't generated by this version of Visift "
+                "for this data, so it isn't on the board."
+            )
+        elif len(pins) >= MAX_PINS:
+            restore["messages"].append(
+                f"Only {MAX_PINS} charts can be pinned, so “{title}” isn't on the board."
+            )
+        else:
+            pins.append(snapshot)
+
+        seen.add(identity)
+
+    restore["restored_pins"] = len(pins)
+
+
+def display_restore_summary(restore):
+    """What was reopened, and anything that couldn't be restored."""
+
+    from visift import __version__
+
+    saved = restore["saved"]
+    version = saved["saved_with"]
+    version_note = "" if version == __version__ else f" This is Visift {__version__}."
+    saved_pins = len(saved["pins"])
+    pins = restore["restored_pins"]
+
+    if saved_pins == 0:
+        pin_note = ""
+    elif pins == saved_pins:
+        pin_note = (
+            f" {pins} pinned chart{'s are' if pins != 1 else ' is'} on the board."
+        )
+    else:
+        pin_note = f" {pins} of {saved_pins} pinned charts are on the board."
+
+    restored = (
+        "Everything else was restored as saved, except what is listed below."
+        if restore["messages"]
+        else "The outcome, column types and filters were restored as saved."
+    )
+
+    st.success(
+        f"Reopened **{saved['source']['name']}**, saved {saved['saved_at'][:10]} "
+        f"with Visift {version}.{version_note} The analysis was recomputed from "
+        f"the saved data. {restored}{pin_note}",
+        icon="📂",
+    )
+
+    if restore["messages"]:
+        st.warning(
+            "Some saved settings couldn't be restored exactly:\n"
+            + "\n".join(f"- {message}" for message in restore["messages"]),
+            icon="⚠️",
+        )
+
+
+def save_wording(df, source):
+    """What a saved analysis contains, said before the download."""
+
+    rows, columns = df.shape
+    parts = [
+        "**Save analysis** downloads a .visift file you can reopen later from "
+        f"*Choose a dataset → {REOPEN_OPTION}*. It contains the data exactly as "
+        f"analyzed here ({rows:,} rows × {columns} columns) and the file name, "
+        "plus your outcome, column types, filters and pinned charts. Anyone you "
+        "share it with can read that data. Scores aren't stored; they are "
+        "recomputed when you reopen it."
+    ]
+
+    if source["rows_in_file"] > rows:
+        parts.append(
+            f"This is the random sample Visift analyzed, {rows:,} of the "
+            f"{source['rows_in_file']:,} rows in your file, not your original upload."
+        )
+
+    if source["columns_in_file"] > columns:
+        parts.append(f"Only the {columns} columns you chose are included.")
+
+    return " ".join(parts)
+
+
+def pin_title(df, pin):
+    chart = pin["chart"]
+
+    if pin["kind"] == "paradox":
+        return f"{chart['x']} vs {chart['y']} by {chart['group']}"
+
+    return visualization_title(chart, df)
+
+
+def saved_analysis_bytes(df, source, notices, target, overrides, filters, pins):
+    """The .visift file for the analysis on screen (pins as board snapshots)."""
+
+    return dumps_session(
+        df,
+        source_name=source["name"],
+        source_kind=source["kind"],
+        rows_in_file=source["rows_in_file"],
+        columns_in_file=source["columns_in_file"],
+        notices=notices,
+        target=target,
+        type_overrides=overrides,
+        filters=filters,
+        pins=[
+            {
+                "kind": pin["kind"],
+                **{
+                    field: pin["chart"].get(field)
+                    for field in ("chart", "x", "y", "aggregation", "group")
+                },
+                "title": pin_title(df, pin),
+            }
+            for pin in pins
+        ],
+    )
+
+
+def display_save_analysis(df, source_name, target, filters):
+    """Sidebar: what the file holds, then the download button."""
+
+    source = st.session_state.get(LOADED_SOURCE_KEY)
+
+    if source is None:
+        return
+
+    st.caption(save_wording(df, source))
+
+    # Read the session now: the download callback runs outside the script.
+    pins = list(board_pins(st.session_state.get("export_csv_name", "")))
+    overrides = dict(type_overrides(source_name))
+    notices = list(st.session_state.get(LOAD_NOTICES_KEY, []))
+    show_all = bool(st.session_state.get(show_all_key(source_name)))
+
+    def build_saved_analysis():
+        # Runs only when the button is clicked.
+        return saved_analysis_bytes(
+            df,
+            source,
+            notices=notices,
+            target=target,
+            overrides=overrides,
+            filters={**filters, "show_all_distributions": show_all},
+            pins=pins,
+        )
+
+    try:
+        check_saveable(df)
+    except CannotSave as problem:
+        st.caption(f"This analysis can't be saved: {problem}")
+        return
+
+    stem = source["name"].rsplit(".", 1)[0] if "." in source["name"] else source["name"]
+    download = {
+        "label": "Save analysis",
+        "file_name": f"{stem}{FILE_SUFFIX}",
+        "mime": "application/gzip",
+        "icon": "💾",
+    }
+
+    if table_bytes(df, source_name) <= EAGER_SAVE_BYTES:
+        # Small enough that the file always fits: build it on click.
+        st.download_button(data=build_saved_analysis, **download)
+        return
+
+    # A large table could exceed what Visift can reopen. Build the file first,
+    # so a problem is said here instead of the download silently failing.
+    fingerprint = repr(
+        (
+            st.session_state.get(LOADED_ID_KEY),
+            df.shape,
+            list(df.columns),
+            notices,
+            source,
+            target,
+            sorted(overrides.items()),
+            filters,
+            show_all,
+            [chart_key(pin["chart"]) for pin in pins],
+        )
+    )
+
+    if st.button("Prepare saved analysis", icon="💾", key="prepare_saved_analysis"):
+        with st.spinner("Preparing the file..."):
+            try:
+                prepared = build_saved_analysis()
+            except CannotSave as problem:
+                prepared = problem
+        st.session_state[PREPARED_SAVE_KEY] = (fingerprint, prepared)
+
+    stored = st.session_state.get(PREPARED_SAVE_KEY)
+
+    if stored is None or stored[0] != fingerprint:
+        return
+
+    if isinstance(stored[1], CannotSave):
+        st.caption(f"This analysis can't be saved: {stored[1]}")
+    else:
+        st.download_button(data=stored[1], **download)
+
+
+# Above this much table memory, Save analysis builds the file before offering
+# the download (see display_save_analysis).
+EAGER_SAVE_BYTES = 25 * 1024 * 1024
+PREPARED_SAVE_KEY = "prepared_saved_analysis"
+
+
+def table_bytes(df, source_name):
+    """In-memory size of the table, worked out once per dataset."""
+
+    key = (source_name, df.shape)
+    cached = st.session_state.get("table_bytes")
+
+    if cached is None or cached[0] != key:
+        cached = (key, int(df.memory_usage(deep=True).sum()))
+        st.session_state["table_bytes"] = cached
+
+    return cached[1]
+
+
+# ==================================================
 # FEEDBACK (thumbs on recommendations)
 # ==================================================
 
@@ -1438,7 +2026,7 @@ def display_recommendation(df, candidate, rank):
                     "(styling left out). Copy it with the button on the code."
                 )
 
-                st.code(chart_code(candidate, export_csv_name(), df), language="python")
+                st.code(exported_code(candidate, df), language="python")
 
 
 # ==================================================
@@ -1486,9 +2074,14 @@ def target_control(profile, default_target=None, dataset_key=""):
     return target
 
 
-def recommendation_controls(recommendations):
+def recommendation_controls(recommendations, restored=None):
     """
     Build recommendation filtering controls.
+
+    restored: the filters of a reopened saved analysis, as fitted by
+    fit_saved_filters (with "key", unique to that reopening, so the widgets
+    start from the saved values). None for everything else, which leaves
+    the widgets exactly as before.
     """
 
     with st.sidebar:
@@ -1500,19 +2093,26 @@ def recommendation_controls(recommendations):
             {candidate["chart"] for candidate in recommendations}
         )
 
+        def widget_key(name):
+            return None if restored is None else f"{name}::{restored['key']}"
+
         selected_chart_types = st.multiselect(
             "Chart types",
             options=available_chart_types,
-            default=available_chart_types,
+            default=available_chart_types
+            if restored is None
+            else restored["chart_types"],
             format_func=chart_display_name,
+            key=widget_key("chart_types"),
         )
 
         minimum_score = st.slider(
             "Minimum score",
             min_value=0,
             max_value=100,
-            value=35,
+            value=35 if restored is None else restored["minimum_score"],
             help=("Hide recommendations below this score."),
+            key=widget_key("minimum_score"),
         )
 
         maximum_display = min(15, len(recommendations))
@@ -1522,7 +2122,10 @@ def recommendation_controls(recommendations):
                 "Maximum recommendations",
                 min_value=1,
                 max_value=maximum_display,
-                value=min(5, maximum_display),
+                value=min(5, maximum_display)
+                if restored is None
+                else restored["max_recommendations"],
+                key=widget_key("max_recommendations"),
             )
 
         else:
@@ -1596,9 +2199,7 @@ def display_paradoxes(df, paradoxes):
             )
 
             with st.expander("Python code"):
-                st.code(
-                    chart_code(grouped_chart, export_csv_name(), df), language="python"
-                )
+                st.code(exported_code(grouped_chart, df), language="python")
 
             with st.expander("Group-level evidence"):
                 st.dataframe(
@@ -2331,6 +2932,10 @@ def main():
 
         update_link(source_name, target)
 
+        restore = active_restore(source_name)
+        if restore is not None:
+            check_restored_target(restore, target)
+
         st.session_state["feedback_context"] = {
             "dataset": source_name,
             "uploaded": source_name not in SAMPLES,
@@ -2355,6 +2960,10 @@ def main():
 
         progress_bar.empty()
 
+        if restore is not None:
+            fit_saved_filters(restore, recommendations)
+            restore_pins(restore, recommendations, paradoxes, distributions)
+
     except Exception as error:
         st.error(
             "The visualization engine encountered "
@@ -2373,6 +2982,9 @@ def main():
         df, profile, candidates, recommendations, elapsed, source_name
     )
 
+    if restore is not None:
+        display_restore_summary(restore)
+
     display_notes_summary(notes)
 
     # -----------------------------------
@@ -2380,7 +2992,7 @@ def main():
     # -----------------------------------
 
     (selected_chart_types, minimum_score, top_n) = recommendation_controls(
-        recommendations
+        recommendations, restored=None if restore is None else restore["filters"]
     )
 
     report_recommendations = shown_recommendations(
@@ -2426,6 +3038,17 @@ def main():
             file_name=f"visift-report-{export_csv_name().rsplit('.', 1)[0]}.html",
             mime="text/html",
             help=("A self-contained page with the charts shown here (works offline)."),
+        )
+
+        display_save_analysis(
+            df,
+            source_name,
+            target,
+            {
+                "chart_types": list(selected_chart_types),
+                "minimum_score": int(minimum_score),
+                "max_recommendations": int(top_n),
+            },
         )
 
     # -----------------------------------
