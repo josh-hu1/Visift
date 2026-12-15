@@ -632,9 +632,23 @@ def test_reopen_lists_what_could_not_be_restored():
     )
 
 
-def test_reopening_a_refused_file_leaves_the_current_analysis_as_it_was():
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        (gzip.compress(b'{"format": "visift-session"}'), "damaged or incomplete"),
+        # Would take over 300 MB to read: refused while unpacking.
+        (
+            gzip.compress(
+                b'{"format": "visift-session", "x": [' + b"1," * 9_000_000 + b"1]}"
+            ),
+            "too large to reopen",
+        ),
+    ],
+    ids=["damaged", "too large"],
+)
+def test_reopening_a_refused_file_leaves_the_current_analysis_as_it_was(data, message):
     app = AppTest.from_function(_reopen_script, default_timeout=240)
-    app.session_state["_file"] = gzip.compress(b'{"format": "visift-session"}')
+    app.session_state["_file"] = data
     app = _run(app)
     _selectbox(app, "Choose a dataset").set_value("Titanic")
     app = _run(app)
@@ -649,7 +663,7 @@ def test_reopening_a_refused_file_leaves_the_current_analysis_as_it_was():
 
     _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
     app = _run(app)
-    assert any("damaged or incomplete" in e.value for e in app.error)
+    assert any(message in e.value for e in app.error)
     assert not app.tabs
 
     _selectbox(app, "Choose a dataset").set_value("Titanic")

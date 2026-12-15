@@ -582,6 +582,8 @@ What the file holds:
 
 It is gzip-compressed JSON with a format version (`gunzip -c customers.visift | head -c 500` shows the start), never a pickle, and nothing in it is executed. Damaged files, files that aren't saved analyses, and files from a newer Visift are refused with a reason and a next step.
 
+Reopening is limited so it never takes more memory than uploading the largest table does: a saved analysis holds at most 64 MB of data once unpacked, and at most what Visift estimates it can read in 300 MB. That covers 100,000 rows × 50 columns of numbers with up to about 10 characters each; full-precision random floats fit up to about 100,000 × 34. A larger analysis isn't saved, and Save says so (choose fewer columns). Files over the limits are refused before they are read, and the analysis on screen stays as it was. Measurements: [saved analysis memory](docs/saved_analysis_memory.md).
+
 In a reopened analysis, the **Python code** tab reads the `.visift` file with `visift.session_file.loads_session` (so it needs the visift package) instead of naming a CSV, and its comments say when that table is a sample, has fewer columns than the original, or was cleaned on load.
 
 ---
