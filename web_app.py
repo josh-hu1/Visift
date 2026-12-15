@@ -1346,9 +1346,11 @@ def begin_restore(df, saved, source_name, restore_id, file_name):
     settings = saved["settings"]
 
     if saved["ignored"]:
+        ignored = saved["ignored"]
+        more = f" and {len(ignored) - 10:,} more" if len(ignored) > 10 else ""
         messages.append(
             "This version of Visift doesn't use these saved items, so they were "
-            "ignored: " + ", ".join(saved["ignored"]) + "."
+            f"ignored: {', '.join(ignored[:10])}{more}."
         )
 
     overrides = type_overrides(source_name)
