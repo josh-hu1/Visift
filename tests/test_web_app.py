@@ -472,11 +472,16 @@ def test_distributions_without_an_outcome_and_on_every_sample():
 
 
 def _reopen_script():
+    import importlib
     from unittest import mock
 
     import streamlit as st
 
     import web_app
+
+    # Register the app's components with this test runtime (Streamlit 1.65
+    # keeps them per runtime, and web_app was first imported outside it).
+    web_app = importlib.reload(web_app)
 
     class _Upload:
         file_id = st.session_state.get("_file_id", "saved-1")
@@ -646,6 +651,7 @@ def test_pins_are_saved_by_chart_identity():
 
 
 def _prepare_script():
+    import importlib
     from unittest import mock
 
     import streamlit as st
@@ -653,6 +659,7 @@ def _prepare_script():
     import web_app
     from visift import session_file
 
+    web_app = importlib.reload(web_app)  # see _reopen_script
     limit = st.session_state.get("_max_file_bytes", session_file.MAX_FILE_BYTES)
     with (
         mock.patch.object(web_app, "EAGER_SAVE_BYTES", 0),
