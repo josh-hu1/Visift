@@ -572,7 +572,7 @@ For example, with `customers.csv`:
 
 1. Upload `customers.csv`, pick **Churned** under **Focus on an outcome**, lower **Minimum score** to 25, set `Support calls` to Categorical in the Dataset tab, and pin two charts to **My board**.
 2. Read the note above **Save analysis** in the sidebar, then click it to download `customers.visift`.
-3. Later, in a new browser session, choose **Choose a dataset → Reopen a saved analysis** and pick `customers.visift`. Visift recomputes the analysis from the saved data, then restores the outcome, column types, filters and board. A note at the top says what was reopened and lists anything this version of Visift couldn't restore (for example a pinned chart it no longer generates).
+3. Later, in a new browser session, choose **Choose a dataset → Reopen a saved analysis** and pick `customers.visift`. Visift recomputes the analysis from the saved data, then restores the outcome, column types, filters and board. A note at the top says what was reopened and lists anything this version of Visift couldn't restore (for example a pinned chart it no longer generates, or a setting it doesn't know).
 
 What the file holds:
 
@@ -581,6 +581,8 @@ What the file holds:
 - **No scores or rankings.** They are always recomputed, so a reopened analysis can't show stale numbers.
 
 It is gzip-compressed JSON with a format version (`gunzip -c customers.visift | head -c 500` shows the start), never a pickle, and nothing in it is executed. Damaged files, files that aren't saved analyses, and files from a newer Visift are refused with a reason and a next step.
+
+In a reopened analysis, the **Python code** tab reads the `.visift` file with `visift.session_file.loads_session` (so it needs the visift package) instead of naming a CSV, and its comments say when that table is a sample, has fewer columns than the original, or was cleaned on load.
 
 ---
 
