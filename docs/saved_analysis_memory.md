@@ -156,6 +156,21 @@ upload 29 MB under 690 MB, but it doesn't guarantee that every upload fits: with
 it, the peak comes later, once the app also holds a cached copy of the table.
 Files between 48.5 MB and the upload limit (50 MiB, or 52.4 MB) weren't tested.
 
+## Target for the upload fix
+
+Set on 2026-12-22, before tuning. The scratch result above (631 MiB, 661 MB) was
+already known, and it misses this target.
+
+- **Target:** each of the two upload files above peaks at **621 MB (592 MiB)** or
+  less, as the highest of three fresh-process runs of the full
+  upload-to-analysis path, in the environment and with the method above.
+- **Headroom:** that is 10% (69 MB) under the 690 MB planning figure. Of it, about
+  27 MB is for a file at the 52.4 MB upload limit, 8% larger than the 48.5 MB one
+  (an estimate: the peak above idle, scaled by 8%), and 16 MB is for the spread
+  seen between runs of the scratch copy. The rest is for differences in the
+  hosted environment.
+- **Unchanged:** the loaded table, the notices and the analysis results.
+
 ## What this doesn't show
 
 - **No upper bound.** 634 MiB is the highest reopen peak among the files tested.
