@@ -37,16 +37,15 @@ FORMAT_VERSION = 1
 FILE_SUFFIX = ".visift"
 
 MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
-# Reopening has to fit a small hosted app. Streamlit Community Cloud
-# guarantees 690 MB; Visift idles at about 270 MB, and uploading its largest
-# tables peaks at 605-688 MB. So reading a saved analysis is capped while
-# unpacking, before anything is kept or parsed, to stay within what those
-# uploads take. For B bytes of JSON with S separators ("," and ":") and C
-# opening brackets, parsing takes about 2*B (the text and its parsed strings)
-# + 40*S (a float and its list slot per value) + 72*C (an empty dict per
-# bracket). Text costs more again once in the app, so B has its own, lower
-# cap. Measurements: docs/saved_analysis_memory.md. Save applies the same
-# limits, so it never writes a file it can't reopen.
+# Limits on what reopening parses, checked while unpacking and before anything
+# is kept, to lower the memory risk on a small host. For B bytes of JSON with S
+# separators ("," and ":") and C opening brackets, parsing is estimated at 2*B
+# (the text and its parsed strings) + 40*S (a float and its list slot per
+# value) + 72*C (an empty dict per bracket). Text costs more again once in the
+# app, so B has its own, lower cap. The estimate covers parsing only: it is not
+# a memory guarantee for the whole app. docs/saved_analysis_memory.md has the
+# measurements and what they don't cover. Save applies the same limits, so it
+# never writes a file that these limits would refuse.
 MAX_PARSE_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024 * 1024
 MAX_NOTICES = 100

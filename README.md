@@ -50,6 +50,8 @@ This is a well-known pattern in a well-known dataset. It shows how Visift report
 
 25 s tour: Simpson's paradox on Penguins, evidence for the #1 chart, pinning to My board, then Titanic's drivers of survival.
 
+Analyses can also be saved to a file and reopened later: [see the save and reopen demo](#save-an-analysis-and-reopen-it-later).
+
 ![Visift opening on Palmer Penguins: a Simpson's paradox chart above the fold](assets/app-preview.png)
 
 The app opens on Palmer Penguins, where bill depth and body mass go in opposite directions overall (Spearman ρ = −0.43) but together within every species (ρ = +0.65). Four more public datasets are one click away, and every sample view has its own link: [Titanic, who survived?](https://visift.streamlit.app/?dataset=titanic&target=survived) · [Bike Sharing, what drives rentals?](https://visift.streamlit.app/?dataset=bike&target=cnt) · [Bank Marketing, who subscribes?](https://visift.streamlit.app/?dataset=bank&target=y).
@@ -451,6 +453,8 @@ Visift/
 │
 └── assets/
     ├── app-preview.png
+    ├── demo.gif
+    ├── save-reopen.gif
     └── simpson-penguins.png
 ```
 
@@ -568,6 +572,10 @@ mypy                      # type-checks src/visift
 
 ### Save an analysis and reopen it later
 
+![Saving an analysis in Visift and reopening it in a new session](assets/save-reopen.gif)
+
+40 s demo (pauses shortened) on a made-up customer table: upload it, pick **Churned** as the outcome, pin a chart, save, reload the page for a new session, then reopen the file. The outcome and the pinned chart come back, and the scores are recomputed.
+
 For example, with `customers.csv`:
 
 1. Upload `customers.csv`, pick **Churned** under **Focus on an outcome**, lower **Minimum score** to 25, set `Support calls` to Categorical in the Dataset tab, and pin two charts to **My board**.
@@ -582,7 +590,13 @@ What the file holds:
 
 It is gzip-compressed JSON with a format version (`gunzip -c customers.visift | head -c 500` shows the start), never a pickle, and nothing in it is executed. Damaged files, files that aren't saved analyses, and files from a newer Visift are refused with a reason and a next step.
 
-Reopening is limited so it never takes more memory than uploading the largest table does: a saved analysis holds at most 64 MB of data once unpacked, and at most what Visift estimates it can read in 300 MB. That covers 100,000 rows × 50 columns of numbers with up to about 10 characters each; full-precision random floats fit up to about 100,000 × 34. A larger analysis isn't saved, and Save says so (choose fewer columns). Files over the limits are refused before they are read, and the analysis on screen stays as it was. Measurements: [saved analysis memory](docs/saved_analysis_memory.md).
+**Size limits:** a saved analysis can be at most 50 MB as a file and 64 MB once unpacked, and Visift must estimate that parsing it takes no more than 300 MB of memory. In practice:
+
+- 100,000 rows × 50 columns of numbers fit with up to about 10 characters per number. Full-precision random decimals fit up to about 100,000 × 34.
+- **Save analysis** applies the same limits. If the analysis is too large, it says so and suggests choosing fewer columns.
+- A file over the limits is refused before it is parsed, and your current analysis stays as it was. This can include files saved before these limits were added; load the original data and save again.
+
+The limits lower the memory risk, but they don't guarantee that a reopen, or a large upload, fits on a small host. See [what was measured and what wasn't](docs/saved_analysis_memory.md).
 
 In a reopened analysis, the **Python code** tab reads the `.visift` file with `visift.session_file.loads_session` (so it needs the visift package) instead of naming a CSV, and its comments say when that table is a sample, has fewer columns than the original, or was cleaned on load.
 
