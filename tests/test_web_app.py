@@ -11,6 +11,7 @@ import pytest
 AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
 import web_app  # noqa: E402
+from visift.io import load_table  # noqa: E402
 from visift.session_file import loads_session, pin_key  # noqa: E402
 
 APP = str(Path(__file__).resolve().parent.parent / "web_app.py")
@@ -485,7 +486,7 @@ def _reopen_script():
 
     class _Upload:
         file_id = st.session_state.get("_file_id", "saved-1")
-        name = "saved.visift"
+        name = st.session_state.get("_file_name", "saved.visift")
 
         def getvalue(self):
             return st.session_state["_file"]
@@ -850,3 +851,103 @@ def test_a_file_too_large_to_reopen_is_explained_instead_of_downloaded():
     assert any(
         "can't be saved: The saved file would be larger" in c.value for c in app.caption
     )
+
+
+# --------------------------------------------------
+# Uploads
+# --------------------------------------------------
+
+
+TITANIC_CSV = Path(APP).parent / web_app.SAMPLES["Titanic"][0]
+# (data, file name, message): a table Visift can't read, and one it won't.
+REJECTED = [
+    pytest.param(b"a,b\n1,2\n1,2,3,4\n", "ragged.csv", "same number", id="ragged"),
+    pytest.param(b"a,b\n", "header.csv", "no data rows", id="no rows"),
+    pytest.param(b"PK\x03\x04 nope", "book.xlsx", "could not be opened", id="xlsx"),
+]
+
+
+def _put_file(app, data, name, file_id):
+    app.session_state["_file"] = data
+    app.session_state["_file_name"] = name
+    app.session_state["_file_id"] = file_id
+
+
+def _customize(app):
+    """Set a column type and pin a chart; returns what should survive."""
+
+    next(s for s in app.selectbox if s.label == "Column").set_value("pclass")
+    next(s for s in app.selectbox if s.label == "Treat as").set_value("categorical")
+    app = _click(app, next(b for b in app.button if b.label == "Apply"))
+    app = _click(app, _pin_buttons(app)[0])
+    board = [web_app.chart_key(p["chart"]) for p in _board(app)]
+    assert board
+    return app, (board, _headings(app))
+
+
+@pytest.mark.parametrize(("data", "name", "message"), REJECTED)
+def test_a_rejected_upload_leaves_the_sample_analysis_as_it_was(data, name, message):
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    _put_file(app, data, name, "bad")
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    app, before = _customize(_run(app))
+
+    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
+    app = _run(app)
+    assert any(message in e.value for e in app.error)
+    assert not app.tabs
+
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    app = _run(app)
+    board = [web_app.chart_key(p["chart"]) for p in _board(app)]
+    assert (board, _headings(app)) == before
+    assert app.session_state["type_overrides"]["Titanic"] == {"pclass": "categorical"}
+
+
+def test_an_upload_is_analyzed_as_its_sample_and_survives_a_rejected_one():
+    good = TITANIC_CSV.read_bytes()
+    sample = _run_with_link(dataset="titanic", target="none")
+
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    _put_file(app, good, "people.csv", "good")
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
+    app = _run(app)
+    assert _headings(app) and _headings(app) == _headings(sample)
+    app, before = _customize(app)
+
+    data, name, message = REJECTED[0].values
+    _put_file(app, data, name, "bad")
+    app = _run(app)
+    assert any(message in e.value for e in app.error)
+    assert not app.tabs
+
+    # The same file again: its settings, pins and results are all still there.
+    _put_file(app, good, "people.csv", "good-again")
+    app = _run(app)
+    board = [web_app.chart_key(p["chart"]) for p in _board(app)]
+    assert (board, _headings(app)) == before
+    overrides = app.session_state["type_overrides"]["people.csv"]
+    assert overrides == {"pclass": "categorical"}
+
+    # The app shares one cached table between reruns and sessions, so nothing
+    # above may have changed it.
+    pd.testing.assert_frame_equal(
+        web_app.read_upload(good, "people.csv")["df"],
+        load_table(good, "people.csv")["df"],
+    )
+
+
+def test_changing_a_loaded_upload_does_not_change_the_cached_one():
+    data = b"name,score\nAnna,1\nBo,2\n\n,\n"
+    first = web_app.read_upload(data, "shared.csv")
+    assert first["notices"]
+    first["df"]["score"] = 0
+    first["df"].columns = ["a", "b"]
+    first["notices"].clear()
+
+    again = web_app.read_upload(data, "shared.csv")
+    expected = load_table(data, "shared.csv")
+    pd.testing.assert_frame_equal(again["df"], expected["df"])
+    assert again["notices"] == expected["notices"]

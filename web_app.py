@@ -711,11 +711,28 @@ def read_sample(path):
     return pd.read_csv(APP_DIR / path)
 
 
-@st.cache_data(show_spinner=False, max_entries=4)
-def read_upload(data, filename, sheet=None):
-    """Cached load_table, so filter changes don't re-parse the upload."""
-
+@st.cache_resource(show_spinner=False, max_entries=4)
+def _loaded_upload(data, filename, sheet):
     return load_table(data, filename, sheet=sheet)
+
+
+def read_upload(data, filename, sheet=None):
+    """
+    Cached load_table, so filter changes don't re-parse the upload.
+
+    st.cache_data would serialize the table, which needs several times its size
+    in memory. The cached table is shared instead (by every session that loads
+    the same file), so callers get a shallow copy and must not change its values
+    in place.
+    """
+
+    table = _loaded_upload(data, filename, sheet)
+
+    return {
+        **table,
+        "df": table["df"].copy(deep=False),
+        "notices": list(table["notices"]),
+    }
 
 
 def show_upload_error(error):

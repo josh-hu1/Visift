@@ -156,7 +156,8 @@ def read_formatted_numbers(series: pd.Series) -> Conversion | str | None:
 
     readings: list[_Reading | None] = []
     spelled_missing = 0
-    unread: list[str] = []
+    unread = 0
+    first_unread = ""
     for value in series:
         if not isinstance(value, str):
             if pd.isna(value):
@@ -169,19 +170,21 @@ def read_formatted_numbers(series: pd.Series) -> Conversion | str | None:
             continue
         reading = _read_value(value)
         if reading is None:
-            unread.append(value)
+            if not unread:
+                first_unread = value
+            unread += 1
         readings.append(reading)
 
     found = [reading for reading in readings if reading is not None]
     formatted = [reading for reading in found if reading.formatted]
     if not formatted:
         return None
-    looks_like_amounts = len(found) >= 0.8 * (len(found) + len(unread))
+    looks_like_amounts = len(found) >= 0.8 * (len(found) + unread)
     if not looks_like_amounts:
         return None
 
     if unread:
-        return f"some values aren't numbers (such as {unread[0].strip()!r})"
+        return f"some values aren't numbers (such as {first_unread.strip()!r})"
 
     codes = [reading for reading in found if _leading_zero(reading)]
     if codes:

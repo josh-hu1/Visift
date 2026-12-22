@@ -1,11 +1,13 @@
 """Upload loading: encodings, delimiters, Excel, messy headers, limits, errors."""
 
 import io
+import tracemalloc
 
 import numpy as np
 import pandas as pd
 import pytest
 
+import visift.io
 from visift.io import MAX_ROWS, UploadError, excel_sheet_names, load_table
 
 ROWS = "name,city,score\nAnna,Zürich,3.5\nBjörn,Malmö,4.0\nCécile,Paris,2.5\n"
@@ -31,6 +33,71 @@ def test_cp1252_fallback_with_notice():
     table = _load(ROWS, encoding="cp1252")
     assert table["df"]["name"].tolist() == ["Anna", "Björn", "Cécile"]
     assert any("Windows-1252" in n for n in table["notices"])
+
+
+# Quoted line breaks, every kind of line end, and characters of 1 to 4 bytes.
+AWKWARD = (
+    'name,note,amount\r\n"Zürich, CH","two\nlines","$1,200"\n'
+    'Malmö,"a\r\nb",$35\rÅre,“quoted” – ok,$7.50\n'
+)
+
+
+@pytest.mark.parametrize("chunk", [1, 3, 1 << 20])
+@pytest.mark.parametrize(
+    ("encoding", "text", "notice"),
+    [
+        ("utf-8", AWKWARD + "東京,😀,$1\n", None),
+        ("utf-8-sig", AWKWARD + "東京,😀,$1\n", None),
+        ("utf-16", AWKWARD + "東京,😀,$1\n", "UTF-16"),
+        ("cp1252", AWKWARD, "Windows-1252"),
+        # 0x81 has no meaning in Windows-1252.
+        ("latin-1", "name,note,amount\nZürich,\x81,$1\nMalmö,b,$2\n", "Latin-1"),
+    ],
+)
+def test_text_is_read_the_same_however_it_is_split(
+    encoding, text, notice, chunk, monkeypatch
+):
+    monkeypatch.setattr(visift.io, "_CHUNK", chunk)
+    table = load_table(text.encode(encoding), "data.csv")
+
+    expected = pd.read_csv(io.StringIO(text))
+    expected["amount"] = expected["amount"].str.strip("$").str.replace(",", "")
+    expected["amount"] = expected["amount"].astype(float)
+    pd.testing.assert_frame_equal(table["df"], expected, check_dtype=False)
+    assert [n for n in table["notices"] if "read as" in n.lower()] == [
+        n for n in table["notices"] if notice and notice in n
+    ]
+    assert any("Read “amount” as numbers" in n for n in table["notices"])
+
+
+def test_a_bad_byte_late_in_the_file_still_changes_the_encoding(monkeypatch):
+    monkeypatch.setattr(visift.io, "_CHUNK", 16)
+    data = b"a,b\n" + b"1,plain\n" * 50 + b"2,caf\xe9\n"
+    table = load_table(data, "data.csv")
+    assert table["df"]["b"].iloc[-1] == "café"
+    assert any("Windows-1252" in n for n in table["notices"])
+
+
+def test_a_large_text_file_is_not_held_in_memory_as_decoded_copies():
+    # Decoding the file whole takes 1 byte per character and io.StringIO
+    # another 4, which is what put a 48.5 MB upload over 690 MB.
+    rows = 10_000
+    text = "note,group\n" + "".join(
+        f"{'x' * 400}{i:05d},g{i % 5}\n" for i in range(rows)
+    )
+    data = text.encode()
+    del text
+
+    load_table(data[:5_000], "data.csv")  # imports and caches
+    tracemalloc.start()
+    try:
+        table = load_table(data, "data.csv")
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert len(table["df"]) == rows
+    assert peak < 3 * len(data)
 
 
 def test_semicolon_with_decimal_commas():
