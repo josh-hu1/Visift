@@ -86,15 +86,19 @@ high-water mark (VmHWM). It had no child processes, and the browser isn't
 counted. Up to three independent servers ran side by side on the machine.
 
 Peaks are **measured**, the highest of the runs listed. Repeat runs of a file
-differed by at most 3 MiB. The last two columns are **not memory
-measurements**: they are the JSON size and the parse estimate that the limits
-check, and the estimate leaves out the app's own 270 MiB and everything
-after parsing. The 33-column floats and the half-missing text weren't in earlier
-versions of this note.
+differed by at most 3 MiB. Idle with the default sample, before any file, was at
+most 270 MiB (283 MB) over the 37 runs. Uploads and reopens take different paths
+through the app, so they are listed separately.
+
+### Reopening a saved analysis
+
+The last two columns are **not memory measurements**: they are the JSON size and
+the parse estimate that the limits check, and the estimate leaves out the app's
+own 270 MiB and everything after parsing. The 33-column floats and the
+half-missing text weren't in earlier versions of this note.
 
 | Case | Result | Peak, MiB | Peak, MB | Runs | JSON, MiB | Parse estimate, MiB |
 |---|---|---|---|---|---|---|
-| Idle with the default sample | – | 270 | 283 | 37 | – | – |
 | `messy_customers` (600 × 9) | accepted | 274 | 287 | 3 | <1 | <1 |
 | 100,000 × 33 full-precision floats (29 MB file) | accepted | 516 | 541 | 3 | 64 | 254 |
 | 100,000 rows of long text, 47 MiB JSON | accepted | 539 | 565 | 3 | 47 | 106 |
@@ -110,8 +114,6 @@ versions of this note.
 | Crafted, a 300 MB string (305 KB file) | refused | 272 | 286 | 1 | 300 | 599 |
 | Crafted, numbers just under the estimate (25 KB file) | refused † | 581 | 609 | 1 | 25 | 298 |
 | Crafted, empty dicts just under the estimate (8 KB file) | refused † | 469 | 492 | 1 | 8 | 298 |
-| **Upload:** 100,000 × 50 numbers, 42 MB CSV | accepted | 608 | 637 | 3 | – | – |
-| **Upload:** 100,000 rows of long text, 48.5 MB CSV | accepted | **689** | **722**, **over 690 MB** | 3 | – | – |
 
 \* Refused while unpacking, so most of the rise is probably the 46 MB upload
 itself.
@@ -122,6 +124,15 @@ analysis.
 "Refused" files show "This saved analysis is too large to reopen: reading it
 would need more memory than Visift allows", or for the two marked †, "damaged
 or incomplete".
+
+### Uploading a data file
+
+These involve no `.visift` file, and the limits above don't apply to them.
+
+| Upload | Result | Peak, MiB | Peak, MB | Runs |
+|---|---|---|---|---|
+| 100,000 × 50 numbers, 42 MB CSV | accepted | 608 | 637 | 3 |
+| 100,000 rows of long text, 48.5 MB CSV | accepted | **689** | **722**, **over 690 MB** | 3 |
 
 ## Open issue: large text uploads
 
@@ -150,9 +161,9 @@ Files between 48.5 MB and the upload limit (50 MiB, or 52.4 MB) weren't tested.
 - **No upper bound.** 634 MiB is the highest reopen peak among the files tested.
   Another accepted file, with a different mix of columns, could go higher. That
   peak is only 26 MB under the 690 MB planning figure.
-- **Repeated and concurrent use wasn't tested.** Each run was one reopen in one
-  session on a fresh process. These measurements don't establish that several
-  reopens in a row, or several people at once, are safe. The cache is shared by
+- **Repeated and concurrent use wasn't tested.** Each run was one reopen or one
+  upload in one session on a fresh process. These measurements don't establish
+  that several files in a row, or several people at once, are safe. The cache is shared by
   all sessions, and memory isn't always returned after a reopen.
 - **The hosted app wasn't measured.** Its allocation is unknown, and its Python
   version, libraries and memory allocator may differ from the ones above.
@@ -162,9 +173,11 @@ Files between 48.5 MB and the upload limit (50 MiB, or 52.4 MB) weren't tested.
 ## Historical measurements (2026-12-15)
 
 Kept for the record. **These are not results for the merged code**; use the
-table above for that. Peaks in MiB, one run per case (two for the 4-decimal
+tables above for that. Peaks in MiB, one run per case (two for the 4-decimal
 numbers). "Before" is main at `732a68d`. "After" used builds of PR #90 made
 while its limits were being set.
+
+Reopening:
 
 | File | Before (main `732a68d`) | After |
 |---|---|---|
@@ -182,11 +195,16 @@ while its limits were being set.
 | Crafted, a 300 MB string (305 KB file) | refused, 870 | |
 | Crafted, numbers just under the new estimate (25 KB file) | | refused, 582 |
 | Crafted, empty dicts just under the new estimate (8 KB file) | | refused, 469 |
-| Upload: 100,000 × 50 numbers, 42 MB CSV | 605 | (unchanged path) |
-| Upload: 100,000 rows of long text, 48.5 MB CSV | 688 | (unchanged path) |
 
 \* This file is refused while unpacking, so most of the rise is probably the
 46 MB upload itself.
 
 † Measured on a build of PR #90 that still allowed 100 MiB of text, not on
 `732a68d`. It is why the text limit was lowered to 64 MiB.
+
+Uploading (main at `732a68d`; PR #90 didn't change this path):
+
+| Upload | Peak |
+|---|---|
+| 100,000 × 50 numbers, 42 MB CSV | 605 |
+| 100,000 rows of long text, 48.5 MB CSV | 688 |
