@@ -27,6 +27,36 @@ measurements don't show.
   (545 MB)**, while a second large table was open in **Check your data**. Before
   that, on `b6a54d9`, it was 764 MiB (801 MB), over the planning figure
   ([details](#saving)).
+- **Several large files in a row** (measured on `256e3a6`): a session keeps the
+  analysis on screen and the file being checked, not the files it had open before. Six
+  uploads after three reopened analyses peaked at **568 MiB (596 MB)** instead of
+  926 MiB (971 MB). The third of the reopened analyses peaked at 699 MiB (733 MB), over
+  the planning figure, as it did before ([details](#several-large-files-in-a-row)).
+
+## Current figures
+
+Peaks of the whole app on `256e3a63d5447eaaa70b77c0bae22d190e328047`, which has all of
+the changes above: the highest of three runs, each on a fresh server and in one
+session. The environment and the method are those of [Uploading over an analysis that
+is on screen](#uploading-over-an-analysis-that-is-on-screen). All are under the target,
+592 MiB (621 MB).
+
+| Steps | Highest, MiB (MB) | All three |
+|---|---|---|
+| Reopen a saved analysis (100,000 × 50 short text), pin four charts, upload 42 MB of numbers, **Analyze**, replace | 543 (569) | 537, 542, 543 |
+| The same with 48.5 MB of long text | 558 (585) | 548, 555, 558 |
+| Save the 42 MB of numbers | 414 (434) | 412, 413, 414 |
+| Save them with the long text open in **Check your data** | 523 (548) | 516, 518, 523 |
+| Save the 48.5 MB of long text | 426 (447) | 420, 424, 426 |
+| Save it with the numbers open in **Check your data** | 472 (495) | 462, 465, 472 |
+
+On Python 3.12.3 with the same library versions, the first two rows peaked at 544
+(571) and 555 (582), one run each.
+
+Using the app meanwhile added little, one run each. Three clicks while the numbers were
+analyzed, with the long text on screen, gave 473 (496) for that step, against 463 to 473
+without clicks. Three clicks while the long text was read as the first file gave 457
+(479), against 443 at most.
 
 ## Budget
 
@@ -52,7 +82,7 @@ limit is crossed:
 | Limit | Value | Why |
 |---|---|---|
 | Packed file | 50 MB | The upload limit (unchanged). |
-| Unpacked JSON (B) | 64 MiB | Text costs more than the estimate once in the app (the table and its cached copy). |
+| Unpacked JSON (B) | 64 MiB | Text costs more than the estimate once in the app (when this was set, the table and a cached copy). |
 | Parse estimate, 2·B + 40·S + 72·C | 300 MiB | Each separator can be a float with its list slot (about 40 bytes), and each bracket an empty dict (72 bytes). |
 
 Only then is the file unpacked into a buffer of exactly B bytes and parsed. The
@@ -62,8 +92,8 @@ that these limits would refuse. Reopening a refused file leaves the analysis on
 screen unchanged.
 
 **The estimate covers parsing only. It is not a memory guarantee for the whole
-app:** it leaves out the app itself, the uploaded file, cached copies of the
-table, the analysis and the charts.
+app:** it leaves out the app itself, the uploaded file, other tables in memory,
+the analysis and the charts.
 
 A saved analysis has about one separator per cell and almost no brackets, so
 in practice:
@@ -157,8 +187,9 @@ limit was lowered; three allocations in the upload path were removed instead:
    `io.StringIO`, which stores 4 bytes per character. pandas now reads the
    uploaded bytes through a wrapper that decodes as it goes.
 2. **Caching the table.** `st.cache_data` serialized the table, which briefly took
-   several times its size. The cached table is now shared through
-   `st.cache_resource`, and each rerun gets a shallow copy.
+   several times its size. The cached table was then shared through
+   `st.cache_resource` instead. Since #99 its session keeps it
+   ([below](#what-the-app-keeps-in-memory-and-who-shares-it)).
 3. **Checking for amounts such as "$1,200".** The check kept every value it
    couldn't read, though it only needs their count and the first one.
 
@@ -196,7 +227,7 @@ An uploaded table is checked before it is analyzed, and the current analysis
 stays on screen until the new one is ready ([design](upload_preview.md)). So the
 table on screen, the uploaded table and, while it is being computed, the new
 analysis are in memory together. Two tables were already kept before that,
-because the cache holds the last four uploads.
+because a cache held the last four uploads.
 
 **Commit:** `b6a54d9193a11a3d10d113f8fa5afd86bf000bc5`, 2026-12-23, and
 `main` at `054b077d5b2811bc264825658b5a5fe8b3c2b30e`, from clean checkouts.
@@ -234,11 +265,11 @@ copies that the result doesn't need:
 
 1. **More than one reopened table.** `st.cache_data` stored a serialized copy
    (55 MiB for this file) and built another table (about 71 MiB) for every rerun, and
-   with charts pinned several were in memory at once. The table is now cached once
-   and shared, as uploads are, and each rerun gets a shallow copy.
+   with charts pinned several were in memory at once. The table is now kept once,
+   and each rerun gets a shallow copy.
 2. **Two copies of the uploaded file at every rerun**: the uploader returns a copy,
    and Streamlit made another to work out the cache's key. The app now reads the
-   file in the session's state, and the key is the file's SHA-256.
+   file in the session's state.
 3. **Copies of a loaded table while it is cleaned.** Loading the numbers now adds
    59 MiB instead of 160.
 4. **Copies of all numeric columns** in the check for columns that two others
@@ -289,28 +320,80 @@ by at most 8 MiB.
 
 ## What the app keeps in memory, and who shares it
 
-| What | Shared by | Found by | Kept |
-|---|---|---|---|
-| Uploaded table | all sessions, one object | the file's full content, its name and the sheet | the 4 used most recently |
-| Reopened analysis | all sessions, one table (its settings and pins are copied for each rerun) | the file's full content | the 2 used most recently |
-| Column profiles (for the outcome picker) | all sessions, a copy for each rerun | every row, the column names and types, and the types you set | the 16 used most recently |
-| Analysis results | one session | the same, and the outcome | the last 4 |
-| The analysis on screen, with its settings and pins | one session | | until another replaces it, or the session ends |
-| The uploaded table in **Check your data**, with its choices | one session | | while its file is in the uploader |
+| What | Shared by | Kept |
+|---|---|---|
+| What was read from the file in the uploader: a table or a saved analysis | one session | while the file is in the uploader; of a workbook, the sheet that Visift picked and the one chosen last |
+| The uploaded table in **Check your data**, with its choices | one session | while its file is in the uploader |
+| The analysis on screen, with its settings and pins | one session | until another replaces it, or the session ends |
+| Analysis results | one session | the last 4 |
+| Column profiles, for the outcome picker: names, counts, ranges, averages and most frequent values | all sessions | the 16 used most recently |
 
-- **Separate data.** Two sessions get the same cached table only if they upload
-  the same bytes under the same name. Files with the same name and size but
-  different content don't match. Outcomes, filters, column types and pins are
-  kept per session.
-- **Read-only.** Each rerun gets a shallow copy of a shared table, uploaded or
-  reopened, and app code must not change its values in place.
-- **No time limit.** An uploaded table can stay in the server's memory after its
-  session ends, until newer files push it out or the app restarts. The app
-  doesn't write it to disk. This was already so before the upload fix, when a
-  serialized copy was cached.
-- **Column profiles** were found by a sample of 10,000 rows for tables of 50,000
-  rows or more (Streamlit's default for a DataFrame), so two large files with the
-  same columns could share one. They are now found by every row.
+- **Separate data.** No session can get another's table, or push it out of memory.
+  Two sessions that load the same file have a table each. A column profile is found
+  only by every row of the table, its column names and types, and the types that were
+  set. Analysis results are found the same way, and by the outcome.
+- **One table per file.** The first three rows above hold the same table, not copies
+  of it, unless columns were left out. App code must not change its values in place.
+- **Read once.** When the app is used while a file is still read, Streamlit starts the
+  next run beside the one that reads it. That run waits for the file, instead of
+  reading it as well.
+- **Not freed at once.** The table that was replaced goes at the session's next
+  rerun. Streamlit keeps a session that ended for at least two minutes, in case the
+  browser comes back, and then until another session ends (`MemorySessionStorage` in
+  Streamlit 1.57 and 1.68). Its tables go at Python's next garbage collection after
+  that. Freed memory isn't always returned to the system. The app doesn't write any of
+  this to disk.
+
+### Several large files in a row
+
+Up to #98, a cache shared by all sessions kept the four uploads and two reopened
+analyses used most recently. That had two costs:
+
+- **Memory** for tables that nobody was using, also after their sessions had ended.
+- **Time**, with more sessions than places in the cache: each session's click pushed
+  another's file out, so every click read a file again. With six sessions that each
+  had a small upload open, that happened on 18 of 18 reruns. Now it never does.
+
+One session loaded nine large files, one after another, and then a sample: on
+`8df1851b4be8eb581063815bc9b567b7b3b08e5b` (before) and on
+`256e3a63d5447eaaa70b77c0bae22d190e328047` (now), 2026-12-23, one run each, with the
+environment and the method of [Uploading over an analysis that is on
+screen](#uploading-over-an-analysis-that-is-on-screen). "Tables" are those of 50,000
+rows or more that were in the server's memory once the file was on screen, in MiB.
+Peaks are in MiB (MB).
+
+| In this order | Peak before | Tables | Peak now | Tables |
+|---|---|---|---|---|
+| Reopened: short text, then four pins | 524 (549) | 55 | 521 (547) | 55 |
+| Reopened: another | 627 (658) | 111 | 627 (657) | 111 |
+| Reopened: another | 710 (744), over | 111 | 699 (733), over | 111 |
+| Uploaded: 42 MB of numbers | 663 (695), over | 149 | 562 (590) | 94 |
+| Uploaded: 48.5 MB of long text | 759 (795), over | 197 | 540 (567) | 86 |
+| Uploaded: other numbers | 774 (812), over | 235 | 554 (581) | 86 |
+| Uploaded: other long text | 867 (909), over | 284 | 568 (596) | 86 |
+| Uploaded: other numbers, then four pins | 865 (907), over | 284 | 533 (559) | 86 |
+| Uploaded: other long text | 926 (971), over | 284 | 563 (590) | 86 |
+| The Titanic sample | 853 (895), over | 284 | 500 (524) | 48 |
+
+- **The uploads** peaked at 568 MiB (596 MB) instead of 926 MiB (971 MB). What is
+  left is the table on screen and, until the next rerun, the one it replaced.
+- **Reopening** a second large analysis in a row goes over the target, and a third one
+  over the planning figure, before and now. The cache isn't the reason: for a moment,
+  all of the file's values are in memory as Python objects, next to the table on screen
+  and to memory that was freed but not returned. This isn't fixed. In a trial without
+  the app, decoding each column as soon as it was read lowered the third peak from 613
+  to 446 MiB.
+- **Nothing had changed the cached tables.** After all steps, the last four uploads and
+  two reopened analyses in the cache had the same contents as the files when they are
+  read on their own. So has the session's table now.
+- **Four visitors, one after another**: each loaded one of the uploads in a new tab,
+  which was closed 130 s before the next one came. The app peaked at 719 MiB (754 MB)
+  before and 645 MiB (677 MB) now, under the planning figure but over the target
+  for one session. After the last visitor had left, the cache still held all four
+  tables (173 MiB). Now one was left (48 MiB), until Python's next garbage collection.
+- **Single runs vary.** The same steps on an earlier commit of #99 (`9877ddd`) peaked at
+  562 MiB for the uploads, 716 for the third reopened analysis and 624 for the four
+  visitors.
 
 ## What this doesn't show
 
@@ -319,11 +402,11 @@ by at most 8 MiB.
   measured. Another accepted file, with a different mix of columns, could go
   higher. Uploads between 48.5 MB and the limit (50 MiB, or 52.4 MB), and Excel,
   JSON and Parquet files, weren't measured.
-- **Longer and concurrent use wasn't tested.** Each run was one session on a fresh
-  process, with one file, or two for an upload over an analysis. These
-  measurements don't establish that more files in a row, or several people at
-  once, are safe. The caches (up to four uploads and two saved analyses) are
-  shared by all sessions, and memory isn't always returned after a file is loaded.
+- **Several people at once weren't measured.** In every run, one person at a time used
+  the app. These measurements don't establish that several large analyses at the same
+  time are safe. Every session has tables of its own, one that ended is kept for a
+  while, and memory isn't always returned after a file is loaded.
+- **Longer use was measured once**: nine files in a row, and four visitors.
 - **The hosted app wasn't measured.** Its allocation is unknown, and its Python
   version, libraries and memory allocator may differ from the ones above.
 - **Other versions may differ.** All of this was measured on CPython 3.13. The

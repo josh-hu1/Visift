@@ -1,9 +1,12 @@
 """Streamlit app behavior (headless AppTest): sample gallery and outcome picker."""
 
+import gc
 import gzip
 import json
-import tracemalloc
+import threading
+import weakref
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -58,12 +61,6 @@ def _send_edits(app):
 
 def _selectbox(app, label):
     return next(s for s in app.selectbox if s.label == label)
-
-
-def _cached_upload(data, filename):
-    """The cached table itself, which read_upload gives a shallow copy of."""
-
-    return web_app._loaded_upload(web_app.content_key(data), data, filename, None)
 
 
 def test_every_sample_file_exists_and_has_its_outcome():
@@ -532,6 +529,8 @@ def _reopen_script():
         name = st.session_state.get("_file_name", "saved.visift")
 
         def getvalue(self):
+            reads = st.session_state.setdefault("_reads", [])
+            reads.append(self.name)
             return st.session_state["_file"]
 
     download_button = st.download_button
@@ -748,13 +747,13 @@ def test_save_wording_discloses_sampling_and_chosen_columns():
     assert "Only the 2 columns you chose are included" in wording
 
 
-def test_upload_and_save_say_how_long_data_stays_on_the_server(monkeypatch):
+def test_upload_and_save_say_how_long_data_stays_on_the_server():
     app = AppTest.from_function(_reopen_script, default_timeout=240)
     app.session_state["_file"] = None
     app = _run(app)
 
     def notes(app):
-        return [c.value for c in app.caption if "stay in its memory" in c.value]
+        return [c.value for c in app.caption if web_app.RETENTION in c.value]
 
     assert not notes(app)  # a sample: nothing was uploaded
 
@@ -763,9 +762,8 @@ def test_upload_and_save_say_how_long_data_stays_on_the_server(monkeypatch):
         app = _run(app)
         (note,) = notes(app)
         assert "on the server running Visift, not in your browser" in note
-        assert "Up to 4 uploaded tables and 2 reopened analyses" in note
-        assert "until newer ones replace them or it restarts" in note
-        assert "even after your session ends" in note
+        assert "isn't removed at once" in note
+        assert "can stay until the server restarts" in note
 
     source = {"name": "a", "kind": "upload", "rows_in_file": 3, "columns_in_file": 1}
     df = pd.DataFrame({"x": range(3)})
@@ -775,18 +773,6 @@ def test_upload_and_save_say_how_long_data_stays_on_the_server(monkeypatch):
     assert web_app.RETENTION not in web_app.save_wording(
         df, {**source, "kind": "sample"}
     )
-
-    # What the note says is what the cache does: four tables, the oldest unused
-    # one out first.
-    loaded = []
-    monkeypatch.setattr(
-        web_app, "load_table", lambda data, *_, **__: loaded.append(data)
-    )
-    web_app._loaded_upload.clear()
-    for data in (b"1", b"2", b"3", b"4", b"1", b"5", b"1", b"2"):
-        _cached_upload(data, "a.csv")
-    web_app._loaded_upload.clear()
-    assert loaded == [b"1", b"2", b"3", b"4", b"5", b"2"]
 
 
 def test_pins_are_saved_by_chart_identity():
@@ -1695,6 +1681,7 @@ def test_a_reopened_analysis_survives_a_failed_upload_until_one_replaces_it(
 ):
     data = _titanic_file(pd.read_csv(TITANIC_CSV))
     app = _reopen(data)
+    (read,) = app.session_state[web_app.READ_KEY].values()
     app.session_state["_keep_saved_file"] = True
     app = _choose(_open_draft(_customize(app, "age", 20, "pclass")), outcome="Churned")
     _filter(app, "Minimum score").set_value(10)
@@ -1712,16 +1699,15 @@ def test_a_reopened_analysis_survives_a_failed_upload_until_one_replaces_it(
     assert any("messy.csv couldn't be analyzed" in p for p in _problems(app))
     assert _on_screen(app) == before and _saved(app) == saved
 
-    # The table on screen is the cached one, not another copy of it.
-    cached = web_app.read_saved_analysis(data)["df"]
+    # The table on screen is the one that was read, not another copy of it.
     on_screen = app.session_state[web_app.CURRENT_KEY]["df"]
-    assert np.shares_memory(on_screen["fare"], cached["fare"])
+    assert np.shares_memory(on_screen["fare"], read["df"]["fare"])
 
     app = _analyze(app)
     assert app.session_state["export_csv_name"] == "messy.csv"
     assert _selectbox(app, OUTCOME).value == "Churned"
-    # Nothing above changed what the file reopens as.
-    pd.testing.assert_frame_equal(cached, loads_session(data)["df"])
+    # Nothing above changed that table.
+    pd.testing.assert_frame_equal(read["df"], loads_session(data)["df"])
 
 
 def test_a_type_set_on_the_current_analysis_during_an_analysis_is_kept(monkeypatch):
@@ -2012,7 +1998,7 @@ def test_the_preview_shows_dates_in_several_formats_as_they_are():
 
 
 # --------------------------------------------------
-# Sessions share caches, never data
+# What a session keeps in memory, and that it is its own
 # --------------------------------------------------
 
 
@@ -2025,7 +2011,6 @@ def test_sessions_with_the_same_file_name_and_size_stay_separate():
     # What each file looks like with no other session around.
     alone = []
     for data in (first, second):
-        web_app._loaded_upload.clear()
         web_app.profile_data.clear()
         alone.append(_on_screen(_upload_app(data)))
     assert alone[0]["takeaways"] != alone[1]["takeaways"]
@@ -2066,6 +2051,7 @@ def test_sessions_with_the_same_file_name_and_size_stay_separate():
         saved.append(_saved_file(app))
     for app, file in ((one, saved[0]), (two, saved[1])):
         app.session_state["_file"] = file
+        app.session_state["_file_id"] = "saved-2"
         app.session_state["_file_name"] = "people.visift"
         _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
     one, two = _run(one), _run(two)
@@ -2075,12 +2061,177 @@ def test_sessions_with_the_same_file_name_and_size_stay_separate():
             assert reopened[part] == state[part]
         assert_holds(app, data)
 
-    # Every step above ran on the shared cached tables; none was changed.
-    for data in (first, second):
-        cached = _cached_upload(data, "people.csv")
-        pd.testing.assert_frame_equal(
-            cached["df"], load_table(data, "people.csv")["df"]
+    # Every step above ran on the table that was read, once per file, and didn't
+    # change it.
+    for app, data in ((one, first), (two, second)):
+        assert app.session_state["_reads"] == ["people.csv", "people.visift"]
+        (read,) = app.session_state[web_app.READ_KEY].values()
+        pd.testing.assert_frame_equal(read["df"], load_table(data, "people.csv")["df"])
+
+
+def _one_off_table(seed):
+    rng = np.random.default_rng(seed)
+    n = rng.normal(size=300) + np.tile([0, 2, 4], 100)
+    m = n + rng.normal(size=300)
+    df = pd.DataFrame({"n": n, "m": m, "group": ["a", "b", "c"] * 100})
+    return df.round(3)
+
+
+def _saved_table(df, name):
+    source = {
+        "name": name,
+        "kind": "upload",
+        "rows_in_file": len(df),
+        "columns_in_file": df.shape[1],
+    }
+    filters = {
+        "chart_types": None,
+        "minimum_score": None,
+        "max_recommendations": None,
+        "show_all_distributions": False,
+    }
+    return web_app.saved_analysis_bytes(df, source, [], None, {}, filters, pins=[])
+
+
+def test_only_tables_on_screen_or_being_checked_stay_in_memory(monkeypatch):
+    numbers = {}  # file: a weak reference to the numbers that were read from it
+    beside = {}  # file: which others were in memory while it was read
+
+    def in_memory():
+        gc.collect()
+        return {name for name, values in numbers.items() if values() is not None}
+
+    def watched(load, name=None):
+        def loader(data, *args, **kwargs):
+            file = name or args[0]
+            beside[file] = in_memory()
+            loaded = load(data, *args, **kwargs)
+            values = loaded["df"]["n"].to_numpy()
+            while values.base is not None:
+                values = values.base
+            numbers[file] = weakref.ref(values)
+            return loaded
+
+        return loader
+
+    monkeypatch.setattr("visift.io.load_table", watched(load_table))
+    monkeypatch.setattr(
+        "visift.session_file.loads_session", watched(loads_session, "d.visift")
+    )
+
+    def csv(seed):
+        return _one_off_table(seed).to_csv(index=False).encode()
+
+    app = _analyze(_open_draft(_pinned_titanic(), csv(1), "a.csv"))
+    assert in_memory() == {"a.csv"}
+    app = _put_file(app, csv(2), "b.csv")
+    assert in_memory() == {"a.csv", "b.csv"}
+    # The draft is dropped before the next file is read.
+    app = _put_file(app, csv(3), "c.csv")
+    assert beside["c.csv"] == {"a.csv"}
+    assert in_memory() == {"a.csv", "c.csv"}
+    app = _run(_analyze(app))
+    assert app.session_state["export_csv_name"] == "c.csv"
+    assert in_memory() == {"c.csv"}
+
+    # A reopened analysis replaces it only once it is complete.
+    _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+    app = _put_file(app, b"x", "refused.visift")
+    assert app.sidebar.error and in_memory() == {"c.csv"}
+    app = _put_file(app, _saved_table(_one_off_table(4), "d.csv"), "d.visift")
+    assert beside["d.visift"] == {"c.csv"}
+    assert app.session_state["export_csv_name"] == "d.csv" + web_app.SAVED_SUFFIX
+    app = _run(app)  # Streamlit has the values from before a run until the next one
+    assert in_memory() == {"d.visift"}
+
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    app = _run(_run(app))
+    assert not in_memory()
+
+
+def test_files_in_another_session_change_nothing_in_this_one():
+    mine = _upload_app(TITANIC_CSV.read_bytes(), "titanic.csv")
+    mine.session_state["_keep_saved_file"] = True
+    mine = _customize(mine, "age", 20, "pclass")
+    mine = _put_file(mine, MESSY_CSV.read_bytes(), "messy.csv")
+    mine = _choose(mine, ["Notes"], {"Support calls": "Ordinal"}, "Churned")
+
+    def state(app):
+        return _on_screen(app), _saved(app), dict(_draft(app)["choices"])
+
+    before = state(mine)
+    assert before[0]["pins"]
+
+    other = _upload_app(_one_off_table(0).to_csv(index=False).encode(), "0.csv")
+    for i in range(1, 6):
+        other = _put_file(
+            other, _one_off_table(i).to_csv(index=False).encode(), f"{i}.csv"
         )
+    _selectbox(other, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+    for i in range(3):
+        other = _put_file(
+            other, _saved_table(_one_off_table(i), "x.csv"), f"{i}.visift"
+        )
+    theirs = _on_screen(other)
+
+    mine = _run(mine)
+    assert state(mine) == before
+    mine = _analyze(mine)
+    assert mine.session_state["export_csv_name"] == "messy.csv"
+    pd.testing.assert_frame_equal(
+        mine.session_state[web_app.CURRENT_KEY]["df"],
+        load_table(MESSY_CSV.read_bytes(), "messy.csv")["df"].drop(columns="Notes"),
+    )
+    assert _on_screen(_run(other)) == theirs
+    # No run above had to read a file again.
+    assert mine.session_state["_reads"] == ["titanic.csv", "messy.csv"]
+    assert len(other.session_state["_reads"]) == 6 + 3
+
+
+def test_a_sheet_is_read_once_while_it_is_chosen(tmp_path):
+    pytest.importorskip("openpyxl")
+    path = tmp_path / "book.xlsx"
+    with pd.ExcelWriter(path) as writer:
+        for seed, sheet in enumerate(["one", "two", "three"]):
+            _one_off_table(seed).to_excel(writer, sheet_name=sheet, index=False)
+
+    app = _upload_app(path.read_bytes(), "book.xlsx")
+    reads = []
+    # The first sheet is Visift's choice, so it is kept with the one chosen last.
+    for sheet in ["one", "two", "one", "two", "three", "one", "two"]:
+        _selectbox(app, "Sheet").set_value(sheet)
+        app = _run(_run(app))
+        assert _draft(app)["file"][1] == sheet
+        reads.append(len(app.session_state["_reads"]))
+    assert reads == [1, 2, 2, 2, 3, 3, 4]
+
+
+@pytest.mark.parametrize("newer", ["a", "b"])
+def test_a_session_reads_one_file_at_a_time_and_only_once(monkeypatch, newer):
+    # Using the app while a file is read starts the next run beside that one.
+    monkeypatch.setattr(web_app.st, "session_state", {})
+    events, got = [], []
+
+    def run(file, during=None):
+        def read():
+            events.append(("start", file))
+            if during is not None:
+                during.start()
+                during.join(0.5)  # over by then, unless it waits for this run
+            events.append(("end", file))
+            return object()
+
+        got.append(web_app.read_once(SimpleNamespace(file_id=file), read))
+
+    next_run = threading.Thread(target=run, args=(newer,))
+    run("a", during=next_run)
+    next_run.join()
+
+    if newer == "a":
+        assert events == [("start", "a"), ("end", "a")]
+        assert got[0] is got[1]
+    else:
+        assert events == [("start", "a"), ("end", "a"), ("start", "b"), ("end", "b")]
 
 
 def test_large_files_that_differ_in_one_row_have_their_own_profile():
@@ -2091,48 +2242,6 @@ def test_large_files_that_differ_in_one_row_have_their_own_profile():
 
     assert web_app.profile_data(df) == profile_dataset(df)
     assert web_app.profile_data(other) == profile_dataset(other)
-
-
-def test_uploads_are_cached_by_content_name_and_sheet_and_the_oldest_is_dropped():
-    files = [f"a,b\n1,{i}\n2,3\n".encode() for i in range(5)]
-    web_app._loaded_upload.clear()
-    first = _cached_upload(files[0], "x.csv")
-    assert _cached_upload(bytes(files[0]), "x.csv") is first
-    assert _cached_upload(files[1], "x.csv") is not first
-    assert _cached_upload(files[0], "y.csv") is not first
-
-    for data in files[1:]:
-        _cached_upload(data, "x.csv")
-    assert _cached_upload(files[0], "x.csv") is not first
-
-
-def test_changing_a_loaded_upload_does_not_change_the_cached_one():
-    data = b"name,score\nAnna,1\nBo,2\n\n,\n"
-    first = web_app.read_upload(data, "shared.csv")
-    assert first["notices"]
-    first["df"]["score"] = 0
-    first["df"].columns = ["a", "b"]
-    first["notices"].clear()
-
-    again = web_app.read_upload(data, "shared.csv")
-    expected = load_table(data, "shared.csv")
-    pd.testing.assert_frame_equal(again["df"], expected["df"])
-    assert again["notices"] == expected["notices"]
-
-
-def test_reading_a_cached_file_again_does_not_copy_the_file():
-    # The app does this at every rerun while the file is in the uploader.
-    data = b"a,b\n" + b"1,2\n" * 500_000
-    web_app.read_upload(data, "large.csv")
-
-    tracemalloc.start()
-    try:
-        web_app.read_upload(data, "large.csv")
-        _, peak = tracemalloc.get_traced_memory()
-    finally:
-        tracemalloc.stop()
-
-    assert peak < len(data) / 4
 
 
 def _uploader_script():
@@ -2180,21 +2289,19 @@ def test_the_correlation_overview_is_worked_out_once_per_analysis(monkeypatch):
     assert worked_out[0] != worked_out[1]
 
 
-def test_a_reopened_table_is_shared_and_changing_it_does_not_change_the_cached_one():
-    data = _titanic_file(pd.read_csv(TITANIC_CSV))
+def test_using_a_reopened_analysis_does_not_change_what_was_read():
+    _, _, data = _saved_titanic_session()
+    app = _reopen(data)
+    (read,) = app.session_state[web_app.READ_KEY].values()
+    app = _customize(app, "age", 5, "sibsp")
+    app = _click(app, next(b for b in app.button if b.label == "Unpin" and b.key))
+    app = _run(app)
+
+    # One table in memory, not one more for every rerun, and read once.
+    on_screen = app.session_state[web_app.CURRENT_KEY]["df"]
+    assert np.shares_memory(on_screen["fare"], read["df"]["fare"])
+    assert app.session_state["_reads"] == ["saved.visift"]
+
     expected = loads_session(data)
-    first, second = (web_app.read_saved_analysis(data) for _ in range(2))
-    # One table in memory, not one more for every rerun.
-    assert np.shares_memory(first["df"]["fare"], second["df"]["fare"])
-
-    first["df"]["fare"] = 0
-    first["df"].columns = range(first["df"].shape[1])
-    first["settings"]["filters"]["minimum_score"] = 99
-    first["settings"]["type_overrides"]["age"] = "categorical"
-    first["source"]["name"] = "changed"
-    first["pins"].append({"changed": True})
-    first["notices"].append("changed")
-
-    again = web_app.read_saved_analysis(data)
-    pd.testing.assert_frame_equal(again.pop("df"), expected.pop("df"))
-    assert again == expected
+    pd.testing.assert_frame_equal(read["df"], expected.pop("df"))
+    assert {**read, "df": None} == {**expected, "df": None}
