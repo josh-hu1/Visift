@@ -18,12 +18,14 @@ column's values are validated. Problems raise UploadError with a plain
 message, a hint and the technical detail, like any other upload.
 """
 
+import codecs
 import datetime as dt
 import decimal
 import gzip
 import io
 import json
 import math
+import re
 import zlib
 from collections.abc import Callable, Iterator
 from typing import Any, TypedDict
@@ -48,8 +50,8 @@ MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 # measurements and what they don't cover. Save applies the same limits, so it
 # never writes a file that these limits would refuse.
 # Columns are decoded while the file is parsed, so most saved files take less
-# than this. It can be more if the text has a character such as a curly quote or
-# an emoji: Python then stores all of it at 2 or 4 bytes per character.
+# than this. Text with an emoji in every value can take more, because Python
+# holds such a value at 4 bytes per character.
 MAX_PARSE_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024 * 1024
 # Rows of a column that Save encodes, checks and writes at a time.
@@ -273,27 +275,30 @@ def loads_session(data: bytes) -> SavedSession:
             NOT_A_SESSION, hint=NOT_A_SESSION_HINT, detail="Not gzip-compressed."
         )
 
-    raw = _gunzip(data)  # refuses files over the limits before holding them
+    document = _parse_by_column(data)  # refuses files over the limits first
 
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise UploadError(
-            DAMAGED, hint=DAMAGED_HINT, detail=f"UTF-8: {error}"
-        ) from None
+    if document is None:  # damaged, or unusual: read it as it is
+        raw = _gunzip(data)
 
-    del raw
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise UploadError(
+                DAMAGED, hint=DAMAGED_HINT, detail=f"UTF-8: {error}"
+            ) from None
 
-    try:
-        document = _parse_by_column(text)
-        if document is None:
+        del raw
+
+        try:
             document = json.loads(
                 text, parse_constant=_reject_constant, parse_int=_parse_int
             )
-    except (ValueError, RecursionError) as error:
-        raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"JSON: {error}") from None
+        except (ValueError, RecursionError) as error:
+            raise UploadError(
+                DAMAGED, hint=DAMAGED_HINT, detail=f"JSON: {error}"
+            ) from None
 
-    del text  # parsed now; free it before the remaining columns are decoded
+        del text  # parsed now; free it before the columns are decoded
 
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise UploadError(
@@ -414,18 +419,50 @@ def _inflate(data: bytes, sink: Callable[[bytes], None]) -> None:
 
 
 _COLUMN_KEYS = {"name", "type", "values"}
+# Characters that a str can't hold in one byte each, and a backslash before one.
+_WIDE = re.compile("[^\x00-\xff]+")
+_BACKSLASH_BEFORE_WIDE = re.compile(rb"\\[\xc4-\xff]")
 
 
-def _parse_by_column(text: str) -> Any:
+def _read_text(data: bytes) -> str:
     """
-    What json.loads gives, except that columns of the table can have a Series as
+    The text of a file, for the parser. One curly quote or emoji makes Python hold a
+    whole text at 2 or 4 bytes per character instead of one. If a file has only few of
+    them, they are written as JSON's escapes here (\\u201c for a curly quote), which
+    mean the same to the parser.
+    """
+
+    raw = _gunzip(data)
+    wide = int(np.count_nonzero(np.frombuffer(raw, np.uint8) >= 0xC4))
+
+    if not 0 < wide <= len(raw) // 32 or _BACKSLASH_BEFORE_WIDE.search(raw):
+        return raw.decode("utf-8")
+
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    compact = memoryview(bytearray(len(raw) + 8 * wide))  # 12 bytes for an emoji's 4
+    size = 0
+
+    for start in range(0, len(raw), 1 << 16):
+        text = decoder.decode(raw[start : start + (1 << 16)])
+        piece = _WIDE.sub(lambda match: json.dumps(match[0])[1:-1], text)
+        compact[size : size + len(piece)] = piece.encode("latin-1")
+        size += len(piece)
+
+    decoder.decode(b"", final=True)  # raises if the last character is cut off
+    del raw
+    return str(compact[:size], "latin-1")
+
+
+def _parse_by_column(data: bytes) -> Any:
+    """
+    The document in a file, except that columns of the table can have a Series as
     their "values". The parser hands over every object once it has read it. Columns
     are decoded then, so that only one column's values are in memory as Python
     objects. All of them together take several times the table's memory.
 
-    None if something other than a column of the table looks like one, or if values
-    are nested so deep that the parser can't call decode as well. Neither is in an
-    ordinary saved file. The text then has to be parsed as it is.
+    None if the file has to be read as it is: to say what is wrong with it, because
+    something other than a column of the table looks like one, or because values are
+    nested so deep that the parser can't call decode as well.
     """
 
     found: list[dict[str, Any]] = []
@@ -439,12 +476,14 @@ def _parse_by_column(text: str) -> Any:
 
     try:
         document = json.loads(
-            text,
+            _read_text(data),
             object_hook=decode,
             parse_constant=_reject_constant,
             parse_int=_parse_int,
         )
-    except RecursionError:
+    except UploadError:  # over the limits, or not all of the file is there
+        raise
+    except (ValueError, RecursionError):
         return None
 
     try:

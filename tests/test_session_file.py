@@ -544,7 +544,7 @@ def _assert_read_as_if_parsed_whole(data):
 
     result = _read(data)
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(session_file, "_parse_by_column", lambda text: None)
+        patch.setattr(session_file, "_parse_by_column", lambda data: None)
         expected = _read(data)
 
     if isinstance(result, dict) and isinstance(expected, dict):
@@ -757,9 +757,9 @@ def test_a_file_damaged_anywhere_is_refused_for_the_same_reason():
     document["data"]["columns"][0]["values"] = ["“N”", "😀 é", "\\é"]
     text = json.dumps(document, ensure_ascii=False).encode()
     ascii_text = json.dumps(document).encode()
-    inserted = [*' ",:[]{}0\\', "é", "\\u00e9", "\\u0041", "NaN"]
+    inserted = [*' ",:[]{}0\\', "é", "“", "😀", "\\u00e9", "\\u0041", "NaN"]
 
-    for _ in range(300):
+    for _ in range(250):
         for whole in (text, ascii_text):
             start, end = sorted(rng.choices(range(len(whole)), k=2))
             for damaged in (
@@ -800,23 +800,60 @@ def _peak_while_reading(data):
         tracemalloc.stop()
 
 
-@pytest.mark.parametrize("kind", ["numbers", "short text"])
+@pytest.mark.parametrize("kind", ["numbers", "short text", "one emoji"])
 def test_reading_does_not_hold_every_value_as_a_python_object(kind):
     values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
     df = pd.DataFrame(values).add_prefix("c")
-    if kind == "short text":
+    if kind != "numbers":
         df = df.astype("string").astype(pd.StringDtype("pyarrow"))
-    data = _save(df, notices=[])
+    data = _save(df, notices=["😀"] if kind == "one emoji" else [])
 
     # The file is in memory twice for a moment: as bytes and as text. With every
-    # value as an object as well, it would be over 4 times its size.
+    # value as an object as well, it would be over 4 times its size. As text with
+    # an emoji in it, it would be 4 times its size already.
     assert _peak_while_reading(data) < 3 * len(gzip.decompress(data))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '["“", "”€", "é“é", "ÿĀ", "\U0001f600", "\U0010ffff\uffff\u2028", "“\\"“\\n“"]',
+        '{"“": "“", "😀": [1, "a“"], "b": {"“": null}}',
+        '["\\u201c“\\u201d", "\\ud83d😀\\ude00", "\\ud83d“"]',
+        '["“\\\\", "“ \\\\ “"]',
+        '["\\\\“"]',  # a backslash, then the quote: valid
+        '["\\“"]',  # an escape that JSON doesn't have
+        '["\\u12“4"]',
+        '["a"“]',
+        '["“", 1“]',
+    ],
+)
+def test_characters_written_as_escapes_mean_the_same_to_the_parser(text):
+    def parse(text):
+        try:
+            return json.loads(text)
+        except ValueError:
+            return "refused"
+
+    # Only a file with few such characters is changed. In this one, the 64 KB that
+    # are read at a time end between and inside characters.
+    padding = " " * ((1 << 16) - 7)
+    for spaces in (padding[i:] for i in range(8)):
+        file = gzip.compress((spaces + text).encode())
+        read = session_file._read_text(file)
+        assert parse(read) == parse(text)
+        assert max(read) <= "\xff" or "\\“" in text
+
+
+def test_text_with_many_wide_characters_is_not_written_as_escapes():
+    text = '["Привет", "你好", "😀😀"]'
+    assert session_file._read_text(gzip.compress(text.encode())) == text
 
 
 def _decoded_early(data):
     """For each column, whether it was decoded while the file was parsed."""
 
-    document = session_file._parse_by_column(gzip.decompress(data).decode())
+    document = session_file._parse_by_column(data)
     return {
         column["name"]: isinstance(column["values"], pd.Series)
         for column in document["data"]["columns"]
@@ -866,7 +903,7 @@ def test_only_what_fits_in_a_table_is_decoded_while_parsing(monkeypatch):
         {"name": "x", "type": {"kind": "bool"}, "values": [True] * rows}
         for rows in (6, 5) * MAX_COLUMNS
     ]
-    session_file._parse_by_column(json.dumps({"data": {"columns": columns}}))
+    session_file._parse_by_column(_pack({"data": {"columns": columns}}))
     assert set(decoded) == {5} and len(decoded) <= MAX_COLUMNS
 
 
@@ -879,7 +916,7 @@ def test_refusing_far_too_many_columns_takes_no_more_memory_than_parsing(
     data = gzip.compress(f'{{"data": {{"columns": [{",".join(entries)}]}}}}'.encode())
     peak = _peak_while_reading(data)
 
-    monkeypatch.setattr(session_file, "_parse_by_column", lambda text: None)
+    monkeypatch.setattr(session_file, "_parse_by_column", lambda data: None)
     assert peak < 1.1 * _peak_while_reading(data)
 
 
