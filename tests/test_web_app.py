@@ -12,6 +12,7 @@ AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
 import web_app  # noqa: E402
 from visift.io import load_table  # noqa: E402
+from visift.profiler import profile_dataset  # noqa: E402
 from visift.session_file import loads_session, pin_key  # noqa: E402
 
 APP = str(Path(__file__).resolve().parent.parent / "web_app.py")
@@ -491,9 +492,10 @@ def _reopen_script():
         def getvalue(self):
             return st.session_state["_file"]
 
+    upload = None if st.session_state.get("_file") is None else _Upload()
     eager = st.session_state.get("_eager_save_bytes", web_app.EAGER_SAVE_BYTES)
     with (
-        mock.patch.object(st, "file_uploader", return_value=_Upload()),
+        mock.patch.object(st, "file_uploader", return_value=upload),
         mock.patch.object(web_app, "EAGER_SAVE_BYTES", eager),
     ):
         web_app.main()
@@ -859,84 +861,269 @@ def test_a_file_too_large_to_reopen_is_explained_instead_of_downloaded():
 
 
 TITANIC_CSV = Path(APP).parent / web_app.SAMPLES["Titanic"][0]
-# (data, file name, message): a table Visift can't read, and one it won't.
-REJECTED = [
+REFUSED = [
     pytest.param(b"a,b\n1,2\n1,2,3,4\n", "ragged.csv", "same number", id="ragged"),
     pytest.param(b"a,b\n", "header.csv", "no data rows", id="no rows"),
     pytest.param(b"PK\x03\x04 nope", "book.xlsx", "could not be opened", id="xlsx"),
+    pytest.param("a,b\n1,2".encode("utf-16")[:-1], "x.csv", "cut off", id="utf-16"),
 ]
 
 
-def _put_file(app, data, name, file_id):
+def _put_file(app, data, name="people.csv", file_id=None):
     app.session_state["_file"] = data
     app.session_state["_file_name"] = name
-    app.session_state["_file_id"] = file_id
+    app.session_state["_file_id"] = file_id or f"id-{hash((data, name))}"
+    return _run(app)
 
 
-def _customize(app):
-    """Set a column type and pin a chart; returns what should survive."""
+def _upload_app(data=None, name="people.csv"):
+    """A new session with "Upload your own file" chosen and data uploaded."""
 
-    next(s for s in app.selectbox if s.label == "Column").set_value("pclass")
-    next(s for s in app.selectbox if s.label == "Treat as").set_value("categorical")
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = data
+    app.session_state["_file_name"] = name
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
+    return _run(app)
+
+
+def _filter(app, label):
+    return next(w for w in [*app.multiselect, *app.slider] if w.label == label)
+
+
+def _customize(app, outcome, minimum_score, column):
+    """Set an outcome, filters and a column type, and pin a chart."""
+
+    _selectbox(app, "Focus on an outcome (optional)").set_value(outcome)
+    app = _run(app)
+    _selectbox(app, "Column").set_value(column)
+    _selectbox(app, "Treat as").set_value("categorical")
     app = _click(app, next(b for b in app.button if b.label == "Apply"))
-    app = _click(app, _pin_buttons(app)[0])
-    board = [web_app.chart_key(p["chart"]) for p in _board(app)]
-    assert board
-    return app, (board, _headings(app))
+    _filter(app, "Minimum score").set_value(minimum_score)
+    _filter(app, "Maximum recommendations").set_value(3)
+    types = _filter(app, "Chart types")
+    types.set_value([chart for chart in types.value if chart != "box"])
+    app = _click(_run(app), _pin_buttons(app)[0])
+    assert _board(app)
+    return app
 
 
-@pytest.mark.parametrize(("data", "name", "message"), REJECTED)
-def test_a_rejected_upload_leaves_the_sample_analysis_as_it_was(data, name, message):
-    app = AppTest.from_function(_reopen_script, default_timeout=240)
-    _put_file(app, data, name, "bad")
-    app = _run(app)
-    _selectbox(app, "Choose a dataset").set_value("Titanic")
-    app, before = _customize(_run(app))
+def _on_screen(app):
+    """What a user sees and has set: results, outcome, filters, types and pins."""
 
-    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
-    app = _run(app)
-    assert any(message in e.value for e in app.error)
-    assert not app.tabs
+    dataset = app.session_state["export_csv_name"]
+    return {
+        "headings": _headings(app),
+        "summary": [c.value for c in app.caption if "chart candidates" in c.value],
+        "takeaways": [i.value for i in app.info if "file to begin" not in i.value],
+        "outcome": _selectbox(app, "Focus on an outcome (optional)").value,
+        "filters": [
+            _filter(app, label).value
+            for label in ("Chart types", "Minimum score", "Maximum recommendations")
+        ],
+        "types": {
+            name: dict(types)
+            for name, types in app.session_state["type_overrides"].items()
+            if types
+        },
+        "pins": [web_app.chart_key(p["chart"]) for p in _board(app)],
+        "dataset": dataset,
+    }
 
-    _selectbox(app, "Choose a dataset").set_value("Titanic")
-    app = _run(app)
-    board = [web_app.chart_key(p["chart"]) for p in _board(app)]
-    assert (board, _headings(app)) == before
-    assert app.session_state["type_overrides"]["Titanic"] == {"pclass": "categorical"}
 
+def _saved_file(app):
+    """The file Save analysis would give for what is on screen."""
 
-def test_an_upload_is_analyzed_as_its_sample_and_survives_a_rejected_one():
-    good = TITANIC_CSV.read_bytes()
-    sample = _run_with_link(dataset="titanic", target="none")
-
-    app = AppTest.from_function(_reopen_script, default_timeout=240)
-    _put_file(app, good, "people.csv", "good")
-    app = _run(app)
-    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
-    app = _run(app)
-    assert _headings(app) and _headings(app) == _headings(sample)
-    app, before = _customize(app)
-
-    data, name, message = REJECTED[0].values
-    _put_file(app, data, name, "bad")
-    app = _run(app)
-    assert any(message in e.value for e in app.error)
-    assert not app.tabs
-
-    # The same file again: its settings, pins and results are all still there.
-    _put_file(app, good, "people.csv", "good-again")
-    app = _run(app)
-    board = [web_app.chart_key(p["chart"]) for p in _board(app)]
-    assert (board, _headings(app)) == before
-    overrides = app.session_state["type_overrides"]["people.csv"]
-    assert overrides == {"pclass": "categorical"}
-
-    # The app shares one cached table between reruns and sessions, so nothing
-    # above may have changed it.
-    pd.testing.assert_frame_equal(
-        web_app.read_upload(good, "people.csv")["df"],
-        load_table(good, "people.csv")["df"],
+    current = app.session_state[web_app.CURRENT_KEY]
+    name = current["source_name"]
+    return web_app.saved_analysis_bytes(
+        current["df"],
+        app.session_state["loaded_source"],
+        notices=[],
+        target=current["target"],
+        overrides=app.session_state["type_overrides"][name],
+        filters={**current["filters"], "show_all_distributions": False},
+        pins=_board(app),
     )
+
+
+@pytest.mark.parametrize(("data", "name", "message"), REFUSED)
+def test_a_refused_upload_keeps_the_sample_analysis_on_screen(data, name, message):
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = None
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    app = _customize(_run(app), "age", 20, "pclass")
+    before = _on_screen(app)
+
+    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
+    app = _run(app)
+    assert not app.tabs  # still waits for a file, as before
+
+    app = _put_file(app, data, name)
+    assert any(message in e.value for e in app.error)
+    assert any("still shown: Titanic" in c.value for c in app.caption)
+    assert app.tabs
+    after = _on_screen(app)
+    assert after["takeaways"] == before["takeaways"]
+    assert after == before
+
+
+def test_a_refused_upload_keeps_the_uploaded_analysis_and_its_controls_work():
+    good = TITANIC_CSV.read_bytes()
+    app = _upload_app(good)
+    sample = _run_with_link(dataset="titanic", target="none")
+    assert _headings(app) and _headings(app) == _headings(sample)
+
+    app = _customize(app, "survived", 20, "pclass")
+    before = _on_screen(app)
+
+    # Even a file with the same name.
+    app = _put_file(app, b"a,b\n1,2\n1,2,3,4\n")
+    assert any("same number" in e.value for e in app.error)
+    assert _on_screen(app) == before
+
+    # The kept analysis still responds, and a second refused file or removing
+    # it doesn't undo that.
+    _filter(app, "Minimum score").set_value(10)
+    _selectbox(app, "Focus on an outcome (optional)").set_value("fare")
+    app = _run(app)
+    changed = _on_screen(app)
+    assert changed["outcome"] == "fare" and changed["filters"][1] == 10
+    assert changed["pins"] == before["pins"]
+    app = _put_file(app, b"a,b\n", "header.csv")
+    assert any("no data rows" in e.value for e in app.error)
+    assert _on_screen(app) == changed
+    app = _put_file(app, None)
+    assert not app.error
+    assert _on_screen(app) == changed
+
+    # A file that loads replaces it.
+    bikes = Path(APP).parent / web_app.SAMPLES["Bike Sharing (daily)"][0]
+    app = _put_file(app, bikes.read_bytes(), "bikes.csv")
+    assert app.session_state["export_csv_name"] == "bikes.csv"
+    assert not any("still shown" in c.value for c in app.caption)
+    assert not _board(app)
+
+
+def test_a_refused_upload_keeps_a_reopened_analysis():
+    _, _, data = _saved_titanic_session()
+    app = _reopen(data)
+    before = _on_screen(app)
+    assert before["pins"] and before["types"]
+
+    app.session_state["_file"] = None
+    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
+    app = _put_file(_run(app), b"a,b\n", "header.csv")
+    assert any("no data rows" in e.value for e in app.error)
+    assert _on_screen(app) == before
+
+
+def test_a_refused_upload_with_nothing_on_screen_just_says_why():
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = b"a,b\n"
+    app.session_state["_file_name"] = "header.csv"
+    app = _run(app)
+    del app.session_state[web_app.CURRENT_KEY]
+    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
+    app = _run(app)
+    assert any("no data rows" in e.value for e in app.error)
+    assert not app.tabs
+
+
+# --------------------------------------------------
+# Sessions share caches, never data
+# --------------------------------------------------
+
+
+def test_sessions_with_the_same_file_name_and_size_stay_separate():
+    df = pd.read_csv(TITANIC_CSV)
+    first = df.to_csv(index=False).encode()
+    second = df.assign(survived=1 - df["survived"]).to_csv(index=False).encode()
+    assert first != second and len(first) == len(second)
+
+    # What each file looks like with no other session around.
+    alone = []
+    for data in (first, second):
+        web_app._loaded_upload.clear()
+        web_app.profile_data.clear()
+        alone.append(_on_screen(_upload_app(data)))
+    assert alone[0]["takeaways"] != alone[1]["takeaways"]
+
+    def assert_holds(app, data):
+        """The session's own table, and nothing of the other's."""
+        pd.testing.assert_frame_equal(
+            app.session_state[web_app.CURRENT_KEY]["df"],
+            load_table(data, "people.csv")["df"],
+        )
+
+    def without_time(state):
+        return {
+            **state,
+            "summary": [s.split(" · analyzed")[0] for s in state["summary"]],
+        }
+
+    one, two = _upload_app(first), _upload_app(second)
+    assert without_time(_on_screen(one)) == without_time(alone[0])
+    assert without_time(_on_screen(two)) == without_time(alone[1])
+
+    # Types, filters, outcome and pins in one session don't reach the other.
+    one = _customize(one, "survived", 20, "pclass")
+    two = _run(two)
+    assert without_time(_on_screen(two)) == without_time(alone[1])
+    mine = _on_screen(one)
+    two = _customize(two, "age", 5, "sibsp")
+    theirs = _on_screen(two)
+    one = _run(one)
+    assert _on_screen(one) == mine
+    assert mine["types"] == {"people.csv": {"pclass": "categorical"}}
+    assert theirs["types"] == {"people.csv": {"sibsp": "categorical"}}
+
+    # Nor does reopening each one's saved analysis (again the same name).
+    saved = []
+    for app, data in ((one, first), (two, second)):
+        assert_holds(app, data)
+        saved.append(_saved_file(app))
+    for app, file in ((one, saved[0]), (two, saved[1])):
+        app.session_state["_file"] = file
+        app.session_state["_file_name"] = "people.visift"
+        _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+    one, two = _run(one), _run(two)
+    for app, state, data in ((one, mine, first), (two, theirs, second)):
+        reopened = _on_screen(app)
+        for part in ("headings", "outcome", "filters", "pins"):
+            assert reopened[part] == state[part]
+        assert_holds(app, data)
+
+    # Every step above ran on the shared cached tables; none was changed.
+    for data in (first, second):
+        cached = web_app._loaded_upload(data, "people.csv", None)
+        pd.testing.assert_frame_equal(
+            cached["df"], load_table(data, "people.csv")["df"]
+        )
+
+
+def test_large_files_that_differ_in_one_row_have_their_own_profile():
+    # Streamlit's hash of a table this long would read a sample of its rows.
+    df = pd.DataFrame({"group": ["a", "b"] * 30_000, "value": range(60_000)})
+    other = df.copy()
+    other.loc[7, "value"] = 987_654
+
+    assert web_app.profile_data(df) == profile_dataset(df)
+    assert web_app.profile_data(other) == profile_dataset(other)
+
+
+def test_uploads_are_cached_by_content_name_and_sheet_and_the_oldest_is_dropped():
+    files = [f"a,b\n1,{i}\n2,3\n".encode() for i in range(5)]
+    web_app._loaded_upload.clear()
+    first = web_app._loaded_upload(files[0], "x.csv", None)
+    assert web_app._loaded_upload(bytes(files[0]), "x.csv", None) is first
+    assert web_app._loaded_upload(files[1], "x.csv", None) is not first
+    assert web_app._loaded_upload(files[0], "y.csv", None) is not first
+
+    for data in files[1:]:
+        web_app._loaded_upload(data, "x.csv", None)
+    assert web_app._loaded_upload(files[0], "x.csv", None) is not first
 
 
 def test_changing_a_loaded_upload_does_not_change_the_cached_one():

@@ -90,6 +90,12 @@ def _encoding(data: bytes) -> tuple[str, list[str]]:
     """The encoding to read data as, and what to tell the user about it."""
 
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        if not _decodes(data, "utf-16"):
+            raise UploadError(
+                "The file's text is damaged or cut off.",
+                hint="Export it again, or save it as UTF-8 text.",
+                detail="It starts as UTF-16 text but can't be decoded to the end.",
+            )
         return "utf-16", ["Read as UTF-16 text."]
 
     if _decodes(data, "utf-8-sig"):
