@@ -4,6 +4,12 @@ An uploaded table is shown for checking first. Nothing is analyzed, and nothing
 on screen changes, until **Analyze** is clicked and the analysis succeeds. The
 bundled samples and reopened analyses are still analyzed at once.
 
+![Check your data with every column picked, and with the outcome's column left out](../assets/upload-preview.png)
+
+At 390 px:
+
+![The preview, the column table swiped to Treat as, the outcome's column left out, and the new analysis](../assets/upload-preview-narrow.png)
+
 ## Two separate states
 
 | | What it holds | Who changes it |
