@@ -89,6 +89,7 @@ takes about a second rather than 15.
 """
 
 import itertools
+from collections.abc import Iterator
 from typing import Literal, TypedDict
 
 import numpy as np
@@ -160,6 +161,9 @@ def _codes(series: pd.Series) -> np.ndarray:
 
 def _numbers(series: pd.Series) -> np.ndarray:
     """Float values with NaN for missing (or unparseable) entries."""
+
+    if series.dtype == np.float64:  # already so; pandas 3 would copy it
+        return series.to_numpy()
 
     return pd.to_numeric(series, errors="coerce").to_numpy(dtype=float, na_value=np.nan)
 
@@ -672,15 +676,24 @@ def _joint_numeric(
     if len(numeric) < 3:
         return found
 
-    raw = pd.DataFrame(numbers, index=df.index, columns=numeric)
-    spaces: list[tuple[bool, pd.DataFrame]] = [(False, raw)]
-    positive = [c for c in numeric if bool((raw[c].dropna() > 0).all())]
-    if len(positive) >= 3:
-        spaces.append((True, pd.DataFrame(np.log(raw[positive]))))
+    def spaces() -> Iterator[tuple[bool, pd.DataFrame]]:
+        # One after the other, and without copies: each is as large as the table.
+        raw = pd.DataFrame(numbers, index=df.index, columns=numeric, copy=False)
+        yield False, raw
+
+        positive = [c for c in numeric if bool((raw[c].dropna() > 0).all())]
+        if len(positive) >= 3:
+            logs = np.empty((len(positive), len(df)))
+            for row, c in zip(logs, positive, strict=True):
+                np.log(numbers[c], out=row)
+            yield (
+                True,
+                pd.DataFrame(logs.T, index=df.index, columns=positive, copy=False),
+            )
 
     seen: set[frozenset[str]] = set()
 
-    for log, values in spaces:
+    for log, values in spaces():
         columns = list(values.columns)
         corr = values.corr(min_periods=MIN_PAIR_SUPPORT).to_numpy()
         index = {c: k for k, c in enumerate(columns)}
