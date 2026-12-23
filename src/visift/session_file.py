@@ -49,6 +49,8 @@ MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 # never writes a file that these limits would refuse.
 MAX_PARSE_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024 * 1024
+# Rows of a column that Save encodes, checks and writes at a time.
+ROWS_PER_PIECE = 10_000
 MAX_NOTICES = 100
 MAX_SAVED_PINS = 100
 PIN_KINDS = ("recommendation", "paradox", "distribution")
@@ -173,10 +175,7 @@ def dumps_session(
 
 
 def _document_text(document: dict[str, Any], df: pd.DataFrame) -> Iterator[str]:
-    """
-    The file's JSON, one column of df at a time: as Python objects and as text,
-    a large table takes many times its size.
-    """
+    """The file's JSON in pieces: df isn't held whole as Python objects or as text."""
 
     # Quotes are escaped in values, so this finds the key and not a file's name.
     before, key, after = _to_json(document).partition('"columns": [')
@@ -185,29 +184,39 @@ def _document_text(document: dict[str, Any], df: pd.DataFrame) -> Iterator[str]:
     for position, name in enumerate(df.columns):
         if position:
             yield ", "
-        yield _to_json(_column(df, name))
+        yield from _column_text(df, name)
 
     yield after
 
 
-def _to_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, allow_nan=False)
-
-
-def _column(df: pd.DataFrame, name: Any) -> dict[str, Any]:
+def _column_text(df: pd.DataFrame, name: Any) -> Iterator[str]:
     if not isinstance(name, str):
         raise CannotSave(f"Column name {name!r} is not text.")
 
     series = df[name]
-    column_type, values = _encode_column(series, name)
-    # Prove the column comes back exactly before promising it will.
-    try:
-        decoded = _decode_column(column_type, values, len(df), name)
-    except _Damaged:
-        raise CannotSave(f"{name}: values don't round-trip exactly.") from None
-    _check_round_trip(series, decoded)
 
-    return {"name": name, "type": column_type, "values": values}
+    for start in range(0, max(len(df), 1), ROWS_PER_PIECE):
+        piece = series.iloc[start : start + ROWS_PER_PIECE]
+        column_type, values = _encode_column(piece, name)
+        # Prove the column comes back exactly before promising it will.
+        try:
+            decoded = _decode_column(column_type, values, len(piece), name)
+        except _Damaged:
+            raise CannotSave(f"{name}: values don't round-trip exactly.") from None
+        _check_round_trip(piece, decoded)
+
+        if start == 0:
+            column = {"name": name, "type": column_type, "values": []}
+            yield _to_json(column).removesuffix("]}")
+        else:
+            yield ", "
+        yield _to_json(values)[1:-1]
+
+    yield "]}"
+
+
+def _to_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, allow_nan=False)
 
 
 def check_saveable(df: pd.DataFrame) -> None:

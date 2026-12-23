@@ -350,7 +350,7 @@ def test_a_file_too_large_to_reopen_is_not_written(monkeypatch):
 
 
 def test_text_that_looks_like_the_file_format_comes_back():
-    # The columns are written into the rest of the document, which holds any text.
+    # The columns are written into the rest of the document, which can hold any text.
     text = 'a "columns": [] b'
     df = pd.DataFrame({text: ["x", text], "n": [1, 2]})
     data = _save(df, source_name=text, notices=[text])
@@ -362,9 +362,13 @@ def test_text_that_looks_like_the_file_format_comes_back():
     _assert_same_frame(df, saved["df"])
 
 
-def test_a_large_table_is_not_held_in_memory_as_text():
-    values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
-    df = pd.DataFrame(values).add_prefix("c")
+@pytest.mark.parametrize("kind", ["numbers", "long text"])
+def test_a_large_table_is_not_held_in_memory_as_text(kind):
+    if kind == "numbers":
+        values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
+        df = pd.DataFrame(values).add_prefix("c")
+    else:
+        df = pd.DataFrame({"c": [f"{i:05d}" * 40 for i in range(100_000)]})
     size = len(gzip.decompress(_save(df)))
 
     tracemalloc.start()
@@ -374,8 +378,28 @@ def test_a_large_table_is_not_held_in_memory_as_text():
     finally:
         tracemalloc.stop()
 
-    # As Python numbers and as text, the whole table takes several times this.
+    # As Python objects and as text, the whole table takes several times this.
     assert peak < size
+
+
+@pytest.mark.parametrize("rows", [1, 4, 5, 6])
+def test_writing_in_pieces_gives_the_same_file(rows, monkeypatch):
+    df = pd.DataFrame(
+        {
+            "number": [1.5, None, float("inf"), 0.1, -2.0],
+            "whole": pd.array([1, None, 3, 4, 5], dtype="Int64"),
+            "text": ["a", None, "é, [", "", "a"],
+            "category": pd.Categorical(["x", "y", None, "x", "y"], ["y", "x", "z"]),
+            "date": pd.date_range("2024-01-01", periods=5, tz="Europe/Paris"),
+            "mixed": pd.Series([1, "1", None, pd.NaT, True], dtype=object),
+            "flag": [True, False, True, True, False],
+        }
+    )
+    assert len(df) < session_file.ROWS_PER_PIECE
+    whole = _save(df)
+    monkeypatch.setattr(session_file, "ROWS_PER_PIECE", rows)
+    assert _save(df) == whole
+    _assert_same_frame(df, loads_session(whole)["df"])
 
 
 # --------------------------------------------------
