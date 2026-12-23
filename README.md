@@ -592,7 +592,7 @@ It is gzip-compressed JSON with a format version (`gunzip -c customers.visift | 
 
 **Size limits:** a saved analysis can be at most 50 MB as a file and 64 MB once unpacked, and Visift must estimate that parsing it takes no more than 300 MB of memory. In practice:
 
-- 100,000 rows × 50 columns of numbers fit with up to about 10 characters per number. Full-precision random decimals fit up to about 100,000 × 34.
+- 100,000 rows × 50 columns of numbers fit with up to about 10 characters per number. Full-precision random decimals fit up to about 100,000 × 33.
 - **Save analysis** applies the same limits. If the analysis is too large, it says so and suggests choosing fewer columns.
 - A file over the limits is refused before it is parsed, and your current analysis stays as it was. This can include files saved before these limits were added; load the original data and save again.
 
