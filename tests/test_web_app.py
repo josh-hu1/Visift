@@ -3,8 +3,10 @@
 import gc
 import gzip
 import json
+import threading
 import weakref
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -2202,6 +2204,34 @@ def test_a_sheet_is_read_once_while_it_is_chosen(tmp_path):
         assert _draft(app)["file"][1] == sheet
         reads.append(len(app.session_state["_reads"]))
     assert reads == [1, 2, 2, 2, 3, 3, 4]
+
+
+@pytest.mark.parametrize("newer", ["a", "b"])
+def test_a_session_reads_one_file_at_a_time_and_only_once(monkeypatch, newer):
+    # Using the app while a file is read starts the next run beside that one.
+    monkeypatch.setattr(web_app.st, "session_state", {})
+    events, got = [], []
+
+    def run(file, during=None):
+        def read():
+            events.append(("start", file))
+            if during is not None:
+                during.start()
+                during.join(0.5)  # over by then, unless it waits for this run
+            events.append(("end", file))
+            return object()
+
+        got.append(web_app.read_once(SimpleNamespace(file_id=file), read))
+
+    next_run = threading.Thread(target=run, args=(newer,))
+    run("a", during=next_run)
+    next_run.join()
+
+    if newer == "a":
+        assert events == [("start", "a"), ("end", "a")]
+        assert got[0] is got[1]
+    else:
+        assert events == [("start", "a"), ("end", "a"), ("start", "b"), ("end", "b")]
 
 
 def test_large_files_that_differ_in_one_row_have_their_own_profile():

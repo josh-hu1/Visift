@@ -1,6 +1,7 @@
 import hashlib
 import math
 import secrets
+import threading
 import time
 import uuid
 import zlib
@@ -788,8 +789,10 @@ def chosen_file(label, key, **options):
     return st.session_state.get(key, copied)
 
 
-# Session key of what was read from the file in the uploader (see read_once).
+# Session keys of what was read from the file in the uploader, and of the lock for
+# reading it (see read_once).
 READ_KEY = "read_files"
+READING_KEY = "reading_files"
 
 
 def read_once(file, read, sheet=None):
@@ -802,19 +805,23 @@ def read_once(file, read, sheet=None):
     table that isn't on screen or being checked.
     """
 
-    kept = st.session_state.setdefault(READ_KEY, {})
-    key = (file.file_id, sheet)
+    # Using the app while a file is read starts the next run beside this one. That
+    # run waits here instead of reading the file too. If it was stopped as well by
+    # then, it ends at the next line, without dropping what a later run has read.
+    with st.session_state.setdefault(READING_KEY, threading.Lock()):
+        kept = st.session_state.setdefault(READ_KEY, {})
+        key = (file.file_id, sheet)
 
-    if key not in kept:
-        for other in list(kept):
-            if other[0] != file.file_id or None not in (other[1], sheet):
-                del kept[other]
+        if key not in kept:
+            for other in list(kept):
+                if other[0] != file.file_id or None not in (other[1], sheet):
+                    del kept[other]
 
-        # Changed in place: Streamlit can interrupt a run at any use of the session,
-        # and what was read is then still there for the next run.
-        kept[key] = read()
+            # Changed in place: Streamlit can interrupt a run at any use of the
+            # session, and what was read is then still there for the next run.
+            kept[key] = read()
 
-    return kept[key]
+        return kept[key]
 
 
 def read_upload(file, sheet=None):
