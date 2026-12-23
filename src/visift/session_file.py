@@ -47,8 +47,9 @@ MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 # a memory guarantee for the whole app. docs/saved_analysis_memory.md has the
 # measurements and what they don't cover. Save applies the same limits, so it
 # never writes a file that these limits would refuse.
-# Reopening a saved file takes less than this estimate, because its columns are
-# decoded one by one. A file that somebody made may not.
+# Columns are decoded while the file is parsed, so most saved files take less
+# than this. It can be more if the text has a character such as a curly quote or
+# an emoji: Python then stores all of it at 2 or 4 bytes per character.
 MAX_PARSE_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024 * 1024
 # Rows of a column that Save encodes, checks and writes at a time.

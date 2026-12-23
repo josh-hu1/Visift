@@ -709,9 +709,10 @@ def test_deeply_nested_values_are_read_or_refused():
 
 
 def test_values_nested_as_deep_as_possible_are_still_read():
-    # Decoding while parsing needs a call that the parser alone doesn't.
+    # Decoding while parsing needs a call that the parser alone doesn't. How deep
+    # is possible depends on Python: about 490 up to 3.11, thousands from 3.12.
     text = json.dumps(_document())
-    for depth in range(430, 500):
+    for depth in (*range(430, 500), 3_000, 20_000):
         nested = '{"$": "list", "v": [' * depth + "1" + "]}" * depth
         data = gzip.compress(text.replace('"a"', nested).encode())
         _assert_read_as_if_parsed_whole(data)
