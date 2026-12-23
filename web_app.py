@@ -712,7 +712,22 @@ def read_sample(path):
     return pd.read_csv(APP_DIR / path)
 
 
-@st.cache_resource(show_spinner=False, max_entries=4)
+# Tables these caches keep in the server's memory, shared by every session and
+# without a time limit. RETENTION says so wherever data is uploaded or saved.
+MAX_CACHED_UPLOADS = 4
+MAX_CACHED_REOPENED = 2
+RETENTION = (
+    f"Up to {MAX_CACHED_UPLOADS} uploaded tables and {MAX_CACHED_REOPENED} reopened "
+    "analyses, counted across everyone using that server, stay in its memory until "
+    "newer ones replace them or it restarts, even after your session ends."
+)
+UPLOAD_NOTE = (
+    "Your data is analyzed on the server running Visift, not in your browser. "
+    + RETENTION
+)
+
+
+@st.cache_resource(show_spinner=False, max_entries=MAX_CACHED_UPLOADS)
 def _loaded_upload(data, filename, sheet):
     return load_table(data, filename, sheet=sheet)
 
@@ -758,34 +773,46 @@ LOADED_ID_KEY = "loaded_id"
 
 
 # Session key of the analysis on screen: its data and settings after each
-# complete run, so that a refused upload can leave it as it is.
+# complete run, so that a refused file can leave it as it is.
 CURRENT_KEY = "current_analysis"
-# Session key of the analysis kept on screen after a refused upload: a copy of
-# CURRENT_KEY's record from when the file was refused, plus that file's id.
+# Session key of the analysis kept on screen after a refused file, or until a
+# saved analysis is chosen: a copy of CURRENT_KEY's record from that moment, plus
+# the refused file's id.
 KEPT_KEY = "kept_analysis"
 
 
 def remember_current_analysis(df, source_name, restore, target, filters):
+    # Starts an empty board if this dataset has none yet.
+    board_pins(st.session_state.get("export_csv_name", ""))
+
     st.session_state[CURRENT_KEY] = {
         # A reopened analysis already keeps its table; don't keep a second one.
         "df": df if restore is None else restore["saved"]["df"],
         "source_name": source_name,
         "target": target,
         "filters": filters,
+        "types": type_overrides(source_name),
+        "show_all": bool(st.session_state.get(show_all_key(source_name))),
         # Another file can start loading, and set these, without reaching the
-        # screen.
+        # screen. The board is the live one, so later pins are in it.
         "loaded": {
             key: st.session_state.get(key)
-            for key in (LOAD_NOTICES_KEY, LOADED_SOURCE_KEY, LOADED_ID_KEY)
+            for key in (
+                LOAD_NOTICES_KEY,
+                LOADED_SOURCE_KEY,
+                LOADED_ID_KEY,
+                RESTORE_KEY,
+                "board",
+            )
         },
     }
 
 
 def keep_current_analysis(refused_id=None):
     """
-    After a refused upload: stay on the analysis that was on screen, with its
-    outcome and filters (types and pins are kept per dataset anyway). Returns
-    what load_data does; stops the script if there was no analysis.
+    After a refused file: stay on the analysis that was on screen, with its
+    outcome, filters, types and pins. Returns what load_data does; stops the
+    script if there was no analysis.
 
     The record is copied once per refused file, because the filter widgets start
     from it and must not restart when the user changes them.
@@ -805,6 +832,14 @@ def keep_current_analysis(refused_id=None):
             "refused_id": refused_id,
         }
         st.session_state[KEPT_KEY] = kept
+
+        if st.session_state.get(RESTORE_KEY) is not kept["loaded"][RESTORE_KEY]:
+            # A saved analysis began to be restored but never reached the screen.
+            # If it has the same name, it replaced these too.
+            name = kept["source_name"]
+            st.session_state["type_overrides"][name] = kept["types"]
+            st.session_state[show_all_key(name)] = kept["show_all"]
+            st.session_state.pop(f"target::{name}", None)
 
     st.session_state.update(kept["loaded"])
     st.caption(f"Your current analysis is still shown: {kept['source_name']}")
@@ -840,6 +875,7 @@ def load_upload():
             "analyzed on a random sample."
         ),
     )
+    st.caption(UPLOAD_NOTE)
 
     if uploaded_file is None:
         st.info("Upload a CSV or Excel file to begin.")
@@ -951,10 +987,10 @@ def load_data():
         if choice == UPLOAD_OPTION:
             return load_upload()
 
-        st.session_state.pop(KEPT_KEY, None)
-
         if choice == REOPEN_OPTION:
             return load_saved_analysis()
+
+        st.session_state.pop(KEPT_KEY, None)
 
         st.session_state[LOAD_NOTICES_KEY] = []
 
@@ -1372,7 +1408,7 @@ RESTORE_KEY = "restore"
 SAVED_SUFFIX = " (saved analysis)"
 
 
-@st.cache_data(show_spinner=False, max_entries=2)
+@st.cache_data(show_spinner=False, max_entries=MAX_CACHED_REOPENED)
 def read_saved_analysis(data):
     """Cached loads_session, so filter changes don't re-read the file."""
 
@@ -1383,6 +1419,10 @@ def load_saved_analysis():
     """
     Upload widget for a .visift file. Restores its settings the first time
     each file is opened. Returns (df, source name, outcome to preselect).
+
+    The current analysis stays on screen until a file has passed every check,
+    because the uploader itself refuses files that are over the size limit or
+    have another extension, and the script never sees those.
     """
 
     uploaded_file = st.file_uploader(
@@ -1390,6 +1430,7 @@ def load_saved_analysis():
         type=[FILE_SUFFIX.lstrip(".")],
         help="A .visift file made with Save analysis.",
     )
+    st.caption(UPLOAD_NOTE)
 
     if uploaded_file is None:
         st.info(
@@ -1397,14 +1438,16 @@ def load_saved_analysis():
             "you left off."
         )
 
-        st.stop()
+        return keep_current_analysis()
 
     try:
         saved = read_saved_analysis(uploaded_file.getvalue())
     except UploadError as error:
         show_upload_error(error)
 
-        st.stop()
+        return keep_current_analysis(uploaded_file.file_id)
+
+    st.session_state.pop(KEPT_KEY, None)
 
     df = saved["df"]
     source_name = saved["source"]["name"] + SAVED_SUFFIX
@@ -1447,8 +1490,7 @@ def begin_restore(df, saved, source_name, restore_id, file_name):
             f"ignored: {', '.join(ignored[:10])}{more}."
         )
 
-    overrides = type_overrides(source_name)
-    overrides.clear()
+    overrides = {}
 
     for column, semantic_type in settings["type_overrides"].items():
         if column not in df.columns:
@@ -1476,6 +1518,10 @@ def begin_restore(df, saved, source_name, restore_id, file_name):
 
         overrides[column] = semantic_type
 
+    # Everything is checked: replace the session's settings. New objects, not
+    # changes in place, because the analysis still on screen may own the old ones
+    # (see keep_current_analysis).
+    st.session_state.setdefault("type_overrides", {})[source_name] = overrides
     # Start the outcome picker from the saved outcome, not a previous choice.
     st.session_state.pop(f"target::{source_name}", None)
     st.session_state[show_all_key(source_name)] = bool(
@@ -1717,6 +1763,12 @@ def save_wording(df, source):
 
     if source["columns_in_file"] > columns:
         parts.append(f"Only the {columns} columns you chose are included.")
+
+    if source["kind"] == "upload":
+        parts.append(
+            "Saving doesn't remove your data from the server running Visift. "
+            + RETENTION
+        )
 
     return " ".join(parts)
 

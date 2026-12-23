@@ -570,6 +570,14 @@ mypy                      # type-checks src/visift
 10. Rate recommendations with 👍 / 👎 next to **Pin to board**; after a 👎 you can say why (obvious, wrong chart type, misleading, not interesting). Votes help tune the ranking and store no data values (see the **How it works** tab).
 11. Click **Save analysis** (sidebar) to download a `.visift` file, and reopen it later from **Choose a dataset → Reopen a saved analysis** (see below).
 
+### Where your data is processed, and how long it stays
+
+The app analyzes your data on the server it runs on, not in your browser. For the live demo that is a hosted server shared by everyone who opens it. If you run Visift yourself, it is your own computer.
+
+Up to four uploaded tables and two reopened analyses, counted across everyone using that server, stay in its memory until newer ones replace them or the server restarts. That includes after your session ends: closing the tab doesn't delete them, and neither does **Save analysis**. Summaries of their columns are kept the same way. Other sessions can't browse them; a session gets a cached table only by loading the same file itself. The app doesn't write any of this to disk ([details](docs/saved_analysis_memory.md#what-the-app-keeps-in-memory-and-who-shares-it)).
+
+If your data shouldn't be on a shared server, run Visift on your own machine.
+
 ### Save an analysis and reopen it later
 
 ![Saving an analysis in Visift and reopening it in a new session](assets/save-reopen.gif)
@@ -588,13 +596,13 @@ What the file holds:
 - **Your choices:** outcome, column types, filters and pinned charts, which are identified by chart type and columns.
 - **No scores or rankings.** They are always recomputed, so a reopened analysis can't show stale numbers.
 
-It is gzip-compressed JSON with a format version (`gunzip -c customers.visift | head -c 500` shows the start), never a pickle, and nothing in it is executed. Damaged files, files that aren't saved analyses, and files from a newer Visift are refused with a reason and a next step.
+It is gzip-compressed JSON with a format version (`gunzip -c customers.visift | head -c 500` shows the start), never a pickle, and nothing in it is executed. Damaged files, files that aren't saved analyses, and files from a newer Visift are refused with a reason and a next step. Whatever the reason, your current analysis stays on screen with its outcome, filters, column types and pins. A saved analysis replaces it only once the file has passed every check.
 
 **Size limits:** a saved analysis can be at most 50 MB as a file and 64 MB once unpacked, and Visift must estimate that parsing it takes no more than 300 MB of memory. In practice:
 
 - 100,000 rows × 50 columns of numbers fit with up to about 10 characters per number. Full-precision random decimals fit up to about 100,000 × 33.
 - **Save analysis** applies the same limits. If the analysis is too large, it says so and suggests choosing fewer columns.
-- A file over the limits is refused before it is parsed, and your current analysis stays as it was. This can include files saved before these limits were added; load the original data and save again.
+- A file over the limits is refused before it is parsed. This can include files saved before these limits were added; load the original data and save again.
 
 The limits lower the memory risk, but they don't guarantee that a reopen, or a large upload, fits on a small host. See [what was measured and what wasn't](docs/saved_analysis_memory.md).
 

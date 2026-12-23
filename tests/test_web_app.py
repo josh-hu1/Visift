@@ -635,47 +635,6 @@ def test_reopen_lists_what_could_not_be_restored():
     )
 
 
-@pytest.mark.parametrize(
-    ("data", "message"),
-    [
-        (gzip.compress(b'{"format": "visift-session"}'), "damaged or incomplete"),
-        # Would take over 300 MB to read: refused while unpacking.
-        (
-            gzip.compress(
-                b'{"format": "visift-session", "x": [' + b"1," * 9_000_000 + b"1]}"
-            ),
-            "too large to reopen",
-        ),
-    ],
-    ids=["damaged", "too large"],
-)
-def test_reopening_a_refused_file_leaves_the_current_analysis_as_it_was(data, message):
-    app = AppTest.from_function(_reopen_script, default_timeout=240)
-    app.session_state["_file"] = data
-    app = _run(app)
-    _selectbox(app, "Choose a dataset").set_value("Titanic")
-    app = _run(app)
-    next(s for s in app.selectbox if s.label == "Column").set_value("pclass")
-    next(s for s in app.selectbox if s.label == "Treat as").set_value("categorical")
-    next(b for b in app.button if b.label == "Apply").click()
-    app = _run(app)
-    app = _click(app, _pin_buttons(app)[0])
-    board = [web_app.chart_key(p["chart"]) for p in _board(app)]
-    headings = _headings(app)
-    assert board
-
-    _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
-    app = _run(app)
-    assert any(message in e.value for e in app.error)
-    assert not app.tabs
-
-    _selectbox(app, "Choose a dataset").set_value("Titanic")
-    app = _run(app)
-    assert [web_app.chart_key(p["chart"]) for p in _board(app)] == board
-    assert app.session_state["type_overrides"]["Titanic"] == {"pclass": "categorical"}
-    assert _headings(app) == headings
-
-
 def test_code_from_a_reopened_analysis_reads_the_saved_file(tmp_path, monkeypatch):
     before, _, data = _saved_titanic_session()
     app = _reopen(data)
@@ -723,13 +682,6 @@ def test_code_from_a_reopened_sample_says_how_it_differs_from_the_original():
     assert "open('sales.visift', \"rb\")" in lines
 
 
-def test_reopen_explains_a_refused_file():
-    app = _reopen(b"id,name\n1,a\n")
-
-    assert any("isn't a Visift saved analysis" in e.value for e in app.error)
-    assert not app.tabs
-
-
 def test_save_wording_discloses_sampling_and_chosen_columns():
     df = pd.DataFrame({"x": range(3), "y": range(3)})
     whole = {"name": "a.csv", "kind": "upload", "rows_in_file": 3, "columns_in_file": 2}
@@ -743,6 +695,47 @@ def test_save_wording_discloses_sampling_and_chosen_columns():
     wording = web_app.save_wording(df, sampled)
     assert "3 of the 250,000 rows in your file, not your original upload" in wording
     assert "Only the 2 columns you chose are included" in wording
+
+
+def test_upload_and_save_say_how_long_data_stays_on_the_server(monkeypatch):
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = None
+    app = _run(app)
+
+    def notes(app):
+        return [c.value for c in app.caption if "stay in its memory" in c.value]
+
+    assert not notes(app)  # a sample: nothing was uploaded
+
+    for option in (web_app.UPLOAD_OPTION, web_app.REOPEN_OPTION):
+        _selectbox(app, "Choose a dataset").set_value(option)
+        app = _run(app)
+        (note,) = notes(app)
+        assert "on the server running Visift, not in your browser" in note
+        assert "Up to 4 uploaded tables and 2 reopened analyses" in note
+        assert "until newer ones replace them or it restarts" in note
+        assert "even after your session ends" in note
+
+    source = {"name": "a", "kind": "upload", "rows_in_file": 3, "columns_in_file": 1}
+    df = pd.DataFrame({"x": range(3)})
+    wording = web_app.save_wording(df, source)
+    assert "Saving doesn't remove your data from the server" in wording
+    assert web_app.RETENTION in wording
+    assert web_app.RETENTION not in web_app.save_wording(
+        df, {**source, "kind": "sample"}
+    )
+
+    # What the note says is what the cache does: four tables, the oldest unused
+    # one out first.
+    loaded = []
+    monkeypatch.setattr(
+        web_app, "load_table", lambda data, *_, **__: loaded.append(data)
+    )
+    web_app._loaded_upload.clear()
+    for data in (b"1", b"2", b"3", b"4", b"1", b"5", b"1", b"2"):
+        web_app._loaded_upload(data, "a.csv", None)
+    web_app._loaded_upload.clear()
+    assert loaded == [b"1", b"2", b"3", b"4", b"5", b"2"]
 
 
 def test_pins_are_saved_by_chart_identity():
@@ -915,7 +908,7 @@ def _on_screen(app):
     return {
         "headings": _headings(app),
         "summary": [c.value for c in app.caption if "chart candidates" in c.value],
-        "takeaways": [i.value for i in app.info if "file to begin" not in i.value],
+        "takeaways": [i.value for i in app.main.info],
         "outcome": _selectbox(app, "Focus on an outcome (optional)").value,
         "filters": [
             _filter(app, label).value
@@ -1026,16 +1019,156 @@ def test_a_refused_upload_keeps_a_reopened_analysis():
     assert _on_screen(app) == before
 
 
-def test_a_refused_upload_with_nothing_on_screen_just_says_why():
+@pytest.mark.parametrize(
+    ("option", "message"),
+    [
+        (web_app.UPLOAD_OPTION, "no data rows"),
+        (web_app.REOPEN_OPTION, "isn't a Visift saved analysis"),
+    ],
+)
+def test_a_refused_file_with_nothing_on_screen_just_says_why(option, message):
     app = AppTest.from_function(_reopen_script, default_timeout=240)
     app.session_state["_file"] = b"a,b\n"
     app.session_state["_file_name"] = "header.csv"
     app = _run(app)
     del app.session_state[web_app.CURRENT_KEY]
-    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
+    _selectbox(app, "Choose a dataset").set_value(option)
     app = _run(app)
-    assert any("no data rows" in e.value for e in app.error)
+    assert any(message in e.value for e in app.error)
     assert not app.tabs
+
+
+def _refused_saved_files():
+    """(kind, bytes, message): every way a .visift file can be refused."""
+
+    good = _titanic_file(pd.read_csv(TITANIC_CSV))
+    document = json.loads(gzip.decompress(good))
+
+    def packed(**changes):
+        return gzip.compress(json.dumps({**document, **changes}).encode())
+
+    numbers = b"1," * 9_000_000  # would take over 300 MB to read
+
+    return [
+        ("malformed: not gzip", b"id,name\n1,a\n", "isn't a Visift saved analysis"),
+        ("malformed: cut off", good[: len(good) // 2], "damaged or incomplete"),
+        ("malformed: not JSON", gzip.compress(b"{"), "damaged or incomplete"),
+        ("malformed: no settings", packed(settings=None), "damaged or incomplete"),
+        (
+            "malformed: wrong row count",
+            packed(data={**document["data"], "rows": 1}),
+            "damaged or incomplete",
+        ),
+        (
+            "oversized: packed",
+            b"\x1f\x8b" + bytes(web_app.MAX_UPLOAD_MB * 1024 * 1024),
+            "larger than 50 MB",
+        ),
+        (
+            "oversized: unpacked",
+            gzip.compress(b'{"format": "visift-session", "x": [' + numbers + b"1]}"),
+            "too large to reopen",
+        ),
+        ("unsupported: other format", packed(format="x"), "isn't a Visift saved"),
+        ("unsupported: newer", packed(format_version=2), "newer version of Visift"),
+        ("unsupported: older", packed(format_version=0), "File format 0 isn't"),
+    ]
+
+
+def test_a_refused_saved_file_keeps_the_analysis_and_its_controls_work():
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = None
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    app = _customize(_run(app), "age", 20, "pclass")
+    before = _on_screen(app)
+    assert before["outcome"] == "age" and before["pins"]
+    assert before["types"] == {"Titanic": {"pclass": "categorical"}}
+
+    # Still there while no file has arrived: the uploader itself refuses files
+    # over 50 MB or with another extension, and the script never sees those.
+    _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+    app = _run(app)
+    assert any("Choose a .visift file" in i.value for i in app.sidebar.info)
+    assert _on_screen(app) == before
+
+    for kind, data, message in _refused_saved_files():
+        app = _put_file(app, data, "saved.visift", file_id=kind)
+        assert any(message in e.value for e in app.sidebar.error), kind
+        assert any("still shown: Titanic" in c.value for c in app.caption), kind
+        assert not app.success, kind  # nothing says it was reopened
+        assert _on_screen(app) == before, kind
+
+    # The kept analysis still responds, and removing the file or picking
+    # another refused one doesn't undo that.
+    _filter(app, "Minimum score").set_value(10)
+    _selectbox(app, "Focus on an outcome (optional)").set_value("fare")
+    app = _click(_run(app), _pin_buttons(app)[1])
+    changed = _on_screen(app)
+    assert changed["outcome"] == "fare" and changed["filters"][1] == 10
+    assert len(changed["pins"]) == len(before["pins"]) + 1
+    app = _put_file(app, None)
+    assert not app.error
+    assert _on_screen(app) == changed
+    app = _put_file(app, b"x", "saved.visift")
+    assert _on_screen(app) == changed
+
+    # A file that passes every check replaces it.
+    app = _put_file(app, _titanic_file(pd.read_csv(TITANIC_CSV)), "saved.visift")
+    assert not app.error and any("Reopened" in s.value for s in app.success)
+    assert not any("still shown" in c.value for c in app.caption)
+    assert not _board(app)
+
+
+@pytest.mark.parametrize("current", ["sample", "reopened"])
+def test_a_reopen_that_never_finished_leaves_nothing_behind(current, monkeypatch):
+    _, _, data = _saved_titanic_session()
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+
+    if current == "sample":
+        app.session_state["_file"] = None
+        app = _run(app)
+        _selectbox(app, "Choose a dataset").set_value("Titanic")
+        app = _customize(_run(app), "age", 20, "pclass")
+        _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+        name = "Titanic"
+    else:  # the same name as the file that doesn't finish
+        app.session_state["_file"] = data
+        app = _run(app)
+        _selectbox(app, "Choose a dataset").set_value(web_app.REOPEN_OPTION)
+        app = _run(app)
+        _filter(app, "Minimum score").set_value(10)
+        _selectbox(app, "Focus on an outcome (optional)").set_value("age")
+        name = "Titanic" + web_app.SAVED_SUFFIX
+
+    app = _run(app)
+    before = _on_screen(app)
+    reopened = [s.value for s in app.success]
+    show_all = (
+        app.session_state[web_app.show_all_key(name)] if current == "reopened" else None
+    )
+    assert before["pins"] and before["outcome"] == "age"
+    assert before["types"][name] == {"pclass": "categorical"}
+    assert bool(reopened) is (current == "reopened")
+
+    # A valid file with other settings, interrupted during its analysis.
+    document = json.loads(gzip.decompress(data))
+    document["settings"].update(target="fare", type_overrides={"sibsp": "categorical"})
+    document["settings"]["filters"]["show_all_distributions"] = False
+    document["pins"] = []
+    with monkeypatch.context() as patch:
+        patch.setattr("visift.pipeline.analyze", lambda *_, **__: web_app.st.stop())
+        app = _put_file(app, gzip.compress(json.dumps(document).encode()), "b.visift")
+    assert not app.tabs
+
+    app = _put_file(app, b"x", "c.visift")
+    assert app.sidebar.error
+    after = _on_screen(app)
+    assert after["types"][name] == before["types"][name]
+    assert {**after, "types": None} == {**before, "types": None}
+    assert [s.value for s in app.success] == reopened
+    if current == "reopened":
+        assert app.session_state[web_app.show_all_key(name)] == show_all
 
 
 # --------------------------------------------------
