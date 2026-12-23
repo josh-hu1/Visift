@@ -53,14 +53,21 @@ only, so a draft can't reach a saved file.
 - **"The same table"** means the same data and schema: every value in every row,
   which cells are empty, the column names and their order, and each value's type
   (1 and "1" differ). File name, shape and column names don't decide it, so a
-  renamed copy is the same table and an edited file with the same name isn't.
+  renamed copy is the same table and an edited file with the same name isn't. The
+  current analysis can be an upload, a sample or a reopened analysis. A saved file
+  holds only the analyzed columns, so if some were left out, its table isn't the
+  same as the full upload.
 - **Pins and filters** carry over only from an analysis of the same table, and are
   checked against the columns and types being committed. A pin is kept if the new
   analysis still generates that chart, with its new score. Every pin, filter or
   type that can't be kept is named after **Analyze**, with the reason. For another
   table, the preview also says before **Analyze** how many pins will be cleared.
 - **The current analysis that is kept is the latest one**, including edits made
-  after the draft was opened. A draft never holds a copy of it to go back to.
+  after the draft was opened or while it is being analyzed. A draft never holds a
+  copy of it to go back to. Such an edit restarts a running analysis.
+- **The replacement is one step.** Streamlit can interrupt a run whenever the
+  session is used, so the new record is stored with a single assignment. An
+  interrupted analysis starts again or, if it was cancelled, changes nothing.
 
 ## Acceptance criteria
 

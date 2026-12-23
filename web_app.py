@@ -862,10 +862,14 @@ def keep_current_analysis(refused_id=None, note=True):
     """
 
     kept = st.session_state.get(KEPT_KEY)
+    current = st.session_state.get(CURRENT_KEY)
 
-    if kept is None or refused_id not in (None, kept["refused_id"]):
-        current = st.session_state.get(CURRENT_KEY)
-
+    if (
+        kept is None
+        or refused_id not in (None, kept["refused_id"])
+        # An upload was analyzed since.
+        or kept["loaded"][LOADED_ID_KEY] != current["loaded"][LOADED_ID_KEY]
+    ):
         if current is None:
             st.stop()
 
@@ -874,12 +878,13 @@ def keep_current_analysis(refused_id=None, note=True):
             "filters": {**current["filters"], "key": f"kept::{uuid.uuid4().hex}"},
             "refused_id": refused_id,
         }
-        st.session_state[KEPT_KEY] = kept
         # A saved analysis of the same name may have replaced these without
         # reaching the screen; an upload that was just analyzed sets them here.
         name = kept["source_name"]
         st.session_state.setdefault("type_overrides", {})[name] = kept["types"]
         st.session_state[show_all_key(name)] = kept["show_all"]
+        # Last: if the run is interrupted before this, the next one starts over.
+        st.session_state[KEPT_KEY] = kept
 
     st.session_state.update(kept["loaded"])
 
@@ -984,7 +989,7 @@ def load_upload(area):
 
         area.empty()
 
-    on_screen = current_analysis_of(draft) is not None
+    on_screen = is_on_screen(draft)
 
     if draft["open"]:
         with area.container():
@@ -1097,6 +1102,7 @@ def new_draft(file, table, name):
             "rows_in_file": table["rows_in_file"],
             "columns_in_file": table["df"].shape[1],
         },
+        "table_ids": {},  # of analyses that aren't from an upload, once compared
         "profiles": {},  # column: its inferred profile, once read
         "problems": {},  # (column, type): why it doesn't fit, once checked
     }
@@ -1106,17 +1112,40 @@ def new_draft(file, table, name):
 
 
 def current_analysis_of(draft):
-    """The analysis on screen if it is of the draft's table, else None."""
+    """
+    The analysis on screen if it is of the draft's table, else None. It can also
+    be a sample or a reopened analysis with the same data.
+    """
 
     current = st.session_state.get(CURRENT_KEY)
 
-    if current is None or current["loaded"][LOADED_ID_KEY][:2] != (
-        "upload",
-        draft["table_id"],
-    ):
+    if current is None:
         return None
 
-    return current
+    kind, loaded = current["loaded"][LOADED_ID_KEY][:2]
+
+    if kind == "upload":  # the whole table's id, also if columns were left out
+        table_id = loaded
+    else:
+        table_ids = draft["table_ids"]
+
+        if (kind, loaded) not in table_ids:
+            table_ids[kind, loaded] = table_key(current["df"])
+
+        table_id = table_ids[kind, loaded]
+
+    return current if table_id == draft["table_id"] else None
+
+
+def is_on_screen(draft):
+    """Whether the analysis on screen came from checking this upload's table."""
+
+    current = st.session_state.get(CURRENT_KEY)
+
+    return current is not None and current["loaded"][LOADED_ID_KEY][:2] == (
+        "upload",
+        draft["table_id"],
+    )
 
 
 def open_draft(draft):
@@ -1505,10 +1534,10 @@ def analyze_draft(draft, area):
     except Exception as error:
         draft.update(analyzing=False, error=f"{type(error).__name__}: {error}")
     else:
-        # The whole replacement: one record, which is then shown as the current
-        # analysis with new widgets.
+        # The whole replacement, in one step: Streamlit can interrupt a run at any
+        # use of the session, so there is only one. keep_current_analysis then
+        # shows the new record, with new widgets.
         st.session_state[CURRENT_KEY] = replacement
-        st.session_state.pop(KEPT_KEY, None)
         close_draft(draft)
         draft["messages"] = messages
 
@@ -3479,6 +3508,10 @@ def type_overrides(dataset_key):
     return st.session_state.setdefault("type_overrides", {}).setdefault(dataset_key, {})
 
 
+# Session key of why the last type set in the Dataset tab doesn't fit, until shown.
+TYPE_PROBLEM_KEY = "type_problem"
+
+
 def type_problem(df, column, semantic_type):
     """Why the column can't have this type, as a sentence, or None."""
 
@@ -3507,22 +3540,34 @@ def display_type_overrides(df, dataset_key):
         column_col, type_col, button_col = st.columns(
             [2, 3, 1], vertical_alignment="bottom"
         )
-        column = column_col.selectbox("Column", list(map(str, df.columns)))
-        semantic_type = type_col.selectbox(
+        table = f"{dataset_key}::{st.session_state[LOADED_ID_KEY][-1]}"
+        column_key, type_key = f"type_column::{table}", f"type_choice::{table}"
+        column_col.selectbox("Column", list(map(str, df.columns)), key=column_key)
+        type_col.selectbox(
             "Treat as",
             list(OVERRIDE_TYPES),
             format_func=lambda t: f"{format_semantic_type(t)}: {OVERRIDE_TYPES[t]}",
+            key=type_key,
         )
-        submitted = button_col.form_submit_button("Apply")
 
-    if submitted:
-        problem = type_problem(df, column, semantic_type)
+        # Callbacks, because a run that analyzes an upload doesn't get as far as
+        # this tab, and a click made meanwhile would be lost.
+        def apply():
+            column = st.session_state[column_key]
+            semantic_type = st.session_state[type_key]
+            problem = type_problem(df, column, semantic_type)
 
-        if problem is not None:
-            st.error(problem)
-        else:
-            overrides[column] = semantic_type
-            st.rerun()
+            if problem is None:
+                overrides[column] = semantic_type
+            else:
+                st.session_state[TYPE_PROBLEM_KEY] = problem
+
+        button_col.form_submit_button("Apply", on_click=apply)
+
+    problem = st.session_state.pop(TYPE_PROBLEM_KEY, None)
+
+    if problem is not None:
+        st.error(problem)
 
     if overrides:
         st.caption(
@@ -3533,9 +3578,9 @@ def display_type_overrides(df, dataset_key):
             )
         )
 
-        if st.button("Reset column types", key="reset_type_overrides"):
-            overrides.clear()
-            st.rerun()
+        st.button(
+            "Reset column types", key="reset_type_overrides", on_click=overrides.clear
+        )
 
 
 def display_dataset_tab(df, profile, source_name, notes=(), noted_charts=()):

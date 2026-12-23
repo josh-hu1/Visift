@@ -1511,18 +1511,22 @@ def test_pins_and_filters_carry_over_where_they_fit_the_same_table():
     assert not app.main.warning
 
     # Without two of the pinned charts' columns, without any date (so no line
-    # chart), and with a type under which the histogram becomes a count bar.
+    # chart), and with a type under which the histogram becomes a count bar. The
+    # pins and filters are the latest ones, also those set with the draft open.
     app = _click(app, _button(app, "Change columns, types or outcome"))
-    app = _analyze(
-        _choose(app, ["Discount", "Signup date"], {"Tenure (months)": "Categorical"})
-    )
+    app = _choose(app, ["Discount", "Signup date"], {"Tenure (months)": "Categorical"})
+    _filter(app, "Minimum score").set_value(5)
+    app = _click(_run(app), next(b for b in app.button if b.label == "Unpin" and b.key))
+    pins = [web_app.chart_key(p["chart"]) for p in _board(app)]
+    assert len(pins) == 3
+    app = _analyze(app)
     (warning,) = [w.value for w in app.main.warning]
     kept = [web_app.chart_key(p["chart"]) for p in _board(app)]
     assert kept == [p for p in pins if "|Region|" in p or "|Support calls|" in p]
     assert warning.count("isn't generated with these columns and types") == 2
     assert "Discount" in warning and "Tenure" in warning
     assert "Chart type filter: Line chart isn't among" in warning
-    assert _on_screen(app)["filters"][:2] == [["bar"], 0]
+    assert _on_screen(app)["filters"][:2] == [["bar"], 5]
     *_, result = app.session_state["_visift_analysis_cache"].values()
     available = web_app.available_pins(result[2], result[6], result[7])
     for pin in _board(app):  # with the new analysis's scores
@@ -1537,9 +1541,204 @@ def test_pins_and_filters_carry_over_where_they_fit_the_same_table():
     app = _analyze(app)
     assert not _board(app)
     (warning,) = [w.value for w in app.main.warning]
-    assert warning.count("belongs to renamed.csv") == 2
+    assert warning.count("belongs to renamed.csv") == 1
     assert "The filters set for renamed.csv were reset" in warning
     assert _selectbox(app, OUTCOME).value is None
+
+
+def test_a_reopened_analysis_of_the_same_data_is_of_the_same_table():
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = None
+    app.session_state["_keep_saved_file"] = True
+    app = _analyze(_choose(_open_draft(_run(app)), outcome="Churned"))
+    _filter(app, "Minimum score").set_value(20)
+    app = _click(_run(app), _pin_buttons(app)[0])
+    before = _on_screen(app)
+
+    app = _reopen(app.session_state["_saved_file"])
+    app = _open_draft(app, name="again.csv")
+    assert any("still shown: messy.csv (saved" in c.value for c in app.caption)
+    assert _draft(app)["choices"]["target"] == "Churned"
+    app = _analyze(app)
+    after = _on_screen(app)
+    assert app.session_state["export_csv_name"] == "again.csv"
+    assert not app.main.warning
+    for part in ("headings", "outcome", "filters", "pins"):
+        assert after[part] == before[part], part
+
+
+def test_a_type_set_on_the_current_analysis_during_an_analysis_is_kept(monkeypatch):
+    app = _open_draft(_pinned_titanic())
+    before = _on_screen(app)
+
+    def fail(*_, **__):
+        raise RuntimeError("no luck")
+
+    # Apply is clicked while the draft is being analyzed, which then fails. That
+    # run never gets as far as the Dataset tab.
+    _selectbox(app, "Column").set_value("sibsp")
+    _selectbox(app, "Treat as").set_value("categorical")
+    _draft(app)["analyzing"] = True
+    with monkeypatch.context() as patch:
+        patch.setattr("visift.pipeline.analyze", fail)
+        app = _button(app, "Apply").click().run()
+    app = _run(app)
+    assert any("couldn't be analyzed" in p for p in _problems(app))
+    after = _on_screen(app)
+    assert after["types"]["Titanic"] == {
+        "pclass": "categorical",
+        "sibsp": "categorical",
+    }
+    for part in ("outcome", "filters", "pins"):
+        assert after[part] == before[part], part
+
+
+class _Interrupted(BaseException):
+    """As Streamlit's own, not an Exception."""
+
+
+class _Session(dict):
+    """
+    Session state whose n-th use raises: Streamlit interrupts a run for the next
+    one at any use of the session, before it takes effect.
+    """
+
+    left = None
+
+    def _use(self):
+        if self.left is not None:
+            self.left -= 1
+            if self.left < 0:
+                self.left = None
+                raise _Interrupted
+
+    def __getitem__(self, key):
+        self._use()
+        return super().__getitem__(key)
+
+    def __setitem__(self, key, value):
+        self._use()
+        super().__setitem__(key, value)
+
+    def __contains__(self, key):
+        self._use()
+        return super().__contains__(key)
+
+    def get(self, key, default=None):
+        return self[key] if key in self else default
+
+    def setdefault(self, key, default=None):
+        if key not in self:
+            self[key] = default
+        return self[key]
+
+    def pop(self, key, *default):
+        self._use()
+        return super().pop(key, *default)
+
+    def update(self, values):
+        for key, value in values.items():
+            self[key] = value
+
+
+def test_an_interrupted_replacement_happens_whole_or_not_at_all(monkeypatch):
+    old_df = pd.DataFrame({"g": list("abcd") * 10, "v": range(40)})
+    new_df = pd.DataFrame({"g": list("abcd") * 10, "w": [i % 7 for i in range(40)]})
+    chart = {"chart": "bar", "x": "g", "y": "v"}
+    result = analyze(new_df)
+    # In place of the engine: this is about what is stored, and when.
+    monkeypatch.setattr(web_app, "profile_data", lambda *_: result["profile"])
+    monkeypatch.setattr(
+        web_app,
+        "analyze_dataset",
+        lambda *_, **__: (
+            result["profile"],
+            result["candidates"],
+            result["recommendations"],
+            result["notes"],
+            [],
+            0.0,
+            result["paradoxes"],
+            result["distributions"],
+        ),
+    )
+
+    def session():
+        """An analysis kept on screen, with a pin and a filter; a draft analyzing."""
+
+        state = _Session()
+        monkeypatch.setattr(web_app.st, "session_state", state)
+        filters = {
+            "chart_types": ["bar"],
+            "minimum_score": 35,
+            "max_recommendations": 1,
+        }
+        state[web_app.CURRENT_KEY] = {
+            "df": old_df,
+            "source_name": "same.csv",
+            "target": None,
+            "filters": filters,
+            "unfiltered": filters,
+            "types": {"g": "categorical"},
+            "show_all": False,
+            "loaded": {
+                web_app.LOAD_NOTICES_KEY: [],
+                web_app.LOADED_SOURCE_KEY: {"name": "same.csv"},
+                web_app.LOADED_ID_KEY: ("sample", "old"),
+                web_app.RESTORE_KEY: None,
+                "board": {
+                    "dataset": "same.csv",
+                    "pins": [{"kind": "recommendation", "chart": chart}],
+                },
+            },
+        }
+        web_app.keep_current_analysis()
+        state[f"minimum_score::{state[web_app.KEPT_KEY]['filters']['key']}"] = 10
+        table = {"df": new_df, "notices": [], "rows_in_file": 40}
+        draft = web_app.new_draft(("id", None), table, "same.csv")
+        state[web_app.DRAFT_KEY] = draft
+        web_app.set_choices(draft, ["g", "w"], {"w": "ordinal"}, None)
+        draft["analyzing"] = True
+        return state, draft
+
+    def run(draft):
+        if draft["analyzing"]:
+            web_app.analyze_draft(draft, web_app.st.container())
+        return web_app.keep_current_analysis()
+
+    def shown(state, draft):
+        kept = state[web_app.KEPT_KEY]
+        return {
+            "columns": list(kept["df"].columns),
+            "filters": {k: v for k, v in kept["filters"].items() if k != "key"},
+            "types": state["type_overrides"]["same.csv"],
+            "pins": len(state["board"]["pins"]),
+            "messages": draft["messages"],
+        }
+
+    state, draft = session()
+    old = {**shown(state, draft), "messages": []}
+    run(draft)
+    new = shown(state, draft)
+    assert old["pins"] == 1 and old["types"] == {"g": "categorical"}
+    assert new["columns"] == ["g", "w"] and new["types"] == {"w": "ordinal"}
+    assert new["pins"] == 0 and len(new["messages"]) == 2  # the pin and the filter
+
+    for uses in range(200):
+        state, draft = session()
+        state.left = uses
+        try:
+            run(draft)
+        except _Interrupted:
+            pass
+        else:
+            break
+        if draft["analyzing"]:  # not replaced yet: still the old one, untouched
+            assert state[web_app.CURRENT_KEY]["df"] is old_df
+            assert shown(state, draft) == old
+        run(draft)  # the run that interrupted it
+        assert shown(state, draft) == new, uses
+    assert 10 < uses < 199
 
 
 def test_the_same_table_means_the_same_data_and_schema():
