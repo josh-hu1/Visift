@@ -567,7 +567,7 @@ def test_saved_analysis_reopens_with_its_settings_and_board():
 
     assert any("Reopened **Titanic**" in s.value for s in app.success)
     assert not app.warning
-    assert app.selectbox(key=f"target::{name}").value == "survived"
+    assert _selectbox(app, "Focus on an outcome (optional)").value == "survived"
     assert (
         next(m for m in app.multiselect if m.label == "Chart types").value
         == (filters["chart_types"])
@@ -1156,9 +1156,10 @@ def test_a_reopen_that_never_finished_leaves_nothing_behind(current, monkeypatch
     document["settings"].update(target="fare", type_overrides={"sibsp": "categorical"})
     document["settings"]["filters"]["show_all_distributions"] = False
     document["pins"] = []
+    other = gzip.compress(json.dumps(document).encode())
     with monkeypatch.context() as patch:
         patch.setattr("visift.pipeline.analyze", lambda *_, **__: web_app.st.stop())
-        app = _put_file(app, gzip.compress(json.dumps(document).encode()), "b.visift")
+        app = _put_file(app, other, "b.visift")
     assert not app.tabs
 
     app = _put_file(app, b"x", "c.visift")
@@ -1169,6 +1170,20 @@ def test_a_reopen_that_never_finished_leaves_nothing_behind(current, monkeypatch
     assert [s.value for s in app.success] == reopened
     if current == "reopened":
         assert app.session_state[web_app.show_all_key(name)] == show_all
+
+    # Uninterrupted, it replaces everything, and a refused file then keeps that.
+    # Its outcome picker is a new one: with the same key, the browser would go on
+    # showing (and then send back) the outcome picked before.
+    picker = _selectbox(app, "Focus on an outcome (optional)").key
+    app = _put_file(app, other, "b.visift", file_id="again")
+    assert _selectbox(app, "Focus on an outcome (optional)").key != picker
+    replaced = _on_screen(app)
+    assert replaced["outcome"] == "fare" and not replaced["pins"]
+    assert replaced["types"]["Titanic" + web_app.SAVED_SUFFIX] == {
+        "sibsp": "categorical"
+    }
+    app = _put_file(app, b"x", "c.visift", file_id="refused again")
+    assert _on_screen(app) == replaced
 
 
 # --------------------------------------------------

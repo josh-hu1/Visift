@@ -63,6 +63,29 @@ def apply_custom_theme():
             display: none;
         }
 
+        /* A file the uploader itself refuses (too large, or another
+           extension): show its reason under the file name. Streamlit only
+           shows it on hover. */
+        [data-testid="stFileChip"]:has([role="alert"]) {
+            flex-wrap: wrap;
+            height: auto;
+            max-height: none;
+        }
+
+        [data-testid="stFileChip"] [role="alert"] {
+            position: static;
+            flex-basis: 100%;
+            width: auto;
+            height: auto;
+            margin: 0;
+            padding: 0 0 0.35rem;
+            overflow: visible;
+            clip: auto;
+            clip-path: none;
+            white-space: normal;
+            font-size: 0.875rem;
+        }
+
         /* =========================
            Global app
         ========================= */
@@ -839,7 +862,6 @@ def keep_current_analysis(refused_id=None):
             name = kept["source_name"]
             st.session_state["type_overrides"][name] = kept["types"]
             st.session_state[show_all_key(name)] = kept["show_all"]
-            st.session_state.pop(f"target::{name}", None)
 
     st.session_state.update(kept["loaded"])
     st.caption(f"Your current analysis is still shown: {kept['source_name']}")
@@ -1522,8 +1544,6 @@ def begin_restore(df, saved, source_name, restore_id, file_name):
     # changes in place, because the analysis still on screen may own the old ones
     # (see keep_current_analysis).
     st.session_state.setdefault("type_overrides", {})[source_name] = overrides
-    # Start the outcome picker from the saved outcome, not a previous choice.
-    st.session_state.pop(f"target::{source_name}", None)
     st.session_state[show_all_key(source_name)] = bool(
         settings["filters"]["show_all_distributions"]
     )
@@ -3071,15 +3091,21 @@ def main():
         for column in [c for c in overrides if c not in df.columns]:
             del overrides[column]
 
+        restore = active_restore(source_name)
+
         target = target_control(
             profile_data(df, tuple(sorted(overrides.items()))),
             default_target=default_target,
-            dataset_key=source_name,
+            # A new picker for each reopened file, so it starts from the saved
+            # outcome: the browser would keep the one picked in an earlier file
+            # of the same name.
+            dataset_key=source_name
+            if restore is None
+            else f"{source_name}::{restore['id']}",
         )
 
         update_link(source_name, target)
 
-        restore = active_restore(source_name)
         if restore is not None:
             check_restored_target(restore, target)
 
