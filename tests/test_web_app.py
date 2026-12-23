@@ -4,6 +4,7 @@ import gzip
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -2045,3 +2046,23 @@ def test_changing_a_loaded_upload_does_not_change_the_cached_one():
     expected = load_table(data, "shared.csv")
     pd.testing.assert_frame_equal(again["df"], expected["df"])
     assert again["notices"] == expected["notices"]
+
+
+def test_a_reopened_table_is_shared_and_changing_it_does_not_change_the_cached_one():
+    data = _titanic_file(pd.read_csv(TITANIC_CSV))
+    expected = loads_session(data)
+    first, second = (web_app.read_saved_analysis(data) for _ in range(2))
+    # One table in memory, not one more for every rerun.
+    assert np.shares_memory(first["df"]["fare"], second["df"]["fare"])
+
+    first["df"]["fare"] = 0
+    first["df"].columns = range(first["df"].shape[1])
+    first["settings"]["filters"]["minimum_score"] = 99
+    first["settings"]["type_overrides"]["age"] = "categorical"
+    first["source"]["name"] = "changed"
+    first["pins"].append({"changed": True})
+    first["notices"].append("changed")
+
+    again = web_app.read_saved_analysis(data)
+    pd.testing.assert_frame_equal(again.pop("df"), expected.pop("df"))
+    assert again == expected

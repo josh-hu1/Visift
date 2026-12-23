@@ -1,3 +1,4 @@
+import copy
 import hashlib
 import math
 import secrets
@@ -2098,11 +2099,23 @@ RESTORE_KEY = "restore"
 SAVED_SUFFIX = " (saved analysis)"
 
 
-@st.cache_data(show_spinner=False, max_entries=MAX_CACHED_REOPENED)
-def read_saved_analysis(data):
-    """Cached loads_session, so filter changes don't re-read the file."""
-
+@st.cache_resource(show_spinner=False, max_entries=MAX_CACHED_REOPENED)
+def _loaded_saved_analysis(data):
     return loads_session(data)
+
+
+def read_saved_analysis(data):
+    """
+    Cached loads_session, so filter changes don't re-read the file. As in
+    read_upload, the cached table is shared and callers get a shallow copy:
+    st.cache_data would keep a serialized copy too, and build another table for
+    every rerun.
+    """
+
+    saved = _loaded_saved_analysis(data)
+    others = {key: value for key, value in saved.items() if key != "df"}
+
+    return {**copy.deepcopy(others), "df": saved["df"].copy(deep=False)}
 
 
 def load_saved_analysis():
