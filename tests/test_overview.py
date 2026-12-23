@@ -88,24 +88,37 @@ def test_wide_tables_keep_the_most_correlated_columns(rng):
     assert {"x03", "x29"} <= set(overview["columns"])
 
 
-def test_pairs_are_the_same_as_for_the_whole_table_at_once(rng):
-    values = rng.normal(size=(300, 17)).round(1)
+def test_correlations_and_row_counts_are_those_of_pandas(rng):
+    values = rng.normal(size=(3_000, 12)).round(1)
+    values[:, 1] = values[:, 0]
+    values[:, 2] = -values[:, 0]
+    values[:, 3] = 7
     values[rng.random(values.shape) < 0.05] = np.nan
-    values[0, 2] = np.inf
-    df = pd.DataFrame(values, columns=[f"x{i:02d}" for i in range(17)])
-    overview = _overview(df)
+    values[:, 4:6] = np.where(rng.random((3_000, 1)) < 0.5, values[:, 4:6], np.nan)
+    values[9:, 6] = np.nan
+    values[:20, 7] = np.inf
+    df = pd.DataFrame(values, columns=[f"x{i:02d}" for i in range(12)])
+    profile = profile_dataset(df)
+    for column in profile["column_profiles"]:
+        column["semantic_type"] = (
+            "numeric_continuous"  # also the constant and thin ones
+        )
+    overview = correlation_overview(df, profile)
     columns = overview["columns"]
+    assert sorted(columns) == list(df.columns)
 
     finite = df[columns].replace(np.inf, np.nan)
-    expected = finite.corr(method="spearman").to_numpy(copy=True)
+    expected = finite.corr(method="spearman", min_periods=10).to_numpy(copy=True)
     np.fill_diagonal(expected, np.nan)
-    np.testing.assert_array_equal(overview["rho"].to_numpy(), expected)
+    np.testing.assert_allclose(overview["rho"], expected, rtol=0, atol=1e-12)
+    assert np.isnan(overview["rho"]["x03"]).all()  # constant
+    assert np.isnan(overview["rho"]["x06"]).all()  # 9 values
     present = finite.notna().astype(int)
     np.testing.assert_array_equal(overview["rows"], present.T @ present)
 
 
-def test_a_large_table_is_not_correlated_all_at_once(rng):
-    # That took 2.3 times its size on pandas 3, and 3.4 times on pandas 2.3.
+def test_correlating_a_large_table_does_not_copy_it(rng):
+    # DataFrame.corr took 2.3 times its size on pandas 3, and 3.4 on pandas 2.3.
     df = pd.DataFrame(rng.normal(size=(20_000, 30)), columns=[*map(str, range(30))])
     profile = profile_dataset(df)
 
@@ -117,7 +130,7 @@ def test_a_large_table_is_not_correlated_all_at_once(rng):
     finally:
         tracemalloc.stop()
 
-    assert peak < 2 * df.memory_usage(index=False).sum()
+    assert peak < 1.5 * df.memory_usage(index=False).sum()
 
 
 def test_figure_labels_values_and_colors():

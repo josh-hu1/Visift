@@ -1667,6 +1667,40 @@ def test_a_reopened_analysis_of_the_same_data_is_of_the_same_table():
         assert after[part] == before[part], part
 
 
+def test_a_reopened_analysis_survives_a_failed_upload_until_one_replaces_it(
+    monkeypatch,
+):
+    data = _titanic_file(pd.read_csv(TITANIC_CSV))
+    app = _reopen(data)
+    app.session_state["_keep_saved_file"] = True
+    app = _choose(_open_draft(_customize(app, "age", 20, "pclass")), outcome="Churned")
+    _filter(app, "Minimum score").set_value(10)
+    app = _run(app)
+    before, saved = _on_screen(app), _saved(app)
+    assert before["outcome"] == "age" and before["filters"][1] == 10
+    assert len(before["pins"]) == 1
+
+    def fail(*_, **__):
+        raise RuntimeError("no luck")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("visift.pipeline.analyze", fail)
+        app = _analyze(app)
+    assert any("messy.csv couldn't be analyzed" in p for p in _problems(app))
+    assert _on_screen(app) == before and _saved(app) == saved
+
+    # The table on screen is the cached one, not another copy of it.
+    cached = web_app.read_saved_analysis(data)["df"]
+    on_screen = app.session_state[web_app.CURRENT_KEY]["df"]
+    assert np.shares_memory(on_screen["fare"], cached["fare"])
+
+    app = _analyze(app)
+    assert app.session_state["export_csv_name"] == "messy.csv"
+    assert _selectbox(app, OUTCOME).value == "Churned"
+    # Nothing above changed what the file reopens as.
+    pd.testing.assert_frame_equal(cached, loads_session(data)["df"])
+
+
 def test_a_type_set_on_the_current_analysis_during_an_analysis_is_kept(monkeypatch):
     app = _open_draft(_pinned_titanic())
     before = _on_screen(app)

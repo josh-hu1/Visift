@@ -16,13 +16,13 @@ pairs reach the ranking (or the dataset notes) through their own scorers.
   together sit next to each other. Deterministic.
 """
 
-import itertools
 from typing import TypedDict
 
 import numpy as np
 import pandas as pd
 from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.spatial.distance import squareform
+from scipy.stats import rankdata
 
 from visift.types import DatasetProfile
 
@@ -30,6 +30,7 @@ NUMERIC_TYPES = {"numeric_continuous", "numeric_discrete"}
 MIN_COLUMNS = 3
 MAX_COLUMNS = 25
 MIN_PAIR_ROWS = 10
+BLOCK_ROWS = 1024  # multiplied at a time, to convert few ranks to float64 at once
 
 
 class CorrelationOverview(TypedDict):
@@ -50,11 +51,7 @@ def correlation_overview(
     if len(numeric) < MIN_COLUMNS:
         return None
 
-    rho = pd.DataFrame(np.nan, index=numeric, columns=numeric)
-    rows = rho.copy()
-
-    for part in _halves(numeric):
-        rho.loc[part, part], rows.loc[part, part] = _correlations(df, part)
+    rho, rows = _spearman(df, numeric)
 
     if len(numeric) > MAX_COLUMNS:
         strongest = rho.abs().where(~np.eye(len(numeric), dtype=bool)).max()
@@ -77,30 +74,63 @@ def correlation_overview(
     }
 
 
-def _halves(columns: list[str]) -> list[list[str]]:
-    """
-    Halves of the columns, with every two columns together in at least one.
-
-    Correlating columns takes about twice their memory, so it isn't done for a
-    whole table at once. A pair's result doesn't depend on the other columns.
-    """
-
-    quarters = [columns[start::4] for start in range(4)]
-
-    return [a + b for a, b in itertools.combinations(quarters, 2)]
-
-
-def _correlations(
+def _spearman(
     df: pd.DataFrame, columns: list[str]
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Spearman's rho, and the number of shared rows, for every two columns."""
+    """
+    Spearman's rho and the number of shared rows, for every two columns.
 
-    values = pd.DataFrame({c: pd.to_numeric(df[c], errors="coerce") for c in columns})
-    values = values.replace([np.inf, -np.inf], np.nan)
-    rho = values.corr(method="spearman", min_periods=MIN_PAIR_ROWS)
-    present = values.notna().astype(float)
+    DataFrame.corr gives the same values, but on top of a large table it takes two
+    to three times the table's memory. This takes well under one time.
+    """
 
-    return rho, present.T @ present
+    shape = (len(columns), len(df))
+    present = np.empty(shape, dtype=bool)
+    # Ranks minus their mean, and 0 where the value is missing. They are multiples
+    # of 0.5, which float32 holds exactly.
+    ranks = np.zeros(shape, dtype=np.float32)
+
+    for i, column in enumerate(columns):
+        numbers = pd.to_numeric(df[column], errors="coerce")
+        values = numbers.to_numpy(dtype=float, na_value=np.nan)
+        present[i] = np.isfinite(values)
+        ranks[i, present[i]] = _centered_ranks(values[present[i]])
+
+    products = np.zeros((len(columns), len(columns)))
+    rows = np.zeros_like(products)
+
+    for start in range(0, len(df), BLOCK_ROWS):
+        block = slice(start, start + BLOCK_ROWS)
+        part = ranks[:, block].astype(float)
+        products += part @ part.T
+        part = present[:, block].astype(float)
+        rows += part @ part.T
+
+    squares = np.outer(np.diag(products), np.diag(products))
+    counts = np.diag(rows)
+    # Two columns with values missing in different rows: rank the shared rows.
+    differ = (rows < counts) | (rows < counts[:, None])
+
+    for i, j in np.argwhere(np.triu(differ)):
+        shared = present[i] & present[j]
+        x, y = _centered_ranks(ranks[i, shared]), _centered_ranks(ranks[j, shared])
+        products[i, j] = products[j, i] = x @ y
+        squares[i, j] = squares[j, i] = (x @ x) * (y @ y)
+
+    rho = np.full_like(products, np.nan)
+    enough = (rows >= MIN_PAIR_ROWS) & (squares > 0)
+    np.divide(products, np.sqrt(squares), out=rho, where=enough)
+
+    return (
+        pd.DataFrame(rho, index=columns, columns=columns),
+        pd.DataFrame(rows, index=columns, columns=columns),
+    )
+
+
+def _centered_ranks(values: np.ndarray) -> np.ndarray:
+    """Ranks (the average for ties) minus their mean."""
+
+    return rankdata(values).astype(float) - (len(values) + 1) / 2
 
 
 def _cluster_order(rho: pd.DataFrame) -> list[str]:
