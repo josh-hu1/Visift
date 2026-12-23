@@ -10,7 +10,7 @@ measurements don't show.
   (664 MB)**, for a 100,000 × 50 table of short text. That is the highest of a
   handful of files, each reopened on a freshly started app. It is not an upper
   bound for every file the limits accept. On `b6a54d9` the same file peaks at
-  524 MiB (549 MB).
+  524 MiB (549 MB), and on `937fc6e` at 419 MiB (439 MB).
 - **Uploading** (measured on `86b1333`): a 48.5 MB CSV of long text peaked at
   **460 MiB (482 MB)** on pandas 3.0 and 433 MiB (454 MB) on pandas 2.3. Before the
   upload fix it was 689 MiB (722 MB) on pandas 3.0, over the 690 MB planning
@@ -30,12 +30,17 @@ measurements don't show.
 - **Several large files in a row** (measured on `256e3a6`): a session keeps the
   analysis on screen and the file being checked, not the files it had open before. Six
   uploads after three reopened analyses peaked at **568 MiB (596 MB)** instead of
-  926 MiB (971 MB). The third of the reopened analyses peaked at 699 MiB (733 MB), over
-  the planning figure, as it did before ([details](#several-large-files-in-a-row)).
+  926 MiB (971 MB). The third of the reopened analyses still peaked at 699 MiB (733 MB),
+  over the planning figure ([details](#several-large-files-in-a-row)).
+- **Reopening several large analyses in a row** (measured on `937fc6e`): five in a row
+  peaked at **546 MiB (572 MB)** instead of 713 MiB (748 MB). A file's values are no
+  longer all in memory as Python objects. Long text with an emoji in every row still peaks
+  at 1516 MiB (1590 MB), as before
+  ([details](#reopening-several-large-analyses-in-a-row)).
 
 ## Current figures
 
-Peaks of the whole app on `256e3a63d5447eaaa70b77c0bae22d190e328047`, which has all of
+Peaks of the whole app on `937fc6e5ba8174b39ecace43772ba575d940e8b3`, which has all of
 the changes above: the highest of three runs, each on a fresh server and in one
 session. The environment and the method are those of [Uploading over an analysis that
 is on screen](#uploading-over-an-analysis-that-is-on-screen). All are under the target,
@@ -43,20 +48,21 @@ is on screen](#uploading-over-an-analysis-that-is-on-screen). All are under the 
 
 | Steps | Highest, MiB (MB) | All three |
 |---|---|---|
-| Reopen a saved analysis (100,000 × 50 short text), pin four charts, upload 42 MB of numbers, **Analyze**, replace | 543 (569) | 537, 542, 543 |
-| The same with 48.5 MB of long text | 558 (585) | 548, 555, 558 |
-| Save the 42 MB of numbers | 414 (434) | 412, 413, 414 |
-| Save them with the long text open in **Check your data** | 523 (548) | 516, 518, 523 |
-| Save the 48.5 MB of long text | 426 (447) | 420, 424, 426 |
-| Save it with the numbers open in **Check your data** | 472 (495) | 462, 465, 472 |
+| Reopen a saved analysis (100,000 × 50 short text), pin four charts, upload 42 MB of numbers, **Analyze**, replace | 517 (543) | 509, 516, 517 |
+| The same with 48.5 MB of long text | 532 (558) | 527, 529, 532 |
+| Save the 42 MB of numbers | 416 (437) | 415, 415, 416 |
+| Save them with the long text open in **Check your data** | 521 (547) | 520, 521, 521 |
+| Save the 48.5 MB of long text | 427 (447) | 423, 426, 427 |
+| Save it with the numbers open in **Check your data** | 469 (492) | 460, 468, 469 |
+| Reopen five saved analyses in a row, each over the one before, the first with four pinned charts | 546 (572) | 534, 545, 546 |
 
 On Python 3.12.3 with the same library versions, the first two rows peaked at 544
-(571) and 555 (582), one run each.
+(571) and 555 (582) on `256e3a6`, one run each.
 
-Using the app meanwhile added little, one run each. Three clicks while the numbers were
-analyzed, with the long text on screen, gave 473 (496) for that step, against 463 to 473
-without clicks. Three clicks while the long text was read as the first file gave 457
-(479), against 443 at most.
+Using the app meanwhile added little on `256e3a6`, one run each. Three clicks while the
+numbers were analyzed, with the long text on screen, gave 473 (496) for that step, against
+463 to 473 without clicks. Three clicks while the long text was read as the first file gave
+457 (479), against 443 at most.
 
 ## Budget
 
@@ -85,11 +91,14 @@ limit is crossed:
 | Unpacked JSON (B) | 64 MiB | Text costs more than the estimate once in the app (when this was set, the table and a cached copy). |
 | Parse estimate, 2·B + 40·S + 72·C | 300 MiB | Each separator can be a float with its list slot (about 40 bytes), and each bracket an empty dict (72 bytes). |
 
-Only then is the file unpacked into a buffer of exactly B bytes and parsed. The
-text is freed once parsed, and each column's parsed values are freed once that
-column is decoded. **Save** checks the same limits, so it never writes a file
-that these limits would refuse. Reopening a refused file leaves the analysis on
-screen unchanged.
+Only then is the file unpacked into a buffer of exactly B bytes and parsed. A
+column is decoded as soon as the parser has read it, and its parsed values are
+freed. That is done for at most 50 columns of at most 100,000 rows. Long text and
+nested values wait until the text of the file is freed, because decoding copies
+them. Everything in the file is checked after the parsing, and nothing is kept
+unless all of it is valid. **Save** checks the same limits, so it never writes a
+file that these limits would refuse. Reopening a refused file leaves the analysis
+on screen unchanged.
 
 **The estimate covers parsing only. It is not a memory guarantee for the whole
 app:** it leaves out the app itself, the uploaded file, other tables in memory,
@@ -377,12 +386,10 @@ Peaks are in MiB (MB).
 
 - **The uploads** peaked at 568 MiB (596 MB) instead of 926 MiB (971 MB). What is
   left is the table on screen and, until the next rerun, the one it replaced.
-- **Reopening** a second large analysis in a row goes over the target, and a third one
-  over the planning figure, before and now. The cache isn't the reason: for a moment,
-  all of the file's values are in memory as Python objects, next to the table on screen
-  and to memory that was freed but not returned. This isn't fixed. In a trial without
-  the app, decoding each column as soon as it was read lowered the third peak from 613
-  to 446 MiB.
+- **Reopening** a second large analysis in a row went over the target, and a third one
+  over the planning figure, before and after this change. The cache wasn't the reason.
+  [The next section](#reopening-several-large-analyses-in-a-row) has what was, and what
+  has changed since.
 - **Nothing had changed the cached tables.** After all steps, the last four uploads and
   two reopened analyses in the cache had the same contents as the files when they are
   read on their own. So has the session's table now.
@@ -395,13 +402,87 @@ Peaks are in MiB (MB).
   562 MiB for the uploads, 716 for the third reopened analysis and 624 for the four
   visitors.
 
+### Reopening several large analyses in a row
+
+The parser used to build every value of a file as a Python object before the first column
+was decoded, which took several times the memory of the table. That came on top of the
+analysis on screen, and of memory that was freed but not returned to the system. Two
+things changed. The parser is still Python's own `json`.
+
+- **A column is decoded as soon as the parser has read it**, and its values are freed
+  before the next column is read. `json` calls a function with every object that it has
+  finished (`object_hook`).
+- **A few wide characters no longer make all of the text larger.** Python holds a text at
+  one byte per character, but at two if it has one curly quote or €, and at four if it has
+  one emoji. The text of the whole file is in memory while it is parsed, and Visift's own
+  notes about a file have curly quotes. If a file has few such characters, at most one for
+  every 32 bytes, they are now written as JSON's escapes before the parsing (`\u201c` for
+  a curly quote).
+
+One session reopened five saved analyses of 100,000 × 50 in a row, each over the one
+before: on `256e3a63d5447eaaa70b77c0bae22d190e328047`, the code of `main` until this
+change (before), and on `937fc6e5ba8174b39ecace43772ba575d940e8b3` (now), 2026-12-23, with
+the environment and the method of [Uploading over an analysis that is on
+screen](#uploading-over-an-analysis-that-is-on-screen). Peaks are in MiB (MB), the highest
+of three runs.
+
+| In this order | Before | All three | Now | All three |
+|---|---|---|---|---|
+| Short text, then four pinned charts | 525 (550) | 524, 525, 525 | 419 (439) | 413, 414, 419 |
+| Other short text | 635 (666), over the target | 623, 630, 635 | 506 (530) | 496, 503, 506 |
+| Other short text | 713 (748), over 690 MB | 699, 700, 713 | 545 (571) | 534, 540, 545 |
+| Other short text | 713 (747), over 690 MB | 700, 702, 713 | 546 (572) | 527, 542, 546 |
+| Numbers | 643 (674), over the target | 636, 642, 643 | 520 (545) | 500, 500, 520 |
+
+All of them now stay under the target, 592 MiB (621 MB).
+
+Other files, one run each before and now:
+
+| Reopened | Before | Now |
+|---|---|---|
+| Four of the short texts in a row, each with one of Visift's notes with curly quotes | 782 (820), over 690 MB | 547 (573) |
+| The same, each with one emoji | 826 (866), over 690 MB | 543 (569) |
+| Long text, 63 MiB JSON | 454 (476) | 451 (472) |
+| Then the same with one emoji in it | 803 (842), over 690 MB | 515 (540) |
+| Then other long text, 62 MiB JSON, with an emoji in every row | 1512 (1586), over 690 MB | 1516 (1590), over 690 MB |
+
+- **The same tables.** After every run, the table on screen had the same contents as its
+  file when it is read on its own. The old and the new reader gave the same table and
+  settings, or the same reason for refusing the file, for 91 saved and broken files from
+  earlier work, 1,200 random tables of up to 25 column types and 10,000 damaged or crafted
+  files. The escapes gave the same as the text without them for 3.9 million short texts.
+- **Refused files.** A file that is damaged or unusual is read again as a whole, so the
+  reasons are the same as before. Nothing is kept until its text is known to be valid
+  JSON. With one of the tables above and four pinned charts on screen, three damaged
+  versions of a file were refused: one cut in half, one whose text ends after the table,
+  and one with a wrong last value. The table on screen and its pins stayed the same. That
+  peaked at 528 MiB (554 MB), instead of 639 MiB (670 MB).
+- **Time.** Reading the short text took 1.3 s of processor time, as before. With
+  characters to write as escapes, it took up to 0.9 s longer than before. Refusing a file
+  that is read twice took 1.7 s instead of 0.5.
+- **Some files gain little.** Long text (more than 50 characters per value on average) and
+  lists in cells wait until the text of the file is freed, as all columns did before.
+- **Long text with an emoji in every row is still far over the target**, and over the
+  planning figure. Python holds each of those values at 4 bytes per character. Reading the
+  file alone, without the app, peaked at 684 MiB (717 MB). The rest comes from the app's
+  fingerprint of a table (`table_key`), for which pandas makes every value a Python
+  string. Uploaded tables go through that as well: 48.5 MB of such text peaked at 1232 MiB
+  (1292 MB). This change leaves that as it is.
+- **Crafted files** can still take more than any of these. For 13 that are as hard to read
+  as the limits allow, reading took about the same as before: up to 794 MiB (833 MB) in a
+  process without the app.
+- **What it would take to read a file in pieces.** The text of the file is still in memory
+  as a whole while it is parsed, up to 64 MiB. Python's parser needs that. Without it, it
+  would take another parser, or a new version of the format with one JSON document per
+  column.
+
 ## What this doesn't show
 
-- **No upper bound.** 634 MiB is the highest reopen peak among the files tested,
-  only 26 MB under the 690 MB planning figure, and only two uploads were
-  measured. Another accepted file, with a different mix of columns, could go
-  higher. Uploads between 48.5 MB and the limit (50 MiB, or 52.4 MB), and Excel,
-  JSON and Parquet files, weren't measured.
+- **No upper bound.** Only a few files were measured, and another accepted file can go
+  higher. Long text with an emoji in every row takes 1516 MiB (1590 MB) when it is
+  reopened, and 1232 MiB (1292 MB) as a 48.5 MB upload. Uploads between 48.5 MB
+  and the limit (50 MiB, or 52.4 MB), and Excel, JSON and Parquet files, weren't
+  measured.
 - **Several people at once weren't measured.** In every run, one person at a time used
   the app. These measurements don't establish that several large analyses at the same
   time are safe. Every session has tables of its own, one that ended is kept for a
