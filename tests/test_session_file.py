@@ -609,6 +609,31 @@ def test_save_refuses_what_reopening_would_refuse(monkeypatch):
         _save(df)
 
 
+@pytest.mark.parametrize(
+    "limit", ["MAX_FILE_BYTES", "MAX_JSON_BYTES", "MAX_PARSE_BYTES"]
+)
+def test_saving_and_reopening_agree_on_exactly_where_a_limit_is(limit, monkeypatch):
+    # Save adds the file up piece by piece, reopening while unpacking it.
+    df = pd.DataFrame({"n": range(500), "text": ["é, [x]: {y}", "z"] * 250})
+    data = _save(df)
+    text = gzip.decompress(data)
+    size = {
+        "MAX_FILE_BYTES": len(data),
+        "MAX_JSON_BYTES": len(text),
+        "MAX_PARSE_BYTES": session_file._parse_estimate(text),
+    }[limit]
+
+    monkeypatch.setattr(session_file, limit, size)
+    assert _save(df) == data
+    _assert_same_frame(df, loads_session(data)["df"])
+
+    monkeypatch.setattr(session_file, limit, size - 1)
+    with pytest.raises(CannotSave, match="would be larger than|too large to save"):
+        _save(df)
+    with pytest.raises(UploadError, match="is larger than|too large to reopen"):
+        loads_session(data)
+
+
 @pytest.mark.slow
 def test_the_largest_table_of_rounded_numbers_fits_and_full_precision_does_not():
     # The documented tradeoff (docs/saved_analysis_memory.md), at real limits:

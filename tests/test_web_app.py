@@ -539,7 +539,7 @@ def _reopen_script():
     def download(label, data=None, **kwargs):
         # The file a click on Save analysis would download.
         if label == "Save analysis" and st.session_state.get("_keep_saved_file"):
-            st.session_state["_saved_file"] = data()
+            st.session_state["_saved_file"] = data() if callable(data) else data
         return download_button(label, data, **kwargs)
 
     upload = None if st.session_state.get("_file") is None else _Upload()
@@ -1584,6 +1584,29 @@ def test_the_result_is_what_analyze_gives_and_reopens_as_it_was():
         reopened.session_state[web_app.CURRENT_KEY]["df"],
         table.drop(columns=["Notes", "Discount"]),
     )
+
+
+def test_a_large_analysis_is_saved_without_the_draft_that_is_open():
+    app = _pinned_titanic()
+    saved = _saved(app)
+
+    # A large table's file is built on a click, and offered after that.
+    app.session_state["_eager_save_bytes"] = 0
+    app = _choose(_open_draft(app), ["Notes"], {"Tenure (months)": "Ordinal"})
+    app = _click(app, _button(app, "Prepare saved analysis"))
+    _, prepared = app.session_state[web_app.PREPARED_SAVE_KEY]
+    assert app.session_state["_saved_file"] == prepared
+    assert _saved(app) == saved
+
+    # Editing the draft leaves that file as it is. Analyzing it withdraws the file.
+    app = _run(_choose(app, ["Region"], outcome="Churned"))
+    assert _save_buttons(app) and app.session_state["_saved_file"] == prepared
+    app = _analyze(app)
+    assert not _save_buttons(app)
+    app = _click(app, _button(app, "Prepare saved analysis"))
+    after = _saved(app)
+    assert after["source"]["name"] == "messy.csv"
+    assert after["settings"]["target"] == "Churned" and not after["pins"]
 
 
 def test_pins_and_filters_carry_over_where_they_fit_the_same_table():
