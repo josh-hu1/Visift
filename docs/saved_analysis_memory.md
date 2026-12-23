@@ -19,13 +19,14 @@ measurements don't show.
   tables are in memory until the new analysis replaces the current one. The
   highest peak was **580 MiB (608 MB)**, with a reopened 100,000 × 50 table of
   short text and four pinned charts on screen, and a 48.5 MB CSV of long text
-  uploaded over it. On `main` the highest was 812 MiB (851 MB), with a 42 MB CSV of
+  uploaded over it. Before (`054b077`) it was 812 MiB (851 MB), with a 42 MB CSV of
   numbers. This isn't an upper bound for every pair of files either
   ([details](#uploading-over-an-analysis-that-is-on-screen)).
-- **Saving** a large analysis can take more than any of these. Saving the 42 MB of
-  numbers peaked at **764 MiB (801 MB)** while the long text was open in **Check
-  your data**, and at 662 MiB (694 MB) with nothing else loaded. Both are over the
-  planning figure ([details](#saving)).
+- **Saving** (measured on `8df1851`): the file is written in pieces, so that saving
+  adds little to what is already in memory. The highest peak was **520 MiB
+  (545 MB)**, while a second large table was open in **Check your data**. Before
+  that, on `b6a54d9`, it was 764 MiB (801 MB), over the planning figure
+  ([details](#saving)).
 
 ## Budget
 
@@ -260,19 +261,31 @@ the long text, one run each.
 
 ### Saving
 
-**Save analysis** isn't one of the steps above, and it can take more. It builds the
-whole file in memory: every value as a Python object, then the text, then the packed
-file. For the 42 MB of numbers that adds up to 289 MiB (303 MB), here and on `main`.
-Peaks of the whole app while saving them with four pinned charts, in MiB (MB), one
-run each:
+**Save analysis** isn't one of the steps above. It used to build the whole file in
+memory: every value as a Python object, then the text, then the packed file. Now it
+encodes, checks and packs 10,000 rows of a column at a time. The saved text is the
+same as before, byte for byte.
 
-| Also in memory | `main` | `b6a54d9` |
+Memory that writing the file adds, in MiB (MB), the highest of at least three fresh
+processes without the app:
+
+| Table | Before | Now |
 |---|---|---|
-| Nothing else | 649 (681) | 662 (694), over |
-| The long text, open in **Check your data** (new in #96) | | **764 (801)**, over |
+| 42 MB of numbers | 293 (307) | 20 (21) |
+| 48.5 MB of long text | 220 (231) | 14 (15) |
 
-This isn't fixed. In a trial, writing the file one column at a time added 37 MiB
-(39 MB) instead, with the same content.
+Peaks of the whole app while saving, in MiB (MB), with the board full (four pinned
+charts, or the only one that the long text has). The method and the environment are
+the ones above. Before is `b6a54d9`, one run. Now is
+`8df1851b4be8eb581063815bc9b567b7b3b08e5b`, the highest of three runs. They differed
+by at most 8 MiB.
+
+| Saved | Also in memory | Before | Now |
+|---|---|---|---|
+| 42 MB of numbers | nothing else | 662 (694), over | 415 (435) |
+| 42 MB of numbers | the long text, open in **Check your data** | 764 (801), over | 520 (545) |
+| 48.5 MB of long text | nothing else | 586 (615) | 428 (448) |
+| 48.5 MB of long text | the numbers, open in **Check your data** | 646 (677) | 469 (492) |
 
 ## What the app keeps in memory, and who shares it
 

@@ -7,6 +7,7 @@ import gzip
 import io
 import json
 import random
+import tracemalloc
 
 import numpy as np
 import pandas as pd
@@ -348,6 +349,59 @@ def test_a_file_too_large_to_reopen_is_not_written(monkeypatch):
         _save(df)
 
 
+def test_text_that_looks_like_the_file_format_comes_back():
+    # The columns are written into the rest of the document, which can hold any text.
+    text = 'a "columns": [] b'
+    df = pd.DataFrame({text: ["x", text], "n": [1, 2]})
+    data = _save(df, source_name=text, notices=[text])
+
+    written = gzip.decompress(data).decode()
+    assert written == json.dumps(json.loads(written), ensure_ascii=False)
+    saved = loads_session(data)
+    assert (saved["source"]["name"], saved["notices"]) == (text, [text])
+    _assert_same_frame(df, saved["df"])
+
+
+@pytest.mark.parametrize("kind", ["numbers", "long text"])
+def test_a_large_table_is_not_held_in_memory_as_text(kind):
+    if kind == "numbers":
+        values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
+        df = pd.DataFrame(values).add_prefix("c")
+    else:
+        df = pd.DataFrame({"c": [f"{i:05d}" * 40 for i in range(100_000)]})
+    size = len(gzip.decompress(_save(df)))
+
+    tracemalloc.start()
+    try:
+        _save(df)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    # As Python objects and as text, the whole table takes several times this.
+    assert peak < size
+
+
+@pytest.mark.parametrize("rows", [1, 4, 5, 6])
+def test_writing_in_pieces_gives_the_same_file(rows, monkeypatch):
+    df = pd.DataFrame(
+        {
+            "number": [1.5, None, float("inf"), 0.1, -2.0],
+            "whole": pd.array([1, None, 3, 4, 5], dtype="Int64"),
+            "text": ["a", None, "é, [", "", "a"],
+            "category": pd.Categorical(["x", "y", None, "x", "y"], ["y", "x", "z"]),
+            "date": pd.date_range("2024-01-01", periods=5, tz="Europe/Paris"),
+            "mixed": pd.Series([1, "1", None, pd.NaT, True], dtype=object),
+            "flag": [True, False, True, True, False],
+        }
+    )
+    assert len(df) < session_file.ROWS_PER_PIECE
+    whole = _save(df)
+    monkeypatch.setattr(session_file, "ROWS_PER_PIECE", rows)
+    assert _save(df) == whole
+    _assert_same_frame(df, loads_session(whole)["df"])
+
+
 # --------------------------------------------------
 # What can't be reopened
 # --------------------------------------------------
@@ -577,6 +631,31 @@ def test_save_refuses_what_reopening_would_refuse(monkeypatch):
 
     with pytest.raises(CannotSave, match="too large to save: reopening it would"):
         _save(df)
+
+
+@pytest.mark.parametrize(
+    "limit", ["MAX_FILE_BYTES", "MAX_JSON_BYTES", "MAX_PARSE_BYTES"]
+)
+def test_saving_and_reopening_agree_on_exactly_where_a_limit_is(limit, monkeypatch):
+    # Save adds the file up piece by piece, reopening while unpacking it.
+    df = pd.DataFrame({"n": range(500), "text": ["é, [x]: {y}", "z"] * 250})
+    data = _save(df)
+    text = gzip.decompress(data)
+    size = {
+        "MAX_FILE_BYTES": len(data),
+        "MAX_JSON_BYTES": len(text),
+        "MAX_PARSE_BYTES": session_file._parse_estimate(text),
+    }[limit]
+
+    monkeypatch.setattr(session_file, limit, size)
+    assert _save(df) == data
+    _assert_same_frame(df, loads_session(data)["df"])
+
+    monkeypatch.setattr(session_file, limit, size - 1)
+    with pytest.raises(CannotSave, match="would be larger than|too large to save"):
+        _save(df)
+    with pytest.raises(UploadError, match="is larger than|too large to reopen"):
+        loads_session(data)
 
 
 @pytest.mark.slow
