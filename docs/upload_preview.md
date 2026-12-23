@@ -24,9 +24,10 @@ only, so a draft can't reach a saved file.
 | Draft | A column, type or outcome is edited | The draft is checked again. Problems are listed and **Analyze** is off until they are solved |
 | Draft | **Cancel**, or the file is removed | The draft is dropped; current analysis stays |
 | Draft | A sample or a saved analysis is chosen | The draft is dropped, with a message |
+| Draft | The current analysis is edited (outcome, filters, types, pins) | Only the current analysis changes; the draft keeps its choices |
 | Draft | **Analyze** | Analyzing: the draft is locked and the current analysis stays on screen |
 | Analyzing | It succeeds | Table, types, outcome, filters and pins are replaced in one step |
-| Analyzing | It fails | Error in the preview; the draft and the current analysis stay |
+| Analyzing | It fails | Error next to **Analyze**; the draft's choices and the current analysis stay |
 | Analyzing | **Cancel**, or another file is chosen | As from the draft; nothing was replaced |
 | Analyzed | **Change columns, types or outcome** | A draft that starts from the current settings |
 
@@ -38,13 +39,22 @@ only, so a draft can't reach a saved file.
   reason. If the outcome's column is cleared, or its type can't be an outcome,
   the outcome stays selected and the preview asks for a decision.
 - **Types set for a column that is left out** aren't used, and the preview says so.
+- **The outcome and types** that are committed are the ones shown in the preview,
+  also when the current analysis is of the same table and was changed since.
 - **Columns** keep the file's order, so the same choice always gives the same
   analysis. The limit of 50 columns, and the first 50 as the default, are
   unchanged.
-- **Pins and filters** carry over only if the table is the same (every row, the
-  column names and the types as loaded). A pin is kept if the new analysis still
-  generates that chart, with its new score; the others are named. For another
-  table, the preview says before **Analyze** how many pins will be cleared.
+- **"The same table"** means the same data and schema: every value in every row,
+  which cells are empty, the column names and their order, and each value's type
+  (1 and "1" differ). File name, shape and column names don't decide it, so a
+  renamed copy is the same table and an edited file with the same name isn't.
+- **Pins and filters** carry over only from an analysis of the same table, and are
+  checked against the columns and types being committed. A pin is kept if the new
+  analysis still generates that chart, with its new score. Every pin, filter or
+  type that can't be kept is named after **Analyze**, with the reason. For another
+  table, the preview also says before **Analyze** how many pins will be cleared.
+- **The current analysis that is kept is the latest one**, including edits made
+  after the draft was opened. A draft never holds a copy of it to go back to.
 
 ## Acceptance criteria
 
@@ -52,7 +62,8 @@ only, so a draft can't reach a saved file.
    with its inferred type, before any analysis runs.
 2. Until **Analyze** succeeds, the current analysis has the same results, outcome,
    filters, types and pins, still responds, and saves the same file. This holds
-   for edits, invalid edits, cancel, refused files and a failed analysis.
+   for edits, invalid edits, cancel, refused or removed files, and a failed or
+   cancelled analysis, and includes changes made to it after the draft opened.
 3. **Analyze** can't run with an invalid type, an outcome that isn't available, or
    fewer than two columns (one, if the file has only one).
 4. The result equals `analyze(table[columns], target, types)` on the same table,

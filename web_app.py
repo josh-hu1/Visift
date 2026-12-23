@@ -230,7 +230,10 @@ def apply_custom_theme():
 
         .stButton > button[kind="primary"]:enabled {
             background-color: #39FF14;
-            color: #000000;
+        }
+
+        .stButton > button[kind="primary"]:enabled * {
+            color: #000000 !important;
         }
 
         .stButton > button[kind="primary"]:enabled:hover {
@@ -971,7 +974,15 @@ def load_upload(area):
         st.session_state[DRAFT_KEY] = draft
 
     if draft["analyzing"]:
-        analyze_draft(draft, area)
+        with area.container():
+            progress_area = draft_panel(draft)
+
+        analyze_draft(draft, progress_area)
+
+        if draft["open"]:  # it failed: the choices can be changed again
+            st.rerun()
+
+        area.empty()
 
     on_screen = current_analysis_of(draft) is not None
 
@@ -1152,7 +1163,8 @@ def draft_problems(draft):
     problems = []
 
     if len(columns) < min(2, df.shape[1]):
-        problems.append("Pick at least two columns to analyze.")
+        least = "two columns" if df.shape[1] > 1 else "one column"
+        problems.append(f"Pick at least {least} to analyze.")
 
     if len(columns) > MAX_COLUMNS:
         problems.append(
@@ -1254,10 +1266,10 @@ def column_picker(draft):
         hide_index=True,
         width="stretch",
         height=35 * min(len(names) + 1, 14) + 3,
-        disabled=["Column", "Inferred type", "Missing", "Unique"],
+        disabled=draft["analyzing"] or ["Column", "Inferred type", "Missing", "Unique"],
         column_config={
-            "Use": st.column_config.CheckboxColumn(width=45),
-            "Column": st.column_config.TextColumn(width=120),
+            "Use": st.column_config.CheckboxColumn(width=62, pinned=True),
+            "Column": st.column_config.TextColumn(width=110, pinned=True),
             "Inferred type": st.column_config.TextColumn(width=130),
             "Treat as": st.column_config.SelectboxColumn(
                 options=[AS_INFERRED, *labels], required=True, width=150
@@ -1296,6 +1308,7 @@ def target_picker(draft):
         key=key,
         format_func=target_name,
         help="The column you want to explain. You can also pick it after analyzing.",
+        disabled=draft["analyzing"],
     )
     suggested_target_caption(profile)
 
@@ -1309,9 +1322,18 @@ def display_upload_preview():
 
     draft = st.session_state.get(DRAFT_KEY)
 
-    if draft is None or not draft["open"] or draft["analyzing"]:
-        return
+    if draft is not None and draft["open"] and not draft["analyzing"]:
+        draft_panel(draft)
 
+
+def draft_panel(draft):
+    """
+    The draft's table and choices, then Analyze and Cancel. While the draft is
+    being analyzed the choices can't be changed, and the place of the buttons is
+    returned for the progress, so it appears where the user clicked.
+    """
+
+    analyzing = draft["analyzing"]
     df = draft["df"]
     current = st.session_state.get(CURRENT_KEY)
 
@@ -1325,14 +1347,6 @@ def display_upload_preview():
 
         for notice in draft["notices"]:
             st.caption(f"ℹ️ {notice}")
-
-        if draft["error"] is not None:
-            st.error(
-                f"{draft['name']} couldn't be analyzed. Your choices are kept below: "
-                "change the columns or types and try again, or cancel."
-            )
-            with st.expander("Technical details"):
-                st.code(draft["error"], language=None)
 
         read_types(draft)
 
@@ -1359,13 +1373,15 @@ def display_upload_preview():
                 on_click=lambda: set_choices(
                     draft, [], draft["choices"]["types"], draft["choices"]["target"]
                 ),
+                disabled=analyzing,
             )
 
         column_picker(draft)
         read_types(draft)
         st.caption(
             "**Treat as** changes how a column is charted, not its values. "
-            "Double-click a cell to change it."
+            "Double-click a cell to change it; on a narrow screen, swipe the table "
+            "sideways to reach it."
         )
 
         with st.expander("What the types mean"):
@@ -1395,6 +1411,17 @@ def display_upload_preview():
 
         if current is not None:
             st.caption(replacing_caption(draft, current))
+
+        if analyzing:
+            return st.container()
+
+        if draft["error"] is not None:
+            st.error(
+                f"{draft['name']} couldn't be analyzed. Your choices are kept: "
+                "change the columns or types and try again, or cancel."
+            )
+            with st.expander("Technical details"):
+                st.code(draft["error"], language=None)
 
         with st.container(horizontal=True):
             analyze_clicked = st.button(
@@ -1444,8 +1471,9 @@ def replacing_caption(draft, current):
 
 def analyze_draft(draft, area):
     """
-    Analyze the draft. Nothing on screen or in the session's settings changes
-    unless this succeeds; if it fails, the draft opens again with the reason.
+    Analyze the draft, with the progress in area. Nothing on screen or in the
+    session's settings changes unless this succeeds; if it fails, the draft opens
+    again with the reason.
     """
 
     choices = draft["choices"]
@@ -1456,7 +1484,7 @@ def analyze_draft(draft, area):
     if len(columns) < df.shape[1]:
         df = df[columns]
 
-    with area.container(border=True):
+    with area:
         progress_bar = st.progress(0.0, text=f"Analyzing {draft['name']}...")
         st.button("Cancel", on_click=close_draft, args=(draft,), key="cancel_analyzing")
 
@@ -1483,8 +1511,6 @@ def analyze_draft(draft, area):
         st.session_state.pop(KEPT_KEY, None)
         close_draft(draft)
         draft["messages"] = messages
-
-    area.empty()
 
 
 def analyzed_upload(draft, df, types, target, result):

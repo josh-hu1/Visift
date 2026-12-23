@@ -186,6 +186,7 @@ a saved analysis takes a different path, which this didn't change.
 | Column profiles (for the outcome picker) | all sessions, a copy for each rerun | every row, the column names and types, and the types you set | the 16 used most recently |
 | Analysis results | one session | the same, and the outcome | the last 4 |
 | The analysis on screen, with its settings and pins | one session | | until another replaces it, or the session ends |
+| The uploaded table in **Check your data**, with its choices | one session | | while its file is in the uploader |
 
 - **Separate data.** Two sessions get the same cached table only if they upload
   the same bytes under the same name. Files with the same name and size but
