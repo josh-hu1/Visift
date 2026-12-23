@@ -604,6 +604,14 @@ def mount_png_titles():
     _PNG_TITLES(key="visift-png-titles")
 
 
+_SCROLL_TO_TOP = st.components.v2.component(
+    "visift_scroll_to_top",
+    js="""export default function () {
+        document.querySelector('[data-testid="stMain"]')?.scrollTo(0, 0);
+    }""",
+)
+
+
 def export_csv_name():
     """File name the exported code reads (the sample's file or the upload)."""
 
@@ -978,16 +986,24 @@ def load_upload(area):
         draft = new_draft(file, table, uploaded_file.name)
         st.session_state[DRAFT_KEY] = draft
 
+    # Two places: what replaces a panel in its own place, in the same run, can
+    # keep parts of it.
+    analyzing_area, area = area.empty(), area.empty()
+
     if draft["analyzing"]:
-        with area.container():
+        with analyzing_area.container():
             progress_area = draft_panel(draft)
 
         analyze_draft(draft, progress_area)
 
         if draft["open"]:  # it failed: the choices can be changed again
-            st.rerun()
-
-        area.empty()
+            analyzing_area.empty()
+            set_choices(draft, **draft["choices"])
+        else:
+            # Analyze was far down the page. Show the new analysis from its start,
+            # where anything that couldn't be carried over is listed.
+            with analyzing_area:
+                _SCROLL_TO_TOP(key=f"scroll-to-top::{draft['widgets']}")
 
     on_screen = is_on_screen(draft)
 
@@ -1403,6 +1419,7 @@ def draft_panel(draft):
                     draft, [], draft["choices"]["types"], draft["choices"]["target"]
                 ),
                 disabled=analyzing,
+                key=f"draft_clear::{draft['widgets']}",
             )
 
         column_picker(draft)
@@ -3751,7 +3768,7 @@ def main():
     mount_png_titles()
     display_header()
 
-    upload_area = st.empty()  # above the analysis on screen
+    upload_area = st.container()  # above the analysis on screen
     df, source_name, default_target = load_data(upload_area)
 
     st.session_state["export_csv_name"] = (

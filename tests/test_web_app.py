@@ -26,9 +26,32 @@ def _run(app=None):
     # falsy, which would silently drop a prepared app.
     if app is None:
         app = AppTest.from_file(APP, default_timeout=240)
+    _send_edits(app)
     app.run()
     assert not app.exception, [e.value for e in app.exception]
     return app
+
+
+def _edit_table(app, rows):
+    """Edit the upload preview's table of columns: {row: {column: value}}."""
+
+    key = f"draft_columns::{app.session_state[web_app.DRAFT_KEY]['widgets']}"
+    edits = {"edited_rows": rows, "added_rows": [], "deleted_rows": []}
+    app.table_edits = (key, edits)
+    return _run(app)
+
+
+def _send_edits(app):
+    """
+    A browser sends a table's edits with every run. AppTest does so only in newer
+    versions of Streamlit; in 1.65 (the last for Python 3.10) they are gone after
+    one run.
+    """
+
+    if web_app.DRAFT_KEY in app.session_state and hasattr(app, "table_edits"):
+        key, edits = app.table_edits
+        if key.endswith(app.session_state[web_app.DRAFT_KEY]["widgets"]):
+            app.session_state[key] = edits
 
 
 def _selectbox(app, label):
@@ -1236,9 +1259,7 @@ def _choose(app, leave_out=(), types=None, outcome=None):
         _selectbox(app, DRAFT_OUTCOME).set_value(outcome)
         app = _run(app)
 
-    key = f"draft_columns::{_draft(app)['widgets']}"
-    app.session_state[key] = {"edited_rows": rows, "added_rows": [], "deleted_rows": []}
-    return _run(app)
+    return _edit_table(app, rows)
 
 
 def _problems(app):
@@ -1280,7 +1301,7 @@ def test_an_upload_is_shown_for_checking_and_changes_nothing_until_analyze():
     assert "Dropped 1 completely empty column" in captions
     assert "Read “Monthly spend” as numbers" in captions
     assert "Analyzing clears its 1 pinned chart" in captions
-    sample, columns = app.main.dataframe[0].value, app.main.data_editor[0].value
+    sample, columns = (table.value for table in list(app.main.dataframe)[:2])
     assert sample.shape == (100, 9)
     assert dict(zip(columns["Column"], columns["Inferred type"], strict=True)) == {
         "Customer ID": "Identifier",
@@ -1403,8 +1424,14 @@ def test_the_latest_current_analysis_survives_a_draft_that_ends(event, monkeypat
         with monkeypatch.context() as patch:
             # Interrupted while it is being analyzed.
             patch.setattr("visift.pipeline.analyze", lambda *_, **__: web_app.st.stop())
+            controls = [*app.sidebar.selectbox, *app.sidebar.multiselect]
+            controls = [c for c in [*controls, *app.sidebar.slider] if c.key]
             app = _analyze(app)
         assert _draft(app)["analyzing"]
+        # That run didn't get to these controls. A browser still sends their
+        # values, but AppTest only in newer versions of Streamlit.
+        for control in controls:
+            app.session_state[control.key] = control.value
         app = _click(app, app.button(key="cancel_analyzing"))
     elif event == "refused":
         app = _put_file(app, b"a,b\n1,2\n1,2,3,4\n", "ragged.csv")
@@ -1773,7 +1800,7 @@ def test_the_same_table_means_the_same_data_and_schema():
         assert web_app.table_key(other) != key
 
 
-def test_a_wide_table_starts_with_its_first_50_columns():
+def test_a_wide_table_starts_with_its_first_50_columns(monkeypatch):
     df = pd.DataFrame({f"v{i}": [i, i + 1, i * 2, 7] * 5 for i in range(60)})
     app = _open_draft(_pinned_titanic(), df.to_csv(index=False).encode(), "wide.csv")
     before = _on_screen(app)
@@ -1781,14 +1808,7 @@ def test_a_wide_table_starts_with_its_first_50_columns():
     assert set(_draft(app)["profiles"]) == {f"v{i}" for i in range(50)}
 
     def pick(app, *names):
-        key = f"draft_columns::{_draft(app)['widgets']}"
-        rows = {int(name[1:]): {"Use": True} for name in names}
-        app.session_state[key] = {
-            "edited_rows": rows,
-            "added_rows": [],
-            "deleted_rows": [],
-        }
-        return _run(app)
+        return _edit_table(app, {int(name[1:]): {"Use": True} for name in names})
 
     app = pick(app, "v55", "v51")
     assert "52 columns are picked." in _problems(app)[0]
@@ -1799,6 +1819,15 @@ def test_a_wide_table_starts_with_its_first_50_columns():
     assert _problems(app) == ["Pick at least two columns to analyze."]
     app = pick(app, "v55", "v3")
     assert _draft(app)["choices"]["columns"] == ["v3", "v55"]  # the file's order
+
+    def fail(*_, **__):
+        raise RuntimeError("no luck")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("visift.pipeline.analyze", fail)
+        app = _analyze(app)
+    assert "couldn't be analyzed" in _problems(app)[0]
+    assert _draft(app)["choices"]["columns"] == ["v3", "v55"]
     assert _on_screen(app) == before
     app = _analyze(app)
     assert list(app.session_state[web_app.CURRENT_KEY]["df"].columns) == ["v3", "v55"]
