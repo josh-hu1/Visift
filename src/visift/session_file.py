@@ -47,6 +47,8 @@ MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 # a memory guarantee for the whole app. docs/saved_analysis_memory.md has the
 # measurements and what they don't cover. Save applies the same limits, so it
 # never writes a file that these limits would refuse.
+# Reopening a saved file takes less than this estimate, because its columns are
+# decoded one by one. A file that somebody made may not.
 MAX_PARSE_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024 * 1024
 # Rows of a column that Save encodes, checks and writes at a time.
@@ -282,13 +284,15 @@ def loads_session(data: bytes) -> SavedSession:
     del raw
 
     try:
-        document = json.loads(
-            text, parse_constant=_reject_constant, parse_int=_parse_int
-        )
+        document = _parse_by_column(text)
+        if document is None:
+            document = json.loads(
+                text, parse_constant=_reject_constant, parse_int=_parse_int
+            )
     except (ValueError, RecursionError) as error:
         raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"JSON: {error}") from None
 
-    del text  # parsed now; free it before the columns are decoded
+    del text  # parsed now; free it before the remaining columns are decoded
 
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise UploadError(
@@ -408,6 +412,91 @@ def _inflate(data: bytes, sink: Callable[[bytes], None]) -> None:
         raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"gzip: {error}") from None
 
 
+_COLUMN_KEYS = {"name", "type", "values"}
+
+
+def _parse_by_column(text: str) -> Any:
+    """
+    What json.loads gives, except that columns of the table can have a Series as
+    their "values". The parser hands over every object once it has read it. Columns
+    are decoded then, so that only one column's values are in memory as Python
+    objects. All of them together take several times the table's memory.
+
+    None if something other than a column of the table looks like one, or if values
+    are nested so deep that the parser can't call decode as well. Neither is in an
+    ordinary saved file. The text then has to be parsed as it is.
+    """
+
+    found: list[dict[str, Any]] = []
+
+    def decode(node: dict[str, Any]) -> dict[str, Any]:
+        if node.keys() == _COLUMN_KEYS and len(found) < MAX_COLUMNS:
+            found.append(node)
+            _decode_early(node)
+
+        return node
+
+    try:
+        document = json.loads(
+            text,
+            object_hook=decode,
+            parse_constant=_reject_constant,
+            parse_int=_parse_int,
+        )
+    except RecursionError:
+        return None
+
+    try:
+        columns = {id(column) for column in document["data"]["columns"]}
+    except (TypeError, LookupError):
+        columns = set()
+
+    return document if all(id(node) in columns for node in found) else None
+
+
+def _decode_early(column: dict[str, Any]) -> None:
+    """
+    Decode a column while the rest of the file is still being parsed. One that can't
+    be decoded keeps its values: whatever is wrong with the file is found, in the
+    usual order, by the checks that follow the parsing.
+    """
+
+    try:
+        column_type, values = column["type"], column["values"]
+        if _is_light(column_type, values):
+            column["values"] = _decode_column(column_type, values, len(values), "")
+    except Exception:
+        pass
+
+
+def _is_light(column_type: Any, values: Any) -> bool:
+    """
+    Whether a column can be decoded while the text of the whole file is in memory.
+    Long text and nested values can't: decoding copies them, which would take more
+    memory than it frees. They wait until the text is freed.
+    """
+
+    if len(values) > MAX_ROWS:
+        return False
+
+    kind = column_type["kind"]
+
+    if kind == "category":
+        categories = column_type["categories"]
+        return _is_light(categories["type"], categories["values"])
+
+    if kind == "string":  # besides its characters, an object takes about 50 bytes
+        return sum(map(len, filter(None, values))) <= 50 * len(values)
+
+    if kind == "object":
+        return not any(
+            isinstance(value, dict) and isinstance(value.get("v"), list)
+            for value in values
+        )
+
+    return True
+
+
 def _reject_constant(name: str) -> None:
     raise ValueError(f"{name} is not allowed")
 
@@ -504,10 +593,12 @@ def _read_document_checked(document: dict[str, Any]) -> SavedSession:
         name = column.get("name")
         _need(isinstance(name, str) and name != "", f"{where}.name")
         _need(name not in frame, f"{where}.name (duplicate)")
-        frame[name] = _decode_column(
-            column.get("type"), column.get("values"), rows, where
-        )
-        column["values"] = None  # free the parsed list as the table grows
+        values = column.pop("values", None)
+        if isinstance(values, pd.Series) and len(values) == rows:
+            frame[name] = values  # decoded while the file was parsed
+        else:
+            frame[name] = _decode_column(column.get("type"), values, rows, where)
+        del values  # free the parsed list as the table grows
 
     df = pd.DataFrame(frame, copy=False)  # the columns are new; no second copy
     _need(df.shape == (rows, len(columns)), "data")
