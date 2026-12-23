@@ -819,14 +819,13 @@ def remember_current_analysis(df, source_name, restore, target, filters):
         # Another file can start loading, and set these, without reaching the
         # screen. The board is the live one, so later pins are in it.
         "loaded": {
-            key: st.session_state.get(key)
-            for key in (
-                LOAD_NOTICES_KEY,
-                LOADED_SOURCE_KEY,
-                LOADED_ID_KEY,
-                RESTORE_KEY,
-                "board",
-            )
+            LOAD_NOTICES_KEY: st.session_state.get(LOAD_NOTICES_KEY),
+            LOADED_SOURCE_KEY: st.session_state.get(LOADED_SOURCE_KEY),
+            LOADED_ID_KEY: st.session_state.get(LOADED_ID_KEY),
+            # None unless this is a reopened analysis: an earlier one's record
+            # would keep its table in memory.
+            RESTORE_KEY: restore,
+            "board": st.session_state["board"],
         },
     }
 
