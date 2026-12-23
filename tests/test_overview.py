@@ -1,3 +1,5 @@
+import tracemalloc
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -84,6 +86,38 @@ def test_wide_tables_keep_the_most_correlated_columns(rng):
     assert len(overview["columns"]) == MAX_COLUMNS
     assert overview["numeric_columns"] == MAX_COLUMNS + 5
     assert {"x03", "x29"} <= set(overview["columns"])
+
+
+def test_pairs_are_the_same_as_for_the_whole_table_at_once(rng):
+    values = rng.normal(size=(300, 17)).round(1)
+    values[rng.random(values.shape) < 0.05] = np.nan
+    values[0, 2] = np.inf
+    df = pd.DataFrame(values, columns=[f"x{i:02d}" for i in range(17)])
+    overview = _overview(df)
+    columns = overview["columns"]
+
+    finite = df[columns].replace(np.inf, np.nan)
+    expected = finite.corr(method="spearman").to_numpy(copy=True)
+    np.fill_diagonal(expected, np.nan)
+    np.testing.assert_array_equal(overview["rho"].to_numpy(), expected)
+    present = finite.notna().astype(int)
+    np.testing.assert_array_equal(overview["rows"], present.T @ present)
+
+
+def test_a_large_table_is_not_correlated_all_at_once(rng):
+    # That took 2.3 times its size on pandas 3, and 3.4 times on pandas 2.3.
+    df = pd.DataFrame(rng.normal(size=(20_000, 30)), columns=[*map(str, range(30))])
+    profile = profile_dataset(df)
+
+    correlation_overview(df.head(100), profile)  # imports and caches
+    tracemalloc.start()
+    try:
+        correlation_overview(df, profile)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert peak < 2 * df.memory_usage(index=False).sum()
 
 
 def test_figure_labels_values_and_colors():

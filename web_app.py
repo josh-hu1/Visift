@@ -3552,8 +3552,8 @@ def display_correlation_overview(df, profile):
     Context only: it is not scored and changes no ranking.
     """
 
-    # Worked out once per analysis: ranking every numeric column takes about
-    # twice the table's memory.
+    # Worked out once per analysis: for a large table it takes seconds, and briefly
+    # about as much memory as the table.
     kept = st.session_state.get(OVERVIEW_KEY)
 
     if kept is None or kept[0] is not profile:
