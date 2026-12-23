@@ -2519,6 +2519,9 @@ def display_save_analysis(df, source_name, target, filters):
         "file_name": f"{stem}{FILE_SUFFIX}",
         "mime": "application/gzip",
         "icon": "💾",
+        # No rerun: starting one can drop Streamlit's reply that the file is ready,
+        # which leaves the button disabled without a download.
+        "on_click": "ignore",
     }
 
     if table_bytes(df, source_name) <= EAGER_SAVE_BYTES:

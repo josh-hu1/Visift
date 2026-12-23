@@ -1463,6 +1463,11 @@ def test_the_result_is_what_analyze_gives_and_reopens_as_it_was():
     app = _click(app, _pin_buttons(app)[2])
     shown, saved = _on_screen(app), _saved(app)
     assert len(shown["pins"]) == 2
+    # A rerun on click could lose the download (see display_save_analysis).
+    save = next(
+        b for b in app.get("download_button") if b.proto.label == "Save analysis"
+    )
+    assert save.proto.ignore_rerun
 
     # An edited draft of the same table still isn't what is saved.
     app = _click(app, _button(app, "Change columns, types or outcome"))
