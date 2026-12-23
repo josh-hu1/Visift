@@ -978,10 +978,17 @@ def test_a_refused_upload_keeps_the_uploaded_analysis_and_its_controls_work():
     app = _customize(app, "survived", 20, "pclass")
     before = _on_screen(app)
 
+    # As if another file was still being analyzed when the refused one arrives.
+    source = app.session_state["loaded_source"]
+    app.session_state["loaded_source"] = {**source, "name": "other.csv"}
+    app.session_state["load_notices"] = ["About the other file."]
+
     # Even a file with the same name.
     app = _put_file(app, b"a,b\n1,2\n1,2,3,4\n")
     assert any("same number" in e.value for e in app.error)
     assert _on_screen(app) == before
+    assert app.session_state["loaded_source"] == source
+    assert app.session_state["load_notices"] == []
 
     # The kept analysis still responds, and a second refused file or removing
     # it doesn't undo that.

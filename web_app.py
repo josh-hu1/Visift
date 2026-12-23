@@ -772,6 +772,12 @@ def remember_current_analysis(df, source_name, restore, target, filters):
         "source_name": source_name,
         "target": target,
         "filters": filters,
+        # Another file can start loading, and set these, without reaching the
+        # screen.
+        "loaded": {
+            key: st.session_state.get(key)
+            for key in (LOAD_NOTICES_KEY, LOADED_SOURCE_KEY, LOADED_ID_KEY)
+        },
     }
 
 
@@ -800,6 +806,7 @@ def keep_current_analysis(refused_id=None):
         }
         st.session_state[KEPT_KEY] = kept
 
+    st.session_state.update(kept["loaded"])
     st.caption(f"Your current analysis is still shown: {kept['source_name']}")
 
     return (kept["df"], kept["source_name"], kept["target"])
