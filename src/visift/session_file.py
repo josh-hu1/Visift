@@ -447,11 +447,12 @@ def _parse_by_column(text: str) -> Any:
         return None
 
     try:
-        columns = {id(column) for column in document["data"]["columns"]}
+        columns = document["data"]["columns"][:MAX_COLUMNS]  # may hold millions
     except (TypeError, LookupError):
-        columns = set()
+        columns = []
 
-    return document if all(id(node) in columns for node in found) else None
+    known = {id(column) for column in columns}
+    return document if all(id(node) in known for node in found) else None
 
 
 def _decode_early(column: dict[str, Any]) -> None:

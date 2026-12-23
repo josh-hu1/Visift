@@ -790,6 +790,15 @@ def test_settings_this_version_does_not_know_are_reported():
 # --------------------------------------------------
 
 
+def _peak_while_reading(data):
+    tracemalloc.start()
+    try:
+        _read(data)
+        return tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+
 @pytest.mark.parametrize("kind", ["numbers", "short text"])
 def test_reading_does_not_hold_every_value_as_a_python_object(kind):
     values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
@@ -797,18 +806,10 @@ def test_reading_does_not_hold_every_value_as_a_python_object(kind):
     if kind == "short text":
         df = df.astype("string").astype(pd.StringDtype("pyarrow"))
     data = _save(df, notices=[])
-    size = len(gzip.decompress(data))
-
-    tracemalloc.start()
-    try:
-        loads_session(data)
-        _, peak = tracemalloc.get_traced_memory()
-    finally:
-        tracemalloc.stop()
 
     # The file is in memory twice for a moment: as bytes and as text. With every
     # value as an object as well, it would be over 4 times its size.
-    assert peak < 3 * size
+    assert _peak_while_reading(data) < 3 * len(gzip.decompress(data))
 
 
 def _decoded_early(data):
@@ -829,8 +830,10 @@ def test_columns_that_decoding_copies_wait_until_the_text_of_the_file_is_freed()
             "number": [1, 2, 3],
             "short text": pd.Series(["é" * 50, None, ""], dtype=text),
             "long text": pd.Series(["é" * 200, None, ""], dtype=text),
-            "category": pd.Categorical(["a", "b", "a"]),
-            "long category": pd.Categorical(["a" * 200, "b" * 200, "a" * 200]),
+            "category": pd.Categorical(pd.Series(["a", "b", "a"], dtype=text)),
+            "long category": pd.Categorical(
+                pd.Series(["a" * 200, "b"], dtype=text)[[0, 1, 0]]
+            ),
             "dates": pd.Series([dt.date(2024, 1, 1), None, 1.5], dtype=object),
             "lists": pd.Series([[1, 2], None, 1.5], dtype=object),
         }
@@ -864,6 +867,19 @@ def test_only_what_fits_in_a_table_is_decoded_while_parsing(monkeypatch):
     ]
     session_file._parse_by_column(json.dumps({"data": {"columns": columns}}))
     assert set(decoded) == {5} and len(decoded) <= MAX_COLUMNS
+
+
+@pytest.mark.parametrize("entry", ["0.5", "{}", "column"])
+def test_refusing_far_too_many_columns_takes_no_more_memory_than_parsing(
+    entry, monkeypatch
+):
+    column = '{"name": "x", "type": {"kind": "bool"}, "values": [true]}'
+    entries = [column] + [column if entry == "column" else entry] * 100_000
+    data = gzip.compress(f'{{"data": {{"columns": [{",".join(entries)}]}}}}'.encode())
+    peak = _peak_while_reading(data)
+
+    monkeypatch.setattr(session_file, "_parse_by_column", lambda text: None)
+    assert peak < 1.1 * _peak_while_reading(data)
 
 
 def test_a_damaged_column_is_only_the_reason_if_nothing_is_checked_before_it():
