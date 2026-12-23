@@ -9,18 +9,23 @@ measurements don't show.
 - **Reopening** (measured on `368b8cd`): the highest peak was **634 MiB
   (664 MB)**, for a 100,000 × 50 table of short text. That is the highest of a
   handful of files, each reopened on a freshly started app. It is not an upper
-  bound for every file the limits accept.
+  bound for every file the limits accept. On `b6a54d9` the same file peaks at
+  524 MiB (549 MB).
 - **Uploading** (measured on `86b1333`): a 48.5 MB CSV of long text peaked at
   **460 MiB (482 MB)** on pandas 3.0 and 433 MiB (454 MB) on pandas 2.3. Before the
   upload fix it was 689 MiB (722 MB) on pandas 3.0, over the 690 MB planning
   figure below. This isn't an upper bound for every upload either.
-- **Uploading over an analysis that is on screen** (measured on `fe7e3d4`): both
+- **Uploading over an analysis that is on screen** (measured on `b6a54d9`): both
   tables are in memory until the new analysis replaces the current one. The
-  highest peak was **566 MiB (594 MB)**, with a reopened 100,000 × 50 table of
+  highest peak was **580 MiB (608 MB)**, with a reopened 100,000 × 50 table of
   short text and four pinned charts on screen, and a 48.5 MB CSV of long text
   uploaded over it. On `main` the highest was 812 MiB (851 MB), with a 42 MB CSV of
-  numbers. This isn't an upper bound for every pair of files either, and pandas 2.3
-  needs more ([below](#uploading-over-an-analysis-that-is-on-screen)).
+  numbers. This isn't an upper bound for every pair of files either
+  ([details](#uploading-over-an-analysis-that-is-on-screen)).
+- **Saving** a large analysis can take more than any of these. Saving the 42 MB of
+  numbers peaked at **764 MiB (801 MB)** while the long text was open in **Check
+  your data**, and at 662 MiB (694 MB) with nothing else loaded. Both are over the
+  planning figure ([details](#saving)).
 
 ## Budget
 
@@ -192,7 +197,7 @@ table on screen, the uploaded table and, while it is being computed, the new
 analysis are in memory together. Two tables were already kept before that,
 because the cache holds the last four uploads.
 
-**Commit:** `fe7e3d47e27fa9d5576cf8a9fb6a84bf995a7c5b`, 2026-12-23, and
+**Commit:** `b6a54d9193a11a3d10d113f8fa5afd86bf000bc5`, 2026-12-23, and
 `main` at `054b077d5b2811bc264825658b5a5fe8b3c2b30e`, from clean checkouts.
 **Environment:** the one listed under "Measurements before the upload fix", with no
 memory limit set on the server.
@@ -209,16 +214,16 @@ step has its own peak. Up to four servers ran side by side on the machine.
 or less, as the highest of three runs. That is 10% under the planning figure,
 658 MiB (690 MB).
 
-Peaks in MiB, with MB in brackets, on pandas 3.0.5. "Highest" is over all steps,
-with the first table's own load and the pinning.
+Peaks in MiB, with MB in brackets, on pandas 3.0.5, the highest of three runs.
+"Highest" is over all steps, with the first table's own load and the pinning.
 
-| Uploaded over the reopened table | Draft open | **Analyze** | Highest | Highest on `main`, one run |
+| Uploaded over the reopened table | Draft open | **Analyze** | Highest (all three runs) | Highest on `main`, one run |
 |---|---|---|---|---|
-| 42 MB of numbers, three runs | 531 (556) | 542 (568) | 554 (581) | **812 (851)**, over |
-| 48.5 MB of long text, one run | 561 (588) | 562 (590) | 566 (594) | **782 (820)**, over |
+| 42 MB of numbers | 528 (554) | 546 (573) | 558 (585) (550, 551, 558) | **812 (851)**, over |
+| 48.5 MB of long text | 562 (589) | 570 (598) | 580 (608) (557, 559, 580) | **782 (820)**, over |
 
 The uploads are the two above, and the reopened table is the 100,000 × 50 short text
-that gave the highest reopen peak. Reopening it by itself now peaks at 521 (547)
+that gave the highest reopen peak. Reopening it by itself now peaks at 524 (549)
 instead of 634 (664). The other saved files weren't measured again. An upload over
 another upload peaked lower: at most 587 (616) before copies 2 to 5 below were
 removed, and it wasn't measured again.
@@ -249,14 +254,25 @@ on `main` for 309 files and generated tables, on pandas 3.0.5 and 2.3.3.
 reopening the short text peaked at 842 MiB (883 MB) by itself on `main`. pandas 2 keeps
 the `.str` accessor on a Series, which makes a reference cycle, so a converted copy of
 every text column stayed in memory until Python's garbage collector ran. The copies
-are now freed at once: profiling 50 text columns adds 14 MiB instead of 216.
+are now freed at once: profiling 50 text columns adds 14 MiB instead of 216. All the
+steps above now peak at 563 MiB (591 MB) with the numbers and 524 MiB (549 MB) with
+the long text, one run each.
 
-**Saving while an upload is checked** isn't one of these steps. Before these changes
-(`fc202f0`), one run of **Save analysis** with the 42 MB of numbers on screen and the
-long text in the draft peaked at 713 MiB (747 MB), over the planning figure.
+### Saving
 
-[#96](https://github.com/josh-hu1/Visift/pull/96) lists the runs on its last commit,
-with pandas 2.3.3 and that save.
+**Save analysis** isn't one of the steps above, and it can take more. It builds the
+whole file in memory: every value as a Python object, then the text, then the packed
+file. For the 42 MB of numbers that adds up to 289 MiB (303 MB), here and on `main`.
+Peaks of the whole app while saving them with four pinned charts, in MiB (MB), one
+run each:
+
+| Also in memory | `main` | `b6a54d9` |
+|---|---|---|
+| Nothing else | 649 (681) | 662 (694), over |
+| The long text, open in **Check your data** (new in #96) | | **764 (801)**, over |
+
+This isn't fixed. In a trial, writing the file one column at a time added 37 MiB
+(39 MB) instead, with the same content.
 
 ## What the app keeps in memory, and who shares it
 
