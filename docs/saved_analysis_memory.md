@@ -4,14 +4,16 @@ Reopening a `.visift` file on a small hosted app can run it out of memory. This
 note records the limits that lower that risk, what was measured, and what the
 measurements don't show.
 
-**In short**, measured on the merged commit `368b8cd`:
+**In short:**
 
-- **Reopening:** the highest peak was **634 MiB (664 MB)**, for a 100,000 × 50
-  table of short text. That is the highest of a handful of files, each reopened
-  on a freshly started app. It is not an upper bound for every file the limits
-  accept.
-- **Uploading:** a 48.5 MB CSV of long text, which Visift accepts, peaked at
-  **689 MiB (722 MB)**. That is **over the 690 MB** planning figure below.
+- **Reopening** (measured on `368b8cd`): the highest peak was **634 MiB
+  (664 MB)**, for a 100,000 × 50 table of short text. That is the highest of a
+  handful of files, each reopened on a freshly started app. It is not an upper
+  bound for every file the limits accept.
+- **Uploading** (measured on `86b1333`): a 48.5 MB CSV of long text peaked at
+  **460 MiB (482 MB)** on pandas 3.0 and 433 MiB (454 MB) on pandas 2.3. Before the
+  upload fix it was 689 MiB (722 MB) on pandas 3.0, over the 690 MB planning
+  figure below. This isn't an upper bound for every upload either.
 
 ## Budget
 
@@ -22,12 +24,10 @@ measurements don't show.
   the planning figure.
 - 690 MB is 658 MiB. Peaks below are given in both units (1 MiB = 1.048576 MB).
 - Visift idles at about 270 MiB (283 MB) with the default sample.
-- Two large uploads peaked at 608 MiB (637 MB), for 100,000 × 50 numbers in a
-  42 MB CSV, and 689 MiB (722 MB), for 100,000 rows of long text in a 48.5 MB
-  CSV. The second is over 690 MB with no saved analysis involved.
 
-The limits were chosen so that the reopens tested stay below the larger of
-those two uploads.
+The limits below were chosen before the upload fix, so that the reopens tested
+stayed under the larger of two uploads: 608 MiB (637 MB) for a 42 MB CSV of
+numbers and 689 MiB (722 MB) for a 48.5 MB CSV of long text.
 
 ## Limits
 
@@ -69,7 +69,7 @@ and these limits (PR #90) can be over them, even though Visift wrote it. It is
 refused with the reason, and the original data has to be loaded and saved
 again. There is no conversion.
 
-## Measurements on the merged code
+## Measurements before the upload fix
 
 **Commit:** `368b8cdae6bd372a68d15e04d1ee474e85730e75`, 2026-12-22, from a clean
 checkout. **Environment:** Linux x86-64 (Ubuntu 24.04, glibc 2.39), 4 cores,
@@ -127,52 +127,100 @@ or incomplete".
 
 ### Uploading a data file
 
-These involve no `.visift` file, and the limits above don't apply to them.
+These involve no `.visift` file, and the limits above don't apply to them. The
+next section has the results after the fix.
 
 | Upload | Result | Peak, MiB | Peak, MB | Runs |
 |---|---|---|---|---|
 | 100,000 × 50 numbers, 42 MB CSV | accepted | 608 | 637 | 3 |
 | 100,000 rows of long text, 48.5 MB CSV | accepted | **689** | **722**, **over 690 MB** | 3 |
 
-## Open issue: large text uploads
+## The upload fix
 
-The 48.5 MB text upload went 32 MB over the planning figure. If the hosted app
-gets only the 690 MB minimum, an upload like it can run the app out of memory.
-Limits are unchanged, and nothing has been fixed yet.
+The 48.5 MB text upload went 32 MB over the 690 MB planning figure. No upload
+limit was lowered; three allocations in the upload path were removed instead:
 
-**Proposed fix, not merged:** `_read_text` in `src/visift/io.py` decodes the
-whole file, then hands pandas an `io.StringIO`, which stores 4 bytes per
-character. For UTF-8 files, pandas can read the original bytes instead. Other
-encodings would keep today's path. In a scratch copy with only that change
-(three runs of the first file, one of the second):
+1. **Reading the text.** The file was decoded whole and handed to pandas as an
+   `io.StringIO`, which stores 4 bytes per character. pandas now reads the
+   uploaded bytes through a wrapper that decodes as it goes.
+2. **Caching the table.** `st.cache_data` serialized the table, which briefly took
+   several times its size. The cached table is now shared through
+   `st.cache_resource`, and each rerun gets a shallow copy.
+3. **Checking for amounts such as "$1,200".** The check kept every value it
+   couldn't read, though it only needs their count and the first one.
 
-| Upload | Merged code | With the proposed fix |
-|---|---|---|
-| Long text, 48.5 MB CSV | 689 MiB (722 MB) | 631 MiB (661 MB) |
-| 100,000 × 50 numbers, 42 MB CSV | 608 MiB (637 MB) | 511 MiB (536 MB) |
+**Target**, set on 2026-12-22 before tuning, when a scratch version of step 1 alone
+was known to reach 631 MiB (661 MB):
 
-Both files loaded exactly the same table as before. The fix would put the text
-upload 29 MB under 690 MB, but it doesn't guarantee that every upload fits: with
-it, the peak comes later, once the app also holds a cached copy of the table.
-Files between 48.5 MB and the upload limit (50 MiB, or 52.4 MB) weren't tested.
+- Each of the two upload files peaks at **621 MB (592 MiB)** or less, as the
+  highest of three fresh-process runs of the full upload-to-analysis path, in the
+  environment and with the method above.
+- That leaves 10% (69 MB) of headroom under 690 MB. About 27 MB of it is for a
+  file at the 52.4 MB upload limit, 8% larger than the 48.5 MB one (an estimate:
+  the peak above idle, scaled by 8%), and 16 MB is for the spread seen between
+  runs of the scratch version. The rest is for differences in the hosted
+  environment.
+
+**Result**, measured on commit `86b1333861b4207600fcc1964d84386a6924635d` with the
+same files and method, on both supported pandas lines. Each number is the highest
+of three runs, and runs of a file differed by at most 5 MiB:
+
+| Upload | Before (`368b8cd`), pandas 3.0.5 | After, pandas 3.0.5 | After, pandas 2.3.3 | Target: 592 MiB (621 MB) |
+|---|---|---|---|---|
+| 100,000 rows of long text, 48.5 MB CSV | 689 MiB (722 MB) | **460 MiB (482 MB)** | **433 MiB (454 MB)** | met on both |
+| 100,000 × 50 numbers, 42 MB CSV | 608 MiB (637 MB) | **507 MiB (531 MB)** | **512 MiB (536 MB)** | met on both |
+
+The pandas 2.3.3 runs used the same Python, Streamlit, NumPy and PyArrow versions
+as the others. The code before the fix wasn't measured on pandas 2, and no other
+pandas 2 version was measured.
+
+The loaded tables, notices and analysis results are the same as before. Reopening
+a saved analysis takes a different path, which this didn't change.
+
+## What the app keeps in memory, and who shares it
+
+| What | Shared by | Found by | Kept |
+|---|---|---|---|
+| Uploaded table | all sessions, one object | the file's full content, its name and the sheet | the 4 used most recently |
+| Reopened analysis | all sessions, a copy for each rerun | the file's full content | the 2 used most recently |
+| Column profiles (for the outcome picker) | all sessions, a copy for each rerun | every row, the column names and types, and the types you set | the 16 used most recently |
+| Analysis results | one session | the same, and the outcome | the last 4 |
+| The analysis on screen, with its settings and pins | one session | | until another replaces it, or the session ends |
+
+- **Separate data.** Two sessions get the same cached table only if they upload
+  the same bytes under the same name. Files with the same name and size but
+  different content don't match. Outcomes, filters, column types and pins are
+  kept per session.
+- **Read-only.** Each rerun gets a shallow copy of the shared table, and app code
+  must not change its values in place.
+- **No time limit.** An uploaded table can stay in the server's memory after its
+  session ends, until newer files push it out or the app restarts. The app
+  doesn't write it to disk. This was already so before the upload fix, when a
+  serialized copy was cached.
+- **Column profiles** were found by a sample of 10,000 rows for tables of 50,000
+  rows or more (Streamlit's default for a DataFrame), so two large files with the
+  same columns could share one. They are now found by every row.
 
 ## What this doesn't show
 
-- **No upper bound.** 634 MiB is the highest reopen peak among the files tested.
-  Another accepted file, with a different mix of columns, could go higher. That
-  peak is only 26 MB under the 690 MB planning figure.
+- **No upper bound.** 634 MiB is the highest reopen peak among the files tested,
+  only 26 MB under the 690 MB planning figure, and only two uploads were
+  measured. Another accepted file, with a different mix of columns, could go
+  higher. Uploads between 48.5 MB and the limit (50 MiB, or 52.4 MB), and Excel,
+  JSON and Parquet files, weren't measured.
 - **Repeated and concurrent use wasn't tested.** Each run was one reopen or one
   upload in one session on a fresh process. These measurements don't establish
-  that several files in a row, or several people at once, are safe. The cache is shared by
-  all sessions, and memory isn't always returned after a reopen.
+  that several files in a row, or several people at once, are safe. The caches
+  (up to four uploads and two saved analyses) are shared by all sessions, and
+  memory isn't always returned after a file is loaded.
 - **The hosted app wasn't measured.** Its allocation is unknown, and its Python
   version, libraries and memory allocator may differ from the ones above.
-- **Other versions may differ.** The estimate was set from measurements on
-  CPython 3.13 with pandas 3.0.
+- **Other versions may differ.** All of this was measured on CPython 3.13. The
+  reopen limits were set, and the reopen results measured, on pandas 3.0 only.
 
 ## Historical measurements (2026-12-15)
 
-Kept for the record. **These are not results for the merged code**; use the
+Kept for the record. **These are not results for the current code**; use the
 tables above for that. Peaks in MiB, one run per case (two for the 4-decimal
 numbers). "Before" is main at `732a68d`. "After" used builds of PR #90 made
 while its limits were being set.

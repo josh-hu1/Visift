@@ -9,6 +9,7 @@ had to adapt (encoding fallback, delimiter, renamed or dropped columns, row
 sampling) is returned as plain-language notices.
 """
 
+import codecs
 import csv
 import io
 import json
@@ -68,24 +69,60 @@ class LoadedTable(TypedDict):
 # --------------------------------------------------
 
 
-def _decode(data: bytes) -> tuple[str, list[str]]:
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return data.decode("utf-16"), ["Read as UTF-16 text."]
+# Text is decoded this many bytes or characters at a time, so that a large file
+# isn't held in memory a second time as text.
+_CHUNK = 1 << 20
 
+
+def _decodes(data: bytes, encoding: str) -> bool:
+    decoder = codecs.getincrementaldecoder(encoding)()
+    view = memoryview(data)
     try:
-        return data.decode("utf-8-sig"), []
+        for start in range(0, len(data), _CHUNK):
+            decoder.decode(view[start : start + _CHUNK])
+        decoder.decode(b"", final=True)
     except UnicodeDecodeError:
-        pass
+        return False
+    return True
 
-    try:
-        return data.decode("cp1252"), [
+
+def _encoding(data: bytes) -> tuple[str, list[str]]:
+    """The encoding to read data as, and what to tell the user about it."""
+
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        if not _decodes(data, "utf-16"):
+            raise UploadError(
+                "The file's text is damaged or cut off.",
+                hint="Export it again, or save it as UTF-8 text.",
+                detail="It starts as UTF-16 text but can't be decoded to the end.",
+            )
+        return "utf-16", ["Read as UTF-16 text."]
+
+    if _decodes(data, "utf-8-sig"):
+        return "utf-8-sig", []
+
+    if _decodes(data, "cp1252"):
+        return "cp1252", [
             "The file is not UTF-8; it was read as Windows-1252 (Western European). "
             "Check accented characters."
         ]
-    except UnicodeDecodeError:
-        return data.decode("latin-1"), [
-            "The file is not UTF-8; it was read as Latin-1. Check accented characters."
-        ]
+
+    return "latin-1", [
+        "The file is not UTF-8; it was read as Latin-1. Check accented characters."
+    ]
+
+
+def _decode(data: bytes) -> tuple[str, list[str]]:
+    encoding, notices = _encoding(data)
+    return data.decode(encoding), notices
+
+
+def _open_text(data: bytes, encoding: str) -> io.TextIOWrapper:
+    """data as a text file, decoded as it is read. An io.StringIO of the decoded
+    text would take 4 bytes per character. newline="" leaves line ends as they
+    are."""
+
+    return io.TextIOWrapper(io.BytesIO(data), encoding=encoding, newline="")
 
 
 def _looks_binary(data: bytes) -> bool:
@@ -95,13 +132,9 @@ def _looks_binary(data: bytes) -> bool:
     return b"\x00" in head
 
 
-def _sniff_delimiter(text: str) -> str:
+def _sniff_delimiter(head: str) -> str:
     try:
-        return (
-            csv.Sniffer()
-            .sniff(text[:20_000], delimiters="".join(DELIMITER_NAMES))
-            .delimiter
-        )
+        return csv.Sniffer().sniff(head, delimiters="".join(DELIMITER_NAMES)).delimiter
     except csv.Error:
         return ","
 
@@ -114,23 +147,29 @@ def _read_text(data: bytes) -> tuple[pd.DataFrame, list[str]]:
             detail="NUL bytes found in the first 8 KB.",
         )
 
-    text, notices = _decode(data)
+    encoding, notices = _encoding(data)
 
-    if not text.strip():
+    with _open_text(data, encoding) as text:
+        blank = not any(chunk.strip() for chunk in iter(lambda: text.read(_CHUNK), ""))
+    if blank:
         raise UploadError("The file is empty.", hint="Check that you exported data.")
 
-    delimiter = _sniff_delimiter(text)
+    with _open_text(data, encoding) as text:
+        head = text.read(20_000)
+
+    delimiter = _sniff_delimiter(head)
     decimal = "."
 
     if delimiter != ",":
         notices.append(f"Columns are separated by {DELIMITER_NAMES[delimiter]}s.")
 
-    if delimiter == ";" and _DECIMAL_COMMA.search(text[:20_000]):
+    if delimiter == ";" and _DECIMAL_COMMA.search(head):
         decimal = ","
         notices.append("Numbers use a decimal comma (e.g. 3,5).")
 
     try:
-        df = pd.read_csv(io.StringIO(text), sep=delimiter, decimal=decimal)
+        with _open_text(data, encoding) as text:
+            df = pd.read_csv(text, sep=delimiter, decimal=decimal)
     except pd.errors.EmptyDataError as error:
         raise UploadError("The file is empty.", detail=str(error)) from error
     except pd.errors.ParserError as error:

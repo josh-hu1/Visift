@@ -1,3 +1,4 @@
+import hashlib
 import math
 import secrets
 import time
@@ -711,11 +712,28 @@ def read_sample(path):
     return pd.read_csv(APP_DIR / path)
 
 
-@st.cache_data(show_spinner=False, max_entries=4)
-def read_upload(data, filename, sheet=None):
-    """Cached load_table, so filter changes don't re-parse the upload."""
-
+@st.cache_resource(show_spinner=False, max_entries=4)
+def _loaded_upload(data, filename, sheet):
     return load_table(data, filename, sheet=sheet)
+
+
+def read_upload(data, filename, sheet=None):
+    """
+    Cached load_table, so filter changes don't re-parse the upload.
+
+    st.cache_data would serialize the table, which needs several times its size
+    in memory. The cached table is shared instead (by every session that loads
+    the same file), so callers get a shallow copy and must not change its values
+    in place.
+    """
+
+    table = _loaded_upload(data, filename, sheet)
+
+    return {
+        **table,
+        "df": table["df"].copy(deep=False),
+        "notices": list(table["notices"]),
+    }
 
 
 def show_upload_error(error):
@@ -739,11 +757,68 @@ LOADED_SOURCE_KEY = "loaded_source"
 LOADED_ID_KEY = "loaded_id"
 
 
+# Session key of the analysis on screen: its data and settings after each
+# complete run, so that a refused upload can leave it as it is.
+CURRENT_KEY = "current_analysis"
+# Session key of the analysis kept on screen after a refused upload: a copy of
+# CURRENT_KEY's record from when the file was refused, plus that file's id.
+KEPT_KEY = "kept_analysis"
+
+
+def remember_current_analysis(df, source_name, restore, target, filters):
+    st.session_state[CURRENT_KEY] = {
+        # A reopened analysis already keeps its table; don't keep a second one.
+        "df": df if restore is None else restore["saved"]["df"],
+        "source_name": source_name,
+        "target": target,
+        "filters": filters,
+        # Another file can start loading, and set these, without reaching the
+        # screen.
+        "loaded": {
+            key: st.session_state.get(key)
+            for key in (LOAD_NOTICES_KEY, LOADED_SOURCE_KEY, LOADED_ID_KEY)
+        },
+    }
+
+
+def keep_current_analysis(refused_id=None):
+    """
+    After a refused upload: stay on the analysis that was on screen, with its
+    outcome and filters (types and pins are kept per dataset anyway). Returns
+    what load_data does; stops the script if there was no analysis.
+
+    The record is copied once per refused file, because the filter widgets start
+    from it and must not restart when the user changes them.
+    """
+
+    kept = st.session_state.get(KEPT_KEY)
+
+    if kept is None or refused_id not in (None, kept["refused_id"]):
+        current = st.session_state.get(CURRENT_KEY)
+
+        if current is None:
+            st.stop()
+
+        kept = {
+            **current,
+            "filters": {**current["filters"], "key": f"kept::{refused_id}"},
+            "refused_id": refused_id,
+        }
+        st.session_state[KEPT_KEY] = kept
+
+    st.session_state.update(kept["loaded"])
+    st.caption(f"Your current analysis is still shown: {kept['source_name']}")
+
+    return (kept["df"], kept["source_name"], kept["target"])
+
+
 def load_upload():
     """
     Upload widget plus everything around it: sheet choice for workbooks,
     a column picker for very wide tables, notices, friendly errors.
-    Returns (df, file name); stops the script until a usable file is loaded.
+    Returns (df, file name, outcome to preselect). A file that can't be used
+    leaves the current analysis on screen; stops the script if there is none,
+    or while no file has been chosen.
     """
 
     uploaded_file = st.file_uploader(
@@ -769,6 +844,9 @@ def load_upload():
     if uploaded_file is None:
         st.info("Upload a CSV or Excel file to begin.")
 
+        if KEPT_KEY in st.session_state:  # the refused file was removed
+            return keep_current_analysis()
+
         st.stop()
 
     data = uploaded_file.getvalue()
@@ -786,6 +864,8 @@ def load_upload():
         error = caught
         sheet_names = caught.sheet_names
         default_sheet = sheet_names[0] if sheet_names else None
+
+    sheet = default_sheet
 
     if len(sheet_names) > 1:
         sheet = st.selectbox(
@@ -806,7 +886,9 @@ def load_upload():
     if table is None:
         show_upload_error(error)
 
-        st.stop()
+        return keep_current_analysis((uploaded_file.file_id, sheet))
+
+    st.session_state.pop(KEPT_KEY, None)
 
     df = table["df"]
 
@@ -844,7 +926,7 @@ def load_upload():
     }
     st.session_state[LOADED_ID_KEY] = ("upload", uploaded_file.file_id, table["sheet"])
 
-    return (df, uploaded_file.name)
+    return (df, uploaded_file.name, None)
 
 
 def load_data():
@@ -867,7 +949,9 @@ def load_data():
         )
 
         if choice == UPLOAD_OPTION:
-            return (*load_upload(), None)
+            return load_upload()
+
+        st.session_state.pop(KEPT_KEY, None)
 
         if choice == REOPEN_OPTION:
             return load_saved_analysis()
@@ -906,7 +990,23 @@ def load_data():
 # ==================================================
 
 
-@st.cache_data(show_spinner=False)
+def table_key(df):
+    """
+    Identifies a table by every row, its column names and types. Streamlit's own
+    hash of a DataFrame reads only a 10,000-row sample from 50,000 rows up, so
+    two different files could share a cache entry.
+    """
+
+    rows = pd.util.hash_pandas_object(df, index=True).to_numpy()
+
+    return (
+        hashlib.sha256(rows.tobytes()).hexdigest(),
+        tuple(map(str, df.columns)),
+        tuple(map(str, df.dtypes)),
+    )
+
+
+@st.cache_data(show_spinner=False, max_entries=16, hash_funcs={pd.DataFrame: table_key})
 def profile_data(df, types=()):
     """
     Profile the dataset (cached; needed before analysis for the target picker).
@@ -930,13 +1030,7 @@ def analyze_dataset(df, target=None, progress=None, types=None):
     (CacheReplayClosureError on a real server).
     """
 
-    key = (
-        int(pd.util.hash_pandas_object(df, index=True).sum()),
-        tuple(map(str, df.columns)),
-        tuple(map(str, df.dtypes)),
-        target,
-        tuple(sorted((types or {}).items())),
-    )
+    key = (table_key(df), target, tuple(sorted((types or {}).items())))
 
     cache = st.session_state.setdefault("_visift_analysis_cache", {})
 
@@ -2079,9 +2173,10 @@ def recommendation_controls(recommendations, restored=None):
     Build recommendation filtering controls.
 
     restored: the filters of a reopened saved analysis, as fitted by
-    fit_saved_filters (with "key", unique to that reopening, so the widgets
-    start from the saved values). None for everything else, which leaves
-    the widgets exactly as before.
+    fit_saved_filters, or of an analysis kept after a refused upload (with
+    "key", unique to that reopening or refusal, so the widgets start from those
+    values). None for everything else, which leaves the widgets exactly as
+    before.
     """
 
     with st.sidebar:
@@ -2101,7 +2196,7 @@ def recommendation_controls(recommendations, restored=None):
             options=available_chart_types,
             default=available_chart_types
             if restored is None
-            else restored["chart_types"],
+            else [t for t in restored["chart_types"] if t in available_chart_types],
             format_func=chart_display_name,
             key=widget_key("chart_types"),
         )
@@ -2124,7 +2219,7 @@ def recommendation_controls(recommendations, restored=None):
                 max_value=maximum_display,
                 value=min(5, maximum_display)
                 if restored is None
-                else restored["max_recommendations"],
+                else min(max(restored["max_recommendations"], 1), maximum_display),
                 key=widget_key("max_recommendations"),
             )
 
@@ -2991,9 +3086,23 @@ def main():
     # Controls
     # -----------------------------------
 
+    kept = st.session_state.get(KEPT_KEY)
+
+    if kept is not None:
+        saved_filters = kept["filters"]
+    else:
+        saved_filters = None if restore is None else restore["filters"]
+
     (selected_chart_types, minimum_score, top_n) = recommendation_controls(
-        recommendations, restored=None if restore is None else restore["filters"]
+        recommendations, restored=saved_filters
     )
+
+    filters = {
+        "chart_types": list(selected_chart_types),
+        "minimum_score": int(minimum_score),
+        "max_recommendations": int(top_n),
+    }
+    remember_current_analysis(df, source_name, restore, target, filters)
 
     report_recommendations = shown_recommendations(
         recommendations, target, selected_chart_types, minimum_score, top_n
@@ -3040,16 +3149,7 @@ def main():
             help=("A self-contained page with the charts shown here (works offline)."),
         )
 
-        display_save_analysis(
-            df,
-            source_name,
-            target,
-            {
-                "chart_types": list(selected_chart_types),
-                "minimum_score": int(minimum_score),
-                "max_recommendations": int(top_n),
-            },
-        )
+        display_save_analysis(df, source_name, target, filters)
 
     # -----------------------------------
     # Navigation
