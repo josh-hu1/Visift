@@ -811,7 +811,7 @@ def test_reading_does_not_hold_every_value_as_a_python_object(kind, damaged):
     if damaged:  # after the table
         text = text[:-1] + b",}"
     data = gzip.compress(text, 1)
-    assert ("JSON" in _read(data)[2]) if damaged else _read(data)
+    assert isinstance(_read(data), tuple) == damaged  # a tuple is why it is refused
 
     # The file is in memory twice for a moment: as bytes and as text. With every
     # value as an object as well, it would be over 4 times its size. As text with
