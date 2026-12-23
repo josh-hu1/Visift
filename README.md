@@ -574,7 +574,7 @@ mypy                      # type-checks src/visift
 
 The app analyzes your data on the server it runs on, not in your browser. For the live demo that is a hosted server shared by everyone who opens it. If you run Visift yourself, it is your own computer.
 
-Up to four uploaded tables and two reopened analyses, counted across everyone using that server, stay in its memory until newer ones replace them or the server restarts. That includes after your session ends: closing the tab doesn't delete them, and neither does **Save analysis**. Summaries of their columns are kept the same way. Other sessions can't browse them; a session gets a cached table only by loading the same file itself. The app doesn't write any of this to disk ([details](docs/saved_analysis_memory.md#what-the-app-keeps-in-memory-and-who-shares-it)).
+What you upload stays in that server's memory while your session uses it: the analysis on screen, and a file you are checking. No other session can get it. It isn't removed at once when you replace it or close the tab: Streamlit keeps a session that ended for at least two minutes, in case your browser comes back, and longer when nobody else uses the server. **Save analysis** doesn't remove anything from the server. Summaries of the columns (names, counts, ranges, averages and most frequent values) of up to 16 tables, counted across everyone using that server, stay until newer ones replace them or it restarts; a session finds one only by loading the same table itself. The app doesn't write any of this to disk ([details](docs/saved_analysis_memory.md#what-the-app-keeps-in-memory-and-who-shares-it)).
 
 If your data shouldn't be on a shared server, run Visift on your own machine.
 
