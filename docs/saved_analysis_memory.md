@@ -27,15 +27,15 @@ measurements don't show.
   (545 MB)**, while a second large table was open in **Check your data**. Before
   that, on `b6a54d9`, it was 764 MiB (801 MB), over the planning figure
   ([details](#saving)).
-- **Several large files in a row** (measured on `9877ddd`): a session keeps the
+- **Several large files in a row** (measured on `256e3a6`): a session keeps the
   analysis on screen and the file being checked, not the files it had open before. Six
-  uploads after three reopened analyses peaked at **562 MiB (590 MB)** instead of
-  926 MiB (971 MB). The third of the reopened analyses peaked at 716 MiB (751 MB), over
+  uploads after three reopened analyses peaked at **568 MiB (596 MB)** instead of
+  926 MiB (971 MB). The third of the reopened analyses peaked at 699 MiB (733 MB), over
   the planning figure, as it did before ([details](#several-large-files-in-a-row)).
 
 ## Current figures
 
-Peaks of the whole app on `9877ddde276ab7a153a2ea490a7d2b4a4d8d83e6`, which has all of
+Peaks of the whole app on `256e3a63d5447eaaa70b77c0bae22d190e328047`, which has all of
 the changes above: the highest of three runs, each on a fresh server and in one
 session. The environment and the method are those of [Uploading over an analysis that
 is on screen](#uploading-over-an-analysis-that-is-on-screen). All are under the target,
@@ -43,15 +43,20 @@ is on screen](#uploading-over-an-analysis-that-is-on-screen). All are under the 
 
 | Steps | Highest, MiB (MB) | All three |
 |---|---|---|
-| Reopen a saved analysis (100,000 × 50 short text), pin four charts, upload 42 MB of numbers, **Analyze**, replace | 548 (575) | 536, 537, 548 |
-| The same with 48.5 MB of long text | 564 (591) | 558, 558, 564 |
-| Save the 42 MB of numbers | 417 (437) | 414, 415, 417 |
-| Save them with the long text open in **Check your data** | 524 (549) | 519, 520, 524 |
-| Save the 48.5 MB of long text | 429 (450) | 421, 421, 429 |
-| Save it with the numbers open in **Check your data** | 474 (497) | 463, 467, 474 |
+| Reopen a saved analysis (100,000 × 50 short text), pin four charts, upload 42 MB of numbers, **Analyze**, replace | 543 (569) | 537, 542, 543 |
+| The same with 48.5 MB of long text | 558 (585) | 548, 555, 558 |
+| Save the 42 MB of numbers | 414 (434) | 412, 413, 414 |
+| Save them with the long text open in **Check your data** | 523 (548) | 516, 518, 523 |
+| Save the 48.5 MB of long text | 426 (447) | 420, 424, 426 |
+| Save it with the numbers open in **Check your data** | 472 (495) | 462, 465, 472 |
 
-On Python 3.12.3 with the same library versions, the first two rows peaked at 546
-(572) and 561 (589), one run each.
+On Python 3.12.3 with the same library versions, the first two rows peaked at 544
+(571) and 555 (582), one run each.
+
+Using the app meanwhile added little, one run each. Three clicks while the numbers were
+analyzed, with the long text on screen, gave 473 (496) for that step, against 463 to 473
+without clicks. Three clicks while the long text was read as the first file gave 457
+(479), against 443 at most.
 
 ## Budget
 
@@ -329,6 +334,9 @@ by at most 8 MiB.
   set. Analysis results are found the same way, and by the outcome.
 - **One table per file.** The first three rows above hold the same table, not copies
   of it, unless columns were left out. App code must not change its values in place.
+- **Read once.** When the app is used while a file is still read, Streamlit starts the
+  next run beside the one that reads it. That run waits for the file, instead of
+  reading it as well.
 - **Not freed at once.** The table that was replaced goes at the session's next
   rerun. Streamlit keeps a session that ended for at least two minutes, in case the
   browser comes back, and then until another session ends (`MemorySessionStorage` in
@@ -348,7 +356,7 @@ analyses used most recently. That had two costs:
 
 One session loaded nine large files, one after another, and then a sample: on
 `8df1851b4be8eb581063815bc9b567b7b3b08e5b` (before) and on
-`9877ddde276ab7a153a2ea490a7d2b4a4d8d83e6` (now), 2026-12-23, one run each, with the
+`256e3a63d5447eaaa70b77c0bae22d190e328047` (now), 2026-12-23, one run each, with the
 environment and the method of [Uploading over an analysis that is on
 screen](#uploading-over-an-analysis-that-is-on-screen). "Tables" are those of 50,000
 rows or more that were in the server's memory once the file was on screen, in MiB.
@@ -356,32 +364,37 @@ Peaks are in MiB (MB).
 
 | In this order | Peak before | Tables | Peak now | Tables |
 |---|---|---|---|---|
-| Reopened: short text, then four pins | 524 (549) | 55 | 523 (549) | 55 |
-| Reopened: another | 627 (658) | 111 | 632 (663) | 111 |
-| Reopened: another | 710 (744), over | 111 | 716 (751), over | 111 |
+| Reopened: short text, then four pins | 524 (549) | 55 | 521 (547) | 55 |
+| Reopened: another | 627 (658) | 111 | 627 (657) | 111 |
+| Reopened: another | 710 (744), over | 111 | 699 (733), over | 111 |
 | Uploaded: 42 MB of numbers | 663 (695), over | 149 | 562 (590) | 94 |
-| Uploaded: 48.5 MB of long text | 759 (795), over | 197 | 547 (573) | 86 |
-| Uploaded: other numbers | 774 (812), over | 235 | 555 (582) | 86 |
-| Uploaded: other long text | 867 (909), over | 284 | 547 (574) | 86 |
-| Uploaded: other numbers, then four pins | 865 (907), over | 284 | 539 (565) | 86 |
-| Uploaded: other long text | 926 (971), over | 284 | 561 (588) | 86 |
-| The Titanic sample | 853 (895), over | 284 | 502 (526) | 48 |
+| Uploaded: 48.5 MB of long text | 759 (795), over | 197 | 540 (567) | 86 |
+| Uploaded: other numbers | 774 (812), over | 235 | 554 (581) | 86 |
+| Uploaded: other long text | 867 (909), over | 284 | 568 (596) | 86 |
+| Uploaded: other numbers, then four pins | 865 (907), over | 284 | 533 (559) | 86 |
+| Uploaded: other long text | 926 (971), over | 284 | 563 (590) | 86 |
+| The Titanic sample | 853 (895), over | 284 | 500 (524) | 48 |
 
-- **The uploads** peaked at 562 MiB (590 MB) instead of 926 MiB (971 MB). What is
+- **The uploads** peaked at 568 MiB (596 MB) instead of 926 MiB (971 MB). What is
   left is the table on screen and, until the next rerun, the one it replaced.
-- **Reopening** a third large analysis in a row goes over the planning figure, before
-  and now. The cache isn't the reason: for a moment, all of the file's values are in
-  memory as Python objects, next to the table on screen and to memory that was freed
-  but not returned. This isn't fixed. In a trial without the app, decoding each column
-  as soon as it was read lowered the third peak from 613 to 446 MiB.
+- **Reopening** a second large analysis in a row goes over the target, and a third one
+  over the planning figure, before and now. The cache isn't the reason: for a moment,
+  all of the file's values are in memory as Python objects, next to the table on screen
+  and to memory that was freed but not returned. This isn't fixed. In a trial without
+  the app, decoding each column as soon as it was read lowered the third peak from 613
+  to 446 MiB.
 - **Nothing had changed the cached tables.** After all steps, the last four uploads and
   two reopened analyses in the cache had the same contents as the files when they are
   read on their own. So has the session's table now.
 - **Four visitors, one after another**: each loaded one of the uploads in a new tab,
   which was closed 130 s before the next one came. The app peaked at 719 MiB (754 MB)
-  before and 624 MiB (654 MB) now, under the planning figure but over the target
+  before and 645 MiB (677 MB) now, under the planning figure but over the target
   for one session. After the last visitor had left, the cache still held all four
   tables (173 MiB). Now one was left (48 MiB), until Python's next garbage collection.
+- **Single runs vary.** The same steps on an earlier commit of #99 (`9877ddd`) peaked at
+  562 MiB for the uploads, 716 for the third reopened analysis and 624 for the four
+  visitors.
+
 ## What this doesn't show
 
 - **No upper bound.** 634 MiB is the highest reopen peak among the files tested,
