@@ -290,6 +290,14 @@ def loads_session(data: bytes) -> SavedSession:
         del raw
 
         try:
+            # First without keeping what is read (type() replaces every object), so
+            # that a damaged file doesn't need memory for all of its values.
+            json.loads(
+                text,
+                object_hook=type,
+                parse_constant=_reject_constant,
+                parse_int=_parse_int,
+            )
             document = json.loads(
                 text, parse_constant=_reject_constant, parse_int=_parse_int
             )

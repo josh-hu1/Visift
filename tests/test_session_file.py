@@ -800,18 +800,25 @@ def _peak_while_reading(data):
         tracemalloc.stop()
 
 
+@pytest.mark.parametrize("damaged", [False, True])
 @pytest.mark.parametrize("kind", ["numbers", "short text", "one emoji"])
-def test_reading_does_not_hold_every_value_as_a_python_object(kind):
+def test_reading_does_not_hold_every_value_as_a_python_object(kind, damaged):
     values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
     df = pd.DataFrame(values).add_prefix("c")
     if kind != "numbers":
         df = df.astype("string").astype(pd.StringDtype("pyarrow"))
-    data = _save(df, notices=["😀"] if kind == "one emoji" else [])
+    text = gzip.decompress(_save(df, notices=["😀"] if kind == "one emoji" else []))
+    if damaged:  # after the table
+        text = text[:-1] + b",}"
+    data = gzip.compress(text, 1)
+    assert ("JSON" in _read(data)[2]) if damaged else _read(data)
 
     # The file is in memory twice for a moment: as bytes and as text. With every
     # value as an object as well, it would be over 4 times its size. As text with
-    # an emoji in it, it would be 4 times its size already.
-    assert _peak_while_reading(data) < 3 * len(gzip.decompress(data))
+    # an emoji in it, it would be 4 times its size already. That is needed only to
+    # say where a damaged file goes wrong.
+    most = 7 if damaged and kind == "one emoji" else 3
+    assert _peak_while_reading(data) < most * len(text)
 
 
 @pytest.mark.parametrize(
