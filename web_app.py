@@ -986,9 +986,18 @@ def load_upload(area):
         draft = new_draft(file, table, uploaded_file.name)
         st.session_state[DRAFT_KEY] = draft
 
-    # Two places: what replaces a panel in its own place, in the same run, can
+    # Three places: what replaces a panel in its own place, in the same run, can
     # keep parts of it.
-    analyzing_area, area = area.empty(), area.empty()
+    clicked_area, analyzing_area, area = area.empty(), area.empty(), area.empty()
+
+    if draft["open"] and preview_clicked(draft):
+        with clicked_area.container():
+            draft_panel(draft)
+
+        clicked_area.empty()
+
+        if draft["open"] and not draft["analyzing"]:  # the choices have a problem
+            set_choices(draft, **draft["choices"])
 
     if draft["analyzing"]:
         with analyzing_area.container():
@@ -1370,6 +1379,25 @@ def display_upload_preview():
     if draft is not None and draft["open"] and not draft["analyzing"]:
         draft_panel(draft)
 
+        if draft["analyzing"] or not draft["open"]:
+            st.rerun()
+
+
+def preview_clicked(draft):
+    """
+    Whether Analyze or Cancel was clicked, for a run of the whole page. A click
+    normally runs only the preview, which then restarts the page. But it can also
+    arrive together with a change elsewhere, if Streamlit's fast reruns are off.
+    The page must not be restarted then: before the rest of it is drawn, older
+    versions of Streamlit (1.57 is one) would forget the current analysis's
+    outcome and filters.
+    """
+
+    return any(
+        st.session_state.get(f"draft_{button}::{draft['widgets']}")
+        for button in ("analyze", "cancel")
+    )
+
 
 def draft_panel(draft):
     """
@@ -1482,13 +1510,10 @@ def draft_panel(draft):
 
         if cancel_clicked:
             close_draft(draft)
-            st.rerun()
-
-        if analyze_clicked and not problems:
+        elif analyze_clicked and not problems:
             # If the analysis fails, the widgets start again from these choices.
             set_choices(draft, **draft["choices"])
             draft.update(analyzing=True, error=None)
-            st.rerun()
 
 
 def replacing_caption(draft, current):

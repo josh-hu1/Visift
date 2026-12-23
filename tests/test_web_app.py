@@ -1451,6 +1451,58 @@ def test_the_latest_current_analysis_survives_a_draft_that_ends(event, monkeypat
         assert "Check your data" not in [s.value for s in app.subheader]
 
 
+@pytest.mark.parametrize("how", ["fails", "cancelled", "blocked"])
+def test_a_click_that_arrives_with_another_change_loses_neither(how, monkeypatch):
+    """
+    With Streamlit's fast reruns off, a click in the preview can run together with
+    a change elsewhere on the page.
+    """
+
+    app = _open_draft(_pinned_titanic())
+    app = _choose(app, outcome="Churned")
+    _selectbox(app, OUTCOME).set_value("fare")
+    app = _run(app)
+    before, choices = _on_screen(app), _draft(app)["choices"]
+    assert before["outcome"] == "fare"
+
+    def rerun(**_):
+        raise AssertionError("older versions would lose settings not drawn yet")
+
+    def fail(*_, **__):
+        raise RuntimeError("no luck")
+
+    _filter(app, "Minimum score").set_value(10)
+    _button(app, "Cancel" if how == "cancelled" else "Analyze").click()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(web_app.st, "rerun", rerun)
+        patch.setattr("visift.pipeline.analyze", fail)
+
+        if how == "blocked":
+            row = list(_draft(app)["df"].columns).index("Churned")
+            app = _edit_table(app, {row: {"Use": False}})
+        else:
+            app = _run(app)
+
+    after = _on_screen(app)
+    assert after["outcome"] == "fare" and after["filters"][1] == 10
+    assert after["pins"] == before["pins"] and after["types"] == before["types"]
+    assert _draft(app)["open"] == (how != "cancelled")
+
+    if how == "fails":
+        assert any("messy.csv couldn't be analyzed" in p for p in _problems(app))
+        assert _draft(app)["choices"] == choices
+    elif how == "blocked":
+        assert any("“Churned” isn't among the columns" in p for p in _problems(app))
+        assert _button(app, "Analyze").disabled
+        assert _draft(app)["choices"]["target"] == "Churned"
+        assert "Churned" not in _draft(app)["choices"]["columns"]
+    else:
+        assert "Check your data" not in [s.value for s in app.subheader]
+
+    assert _on_screen(_run(app)) == after
+
+
 def test_the_result_is_what_analyze_gives_and_reopens_as_it_was():
     app = _choose(
         _open_draft(_pinned_titanic()),
