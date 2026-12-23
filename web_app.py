@@ -228,6 +228,20 @@ def apply_custom_theme():
             border-color: #7CFF5B;
         }
 
+        .stButton > button[kind="primary"]:enabled {
+            background-color: #39FF14;
+            color: #000000;
+        }
+
+        .stButton > button[kind="primary"]:enabled:hover {
+            background-color: #7CFF5B;
+        }
+
+        .stButton > button:disabled {
+            color: #6B7D6B;
+            border-color: #3A463A;
+        }
+
 
         /* =========================
            Radio buttons
@@ -798,13 +812,15 @@ LOADED_ID_KEY = "loaded_id"
 # Session key of the analysis on screen: its data and settings after each
 # complete run, so that a refused file can leave it as it is.
 CURRENT_KEY = "current_analysis"
-# Session key of the analysis kept on screen after a refused file, or until a
-# saved analysis is chosen: a copy of CURRENT_KEY's record from that moment, plus
-# the refused file's id.
+# Session key of the analysis kept on screen while another file is chosen, checked
+# or refused: a copy of CURRENT_KEY's record from that moment, plus the refused
+# file's id. An analyzed upload is shown this way too.
 KEPT_KEY = "kept_analysis"
 
 
-def remember_current_analysis(df, source_name, restore, target, filters):
+def remember_current_analysis(
+    df, source_name, restore, target, filters, recommendations
+):
     # Starts an empty board if this dataset has none yet.
     board_pins(st.session_state.get("export_csv_name", ""))
 
@@ -814,6 +830,8 @@ def remember_current_analysis(df, source_name, restore, target, filters):
         "source_name": source_name,
         "target": target,
         "filters": filters,
+        # What no filtering looks like here, to tell which filters were set.
+        "unfiltered": fit_filters(NO_FILTERS, recommendations)[0],
         "types": type_overrides(source_name),
         "show_all": bool(st.session_state.get(show_all_key(source_name))),
         # Another file can start loading, and set these, without reaching the
@@ -830,11 +848,11 @@ def remember_current_analysis(df, source_name, restore, target, filters):
     }
 
 
-def keep_current_analysis(refused_id=None):
+def keep_current_analysis(refused_id=None, note=True):
     """
-    After a refused file: stay on the analysis that was on screen, with its
-    outcome, filters, types and pins. Returns what load_data does; stops the
-    script if there was no analysis.
+    Stay on the analysis that was on screen, with its outcome, filters, types and
+    pins. Returns what load_data does; stops the script if there was no analysis.
+    note: say that it is still shown.
 
     The record is copied once per refused file, because the filter widgets start
     from it and must not restart when the user changes them.
@@ -850,31 +868,31 @@ def keep_current_analysis(refused_id=None):
 
         kept = {
             **current,
-            "filters": {**current["filters"], "key": f"kept::{refused_id}"},
+            "filters": {**current["filters"], "key": f"kept::{uuid.uuid4().hex}"},
             "refused_id": refused_id,
         }
         st.session_state[KEPT_KEY] = kept
-
-        if st.session_state.get(RESTORE_KEY) is not kept["loaded"][RESTORE_KEY]:
-            # A saved analysis began to be restored but never reached the screen.
-            # If it has the same name, it replaced these too.
-            name = kept["source_name"]
-            st.session_state["type_overrides"][name] = kept["types"]
-            st.session_state[show_all_key(name)] = kept["show_all"]
+        # A saved analysis of the same name may have replaced these without
+        # reaching the screen; an upload that was just analyzed sets them here.
+        name = kept["source_name"]
+        st.session_state.setdefault("type_overrides", {})[name] = kept["types"]
+        st.session_state[show_all_key(name)] = kept["show_all"]
 
     st.session_state.update(kept["loaded"])
-    st.caption(f"Your current analysis is still shown: {kept['source_name']}")
+
+    if note:
+        st.caption(f"Your current analysis is still shown: {kept['source_name']}")
 
     return (kept["df"], kept["source_name"], kept["target"])
 
 
-def load_upload():
+def load_upload(area):
     """
-    Upload widget plus everything around it: sheet choice for workbooks,
-    a column picker for very wide tables, notices, friendly errors.
-    Returns (df, file name, outcome to preselect). A file that can't be used
-    leaves the current analysis on screen; stops the script if there is none,
-    or while no file has been chosen.
+    Upload widget plus everything around it: sheet choice for workbooks, friendly
+    errors, and in area the preview where the table is checked before it is
+    analyzed (see UPLOAD PREVIEW below). Returns the analysis to show as
+    load_data does: the current one, until an upload has been analyzed. Stops the
+    script if there is none yet.
     """
 
     uploaded_file = st.file_uploader(
@@ -900,11 +918,9 @@ def load_upload():
 
     if uploaded_file is None:
         st.info("Upload a CSV or Excel file to begin.")
+        drop_draft()
 
-        if KEPT_KEY in st.session_state:  # the refused file was removed
-            return keep_current_analysis()
-
-        st.stop()
+        return keep_current_analysis()
 
     data = uploaded_file.getvalue()
 
@@ -942,53 +958,53 @@ def load_upload():
 
     if table is None:
         show_upload_error(error)
+        drop_draft()
 
         return keep_current_analysis((uploaded_file.file_id, sheet))
 
-    st.session_state.pop(KEPT_KEY, None)
+    file = (uploaded_file.file_id, table["sheet"])
+    draft = st.session_state.get(DRAFT_KEY)
 
-    df = table["df"]
+    if draft is None or draft["file"] != file:
+        drop_draft()
+        draft = new_draft(file, table, uploaded_file.name)
+        st.session_state[DRAFT_KEY] = draft
 
-    if df.shape[1] > MAX_COLUMNS:
-        st.warning(
-            f"This table has {df.shape[1]} columns. Wide tables are slow to "
-            f"analyze, so Visift uses up to {MAX_COLUMNS} at a time."
+    if draft["analyzing"]:
+        analyze_draft(draft, area)
+
+    on_screen = current_analysis_of(draft) is not None
+
+    if draft["open"]:
+        with area.container():
+            display_upload_preview()
+
+        st.info(f"Check {draft['name']} on the page, then click **Analyze**.")
+    else:
+        if on_screen:
+            for notice in draft["notices"]:
+                st.caption(f"ℹ️ {notice}")
+
+        if draft["messages"]:
+            area.warning(
+                "Some settings couldn't be carried over:\n"
+                + "\n".join(f"- {message}" for message in draft["messages"]),
+                icon="⚠️",
+            )
+
+        st.button(
+            "Change columns, types or outcome" if on_screen else "Check this file",
+            on_click=open_draft,
+            args=(draft,),
         )
 
-        columns = st.multiselect(
-            "Columns to analyze",
-            options=list(df.columns),
-            default=list(df.columns[:MAX_COLUMNS]),
-            max_selections=MAX_COLUMNS,
-            key=f"columns::{uploaded_file.name}",
-        )
-
-        if len(columns) < 2:
-            st.info("Pick at least two columns to analyze.")
-
-            st.stop()
-
-        df = df[columns]
-
-    for notice in table["notices"]:
-        st.caption(f"ℹ️ {notice}")
-
-    # The HTML report repeats these under its stats line.
-    st.session_state[LOAD_NOTICES_KEY] = list(table["notices"])
-    st.session_state[LOADED_SOURCE_KEY] = {
-        "name": uploaded_file.name,
-        "kind": "upload",
-        "rows_in_file": table["rows_in_file"],
-        "columns_in_file": table["df"].shape[1],
-    }
-    st.session_state[LOADED_ID_KEY] = ("upload", uploaded_file.file_id, table["sheet"])
-
-    return (df, uploaded_file.name, None)
+    return keep_current_analysis(note=draft["open"] or not on_screen)
 
 
-def load_data():
+def load_data(area):
     """
-    Sidebar dataset picker: one-click samples or an uploaded CSV.
+    Sidebar dataset picker: one-click samples, an uploaded file (checked in area
+    before it is analyzed) or a saved analysis.
 
     Returns (df, source_name, outcome to preselect or None).
     """
@@ -1006,7 +1022,9 @@ def load_data():
         )
 
         if choice == UPLOAD_OPTION:
-            return load_upload()
+            return load_upload(area)
+
+        drop_draft()
 
         if choice == REOPEN_OPTION:
             return load_saved_analysis()
@@ -1043,24 +1061,575 @@ def load_data():
 
 
 # ==================================================
+# UPLOAD PREVIEW (check a table before it is analyzed)
+# States, rules and acceptance criteria: docs/upload_preview.md
+# ==================================================
+
+# Session key of the draft: an uploaded table, and the columns, types and outcome
+# chosen for it so far. The analysis on screen, and what it saves, never read it.
+DRAFT_KEY = "upload_draft"
+AS_INFERRED = "As inferred"
+PREVIEW_ROWS = 100
+
+
+def new_draft(file, table, name):
+    draft = {
+        "file": file,
+        "name": name,
+        "df": table["df"],
+        # The same table, even from another upload, keeps its pins and filters.
+        "table_id": table_key(table["df"]),
+        "notices": list(table["notices"]),
+        "source": {
+            "name": name,
+            "kind": "upload",
+            "rows_in_file": table["rows_in_file"],
+            "columns_in_file": table["df"].shape[1],
+        },
+        "profiles": {},  # column: its inferred profile, once read
+        "problems": {},  # (column, type): why it doesn't fit, once checked
+    }
+    open_draft(draft)
+
+    return draft
+
+
+def current_analysis_of(draft):
+    """The analysis on screen if it is of the draft's table, else None."""
+
+    current = st.session_state.get(CURRENT_KEY)
+
+    if current is None or current["loaded"][LOADED_ID_KEY][:2] != (
+        "upload",
+        draft["table_id"],
+    ):
+        return None
+
+    return current
+
+
+def open_draft(draft):
+    """Start choosing: from the analysis of this table, or from what is inferred."""
+
+    draft.update(open=True, analyzing=False, error=None, messages=[])
+    current = current_analysis_of(draft)
+
+    if current is None:
+        set_choices(draft, list(draft["df"].columns[:MAX_COLUMNS]), {}, None)
+    else:
+        set_choices(
+            draft, list(current["df"].columns), current["types"], current["target"]
+        )
+
+
+def set_choices(draft, columns, types, target):
+    """Start the preview's widgets from these choices."""
+
+    draft["start"] = {"columns": columns, "types": dict(types), "target": target}
+    draft["choices"] = dict(draft["start"])
+    # New widget keys: the old widgets hold edits made since the last start.
+    draft["widgets"] = uuid.uuid4().hex
+
+
+def close_draft(draft):
+    draft.update(open=False, analyzing=False)
+
+
+def drop_draft():
+    """Forget the draft, and say so if it was still open."""
+
+    draft = st.session_state.pop(DRAFT_KEY, None)
+
+    if draft is not None and draft["open"]:
+        st.toast(f"{draft['name']} was closed without being analyzed.")
+
+
+def draft_problems(draft):
+    """What has to be decided before the draft can be analyzed, as sentences."""
+
+    df, choices = draft["df"], draft["choices"]
+    columns, types, target = choices["columns"], choices["types"], choices["target"]
+    problems = []
+
+    if len(columns) < min(2, df.shape[1]):
+        problems.append("Pick at least two columns to analyze.")
+
+    if len(columns) > MAX_COLUMNS:
+        problems.append(
+            f"{len(columns)} columns are picked. Visift analyzes up to {MAX_COLUMNS} "
+            f"at a time, so clear {len(columns) - MAX_COLUMNS} more."
+        )
+
+    for column in columns:
+        if column in types:
+            key = (column, types[column])
+
+            if key not in draft["problems"]:
+                draft["problems"][key] = type_problem(df, *key)
+
+            if draft["problems"][key] is not None:
+                problems.append(draft["problems"][key])
+
+    if target is not None and target not in columns:
+        problems.append(
+            f"Your outcome “{target}” isn't among the columns to analyze. Pick the "
+            "column again, or choose another outcome or None."
+        )
+    elif target is not None and target not in target_columns(draft_profile(draft)):
+        kind = types.get(target, draft["profiles"][target]["semantic_type"])
+        problems.append(
+            f"Your outcome “{target}” is set to {format_semantic_type(kind)}, which "
+            "can't be an outcome. Change its type, or choose another outcome or None."
+        )
+
+    return problems
+
+
+def draft_profile(draft):
+    """The picked columns' profile, with the types chosen for them."""
+
+    types = draft["choices"]["types"]
+
+    return {
+        "column_profiles": [
+            {
+                **draft["profiles"][column],
+                "semantic_type": types.get(
+                    column, draft["profiles"][column]["semantic_type"]
+                ),
+            }
+            for column in draft["choices"]["columns"]
+        ]
+    }
+
+
+def read_types(draft):
+    """Infer the picked columns' types, each once: a wide table takes long."""
+
+    unread = [c for c in draft["choices"]["columns"] if c not in draft["profiles"]]
+
+    if unread:
+        with st.spinner("Reading the column types..."):
+            profile = profile_data(draft["df"][unread])
+
+        draft["profiles"].update(zip(unread, profile["column_profiles"], strict=True))
+
+
+def column_picker(draft):
+    """The table of columns: which to analyze, and how to treat each."""
+
+    df, start = draft["df"], draft["start"]
+    names = list(df.columns)
+    labels = {format_semantic_type(t): t for t in OVERRIDE_TYPES}
+    profiles = [draft["profiles"].get(name) for name in names]
+
+    def inferred(profile):
+        if profile is None:
+            return "Read when picked"
+
+        note = f" ({profile['type_note']})" if "type_note" in profile else ""
+        return format_semantic_type(profile["semantic_type"]) + note
+
+    edited = st.data_editor(
+        pd.DataFrame(
+            {
+                "Use": [name in set(start["columns"]) for name in names],
+                "Column": [str(name) for name in names],
+                "Inferred type": [inferred(profile) for profile in profiles],
+                "Treat as": [
+                    format_semantic_type(start["types"][name])
+                    if name in start["types"]
+                    else AS_INFERRED
+                    for name in names
+                ],
+                "Missing": [
+                    None if p is None else f"{p['missing_percent']:.1f}%"
+                    for p in profiles
+                ],
+                "Unique": [None if p is None else p["unique_count"] for p in profiles],
+            }
+        ),
+        key=f"draft_columns::{draft['widgets']}",
+        num_rows="fixed",
+        hide_index=True,
+        width="stretch",
+        height=35 * min(len(names) + 1, 14) + 3,
+        disabled=["Column", "Inferred type", "Missing", "Unique"],
+        column_config={
+            "Use": st.column_config.CheckboxColumn(width=45),
+            "Column": st.column_config.TextColumn(width=120),
+            "Inferred type": st.column_config.TextColumn(width=130),
+            "Treat as": st.column_config.SelectboxColumn(
+                options=[AS_INFERRED, *labels], required=True, width=150
+            ),
+            "Missing": st.column_config.TextColumn(width=70),
+            "Unique": st.column_config.NumberColumn(width=70),
+        },
+    )
+    draft["choices"]["columns"] = [
+        name for name, use in zip(names, edited["Use"], strict=True) if use
+    ]
+    draft["choices"]["types"] = {
+        name: labels[label]
+        for name, label in zip(names, edited["Treat as"], strict=True)
+        if label != AS_INFERRED
+    }
+
+
+def target_picker(draft):
+    """The outcome for this table. One that isn't available stays selected."""
+
+    key = f"draft_target::{draft['widgets']}"
+    chosen = st.session_state.get(key, draft["start"]["target"])
+    profile = draft_profile(draft)
+    options = [None, *target_columns(profile)]
+
+    if chosen not in options:
+        options.append(chosen)
+
+    draft["choices"]["target"] = st.selectbox(
+        "Outcome for this table (optional)",
+        options=options,
+        index=options.index(draft["start"]["target"])
+        if draft["start"]["target"] in options
+        else 0,
+        key=key,
+        format_func=target_name,
+        help="The column you want to explain. You can also pick it after analyzing.",
+    )
+    suggested_target_caption(profile)
+
+
+@st.fragment
+def display_upload_preview():
+    """
+    The draft's table and choices, above the analysis on screen. A fragment:
+    editing reruns only this part, so it can't touch that analysis.
+    """
+
+    draft = st.session_state.get(DRAFT_KEY)
+
+    if draft is None or not draft["open"] or draft["analyzing"]:
+        return
+
+    df = draft["df"]
+    current = st.session_state.get(CURRENT_KEY)
+
+    with st.container(border=True):
+        st.subheader("Check your data")
+        sheet = f" · sheet “{draft['file'][1]}”" if draft["file"][1] else ""
+        st.caption(
+            f"**{draft['name']}**{sheet} · {len(df):,} rows · {df.shape[1]} columns. "
+            "Nothing is analyzed until you click **Analyze**."
+        )
+
+        for notice in draft["notices"]:
+            st.caption(f"ℹ️ {notice}")
+
+        if draft["error"] is not None:
+            st.error(
+                f"{draft['name']} couldn't be analyzed. Your choices are kept below: "
+                "change the columns or types and try again, or cancel."
+            )
+            with st.expander("Technical details"):
+                st.code(draft["error"], language=None)
+
+        read_types(draft)
+
+        rows = min(PREVIEW_ROWS, len(df))
+        st.markdown(f"**First {rows} rows**" if rows < len(df) else "**All rows**")
+        st.dataframe(
+            build_display_preview(
+                df, {"column_profiles": draft["profiles"].values()}, rows=rows
+            ),
+            width="stretch",
+            height=min(35 * (rows + 1) + 3, 248),
+            hide_index=True,
+        )
+
+        st.markdown("**Columns to analyze**")
+
+        if df.shape[1] > MAX_COLUMNS:
+            st.caption(
+                f"This table has {df.shape[1]} columns. Wide tables are slow to "
+                f"analyze, so Visift uses up to {MAX_COLUMNS} at a time."
+            )
+            st.button(
+                "Clear all",
+                on_click=lambda: set_choices(
+                    draft, [], draft["choices"]["types"], draft["choices"]["target"]
+                ),
+            )
+
+        column_picker(draft)
+        read_types(draft)
+        st.caption(
+            "**Treat as** changes how a column is charted, not its values. "
+            "Double-click a cell to change it."
+        )
+
+        with st.expander("What the types mean"):
+            st.markdown(
+                "\n".join(
+                    f"- **{format_semantic_type(t)}:** {meaning}"
+                    for t, meaning in OVERRIDE_TYPES.items()
+                )
+            )
+
+        target_picker(draft)
+
+        problems = draft_problems(draft)
+        for problem in problems:
+            st.error(problem)
+
+        unused = [
+            str(c)
+            for c in draft["choices"]["types"]
+            if c not in draft["choices"]["columns"]
+        ]
+        if unused:
+            st.caption(
+                f"The type you set for {', '.join(unused)} isn't used, because the "
+                "column isn't picked."
+            )
+
+        if current is not None:
+            st.caption(replacing_caption(draft, current))
+
+        with st.container(horizontal=True):
+            analyze_clicked = st.button(
+                "Analyze",
+                type="primary",
+                disabled=bool(problems),
+                key=f"draft_analyze::{draft['widgets']}",
+            )
+            cancel_clicked = st.button(
+                "Cancel", key=f"draft_cancel::{draft['widgets']}"
+            )
+
+        if cancel_clicked:
+            close_draft(draft)
+            st.rerun()
+
+        if analyze_clicked and not problems:
+            # If the analysis fails, the widgets start again from these choices.
+            set_choices(draft, **draft["choices"])
+            draft.update(analyzing=True, error=None)
+            st.rerun()
+
+
+def replacing_caption(draft, current):
+    """What Analyze does to the analysis on screen."""
+
+    name = current["source_name"]
+    pins = len(current["loaded"]["board"]["pins"])
+    text = f"{name} stays on screen below until the new analysis is ready."
+
+    if current_analysis_of(draft) is not None:
+        return text + (
+            " Pinned charts that still exist are kept, with their new scores."
+            if pins
+            else ""
+        )
+
+    if pins:
+        charts = "1 pinned chart" if pins == 1 else f"{pins} pinned charts"
+        text += (
+            f" Analyzing clears its {charts}; click **Save analysis** in the sidebar "
+            "first to keep them."
+        )
+
+    return text
+
+
+def analyze_draft(draft, area):
+    """
+    Analyze the draft. Nothing on screen or in the session's settings changes
+    unless this succeeds; if it fails, the draft opens again with the reason.
+    """
+
+    choices = draft["choices"]
+    columns, types, target = choices["columns"], choices["types"], choices["target"]
+    types = {column: types[column] for column in columns if column in types}
+    df = draft["df"]
+
+    if len(columns) < df.shape[1]:
+        df = df[columns]
+
+    with area.container(border=True):
+        progress_bar = st.progress(0.0, text=f"Analyzing {draft['name']}...")
+        st.button("Cancel", on_click=close_draft, args=(draft,), key="cancel_analyzing")
+
+    def show_progress(stage, fraction):
+        progress_bar.progress(
+            min(max(fraction, 0.0), 1.0), text=f"{draft['name']}: {stage}..."
+        )
+
+    try:
+        profile = profile_data(df, tuple(sorted(types.items())))
+
+        if target is not None and target not in target_columns(profile):
+            raise ValueError(f"{target!r} can't be an outcome")
+
+        # Cached, so showing it below doesn't analyze the table again.
+        result = analyze_dataset(df, target, progress=show_progress, types=types)
+        replacement, messages = analyzed_upload(draft, df, types, target, result)
+    except Exception as error:
+        draft.update(analyzing=False, error=f"{type(error).__name__}: {error}")
+    else:
+        # The whole replacement: one record, which is then shown as the current
+        # analysis with new widgets.
+        st.session_state[CURRENT_KEY] = replacement
+        st.session_state.pop(KEPT_KEY, None)
+        close_draft(draft)
+        draft["messages"] = messages
+
+    area.empty()
+
+
+def analyzed_upload(draft, df, types, target, result):
+    """
+    The record of an analyzed draft, which replaces the one on screen (see
+    remember_current_analysis), and what of that one couldn't be carried over.
+    Pins and filters carry over only from an analysis of the same table, where
+    they fit the new columns and types.
+    """
+
+    _, _, recommendations, _, _, _, paradoxes, distributions = result
+    old = st.session_state.get(CURRENT_KEY)
+    same_table = current_analysis_of(draft) is not None
+    wanted = NO_FILTERS
+    pins = []
+    messages = [
+        f"The type set for {column} was dropped, because the column isn't analyzed."
+        for column in draft["choices"]["types"]
+        if column not in types
+    ]
+
+    if old is not None:
+        available = (
+            available_pins(recommendations, paradoxes, distributions)
+            if same_table
+            else {}
+        )
+
+        for pin in old["loaded"]["board"]["pins"]:
+            snapshot = available.get((pin["kind"], chart_key(pin["chart"])))
+
+            if snapshot is not None:
+                pins.append(snapshot)
+                continue
+
+            why = (
+                "isn't generated with these columns and types"
+                if same_table
+                else f"belongs to {old['source_name']}"
+            )
+            messages.append(
+                f"Pinned chart “{pin_title(old['df'], pin)}” {why}, so it was "
+                "removed from the board."
+            )
+
+        # Those the user set, up to now: the record is from the last full run.
+        wanted = {
+            name: None if is_default(value, old["unfiltered"][name]) else value
+            for name, value in latest_filters(old).items()
+        }
+
+        if not same_table and wanted != NO_FILTERS:
+            wanted = NO_FILTERS
+            messages.append(
+                f"The filters set for {old['source_name']} were reset for this table."
+            )
+
+    filters, changed = fit_filters(wanted, recommendations)
+
+    replacement = {
+        "df": df,
+        "source_name": draft["name"],
+        "target": target,
+        "filters": filters,
+        "unfiltered": fit_filters(NO_FILTERS, recommendations)[0],
+        "types": types,
+        "show_all": same_table and old["show_all"],
+        "loaded": {
+            LOAD_NOTICES_KEY: list(draft["notices"]),
+            LOADED_SOURCE_KEY: draft["source"],
+            # A new last part for every analysis, so its outcome picker is new.
+            LOADED_ID_KEY: ("upload", draft["table_id"], uuid.uuid4().hex),
+            RESTORE_KEY: None,
+            "board": {"dataset": draft["name"], "pins": pins},
+        },
+    }
+
+    return replacement, messages + changed
+
+
+def is_default(value, default):
+    """Chart types can be listed in another order."""
+
+    if isinstance(default, list):
+        return set(value) == set(default)
+
+    return value == default
+
+
+def latest_filters(current):
+    """The current analysis's filters, with changes made since its last full run."""
+
+    kept = st.session_state.get(KEPT_KEY)
+    filters = current["filters"]
+
+    if kept is None:
+        return filters
+
+    # The filter widgets' keys, see recommendation_controls.
+    return {
+        name: st.session_state.get(f"{name}::{kept['filters']['key']}", value)
+        for name, value in filters.items()
+    }
+
+
+# ==================================================
 # ENGINE
 # ==================================================
 
 
 def table_key(df):
     """
-    Identifies a table by every row, its column names and types. Streamlit's own
-    hash of a DataFrame reads only a 10,000-row sample from 50,000 rows up, so
-    two different files could share a cache entry.
+    Identifies a table by its data and schema: every row, which cells are empty,
+    the column names and types. Streamlit's own hash of a DataFrame reads only a
+    10,000-row sample from 50,000 rows up, so two different files could share a
+    cache entry.
     """
 
     rows = pd.util.hash_pandas_object(df, index=True).to_numpy()
 
     return (
         hashlib.sha256(rows.tobytes()).hexdigest(),
+        # pandas may hash an empty cell like the text "nan".
+        hashlib.sha256(df.isna().to_numpy().tobytes()).hexdigest(),
         tuple(map(str, df.columns)),
-        tuple(map(str, df.dtypes)),
+        tuple(map(value_types, (df.iloc[:, i] for i in range(df.shape[1])))),
     )
+
+
+def value_types(column):
+    """
+    The column's type; for a mixed column, also each value's. pandas hashes the
+    number 1 and the text "1" alike there.
+    """
+
+    if column.dtype != object:
+        return str(column.dtype)
+
+    kind = pd.api.types.infer_dtype(column)
+
+    if kind.startswith("mixed"):
+        names = "|".join(type(value).__name__ for value in column)
+        kind = hashlib.sha256(names.encode()).hexdigest()
+
+    return f"object: {kind}"
 
 
 @st.cache_data(show_spinner=False, max_entries=16, hash_funcs={pd.DataFrame: table_key})
@@ -1229,7 +1798,10 @@ def build_display_preview(df, profile, rows=100):
         if semantic_type == "datetime":
             parsed = to_datetimes(preview[column])
 
-            preview[column] = parsed.dt.strftime("%b %d, %Y")
+            # Dates written in several formats don't all parse here. Show those
+            # columns as they are, or their values would look missing.
+            if parsed.notna().equals(preview[column].notna()):
+                preview[column] = parsed.dt.strftime("%b %d, %Y")
 
         # -----------------------------------
         # Currency display
@@ -1603,7 +2175,25 @@ def fit_saved_filters(restore, recommendations):
         return restore["filters"]
 
     restore["pending"].discard("filters")
-    saved = restore["saved"]["settings"]["filters"]
+    filters, messages = fit_filters(
+        restore["saved"]["settings"]["filters"], recommendations
+    )
+    restore["filters"] = {"key": restore["id"], **filters}
+    restore["messages"] += messages
+
+    return restore["filters"]
+
+
+NO_FILTERS = {"chart_types": None, "minimum_score": None, "max_recommendations": None}
+
+
+def fit_filters(saved, recommendations):
+    """
+    Filters fitted to an analysis's recommendations (None: the default), and a
+    message for each value that had to change.
+    """
+
+    messages = []
     available = sorted({candidate["chart"] for candidate in recommendations})
 
     if saved["chart_types"] is None:
@@ -1615,7 +2205,7 @@ def fit_saved_filters(restore, recommendations):
 
         if missing:
             names = ", ".join(chart_display_name(chart) for chart in missing)
-            restore["messages"].append(
+            messages.append(
                 f"Chart type filter: {names} isn't among this analysis's "
                 "recommendations, so it can't be selected."
             )
@@ -1625,7 +2215,7 @@ def fit_saved_filters(restore, recommendations):
         minimum_score = 35
     elif not 0 <= minimum_score <= 100:
         fitted = min(max(minimum_score, 0), 100)
-        restore["messages"].append(
+        messages.append(
             f"Minimum score {minimum_score} is outside 0–100, so it is set to {fitted}."
         )
         minimum_score = fitted
@@ -1636,32 +2226,23 @@ def fit_saved_filters(restore, recommendations):
         top_n = min(5, maximum_display)
     elif top_n > maximum_display or top_n < 1:
         fitted = min(max(top_n, 1), max(maximum_display, 1))
-        restore["messages"].append(
+        messages.append(
             f"Maximum recommendations was {top_n}; this analysis can show "
             f"{maximum_display}, so it is set to {fitted}."
         )
         top_n = fitted
 
-    restore["filters"] = {
-        "key": restore["id"],
+    filters = {
         "chart_types": chart_types,
         "minimum_score": minimum_score,
         "max_recommendations": top_n,
     }
 
-    return restore["filters"]
+    return filters, messages
 
 
-def restore_pins(restore, recommendations, paradoxes, distributions):
-    """
-    Once: put the saved pins back on the board, matched by chart identity
-    against the freshly computed charts (never the saved scores).
-    """
-
-    if "pins" not in restore["pending"]:
-        return
-
-    restore["pending"].discard("pins")
+def available_pins(recommendations, paradoxes, distributions):
+    """Every chart of an analysis that can be pinned: {(kind, chart key): pin}."""
 
     available = {}
 
@@ -1690,6 +2271,21 @@ def restore_pins(restore, recommendations, paradoxes, distributions):
             "chart": dict(chart),
         }
 
+    return available
+
+
+def restore_pins(restore, recommendations, paradoxes, distributions):
+    """
+    Once: put the saved pins back on the board, matched by chart identity
+    against the freshly computed charts (never the saved scores).
+    """
+
+    if "pins" not in restore["pending"]:
+        return
+
+    restore["pending"].discard("pins")
+
+    available = available_pins(recommendations, paradoxes, distributions)
     pins = board_pins(restore["source_name"])
     seen = set()
 
@@ -2202,6 +2798,27 @@ def display_recommendation(df, candidate, rank):
 NON_TARGET_TYPES = {"identifier", "text", "empty", "unknown"}
 
 
+def target_columns(profile):
+    """The columns that can be an outcome."""
+
+    return [
+        column["name"]
+        for column in profile["column_profiles"]
+        if column["semantic_type"] not in NON_TARGET_TYPES
+    ]
+
+
+def suggested_target_caption(profile):
+    suggested, reason = suggest_target(profile)
+
+    if suggested is not None:
+        st.caption(f"Suggested: **{suggested}** — {reason}")
+
+
+def target_name(column):
+    return "None" if column is None else column
+
+
 def target_control(profile, default_target=None, dataset_key=""):
     """
     Optional outcome column. Defaults to none (or to the sample's known
@@ -2209,15 +2826,7 @@ def target_control(profile, default_target=None, dataset_key=""):
     so switching datasets resets it to that dataset's default.
     """
 
-    columns = [
-        column["name"]
-        for column in profile["column_profiles"]
-        if column["semantic_type"] not in NON_TARGET_TYPES
-    ]
-
-    suggested, reason = suggest_target(profile)
-
-    options = [None, *columns]
+    options = [None, *target_columns(profile)]
     index = options.index(default_target) if default_target in options else 0
 
     with st.sidebar:
@@ -2226,15 +2835,14 @@ def target_control(profile, default_target=None, dataset_key=""):
             options=options,
             index=index,
             key=f"target::{dataset_key}",
-            format_func=lambda column: "None" if column is None else column,
+            format_func=target_name,
             help=(
                 "Pick the column you want to explain. Charts involving it are "
                 "listed first as its drivers, ranked by their usual score."
             ),
         )
 
-        if suggested is not None:
-            st.caption(f"Suggested: **{suggested}** — {reason}")
+        suggested_target_caption(profile)
 
     return target
 
@@ -2845,6 +3453,17 @@ def type_overrides(dataset_key):
     return st.session_state.setdefault("type_overrides", {}).setdefault(dataset_key, {})
 
 
+def type_problem(df, column, semantic_type):
+    """Why the column can't have this type, as a sentence, or None."""
+
+    problem = check_type_override(df[column], semantic_type)
+
+    if problem is None:
+        return None
+
+    return f"{column} can't be {format_semantic_type(semantic_type)}: {problem}."
+
+
 def display_type_overrides(df, dataset_key):
     """Let the user fix a misread column type; the analysis then reruns."""
 
@@ -2871,12 +3490,10 @@ def display_type_overrides(df, dataset_key):
         submitted = button_col.form_submit_button("Apply")
 
     if submitted:
-        problem = check_type_override(df[column], semantic_type)
+        problem = type_problem(df, column, semantic_type)
 
         if problem is not None:
-            st.error(
-                f"{column} can't be {format_semantic_type(semantic_type)}: {problem}."
-            )
+            st.error(problem)
         else:
             overrides[column] = semantic_type
             st.rerun()
@@ -3060,7 +3677,8 @@ def main():
     mount_png_titles()
     display_header()
 
-    df, source_name, default_target = load_data()
+    upload_area = st.empty()  # above the analysis on screen
+    df, source_name, default_target = load_data(upload_area)
 
     st.session_state["export_csv_name"] = (
         Path(SAMPLES[source_name][0]).name if source_name in SAMPLES else source_name
@@ -3095,12 +3713,12 @@ def main():
         target = target_control(
             profile_data(df, tuple(sorted(overrides.items()))),
             default_target=default_target,
-            # A new picker for each reopened file, so it starts from the saved
-            # outcome: the browser would keep the one picked in an earlier file
-            # of the same name.
+            # A new picker for each reopened or analyzed file, so it starts from
+            # that file's outcome: the browser would keep the one picked in an
+            # earlier file of the same name.
             dataset_key=source_name
-            if restore is None
-            else f"{source_name}::{restore['id']}",
+            if source_name in SAMPLES
+            else f"{source_name}::{st.session_state[LOADED_ID_KEY][-1]}",
         )
 
         update_link(source_name, target)
@@ -3179,7 +3797,9 @@ def main():
         "minimum_score": int(minimum_score),
         "max_recommendations": int(top_n),
     }
-    remember_current_analysis(df, source_name, restore, target, filters)
+    remember_current_analysis(
+        df, source_name, restore, target, filters, recommendations
+    )
 
     report_recommendations = shown_recommendations(
         recommendations, target, selected_chart_types, minimum_score, top_n

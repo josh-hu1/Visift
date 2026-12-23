@@ -12,6 +12,7 @@ AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
 import web_app  # noqa: E402
 from visift.io import load_table  # noqa: E402
+from visift.pipeline import analyze  # noqa: E402
 from visift.profiler import profile_dataset  # noqa: E402
 from visift.session_file import loads_session, pin_key  # noqa: E402
 
@@ -78,12 +79,14 @@ def test_outcome_can_be_cleared():
     assert not any(h.startswith("Drivers of") for h in headers)
 
 
-def test_upload_option_waits_for_a_file():
+def test_upload_option_keeps_the_current_analysis_until_a_file_is_analyzed():
     app = _run()
+    before = _headings(app)
     _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
     app = _run(app)
     assert any("Upload a CSV or Excel file to begin." in i.value for i in app.info)
-    assert not app.subheader  # nothing analyzed until a file arrives
+    assert any("still shown: Palmer Penguins" in c.value for c in app.caption)
+    assert _headings(app) == before
 
 
 # --------------------------------------------------
@@ -492,10 +495,19 @@ def _reopen_script():
         def getvalue(self):
             return st.session_state["_file"]
 
+    download_button = st.download_button
+
+    def download(label, data=None, **kwargs):
+        # The file a click on Save analysis would download.
+        if label == "Save analysis" and st.session_state.get("_keep_saved_file"):
+            st.session_state["_saved_file"] = data()
+        return download_button(label, data, **kwargs)
+
     upload = None if st.session_state.get("_file") is None else _Upload()
     eager = st.session_state.get("_eager_save_bytes", web_app.EAGER_SAVE_BYTES)
     with (
         mock.patch.object(st, "file_uploader", return_value=upload),
+        mock.patch.object(st, "download_button", download),
         mock.patch.object(web_app, "EAGER_SAVE_BYTES", eager),
     ):
         web_app.main()
@@ -869,15 +881,25 @@ def _put_file(app, data, name="people.csv", file_id=None):
     return _run(app)
 
 
-def _upload_app(data=None, name="people.csv"):
-    """A new session with "Upload your own file" chosen and data uploaded."""
+def _upload_app(data, name="people.csv"):
+    """A new session with data uploaded and analyzed as it is."""
 
     app = AppTest.from_function(_reopen_script, default_timeout=240)
     app.session_state["_file"] = data
     app.session_state["_file_name"] = name
     app = _run(app)
     _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
-    return _run(app)
+    return _analyze(_run(app))
+
+
+def _button(app, label):
+    return next((b for b in app.button if b.label == label), None)
+
+
+def _analyze(app):
+    """Click Analyze in the upload preview."""
+
+    return _click(app, _button(app, "Analyze"))
 
 
 def _filter(app, label):
@@ -951,7 +973,7 @@ def test_a_refused_upload_keeps_the_sample_analysis_on_screen(data, name, messag
 
     _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
     app = _run(app)
-    assert not app.tabs  # still waits for a file, as before
+    assert _on_screen(app) == before
 
     app = _put_file(app, data, name)
     assert any(message in e.value for e in app.error)
@@ -1000,7 +1022,7 @@ def test_a_refused_upload_keeps_the_uploaded_analysis_and_its_controls_work():
 
     # A file that loads replaces it.
     bikes = Path(APP).parent / web_app.SAMPLES["Bike Sharing (daily)"][0]
-    app = _put_file(app, bikes.read_bytes(), "bikes.csv")
+    app = _analyze(_put_file(app, bikes.read_bytes(), "bikes.csv"))
     assert app.session_state["export_csv_name"] == "bikes.csv"
     assert not any("still shown" in c.value for c in app.caption)
     assert not _board(app)
@@ -1184,6 +1206,451 @@ def test_a_reopen_that_never_finished_leaves_nothing_behind(current, monkeypatch
     }
     app = _put_file(app, b"x", "c.visift", file_id="refused again")
     assert _on_screen(app) == replaced
+
+
+# --------------------------------------------------
+# Upload preview (docs/upload_preview.md)
+# --------------------------------------------------
+
+MESSY_CSV = Path(__file__).parent / "fixtures" / "messy_customers.csv"
+OUTCOME = "Focus on an outcome (optional)"
+DRAFT_OUTCOME = "Outcome for this table (optional)"
+
+
+def _draft(app):
+    return app.session_state[web_app.DRAFT_KEY]
+
+
+def _choose(app, leave_out=(), types=None, outcome=None):
+    """
+    Edit the preview: columns to leave out, {column: label} for Treat as, and the
+    outcome. Column edits replace earlier ones, as typing over them would.
+    """
+
+    names = list(_draft(app)["df"].columns)
+    rows = {names.index(name): {"Use": False} for name in leave_out}
+    for name, label in (types or {}).items():
+        rows.setdefault(names.index(name), {})["Treat as"] = label
+
+    if outcome is not None:
+        _selectbox(app, DRAFT_OUTCOME).set_value(outcome)
+        app = _run(app)
+
+    key = f"draft_columns::{_draft(app)['widgets']}"
+    app.session_state[key] = {"edited_rows": rows, "added_rows": [], "deleted_rows": []}
+    return _run(app)
+
+
+def _problems(app):
+    return [e.value for e in app.main.error]
+
+
+def _pinned_titanic():
+    """The Titanic sample with an outcome, filters, a type and a pin set."""
+
+    app = AppTest.from_function(_reopen_script, default_timeout=240)
+    app.session_state["_file"] = None
+    app.session_state["_keep_saved_file"] = True
+    app = _run(app)
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    return _customize(_run(app), "age", 20, "pclass")
+
+
+def _saved(app):
+    """What Save analysis would download now, without the time it was saved."""
+
+    document = json.loads(gzip.decompress(app.session_state["_saved_file"]))
+    del document["saved_at"]
+    return document
+
+
+def _open_draft(app, data=None, name="messy.csv"):
+    _selectbox(app, "Choose a dataset").set_value(web_app.UPLOAD_OPTION)
+    return _put_file(app, MESSY_CSV.read_bytes() if data is None else data, name)
+
+
+def test_an_upload_is_shown_for_checking_and_changes_nothing_until_analyze():
+    app = _pinned_titanic()
+    before, saved = _on_screen(app), _saved(app)
+
+    app = _open_draft(app)
+    assert "Check your data" in [s.value for s in app.subheader]
+    captions = " ".join(c.value for c in app.main.caption)
+    assert "600 rows · 9 columns" in captions
+    assert "Dropped 1 completely empty column" in captions
+    assert "Read “Monthly spend” as numbers" in captions
+    assert "Analyzing clears its 1 pinned chart" in captions
+    sample, columns = app.main.dataframe[0].value, app.main.data_editor[0].value
+    assert sample.shape == (100, 9)
+    assert dict(zip(columns["Column"], columns["Inferred type"], strict=True)) == {
+        "Customer ID": "Identifier",
+        "Region": "Categorical",
+        "Tenure (months)": "Numeric Continuous",
+        "Monthly spend": "Numeric Continuous",
+        "Discount": "Categorical",
+        "Signup date": "Datetime",
+        "Support calls": "Numeric Discrete",
+        "Churned": "Boolean",
+        "Notes": "Categorical",
+    }
+    assert columns["Use"].all() and set(columns["Treat as"]) == {"As inferred"}
+    assert _on_screen(app) == before
+
+    # Draft choices reach neither the analysis on screen nor its saved file.
+    app = _choose(app, ["Notes"], {"Support calls": "Ordinal"}, "Churned")
+    assert not _problems(app)
+    assert _on_screen(app) == before
+    app = _run(app)  # the whole page, not only the preview
+    assert _on_screen(app) == before and _saved(app) == saved
+
+    app = _click(app, _button(app, "Cancel"))
+    assert "Check your data" not in [s.value for s in app.subheader]
+    assert _on_screen(app) == before and _saved(app) == saved
+
+    # The file is still there; checking it again starts over.
+    app = _click(app, _button(app, "Check this file"))
+    assert _draft(app)["choices"] == {
+        "columns": list(_draft(app)["df"].columns),
+        "types": {},
+        "target": None,
+    }
+
+
+def test_choices_that_do_not_fit_are_named_and_block_analyze():
+    app = _open_draft(_pinned_titanic())
+    before = _on_screen(app)
+
+    def blocked(app, *expected):
+        assert _on_screen(app) == before
+        assert _button(app, "Analyze").disabled
+        assert len(_problems(app)) == len(expected), _problems(app)
+        for problem, text in zip(_problems(app), expected, strict=True):
+            assert text in problem
+
+    app = _choose(app, types={"Region": "Numeric Continuous", "Notes": "Datetime"})
+    blocked(
+        app,
+        "Region can't be Numeric Continuous: its values are not numbers.",
+        "Notes can't be Datetime: fewer than 90% of its values parse as dates.",
+    )
+
+    # The outcome's own column is left out: it stays chosen until the user decides.
+    app = _choose(app, outcome="Churned")
+    assert not _problems(app) and not _button(app, "Analyze").disabled
+    app = _choose(app, leave_out=["Churned"])
+    blocked(app, "Your outcome “Churned” isn't among the columns to analyze.")
+    assert _selectbox(app, DRAFT_OUTCOME).value == "Churned"
+    app = _choose(app, types={"Churned": "Identifier"})
+    blocked(app, "Your outcome “Churned” is set to Identifier, which can't be")
+    assert _selectbox(app, DRAFT_OUTCOME).value == "Churned"
+
+    # Either way out works.
+    app = _choose(app)
+    assert not _problems(app) and _draft(app)["choices"]["target"] == "Churned"
+    app = _choose(app, leave_out=["Churned"])
+    _selectbox(app, DRAFT_OUTCOME).set_value("Region")
+    app = _run(app)
+    assert not _problems(app) and not _button(app, "Analyze").disabled
+    assert "Churned" not in _selectbox(app, DRAFT_OUTCOME).options
+
+    names = list(_draft(app)["df"].columns)
+    app = _choose(app, leave_out=[n for n in names if n != "Region"])
+    blocked(app, "Pick at least two columns to analyze.")
+
+    # A type for a column that is left out doesn't block, but isn't lost quietly.
+    app = _choose(app, leave_out=["Notes"], types={"Notes": "Datetime"})
+    assert not _problems(app)
+    assert any("type you set for Notes isn't used" in c.value for c in app.caption)
+    app = _analyze(app)
+    assert any("type set for Notes was dropped" in w.value for w in app.main.warning)
+    assert not app.session_state["type_overrides"]["messy.csv"]
+
+
+@pytest.mark.parametrize("event", ["fails", "cancelled", "refused", "removed"])
+def test_the_latest_current_analysis_survives_a_draft_that_ends(event, monkeypatch):
+    app = _open_draft(_pinned_titanic())
+    app = _choose(app, ["Notes"], {"Support calls": "Ordinal"}, "Churned")
+    choices = _draft(app)["choices"]
+
+    # Edits to the analysis on screen after the draft was opened.
+    _filter(app, "Minimum score").set_value(10)
+    _selectbox(app, OUTCOME).set_value("fare")
+    _selectbox(app, "Column").set_value("sibsp")
+    _selectbox(app, "Treat as").set_value("categorical")
+    app = _click(app, _button(app, "Apply"))
+    app = _click(app, _pin_buttons(app)[1])
+    latest, saved = _on_screen(app), _saved(app)
+    assert latest["outcome"] == "fare" and latest["filters"][1] == 10
+    assert latest["types"]["Titanic"] == {
+        "pclass": "categorical",
+        "sibsp": "categorical",
+    }
+    assert len(latest["pins"]) == 2
+    assert _draft(app)["choices"] == choices  # and the draft keeps its own
+
+    if event == "fails":
+
+        def fail(*_, **__):
+            raise RuntimeError("no luck")
+
+        with monkeypatch.context() as patch:
+            patch.setattr("visift.pipeline.analyze", fail)
+            app = _analyze(app)
+        assert any("messy.csv couldn't be analyzed" in p for p in _problems(app))
+        assert any("RuntimeError: no luck" in c.value for c in app.code)
+        assert _draft(app)["choices"] == choices
+    elif event == "cancelled":
+        with monkeypatch.context() as patch:
+            # Interrupted while it is being analyzed.
+            patch.setattr("visift.pipeline.analyze", lambda *_, **__: web_app.st.stop())
+            app = _analyze(app)
+        assert _draft(app)["analyzing"]
+        app = _click(app, app.button(key="cancel_analyzing"))
+    elif event == "refused":
+        app = _put_file(app, b"a,b\n1,2\n1,2,3,4\n", "ragged.csv")
+        assert any("same number" in e.value for e in app.sidebar.error)
+    else:
+        app = _put_file(app, None)
+
+    assert _on_screen(app) == latest
+    app = _run(app)
+    assert _on_screen(app) == latest and _saved(app) == saved
+
+    if event == "fails":  # and can then be tried again, with the same choices
+        app = _analyze(app)
+        assert app.session_state["export_csv_name"] == "messy.csv"
+        assert _selectbox(app, OUTCOME).value == "Churned"
+    else:
+        assert "Check your data" not in [s.value for s in app.subheader]
+
+
+def test_the_result_is_what_analyze_gives_and_reopens_as_it_was():
+    app = _choose(
+        _open_draft(_pinned_titanic()),
+        ["Notes", "Discount"],
+        {"Support calls": "Ordinal"},
+        "Churned",
+    )
+    app = _analyze(app)
+    table = load_table(MESSY_CSV.read_bytes(), "messy.csv")["df"]
+    expected = analyze(
+        table.drop(columns=["Notes", "Discount"]),
+        target="Churned",
+        types={"Support calls": "ordinal"},
+    )
+    *_, result = app.session_state["_visift_analysis_cache"].values()
+    for part, value in (
+        ("candidates", result[1]),
+        ("recommendations", result[2]),
+        ("notes", result[3]),
+        ("paradoxes", result[6]),
+        ("distributions", result[7]),
+    ):
+        assert repr(value) == repr(expected[part]), part  # repr: some hold NaN
+
+    # Titanic's pin and filters are gone, and that is said.
+    (warning,) = [w.value for w in app.main.warning]
+    assert "belongs to Titanic, so it was removed from the board" in warning
+    assert "The filters set for Titanic were reset for this table" in warning
+    shown = _on_screen(app)
+    assert shown["outcome"] == "Churned" and not shown["pins"]
+    assert shown["filters"][1:] == [35, 5]
+    assert shown["types"]["messy.csv"] == {"Support calls": "ordinal"}
+    assert not any("still shown" in c.value for c in app.caption)
+
+    _filter(app, "Minimum score").set_value(15)
+    app = _click(_run(app), _pin_buttons(app)[0])
+    app = _click(app, _pin_buttons(app)[2])
+    shown, saved = _on_screen(app), _saved(app)
+    assert len(shown["pins"]) == 2
+
+    # An edited draft of the same table still isn't what is saved.
+    app = _click(app, _button(app, "Change columns, types or outcome"))
+    assert _draft(app)["choices"] == {
+        "columns": [c for c in table.columns if c not in ("Notes", "Discount")],
+        "types": {"Support calls": "ordinal"},
+        "target": "Churned",
+    }
+    app = _run(_choose(app, ["Region"], outcome="Monthly spend"))
+    assert _saved(app) == saved and _on_screen(app) == shown
+
+    reopened = _reopen(app.session_state["_saved_file"])
+    again = _on_screen(reopened)
+    for part in ("headings", "takeaways", "outcome", "filters", "pins"):
+        assert again[part] == shown[part], part
+    name = "messy.csv" + web_app.SAVED_SUFFIX
+    assert again["types"][name] == {"Support calls": "ordinal"}
+    pd.testing.assert_frame_equal(
+        reopened.session_state[web_app.CURRENT_KEY]["df"],
+        table.drop(columns=["Notes", "Discount"]),
+    )
+
+
+def test_pins_and_filters_carry_over_where_they_fit_the_same_table():
+    app = _upload_app(MESSY_CSV.read_bytes(), "messy.csv")
+    _selectbox(app, OUTCOME).set_value("Churned")
+    _filter(app, "Minimum score").set_value(0)
+    _filter(app, "Maximum recommendations").set_value(15)
+    app = _run(app)
+    _filter(app, "Chart types").set_value(["bar", "line"])
+    app = _run(app)
+    for column in ("Region", "Support calls", "Discount"):
+        app = _click(app, next(b for b in _pin_buttons(app) if f"|{column}|" in b.key))
+    distribution = next(b for b in _distribution_pins(app) if "|Tenure" in b.key)
+    app = _click(app, distribution)
+    pins = [web_app.chart_key(p["chart"]) for p in _board(app)]
+    assert len(pins) == 4
+
+    # The same data under another file name is the same table.
+    app = _put_file(app, MESSY_CSV.read_bytes(), "renamed.csv")
+    assert _draft(app)["choices"]["target"] == "Churned"
+    app = _analyze(app)
+    assert app.session_state["export_csv_name"] == "renamed.csv"
+    assert [web_app.chart_key(p["chart"]) for p in _board(app)] == pins
+    assert _on_screen(app)["filters"] == [["bar", "line"], 0, 15]
+    assert not app.main.warning
+
+    # Without two of the pinned charts' columns, without any date (so no line
+    # chart), and with a type under which the histogram becomes a count bar.
+    app = _click(app, _button(app, "Change columns, types or outcome"))
+    app = _analyze(
+        _choose(app, ["Discount", "Signup date"], {"Tenure (months)": "Categorical"})
+    )
+    (warning,) = [w.value for w in app.main.warning]
+    kept = [web_app.chart_key(p["chart"]) for p in _board(app)]
+    assert kept == [p for p in pins if "|Region|" in p or "|Support calls|" in p]
+    assert warning.count("isn't generated with these columns and types") == 2
+    assert "Discount" in warning and "Tenure" in warning
+    assert "Chart type filter: Line chart isn't among" in warning
+    assert _on_screen(app)["filters"][:2] == [["bar"], 0]
+    *_, result = app.session_state["_visift_analysis_cache"].values()
+    available = web_app.available_pins(result[2], result[6], result[7])
+    for pin in _board(app):  # with the new analysis's scores
+        assert pin == available[(pin["kind"], web_app.chart_key(pin["chart"]))]
+
+    # Same file name, shape and columns, one other value: another table.
+    text = MESSY_CSV.read_text(encoding="utf-8-sig")
+    app = _put_file(
+        app, text.replace("C00000,East", "C00000,West").encode(), "renamed.csv"
+    )
+    assert _draft(app)["choices"]["target"] is None
+    app = _analyze(app)
+    assert not _board(app)
+    (warning,) = [w.value for w in app.main.warning]
+    assert warning.count("belongs to renamed.csv") == 2
+    assert "The filters set for renamed.csv were reset" in warning
+    assert _selectbox(app, OUTCOME).value is None
+
+
+def test_the_same_table_means_the_same_data_and_schema():
+    df = pd.DataFrame(
+        {
+            "a": [1, 2, 3],
+            "b": ["x", None, "nan"],
+            "c": pd.Series([1, "1", 2.5], dtype=object),
+        }
+    )
+    key = web_app.table_key(df)
+    assert web_app.table_key(df.copy()) == key
+
+    def changed(**columns):
+        return df.assign(**columns)
+
+    for other in (
+        changed(a=[1, 2, 4]),
+        changed(a=[1.0, 2.0, 3.0]),
+        changed(b=["x", "nan", None]),
+        changed(c=pd.Series(["1", 1, 2.5], dtype=object)),
+        df.rename(columns={"a": "A"}),
+        df[["b", "a", "c"]],
+        df.iloc[::-1].reset_index(drop=True),
+        df.head(2),
+    ):
+        assert web_app.table_key(other) != key
+
+
+def test_a_wide_table_starts_with_its_first_50_columns():
+    df = pd.DataFrame({f"v{i}": [i, i + 1, i * 2, 7] * 5 for i in range(60)})
+    app = _open_draft(_pinned_titanic(), df.to_csv(index=False).encode(), "wide.csv")
+    before = _on_screen(app)
+    assert _draft(app)["choices"]["columns"] == [f"v{i}" for i in range(50)]
+    assert set(_draft(app)["profiles"]) == {f"v{i}" for i in range(50)}
+
+    def pick(app, *names):
+        key = f"draft_columns::{_draft(app)['widgets']}"
+        rows = {int(name[1:]): {"Use": True} for name in names}
+        app.session_state[key] = {
+            "edited_rows": rows,
+            "added_rows": [],
+            "deleted_rows": [],
+        }
+        return _run(app)
+
+    app = pick(app, "v55", "v51")
+    assert "52 columns are picked." in _problems(app)[0]
+    assert "clear 2 more" in _problems(app)[0]
+    assert {"v51", "v55"} <= set(_draft(app)["profiles"])
+
+    app = _click(app, _button(app, "Clear all"))
+    assert _problems(app) == ["Pick at least two columns to analyze."]
+    app = pick(app, "v55", "v3")
+    assert _draft(app)["choices"]["columns"] == ["v3", "v55"]  # the file's order
+    assert _on_screen(app) == before
+    app = _analyze(app)
+    assert list(app.session_state[web_app.CURRENT_KEY]["df"].columns) == ["v3", "v55"]
+    assert _saved(app)["source"]["columns_in_file"] == 60
+
+
+def test_another_sheet_opens_its_own_draft(tmp_path):
+    pytest.importorskip("openpyxl")
+    path = tmp_path / "book.xlsx"
+    with pd.ExcelWriter(path) as writer:
+        pd.read_csv(TITANIC_CSV).to_excel(writer, sheet_name="people", index=False)
+        load_table(MESSY_CSV.read_bytes(), "m.csv")["df"].to_excel(
+            writer, sheet_name="customers", index=False
+        )
+    app = _upload_app(path.read_bytes(), "book.xlsx")
+    app = _customize(app, "survived", 20, "pclass")
+    before = _on_screen(app)
+
+    _selectbox(app, "Sheet").set_value("customers")
+    app = _run(app)
+    assert "Region" in _draft(app)["choices"]["columns"]
+    assert _on_screen(app) == before
+    app = _click(app, _button(app, "Cancel"))
+    assert _on_screen(app) == before
+
+    # Back on the analyzed sheet, the draft starts from that analysis.
+    _selectbox(app, "Sheet").set_value("people")
+    app = _run(app)
+    assert _draft(app)["choices"]["target"] == "survived"
+    assert _draft(app)["choices"]["types"] == {"pclass": "categorical"}
+    app = _analyze(app)
+    assert {**_on_screen(app), "summary": None} == {**before, "summary": None}
+
+
+def test_choosing_a_sample_drops_an_open_draft_and_says_so():
+    app = _open_draft(_pinned_titanic())
+    _selectbox(app, "Choose a dataset").set_value("Synthetic sales")
+    app = _run(app)
+    assert web_app.DRAFT_KEY not in app.session_state
+    assert any("messy.csv was closed without being" in t.value for t in app.toast)
+    assert "Check your data" not in [s.value for s in app.subheader]
+    assert app.tabs
+
+
+def test_the_preview_shows_dates_in_several_formats_as_they_are():
+    df = pd.DataFrame(
+        {"mixed": ["01/02/2021", "2021-01-02"], "iso": ["2021-01-02"] * 2}
+    )
+    profile = {
+        "column_profiles": [
+            {"name": name, "semantic_type": "datetime"} for name in df.columns
+        ]
+    }
+    preview = web_app.build_display_preview(df, profile)
+    assert preview["mixed"].tolist() == df["mixed"].tolist()
+    assert preview["iso"].tolist() == ["Jan 02, 2021"] * 2
 
 
 # --------------------------------------------------

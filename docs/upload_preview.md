@@ -9,7 +9,7 @@ bundled samples and reopened analyses are still analyzed at once.
 | | What it holds | Who changes it |
 |---|---|---|
 | **Current analysis** (`current_analysis`) | the table, outcome, filters, column types, pins and source of what is on screen | the sidebar, the Dataset tab and the board, as before; or a successful **Analyze** |
-| **Draft** (`data_setup`) | an uploaded table, and the columns, types and outcome chosen for it | only the preview |
+| **Draft** (`upload_draft`) | an uploaded table, and the columns, types and outcome chosen for it | only the preview |
 
 **Save analysis**, the report and the exported code read the current analysis
 only, so a draft can't reach a saved file.
