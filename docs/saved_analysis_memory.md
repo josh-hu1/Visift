@@ -10,10 +10,10 @@ measurements don't show.
   (664 MB)**, for a 100,000 × 50 table of short text. That is the highest of a
   handful of files, each reopened on a freshly started app. It is not an upper
   bound for every file the limits accept.
-- **Uploading** (measured on `c0c9a87`): a 48.5 MB CSV of long text peaked at
-  **458 MiB (480 MB)**. Before the upload fix it was 689 MiB (722 MB), over the
-  690 MB planning figure below. This isn't an upper bound for every upload
-  either.
+- **Uploading** (measured on `86b1333`): a 48.5 MB CSV of long text peaked at
+  **460 MiB (482 MB)** on pandas 3.0 and 433 MiB (454 MB) on pandas 2.3. Before the
+  upload fix it was 689 MiB (722 MB) on pandas 3.0, over the 690 MB planning
+  figure below. This isn't an upper bound for every upload either.
 
 ## Budget
 
@@ -161,17 +161,45 @@ was known to reach 631 MiB (661 MB):
   runs of the scratch version. The rest is for differences in the hosted
   environment.
 
-**Result**, measured on commit `c0c9a879606a91ca58ab196fafc0a910e41c6b39` with the
-same files, environment and method (highest of three runs each; runs of a file
-differed by at most 2 MiB):
+**Result**, measured on commit `86b1333861b4207600fcc1964d84386a6924635d` with the
+same files and method, on both supported pandas lines. Each number is the highest
+of three runs, and runs of a file differed by at most 5 MiB:
 
-| Upload | Before (`368b8cd`) | After (`c0c9a87`) | Target | Under 690 MB by |
+| Upload | Before (`368b8cd`), pandas 3.0.5 | After, pandas 3.0.5 | After, pandas 2.3.3 | Target: 592 MiB (621 MB) |
 |---|---|---|---|---|
-| 100,000 rows of long text, 48.5 MB CSV | 689 MiB (722 MB) | **458 MiB (480 MB)** | met | 210 MB |
-| 100,000 × 50 numbers, 42 MB CSV | 608 MiB (637 MB) | **507 MiB (531 MB)** | met | 159 MB |
+| 100,000 rows of long text, 48.5 MB CSV | 689 MiB (722 MB) | **460 MiB (482 MB)** | **433 MiB (454 MB)** | met on both |
+| 100,000 × 50 numbers, 42 MB CSV | 608 MiB (637 MB) | **507 MiB (531 MB)** | **512 MiB (536 MB)** | met on both |
 
-The loaded tables, notices, errors and analysis results are the same as before.
-Reopening a saved analysis takes a different path, which this didn't change.
+The pandas 2.3.3 runs used the same Python, Streamlit, NumPy and PyArrow versions
+as the others. The code before the fix wasn't measured on pandas 2, and no other
+pandas 2 version was measured.
+
+The loaded tables, notices and analysis results are the same as before. Reopening
+a saved analysis takes a different path, which this didn't change.
+
+## What the app keeps in memory, and who shares it
+
+| What | Shared by | Found by | Kept |
+|---|---|---|---|
+| Uploaded table | all sessions, one object | the file's full content, its name and the sheet | the 4 used most recently |
+| Reopened analysis | all sessions, a copy for each rerun | the file's full content | the 2 used most recently |
+| Column profiles (for the outcome picker) | all sessions, a copy for each rerun | every row, the column names and types, and the types you set | the 16 used most recently |
+| Analysis results | one session | the same, and the outcome | the last 4 |
+| The analysis on screen, with its settings and pins | one session | | until another replaces it, or the session ends |
+
+- **Separate data.** Two sessions get the same cached table only if they upload
+  the same bytes under the same name. Files with the same name and size but
+  different content don't match. Outcomes, filters, column types and pins are
+  kept per session.
+- **Read-only.** Each rerun gets a shallow copy of the shared table, and app code
+  must not change its values in place.
+- **No time limit.** An uploaded table can stay in the server's memory after its
+  session ends, until newer files push it out or the app restarts. The app
+  doesn't write it to disk. This was already so before the upload fix, when a
+  serialized copy was cached.
+- **Column profiles** were found by a sample of 10,000 rows for tables of 50,000
+  rows or more (Streamlit's default for a DataFrame), so two large files with the
+  same columns could share one. They are now found by every row.
 
 ## What this doesn't show
 
@@ -187,8 +215,8 @@ Reopening a saved analysis takes a different path, which this didn't change.
   memory isn't always returned after a file is loaded.
 - **The hosted app wasn't measured.** Its allocation is unknown, and its Python
   version, libraries and memory allocator may differ from the ones above.
-- **Other versions may differ.** The estimate was set from measurements on
-  CPython 3.13 with pandas 3.0.
+- **Other versions may differ.** All of this was measured on CPython 3.13. The
+  reopen limits were set, and the reopen results measured, on pandas 3.0 only.
 
 ## Historical measurements (2026-12-15)
 
