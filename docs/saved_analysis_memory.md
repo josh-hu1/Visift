@@ -9,11 +9,23 @@ measurements don't show.
 - **Reopening** (measured on `368b8cd`): the highest peak was **634 MiB
   (664 MB)**, for a 100,000 × 50 table of short text. That is the highest of a
   handful of files, each reopened on a freshly started app. It is not an upper
-  bound for every file the limits accept.
+  bound for every file the limits accept. On `b6a54d9` the same file peaks at
+  524 MiB (549 MB).
 - **Uploading** (measured on `86b1333`): a 48.5 MB CSV of long text peaked at
   **460 MiB (482 MB)** on pandas 3.0 and 433 MiB (454 MB) on pandas 2.3. Before the
   upload fix it was 689 MiB (722 MB) on pandas 3.0, over the 690 MB planning
   figure below. This isn't an upper bound for every upload either.
+- **Uploading over an analysis that is on screen** (measured on `b6a54d9`): both
+  tables are in memory until the new analysis replaces the current one. The
+  highest peak was **580 MiB (608 MB)**, with a reopened 100,000 × 50 table of
+  short text and four pinned charts on screen, and a 48.5 MB CSV of long text
+  uploaded over it. On `main` the highest was 812 MiB (851 MB), with a 42 MB CSV of
+  numbers. This isn't an upper bound for every pair of files either
+  ([details](#uploading-over-an-analysis-that-is-on-screen)).
+- **Saving** a large analysis can take more than any of these. Saving the 42 MB of
+  numbers peaked at **764 MiB (801 MB)** while the long text was open in **Check
+  your data**, and at 662 MiB (694 MB) with nothing else loaded. Both are over the
+  planning figure ([details](#saving)).
 
 ## Budget
 
@@ -178,22 +190,108 @@ pandas 2 version was measured.
 The loaded tables, notices and analysis results are the same as before. Reopening
 a saved analysis takes a different path, which this didn't change.
 
+## Uploading over an analysis that is on screen
+
+An uploaded table is checked before it is analyzed, and the current analysis
+stays on screen until the new one is ready ([design](upload_preview.md)). So the
+table on screen, the uploaded table and, while it is being computed, the new
+analysis are in memory together. Two tables were already kept before that,
+because the cache holds the last four uploads.
+
+**Commit:** `b6a54d9193a11a3d10d113f8fa5afd86bf000bc5`, 2026-12-23, and
+`main` at `054b077d5b2811bc264825658b5a5fe8b3c2b30e`, from clean checkouts.
+**Environment:** the one listed under "Measurements before the upload fix", with no
+memory limit set on the server.
+
+**Method:** each run started its own server and used one browser session. It
+loaded the first table and analyzed it, pinned charts until the board was full
+(four) or had every chart there was (long text gives one), uploaded the second
+table, clicked **Analyze**, waited until its analysis had replaced the first, and
+pinned its charts. On `main`, the second table was analyzed as soon as it was
+uploaded. The server's high-water mark (VmHWM) was reset after each step, so each
+step has its own peak. Up to four servers ran side by side on the machine.
+
+**Target**, set before tuning and the same as for the upload fix: 592 MiB (621 MB)
+or less, as the highest of three runs. That is 10% under the planning figure,
+658 MiB (690 MB).
+
+Peaks in MiB, with MB in brackets, on pandas 3.0.5, the highest of three runs.
+"Highest" is over all steps, with the first table's own load and the pinning.
+
+| Uploaded over the reopened table | Draft open | **Analyze** | Highest (all three runs) | Highest on `main`, one run |
+|---|---|---|---|---|
+| 42 MB of numbers | 528 (554) | 546 (573) | 558 (585) (550, 551, 558) | **812 (851)**, over |
+| 48.5 MB of long text | 562 (589) | 570 (598) | 580 (608) (557, 559, 580) | **782 (820)**, over |
+
+The uploads are the two above, and the reopened table is the 100,000 × 50 short text
+that gave the highest reopen peak. Reopening it by itself now peaks at 524 (549)
+instead of 634 (664). The other saved files weren't measured again. An upload over
+another upload peaked lower: at most 587 (616) before copies 2 to 5 below were
+removed, and it wasn't measured again.
+
+Both tables are still kept until the new analysis is complete. What went away are
+copies that the result doesn't need:
+
+1. **More than one reopened table.** `st.cache_data` stored a serialized copy
+   (55 MiB for this file) and built another table (about 71 MiB) for every rerun, and
+   with charts pinned several were in memory at once. The table is now cached once
+   and shared, as uploads are, and each rerun gets a shallow copy.
+2. **Two copies of the uploaded file at every rerun**: the uploader returns a copy,
+   and Streamlit made another to work out the cache's key. The app now reads the
+   file in the session's state, and the key is the file's SHA-256.
+3. **Copies of a loaded table while it is cleaned.** Loading the numbers now adds
+   59 MiB instead of 160.
+4. **Copies of all numeric columns** in the check for columns that two others
+   determine. For the numbers it now adds 45 MiB instead of 121.
+5. **The correlation overview** was worked out again at every rerun, from copies of
+   all numeric columns: 83 MiB for the numbers, and 124 on pandas 2.3. It is now
+   worked out once per analysis, from one set of ranks, which takes about 26 MiB.
+6. **Converted copies of text columns**, on pandas 2 only (see below).
+
+Loaded tables, notices, analysis results and correlation overviews are the same as
+on `main` for 309 files and generated tables, on pandas 3.0.5 and 2.3.3.
+
+**On pandas 2.3.3** (what pip installs on Python 3.10; pandas 3 needs 3.11),
+reopening the short text peaked at 842 MiB (883 MB) by itself on `main`. pandas 2 keeps
+the `.str` accessor on a Series, which makes a reference cycle, so a converted copy of
+every text column stayed in memory until Python's garbage collector ran. The copies
+are now freed at once: profiling 50 text columns adds 14 MiB instead of 216. All the
+steps above now peak at 563 MiB (591 MB) with the numbers and 524 MiB (549 MB) with
+the long text, one run each.
+
+### Saving
+
+**Save analysis** isn't one of the steps above, and it can take more. It builds the
+whole file in memory: every value as a Python object, then the text, then the packed
+file. For the 42 MB of numbers that adds up to 289 MiB (303 MB), here and on `main`.
+Peaks of the whole app while saving them with four pinned charts, in MiB (MB), one
+run each:
+
+| Also in memory | `main` | `b6a54d9` |
+|---|---|---|
+| Nothing else | 649 (681) | 662 (694), over |
+| The long text, open in **Check your data** (new in #96) | | **764 (801)**, over |
+
+This isn't fixed. In a trial, writing the file one column at a time added 37 MiB
+(39 MB) instead, with the same content.
+
 ## What the app keeps in memory, and who shares it
 
 | What | Shared by | Found by | Kept |
 |---|---|---|---|
 | Uploaded table | all sessions, one object | the file's full content, its name and the sheet | the 4 used most recently |
-| Reopened analysis | all sessions, a copy for each rerun | the file's full content | the 2 used most recently |
+| Reopened analysis | all sessions, one table (its settings and pins are copied for each rerun) | the file's full content | the 2 used most recently |
 | Column profiles (for the outcome picker) | all sessions, a copy for each rerun | every row, the column names and types, and the types you set | the 16 used most recently |
 | Analysis results | one session | the same, and the outcome | the last 4 |
 | The analysis on screen, with its settings and pins | one session | | until another replaces it, or the session ends |
+| The uploaded table in **Check your data**, with its choices | one session | | while its file is in the uploader |
 
 - **Separate data.** Two sessions get the same cached table only if they upload
   the same bytes under the same name. Files with the same name and size but
   different content don't match. Outcomes, filters, column types and pins are
   kept per session.
-- **Read-only.** Each rerun gets a shallow copy of the shared table, and app code
-  must not change its values in place.
+- **Read-only.** Each rerun gets a shallow copy of a shared table, uploaded or
+  reopened, and app code must not change its values in place.
 - **No time limit.** An uploaded table can stay in the server's memory after its
   session ends, until newer files push it out or the app restarts. The app
   doesn't write it to disk. This was already so before the upload fix, when a
@@ -209,15 +307,16 @@ a saved analysis takes a different path, which this didn't change.
   measured. Another accepted file, with a different mix of columns, could go
   higher. Uploads between 48.5 MB and the limit (50 MiB, or 52.4 MB), and Excel,
   JSON and Parquet files, weren't measured.
-- **Repeated and concurrent use wasn't tested.** Each run was one reopen or one
-  upload in one session on a fresh process. These measurements don't establish
-  that several files in a row, or several people at once, are safe. The caches
-  (up to four uploads and two saved analyses) are shared by all sessions, and
-  memory isn't always returned after a file is loaded.
+- **Longer and concurrent use wasn't tested.** Each run was one session on a fresh
+  process, with one file, or two for an upload over an analysis. These
+  measurements don't establish that more files in a row, or several people at
+  once, are safe. The caches (up to four uploads and two saved analyses) are
+  shared by all sessions, and memory isn't always returned after a file is loaded.
 - **The hosted app wasn't measured.** Its allocation is unknown, and its Python
   version, libraries and memory allocator may differ from the ones above.
 - **Other versions may differ.** All of this was measured on CPython 3.13. The
-  reopen limits were set, and the reopen results measured, on pandas 3.0 only.
+  reopen limits were set on pandas 3.0 only, and on pandas 2.3.3 only one saved file
+  was tried.
 
 ## Historical measurements (2026-12-15)
 

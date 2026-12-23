@@ -100,6 +100,38 @@ def test_a_large_text_file_is_not_held_in_memory_as_decoded_copies():
     assert peak < 3 * len(data)
 
 
+def test_a_large_table_is_not_copied_while_it_is_cleaned():
+    # Copying it, and regrouping the copy's columns, took 4 times its size, which
+    # is what a 42 MB upload added while an analysis was on screen.
+    values = np.random.default_rng(0).lognormal(size=(20_000, 20))
+    expected = pd.DataFrame(values, columns=[f"c{i}" for i in range(20)])
+    data = expected.to_csv(index=False).encode()
+
+    load_table(data[:5_000], "data.csv")  # imports and caches
+    tracemalloc.start()
+    try:
+        table = load_table(data, "data.csv")
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    pd.testing.assert_frame_equal(table["df"], expected)
+    assert peak < 2.5 * expected.memory_usage(index=False).sum()
+
+
+def test_empty_rows_and_columns_are_dropped_and_the_rest_renumbered():
+    table = _load("a,b,,c\n1,x,,$5\n,,,\n3,,,$7\n,,,\n4,z,,$1\n")
+
+    pd.testing.assert_frame_equal(
+        table["df"],
+        pd.DataFrame({"a": [1.0, 3, 4], "b": ["x", None, "z"], "c": [5.0, 7, 1]}),
+        check_dtype=False,
+    )
+    assert table["df"].index.equals(pd.RangeIndex(3))
+    assert "Dropped 1 completely empty column(s)." in table["notices"]
+    assert "Dropped 2 completely empty row(s)." in table["notices"]
+
+
 def test_semicolon_with_decimal_commas():
     text = "region;revenue;units\nNorth;1234,5;3\nSouth;99,25;4\nEast;10,0;5\n"
     table = _load(text)

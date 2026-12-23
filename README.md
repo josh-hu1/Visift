@@ -558,7 +558,7 @@ mypy                      # type-checks src/visift
 
 1. Launch the application or open the live demo. It opens on Palmer Penguins.
 2. Pick another sample from **Choose a dataset** (Titanic, Bike Sharing, Bank Marketing, synthetic sales) or choose **Upload your own file**.
-   Uploads can be CSV, TSV or TXT (comma, semicolon, tab or pipe separated; UTF-8 or Windows-1252; decimal commas are recognized, and amounts such as "$1,234.50" or "1.234,50 €" are read as numbers when the column's format is consistent and unambiguous), Excel `.xlsx` (pick the sheet), JSON (a list of records; nested fields are flattened), JSON Lines or Parquet, up to 50 MB. Visift tidies headers (blank or duplicate names) and drops empty rows and columns, telling you what it changed; files over 100,000 rows are analyzed on a fixed random sample, and tables over 50 columns let you choose which 50 to analyze. Unreadable files get a plain explanation instead of an error trace, and your current analysis stays on screen.
+   Uploads can be CSV, TSV or TXT (comma, semicolon, tab or pipe separated; UTF-8 or Windows-1252; decimal commas are recognized, and amounts such as "$1,234.50" or "1.234,50 €" are read as numbers when the column's format is consistent and unambiguous), Excel `.xlsx` (pick the sheet), JSON (a list of records; nested fields are flattened), JSON Lines or Parquet, up to 50 MB. Visift tidies headers (blank or duplicate names) and drops empty rows and columns, telling you what it changed; files over 100,000 rows are analyzed on a fixed random sample. Before anything is analyzed, **Check your data** shows the first rows and each column's inferred type: correct a type, choose the columns (up to 50) and optionally an outcome, then click **Analyze**. Until that succeeds your current analysis stays on screen, and **Change columns, types or outcome** opens the check again ([how it works](docs/upload_preview.md)). Unreadable files get a plain explanation instead of an error trace, and your current analysis stays on screen.
    The page URL follows your choice (`?dataset=titanic&target=survived`), so a sample view can be shared as a link; uploads are never put in the URL.
 3. Optionally pick the column you want to explain under **Focus on an outcome**. Samples preselect theirs (e.g. `survived` for Titanic); choose **None** to see the general ranking.
 4. Read **Worth a closer look** (Simpson's paradoxes, if any), then the **Drivers of** your outcome and the other recommendations, each with a plain-English takeaway.
@@ -582,11 +582,11 @@ If your data shouldn't be on a shared server, run Visift on your own machine.
 
 ![Saving an analysis in Visift and reopening it in a new session](assets/save-reopen.gif)
 
-40 s demo (pauses shortened) on a made-up customer table: upload it, pick **Churned** as the outcome, pin a chart, save, reload the page for a new session, then reopen the file. The outcome and the pinned chart come back, and the scores are recomputed.
+40 s demo (pauses shortened) on a made-up customer table: upload it, pick **Churned** as the outcome, pin a chart, save, reload the page for a new session, then reopen the file. The outcome and the pinned chart come back, and the scores are recomputed. It was recorded before uploads opened in **Check your data**, so it doesn't show that step.
 
 For example, with `customers.csv`:
 
-1. Upload `customers.csv`, pick **Churned** under **Focus on an outcome**, lower **Minimum score** to 25, set `Support calls` to Categorical in the Dataset tab, and pin two charts to **My board**.
+1. Upload `customers.csv`. Under **Check your data**, set `Support calls` to Categorical and choose **Churned** as the outcome, then click **Analyze**. Lower **Minimum score** to 25 and pin two charts to **My board**.
 2. Read the note above **Save analysis** in the sidebar, then click it to download `customers.visift`.
 3. Later, in a new browser session, choose **Choose a dataset → Reopen a saved analysis** and pick `customers.visift`. Visift recomputes the analysis from the saved data, then restores the outcome, column types, filters and board. A note at the top says what was reopened and lists anything this version of Visift couldn't restore (for example a pinned chart it no longer generates, or a setting it doesn't know).
 

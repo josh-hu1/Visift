@@ -1,5 +1,6 @@
 import json
 import time
+import tracemalloc
 
 import numpy as np
 import pandas as pd
@@ -458,3 +459,26 @@ def test_wide_categorical_table_is_fast():
 def test_no_crash_on_edge_cases(frame):
     analysis = analyze(frame)
     assert isinstance(analysis["notes"], list)
+
+
+def test_joint_columns_are_found_without_copies_of_the_whole_table():
+    # The check once held four copies of the numeric columns at the same time.
+    rng = np.random.default_rng(0)
+    frame = pd.DataFrame({f"c{i}": rng.lognormal(size=20_000) for i in range(12)})
+    frame["total"] = frame["c0"] + frame["c1"]
+    frame["product"] = frame["c2"] * frame["c3"]
+    profile = profile_dataset(frame)
+
+    find_redundancies(frame, profile)  # imports and caches
+    tracemalloc.start()
+    try:
+        found = find_redundancies(frame, profile)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert [(r["kind"], r["columns"]) for r in found] == [
+        ("jointly_determined_numeric", ("c0", "c1", "total")),
+        ("jointly_determined_numeric", ("c2", "c3", "product")),
+    ]
+    assert peak < 2.5 * frame.memory_usage(index=False).sum()

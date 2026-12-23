@@ -114,8 +114,12 @@ def clock_only_mask(series: pd.Series) -> np.ndarray:
         series
     ):
         return np.zeros(len(series), dtype=bool)
-    text = series.astype(str).str.fullmatch(CLOCK_ONLY_PATTERN, case=False)
-    return text.to_numpy(dtype=bool, na_value=False) & series.notna().to_numpy()
+    text = series.astype(str)
+    mask = text.str.fullmatch(CLOCK_ONLY_PATTERN, case=False)
+    # pandas 2 keeps the accessor on the Series. That cycle would keep a copy of
+    # each text column in memory until Python's garbage collector runs.
+    vars(text).pop("str", None)
+    return mask.to_numpy(dtype=bool, na_value=False) & series.notna().to_numpy()
 
 
 def to_datetimes(series: pd.Series, format: str | None = None) -> pd.Series:
