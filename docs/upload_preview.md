@@ -68,6 +68,8 @@ only, so a draft can't reach a saved file.
 - **The replacement is one step.** Streamlit can interrupt a run whenever the
   session is used, so the new record is stored with a single assignment. An
   interrupted analysis starts again or, if it was cancelled, changes nothing.
+  Until then both tables are in memory
+  ([what that takes](saved_analysis_memory.md#uploading-over-an-analysis-that-is-on-screen)).
 
 ## Acceptance criteria
 
