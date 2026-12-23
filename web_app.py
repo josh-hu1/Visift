@@ -1,4 +1,3 @@
-import copy
 import hashlib
 import math
 import secrets
@@ -761,14 +760,12 @@ def read_sample(path):
     return pd.read_csv(APP_DIR / path)
 
 
-# Tables these caches keep in the server's memory, shared by every session and
-# without a time limit. RETENTION says so wherever data is uploaded or saved.
-MAX_CACHED_UPLOADS = 4
-MAX_CACHED_REOPENED = 2
+# Said wherever data is uploaded or saved. It promises no time: Streamlit keeps a
+# closed session for a while, in case the browser comes back.
 RETENTION = (
-    f"Up to {MAX_CACHED_UPLOADS} uploaded tables and {MAX_CACHED_REOPENED} reopened "
-    "analyses, counted across everyone using that server, stay in its memory until "
-    "newer ones replace them or it restarts, even after your session ends."
+    "What you upload stays in that server's memory while it is on screen or being "
+    "checked, and isn't removed at once when you replace it or close the tab. A "
+    "summary of each column can stay until the server restarts."
 )
 UPLOAD_NOTE = (
     "Your data is analyzed on the server running Visift, not in your browser. "
@@ -784,41 +781,47 @@ def chosen_file(label, key, **options):
 
     copied = st.file_uploader(label, key=key, **options)
 
-    # None also when the server no longer has the file.
-    return None if copied is None else st.session_state.get(key, copied)
+    if copied is None:  # also when the server no longer has the file
+        st.session_state.pop(READ_KEY, None)
+        return None
+
+    return st.session_state.get(key, copied)
 
 
-def content_key(data):
+# Session key of what was read from the file in the uploader (see read_once).
+READ_KEY = "read_files"
+
+
+def read_once(file, read, sheet=None):
     """
-    What the caches of read files go by: all of a file's content. Streamlit would
-    copy the file to work out its own key.
-    """
+    What read() gives for a chosen file, kept in the session because every rerun
+    asks for it. No other session shares it or can push it out.
 
-    return hashlib.sha256(data).hexdigest()
-
-
-@st.cache_resource(show_spinner=False, max_entries=MAX_CACHED_UPLOADS)
-def _loaded_upload(content, _data, filename, sheet):  # _data isn't part of the key
-    return load_table(_data, filename, sheet=sheet)
-
-
-def read_upload(data, filename, sheet=None):
-    """
-    Cached load_table, so filter changes don't re-parse the upload.
-
-    st.cache_data would serialize the table, which needs several times its size
-    in memory. The cached table is shared instead (by every session that loads
-    the same file), so callers get a shallow copy and must not change its values
-    in place.
+    Only the last file is kept (of a workbook, the default sheet, None, and the one
+    chosen last). The rest is dropped before a file is read, so that memory holds no
+    table that isn't on screen or being checked.
     """
 
-    table = _loaded_upload(content_key(data), data, filename, sheet)
+    kept = st.session_state.setdefault(READ_KEY, {})
+    key = (file.file_id, sheet)
 
-    return {
-        **table,
-        "df": table["df"].copy(deep=False),
-        "notices": list(table["notices"]),
-    }
+    if key not in kept:
+        for other in list(kept):
+            if other[0] != file.file_id or None not in (other[1], sheet):
+                del kept[other]
+
+        # Changed in place: Streamlit can interrupt a run at any use of the session,
+        # and what was read is then still there for the next run.
+        kept[key] = read()
+
+    return kept[key]
+
+
+def read_upload(file, sheet=None):
+    def read():
+        return load_table(file.getvalue(), file.name, sheet=sheet)
+
+    return read_once(file, read, sheet)
 
 
 def show_upload_error(error):
@@ -961,13 +964,17 @@ def load_upload(area):
 
         return keep_current_analysis()
 
-    data = uploaded_file.getvalue()
+    draft = st.session_state.get(DRAFT_KEY)
+
+    if draft is not None and draft["file"][0] != uploaded_file.file_id:
+        draft = None  # or its table would still be in memory while the next is read
+        drop_draft()
 
     # Load with Visift's default choice first (for workbooks: the first sheet
     # that holds a table). Even if that fails, the sheet picker is shown
     # before the error, so a different sheet can always be chosen.
     try:
-        table = read_upload(data, uploaded_file.name)
+        table = read_upload(uploaded_file)
         error = None
         sheet_names = table["sheet_names"]
         default_sheet = table["sheet"]
@@ -989,7 +996,7 @@ def load_upload(area):
 
         if table is None or sheet != table["sheet"]:
             try:
-                table = read_upload(data, uploaded_file.name, sheet)
+                table = read_upload(uploaded_file, sheet)
                 error = None
             except UploadError as caught:
                 table = None
@@ -1058,8 +1065,8 @@ def load_upload(area):
 
         st.button(
             "Change columns, types or outcome" if on_screen else "Check this file",
-            on_click=open_draft,
-            args=(draft,),
+            on_click=change_draft,
+            args=(open_draft, draft["file"]),
         )
 
     return keep_current_analysis(note=draft["open"] or not on_screen)
@@ -1093,7 +1100,9 @@ def load_data(area):
         if choice == REOPEN_OPTION:
             return load_saved_analysis()
 
-        st.session_state.pop(KEPT_KEY, None)
+        # A sample needs nothing of the files that were open before.
+        for key in (KEPT_KEY, READ_KEY, RESTORE_KEY):
+            st.session_state.pop(key, None)
 
         st.session_state[LOAD_NOTICES_KEY] = []
 
@@ -1219,8 +1228,26 @@ def set_choices(draft, columns, types, target):
     draft["widgets"] = uuid.uuid4().hex
 
 
+def clear_columns(draft):
+    choices = draft["choices"]
+    set_choices(draft, [], choices["types"], choices["target"])
+
+
 def close_draft(draft):
     draft.update(open=False, analyzing=False)
+
+
+def change_draft(change, file):
+    """
+    change(draft), as a button's on_click, if the draft is still of this file. Not
+    with the draft itself as an argument: Streamlit keeps those after the button is
+    gone, and the draft's table with them.
+    """
+
+    draft = st.session_state.get(DRAFT_KEY)
+
+    if draft is not None and draft["file"] == file:
+        change(draft)
 
 
 def drop_draft():
@@ -1466,9 +1493,8 @@ def draft_panel(draft):
             )
             st.button(
                 "Clear all",
-                on_click=lambda: set_choices(
-                    draft, [], draft["choices"]["types"], draft["choices"]["target"]
-                ),
+                on_click=change_draft,
+                args=(clear_columns, draft["file"]),
                 disabled=analyzing,
                 key=f"draft_clear::{draft['widgets']}",
             )
@@ -1580,7 +1606,12 @@ def analyze_draft(draft, area):
 
     with area:
         progress_bar = st.progress(0.0, text=f"Analyzing {draft['name']}...")
-        st.button("Cancel", on_click=close_draft, args=(draft,), key="cancel_analyzing")
+        st.button(
+            "Cancel",
+            on_click=change_draft,
+            args=(close_draft, draft["file"]),
+            key="cancel_analyzing",
+        )
 
     def show_progress(stage, fraction):
         progress_bar.progress(
@@ -2121,25 +2152,6 @@ RESTORE_KEY = "restore"
 SAVED_SUFFIX = " (saved analysis)"
 
 
-@st.cache_resource(show_spinner=False, max_entries=MAX_CACHED_REOPENED)
-def _loaded_saved_analysis(content, _data):  # _data isn't part of the key
-    return loads_session(_data)
-
-
-def read_saved_analysis(data):
-    """
-    Cached loads_session, so filter changes don't re-read the file. As in
-    read_upload, the cached table is shared and callers get a shallow copy:
-    st.cache_data would keep a serialized copy too, and build another table for
-    every rerun.
-    """
-
-    saved = _loaded_saved_analysis(content_key(data), data)
-    others = {key: value for key, value in saved.items() if key != "df"}
-
-    return {**copy.deepcopy(others), "df": saved["df"].copy(deep=False)}
-
-
 def load_saved_analysis():
     """
     Upload widget for a .visift file. Restores its settings the first time
@@ -2167,7 +2179,9 @@ def load_saved_analysis():
         return keep_current_analysis()
 
     try:
-        saved = read_saved_analysis(uploaded_file.getvalue())
+        saved = read_once(
+            uploaded_file, lambda: loads_session(uploaded_file.getvalue())
+        )
     except UploadError as error:
         show_upload_error(error)
 
@@ -2175,7 +2189,7 @@ def load_saved_analysis():
 
     st.session_state.pop(KEPT_KEY, None)
 
-    df = saved["df"]
+    df = saved["df"].copy(deep=False)
     source_name = saved["source"]["name"] + SAVED_SUFFIX
 
     restore = st.session_state.get(RESTORE_KEY)
