@@ -21,10 +21,11 @@ message, a hint and the technical detail, like any other upload.
 import datetime as dt
 import decimal
 import gzip
+import io
 import json
 import math
 import zlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any, TypedDict
 
 import numpy as np
@@ -114,22 +115,6 @@ def dumps_session(
     if not df.index.equals(pd.RangeIndex(len(df))):
         raise ValueError("Saved analyses need a default 0..n-1 row index.")
 
-    columns = []
-
-    for name in df.columns:
-        if not isinstance(name, str):
-            raise CannotSave(f"Column name {name!r} is not text.")
-
-        series = df[name]
-        column_type, values = _encode_column(series, name)
-        # Prove the column comes back exactly before promising it will.
-        try:
-            decoded = _decode_column(column_type, values, len(df), name)
-        except _Damaged:
-            raise CannotSave(f"{name}: values don't round-trip exactly.") from None
-        _check_round_trip(series, decoded)
-        columns.append({"name": name, "type": column_type, "values": values})
-
     document = {
         "format": FORMAT,
         "format_version": FORMAT_VERSION,
@@ -143,7 +128,7 @@ def dumps_session(
             "columns_in_file": int(columns_in_file),
         },
         "load_notices": list(notices),
-        "data": {"rows": len(df), "columns": columns},
+        "data": {"rows": len(df), "columns": []},
         "settings": {
             "target": target,
             "type_overrides": dict(type_overrides),
@@ -159,8 +144,18 @@ def dumps_session(
         ],
     }
 
-    text = json.dumps(document, ensure_ascii=False, allow_nan=False).encode("utf-8")
-    packed = gzip.compress(text, compresslevel=6, mtime=0)
+    size = 0
+    estimate = 0
+    buffer = io.BytesIO()
+
+    with gzip.GzipFile(fileobj=buffer, mode="wb", compresslevel=6, mtime=0) as file:
+        for text in _document_text(document, df):
+            data = text.encode("utf-8")
+            size += len(data)
+            estimate += _parse_estimate(data)
+            file.write(data)
+
+    packed = buffer.getvalue()
 
     if len(packed) > MAX_FILE_BYTES:
         raise CannotSave(
@@ -168,13 +163,51 @@ def dumps_session(
             f"({MAX_UPLOAD_MB} MB). Choose fewer columns, then save again."
         )
 
-    if len(text) > MAX_JSON_BYTES or _parse_estimate(text) > MAX_PARSE_BYTES:
+    if size > MAX_JSON_BYTES or estimate > MAX_PARSE_BYTES:
         raise CannotSave(
             "This analysis is too large to save: reopening it would need more "
             "memory than Visift allows. Choose fewer columns, then save again."
         )
 
     return packed
+
+
+def _document_text(document: dict[str, Any], df: pd.DataFrame) -> Iterator[str]:
+    """
+    The file's JSON, one column of df at a time: as Python objects and as text,
+    a large table takes many times its size.
+    """
+
+    # Quotes are escaped in values, so this finds the key and not a file's name.
+    before, key, after = _to_json(document).partition('"columns": [')
+    yield before + key
+
+    for position, name in enumerate(df.columns):
+        if position:
+            yield ", "
+        yield _to_json(_column(df, name))
+
+    yield after
+
+
+def _to_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, allow_nan=False)
+
+
+def _column(df: pd.DataFrame, name: Any) -> dict[str, Any]:
+    if not isinstance(name, str):
+        raise CannotSave(f"Column name {name!r} is not text.")
+
+    series = df[name]
+    column_type, values = _encode_column(series, name)
+    # Prove the column comes back exactly before promising it will.
+    try:
+        decoded = _decode_column(column_type, values, len(df), name)
+    except _Damaged:
+        raise CannotSave(f"{name}: values don't round-trip exactly.") from None
+    _check_round_trip(series, decoded)
+
+    return {"name": name, "type": column_type, "values": values}
 
 
 def check_saveable(df: pd.DataFrame) -> None:

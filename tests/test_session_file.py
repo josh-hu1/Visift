@@ -7,6 +7,7 @@ import gzip
 import io
 import json
 import random
+import tracemalloc
 
 import numpy as np
 import pandas as pd
@@ -346,6 +347,35 @@ def test_a_file_too_large_to_reopen_is_not_written(monkeypatch):
 
     with pytest.raises(CannotSave, match="larger than"):
         _save(df)
+
+
+def test_text_that_looks_like_the_file_format_comes_back():
+    # The columns are written into the rest of the document, which holds any text.
+    text = 'a "columns": [] b'
+    df = pd.DataFrame({text: ["x", text], "n": [1, 2]})
+    data = _save(df, source_name=text, notices=[text])
+
+    written = gzip.decompress(data).decode()
+    assert written == json.dumps(json.loads(written), ensure_ascii=False)
+    saved = loads_session(data)
+    assert (saved["source"]["name"], saved["notices"]) == (text, [text])
+    _assert_same_frame(df, saved["df"])
+
+
+def test_a_large_table_is_not_held_in_memory_as_text():
+    values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
+    df = pd.DataFrame(values).add_prefix("c")
+    size = len(gzip.decompress(_save(df)))
+
+    tracemalloc.start()
+    try:
+        _save(df)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    # As Python numbers and as text, the whole table takes several times this.
+    assert peak < size
 
 
 # --------------------------------------------------

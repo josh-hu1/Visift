@@ -45,8 +45,9 @@ limit is crossed:
 Only then is the file unpacked into a buffer of exactly B bytes and parsed. The
 text is freed once parsed, and each column's parsed values are freed once that
 column is decoded. **Save** checks the same limits, so it never writes a file
-that these limits would refuse. Reopening a refused file leaves the analysis on
-screen unchanged.
+that these limits would refuse. It writes one column at a time, because a large
+table takes many times its size as Python objects and as text. Reopening a refused
+file leaves the analysis on screen unchanged.
 
 **The estimate covers parsing only. It is not a memory guarantee for the whole
 app:** it leaves out the app itself, the uploaded file, cached copies of the
