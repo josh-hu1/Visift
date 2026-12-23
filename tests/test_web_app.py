@@ -2,6 +2,7 @@
 
 import gzip
 import json
+import tracemalloc
 from pathlib import Path
 
 import numpy as np
@@ -57,6 +58,12 @@ def _send_edits(app):
 
 def _selectbox(app, label):
     return next(s for s in app.selectbox if s.label == label)
+
+
+def _cached_upload(data, filename):
+    """The cached table itself, which read_upload gives a shallow copy of."""
+
+    return web_app._loaded_upload(web_app.content_key(data), data, filename, None)
 
 
 def test_every_sample_file_exists_and_has_its_outcome():
@@ -284,11 +291,19 @@ def _run_with_link(**params):
     return _run(app)
 
 
+def _link(app):
+    """The app's query parameters. AppTest in Streamlit 1.57 has each in a list."""
+    return {
+        key: value[0] if isinstance(value, list) and len(value) == 1 else value
+        for key, value in dict(app.query_params).items()
+    }
+
+
 def test_link_opens_a_sample_with_its_outcome():
     app = _run_with_link(dataset="titanic", target="survived")
     assert _selectbox(app, "Choose a dataset").value == "Titanic"
     assert _selectbox(app, "Focus on an outcome (optional)").value == "survived"
-    assert dict(app.query_params) == {"dataset": "titanic", "target": "survived"}
+    assert _link(app) == {"dataset": "titanic", "target": "survived"}
 
 
 def test_link_can_ask_for_no_outcome_and_ignores_unknown_values():
@@ -305,10 +320,10 @@ def test_link_can_ask_for_no_outcome_and_ignores_unknown_values():
 
 def test_url_follows_the_users_choices():
     app = _run()
-    assert dict(app.query_params) == {"dataset": "penguins", "target": "species"}
+    assert _link(app) == {"dataset": "penguins", "target": "species"}
     _selectbox(app, "Choose a dataset").set_value("Bike Sharing (daily)")
     app.run()
-    assert dict(app.query_params) == {"dataset": "bike", "target": "cnt"}
+    assert _link(app) == {"dataset": "bike", "target": "cnt"}
     # The link is read once: a later choice is not overridden by it.
     app = _run_with_link(dataset="titanic")
     _selectbox(app, "Choose a dataset").set_value("Palmer Penguins")
@@ -769,7 +784,7 @@ def test_upload_and_save_say_how_long_data_stays_on_the_server(monkeypatch):
     )
     web_app._loaded_upload.clear()
     for data in (b"1", b"2", b"3", b"4", b"1", b"5", b"1", b"2"):
-        web_app._loaded_upload(data, "a.csv", None)
+        _cached_upload(data, "a.csv")
     web_app._loaded_upload.clear()
     assert loaded == [b"1", b"2", b"3", b"4", b"5", b"2"]
 
@@ -2005,7 +2020,7 @@ def test_sessions_with_the_same_file_name_and_size_stay_separate():
 
     # Every step above ran on the shared cached tables; none was changed.
     for data in (first, second):
-        cached = web_app._loaded_upload(data, "people.csv", None)
+        cached = _cached_upload(data, "people.csv")
         pd.testing.assert_frame_equal(
             cached["df"], load_table(data, "people.csv")["df"]
         )
@@ -2024,14 +2039,14 @@ def test_large_files_that_differ_in_one_row_have_their_own_profile():
 def test_uploads_are_cached_by_content_name_and_sheet_and_the_oldest_is_dropped():
     files = [f"a,b\n1,{i}\n2,3\n".encode() for i in range(5)]
     web_app._loaded_upload.clear()
-    first = web_app._loaded_upload(files[0], "x.csv", None)
-    assert web_app._loaded_upload(bytes(files[0]), "x.csv", None) is first
-    assert web_app._loaded_upload(files[1], "x.csv", None) is not first
-    assert web_app._loaded_upload(files[0], "y.csv", None) is not first
+    first = _cached_upload(files[0], "x.csv")
+    assert _cached_upload(bytes(files[0]), "x.csv") is first
+    assert _cached_upload(files[1], "x.csv") is not first
+    assert _cached_upload(files[0], "y.csv") is not first
 
     for data in files[1:]:
-        web_app._loaded_upload(data, "x.csv", None)
-    assert web_app._loaded_upload(files[0], "x.csv", None) is not first
+        _cached_upload(data, "x.csv")
+    assert _cached_upload(files[0], "x.csv") is not first
 
 
 def test_changing_a_loaded_upload_does_not_change_the_cached_one():
@@ -2046,6 +2061,66 @@ def test_changing_a_loaded_upload_does_not_change_the_cached_one():
     expected = load_table(data, "shared.csv")
     pd.testing.assert_frame_equal(again["df"], expected["df"])
     assert again["notices"] == expected["notices"]
+
+
+def test_reading_a_cached_file_again_does_not_copy_the_file():
+    # The app does this at every rerun while the file is in the uploader.
+    data = b"a,b\n" + b"1,2\n" * 500_000
+    web_app.read_upload(data, "large.csv")
+
+    tracemalloc.start()
+    try:
+        web_app.read_upload(data, "large.csv")
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert peak < len(data) / 4
+
+
+def _uploader_script():
+    import streamlit as st
+
+    import web_app
+
+    chosen = web_app.chosen_file("Upload a file", key="file", type=["csv"])
+    if chosen is not None:
+        st.session_state["seen"] = (chosen.name, chosen.getvalue())
+        st.session_state["is_the_file"] = chosen is st.session_state["file"]
+
+
+def test_the_uploader_gives_the_file_and_not_its_copy_of_it():
+    app = _run(AppTest.from_function(_uploader_script))
+    assert "seen" not in app.session_state
+
+    app.file_uploader[0].set_value(("a.csv", b"a,b\n1,2\n", "text/csv"))
+    app = _run(app)
+    assert app.session_state["seen"] == ("a.csv", b"a,b\n1,2\n")
+    assert app.session_state["is_the_file"]
+
+
+def test_the_correlation_overview_is_worked_out_once_per_analysis(monkeypatch):
+    import visift.overview
+
+    worked_out = []
+
+    def counted(df, profile, real=visift.overview.correlation_overview):
+        worked_out.append(list(df.columns))
+        return real(df, profile)
+
+    monkeypatch.setattr(visift.overview, "correlation_overview", counted)
+    app = _run()
+    first = [m.value for m in app.markdown if m.value == "### Correlation overview"]
+    app.sidebar.slider[0].set_value(60)
+    app = _run(app)
+    assert len(worked_out) == 1
+    assert first == ["### Correlation overview"]
+    assert first[0] in [m.value for m in app.markdown]
+
+    _selectbox(app, "Choose a dataset").set_value("Titanic")
+    app = _run(app)
+    assert len(worked_out) == 2
+    assert worked_out[0] != worked_out[1]
 
 
 def test_a_reopened_table_is_shared_and_changing_it_does_not_change_the_cached_one():

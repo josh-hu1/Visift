@@ -776,9 +776,30 @@ UPLOAD_NOTE = (
 )
 
 
+def chosen_file(label, key, **options):
+    """
+    st.file_uploader, without another copy of the file in memory: the widget
+    returns a copy at every rerun, and session state has the file itself.
+    """
+
+    copied = st.file_uploader(label, key=key, **options)
+
+    # None also when the server no longer has the file.
+    return None if copied is None else st.session_state.get(key, copied)
+
+
+def content_key(data):
+    """
+    What the caches of read files go by: all of a file's content. Streamlit would
+    copy the file to work out its own key.
+    """
+
+    return hashlib.sha256(data).hexdigest()
+
+
 @st.cache_resource(show_spinner=False, max_entries=MAX_CACHED_UPLOADS)
-def _loaded_upload(data, filename, sheet):
-    return load_table(data, filename, sheet=sheet)
+def _loaded_upload(content, _data, filename, sheet):  # _data isn't part of the key
+    return load_table(_data, filename, sheet=sheet)
 
 
 def read_upload(data, filename, sheet=None):
@@ -791,7 +812,7 @@ def read_upload(data, filename, sheet=None):
     in place.
     """
 
-    table = _loaded_upload(data, filename, sheet)
+    table = _loaded_upload(content_key(data), data, filename, sheet)
 
     return {
         **table,
@@ -912,8 +933,9 @@ def load_upload(area):
     script if there is none yet.
     """
 
-    uploaded_file = st.file_uploader(
+    uploaded_file = chosen_file(
         "Upload a file",
+        key="uploaded_file",
         type=[
             "csv",
             "tsv",
@@ -2100,8 +2122,8 @@ SAVED_SUFFIX = " (saved analysis)"
 
 
 @st.cache_resource(show_spinner=False, max_entries=MAX_CACHED_REOPENED)
-def _loaded_saved_analysis(data):
-    return loads_session(data)
+def _loaded_saved_analysis(content, _data):  # _data isn't part of the key
+    return loads_session(_data)
 
 
 def read_saved_analysis(data):
@@ -2112,7 +2134,7 @@ def read_saved_analysis(data):
     every rerun.
     """
 
-    saved = _loaded_saved_analysis(data)
+    saved = _loaded_saved_analysis(content_key(data), data)
     others = {key: value for key, value in saved.items() if key != "df"}
 
     return {**copy.deepcopy(others), "df": saved["df"].copy(deep=False)}
@@ -2128,8 +2150,9 @@ def load_saved_analysis():
     have another extension, and the script never sees those.
     """
 
-    uploaded_file = st.file_uploader(
+    uploaded_file = chosen_file(
         "Saved analysis",
+        key="reopened_file",
         type=[FILE_SUFFIX.lstrip(".")],
         help="A .visift file made with Save analysis.",
     )
@@ -3520,13 +3543,24 @@ def display_dataset_notes(df, notes, noted_charts):
         )
 
 
+OVERVIEW_KEY = "correlation_overview"
+
+
 def display_correlation_overview(df, profile):
     """
     Spearman correlations between numeric columns, as a map of the table.
     Context only: it is not scored and changes no ranking.
     """
 
-    overview = correlation_overview(df, profile)
+    # Worked out once per analysis: ranking every numeric column takes about
+    # twice the table's memory.
+    kept = st.session_state.get(OVERVIEW_KEY)
+
+    if kept is None or kept[0] is not profile:
+        kept = (profile, correlation_overview(df, profile))
+        st.session_state[OVERVIEW_KEY] = kept
+
+    overview = kept[1]
 
     if overview is None:
         return

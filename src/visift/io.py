@@ -322,7 +322,9 @@ def _read_parquet(data: bytes) -> pd.DataFrame:
 
 
 def _clean(df: pd.DataFrame, notices: list[str]) -> pd.DataFrame:
-    df = df.copy()
+    # Every caller passes a table it has just read, so its values aren't copied:
+    # for a large file, each copy adds the table's size to the peak memory.
+    df = df.copy(deep=False)
     df.columns = [str(column).strip() for column in df.columns]
 
     # Drop completely empty columns first, so a trailing empty column with a
@@ -361,12 +363,12 @@ def _clean(df: pd.DataFrame, notices: list[str]) -> pd.DataFrame:
 
     df.columns = headers
 
-    before = len(df)
-    df = df.dropna(how="all")
-    if len(df) < before:
-        notices.append(f"Dropped {before - len(df)} completely empty row(s).")
+    empty = df.isna().all(axis=1)
+    if empty.any():
+        notices.append(f"Dropped {int(empty.sum())} completely empty row(s).")
+        df = df[~empty]
 
-    df = df.reset_index(drop=True)
+    df.index = pd.RangeIndex(len(df))
     _read_amounts(df, notices)
     return df
 
