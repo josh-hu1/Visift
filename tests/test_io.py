@@ -595,6 +595,8 @@ def test_json_with_the_bytes_of_half_an_emoji_is_not_read_as_another_encoding():
         text.encode("utf-8", "surrogatepass"),
         b"\xef\xbb\xbf" + text.encode("utf-8", "surrogatepass"),
         text.encode("utf-16", "surrogatepass"),
+        # Both halves, but each on its own, as some databases write an emoji.
+        text.replace("\ud83d", "\ud83d\ude00").encode("utf-8", "surrogatepass"),
     ):
         error = _refused(data, "x.json")
         assert "damaged or cut off" in error.message and "UTF-8" in error.hint

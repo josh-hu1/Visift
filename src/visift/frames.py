@@ -12,7 +12,6 @@ RangeIndex columns) take pandas' own path.
 The end of the file has the checks of a table that every analysis starts with.
 """
 
-import re
 from collections.abc import Hashable, Sequence
 
 import numpy as np
@@ -99,20 +98,23 @@ def with_string_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df.set_axis(names, axis=1)
 
 
-# JSON and UTF-16 write some characters, such as emoji, as two codes. Python can hold
-# one without the other in a text, but it can't be shown or written to a file, and a
-# pandas 3 column of text can't hold it either.
-_HALF_CHARACTER = re.compile("[\ud800-\udfff]")
-
-
 def half_character(text: str) -> str | None:
     """
     The first half of a character in text, quoted with what comes before it and spelled
     out ("'cut off \\ud83d'"), or None.
+
+    JSON and UTF-16 write some characters, such as emoji, as two codes. Python can hold
+    one without the other in a text, but it can't be shown or written to a file, and a
+    pandas 3 column of text can't hold it either.
     """
 
-    found = None if text.isascii() else _HALF_CHARACTER.search(text)
-    return found and repr(text[max(found.start() - 20, 0) : found.end()])
+    if text.isascii():
+        return None
+    try:
+        text.encode()
+    except UnicodeEncodeError as error:
+        return repr(text[max(error.start - 20, 0) : error.start + 1])
+    return None
 
 
 def refuse_half_characters(df: pd.DataFrame) -> None:
