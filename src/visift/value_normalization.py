@@ -1,3 +1,4 @@
+import re
 from collections.abc import Hashable, Iterable, Iterator
 
 import numpy as np
@@ -166,9 +167,14 @@ CLOCK_ONLY_PATTERN = (
     rf"\s*(?:\d{{1,2}}:\d{{2}}(?::\d{{2}}(?:\.\d+)?)?\s*(?:{_MERIDIEM})?"
     rf"|\d{{1,2}}\s*{_MERIDIEM})\s*"
 )
+# The same, or with a UTC offset ("12:30+01:00"), or a range of times ("10:30-12:00"),
+# whose end pandas would take for an offset.
+NO_DATE_PATTERN = (
+    rf"{CLOCK_ONLY_PATTERN}(?:(?:z|utc|gmt|[+-]\d{{2}}(?::?\d{{2}})?)\s*)?"
+)
 
 
-def clock_only_mask(series: pd.Series) -> np.ndarray:
+def clock_only_mask(series: pd.Series, pattern: str = CLOCK_ONLY_PATTERN) -> np.ndarray:
     """True where a value is a time of day with no date ("12:30", "1:30 PM",
     or a datetime.time)."""
 
@@ -179,7 +185,7 @@ def clock_only_mask(series: pd.Series) -> np.ndarray:
     masks = [np.zeros(0, dtype=bool)]
     for part in text_parts(series):
         text = part.astype(str)
-        mask = text.str.fullmatch(CLOCK_ONLY_PATTERN, case=False)
+        mask = text.str.fullmatch(pattern, case=False)
         # pandas 2 keeps the accessor on the Series. That cycle would keep a copy of
         # each text column in memory until Python's garbage collector runs.
         vars(text).pop("str", None)
@@ -189,15 +195,134 @@ def clock_only_mask(series: pd.Series) -> np.ndarray:
     return np.concatenate(masks)
 
 
-def to_datetimes(series: pd.Series, format: str | None = None) -> pd.Series:
-    """pd.to_datetime(errors="coerce"), but a time of day with no date stays
-    unparsed (NaT) instead of landing on today's date."""
+# The UTC offset a date ends in: "+01:00", "+0100" or "+01", or "Z", "UTC" or "GMT"
+# for none. It comes after a date and a time ("2024-01-05 12:00:00+01:00") or, last,
+# after the year ("Jan 5 12:00:00 2024 +0100"). An email's date can have the name of the
+# time zone after it, in parentheses. Three endings are left out because they don't
+# settle an offset: "GMT+1" (see AMBIGUOUS_OFFSET), a name such as "CST", which is in
+# use in America, in China and in Cuba, and, without a date, "10:30-12:00", which is a
+# range of times.
+_UTC_OFFSET = (
+    r"\d(?:[^\d:]+\d{1,2}:\d{2}(?::\d{2})?|[Tt]\d{2}(?:\d{2}){0,2})(?:[.,]\d+)?\s*"
+    r"(?:[AaPp]\.?[Mm]\.?\s*)?(?:\d{4}\s+)?"
+    r"([Zz]|UTC|GMT|[+-]\d{2}(?::?\d{2}){0,2})\s*(?:\([A-Za-z ]+\)\s*)?$"
+)
+# Ahead of UTC to most programs, but behind it to some, pandas among them.
+AMBIGUOUS_OFFSET = r"\d\s*(?:[AaPp][Mm]\s*)?(?:UTC|GMT)[+-]\d{1,2}(?::?\d{2})?\s*$"
+# With a date and no seconds, it can be either: "2024-01-05 10:30-12:00".
+_OFFSET_OR_RANGE = r"[^\d:Tt]\d{1,2}:\d{2}-(\d{2}(?::\d{2})?)\s*$"
+# As a word, the offset would become a fixed part of the format that pandas takes from
+# the first date. As a number, it fits the dates with other offsets too.
+ZERO_OFFSET_WORD = r"(?:UTC|GMT|z)\s*$"
 
-    mask = clock_only_mask(series)
+
+def utc_offsets(series: pd.Series) -> pd.Series:
+    """The UTC offset that each date ends in, in seconds; NaN where there is none, or
+    none that is in use somewhere (-12:00 to +14:00)."""
+
+    text = series.astype(str)
+    offsets = text.str.extract(_UTC_OFFSET, expand=False)
+    vars(text).pop("str", None)  # see clock_only_mask
+    seconds = {}
+    for offset in offsets.dropna().unique():
+        digits = re.sub(r"\D", "", offset).ljust(6, "0")
+        ahead = int(digits[:2]) * 3600 + int(digits[2:4]) * 60 + int(digits[4:])
+        ahead = -ahead if offset.startswith("-") else ahead
+        seconds[offset] = ahead if -12 <= ahead / 3600 <= 14 else np.nan
+    return offsets.map(seconds)
+
+
+def may_be_time_ranges(series: pd.Series) -> bool:
+    """Whether the dates end in different UTC offsets that could all be ends of ranges
+    of times instead."""
+
+    # A sample settles most cases.
+    for values in (series.iloc[:: len(series) // 1_000 + 1], series):
+        ends = values.astype(str).str.extract(_OFFSET_OR_RANGE, expand=False)
+        if ends[utc_offsets(values).notna()].isna().any():
+            return False
+    return ends.nunique() > 1
+
+
+def _dates_differ_in_offset(series: pd.Series) -> bool:
+    offsets = utc_offsets(series)
+    if offsets.nunique() < 2:
+        return False
+    # Other text can end like a date ("error at 10:00+01:00").
+    stated = offsets.notna()
+    dates = pd.to_datetime(series[stated], errors="coerce", format="mixed", utc=True)
+    return offsets[stated][dates.notna()].nunique() > 1
+
+
+def _read_with_one_offset(series: pd.Series, format: str | None) -> pd.Series | None:
+    """What pd.to_datetime makes of the dates, or None if their UTC offsets differ or
+    only some have one. pandas can't hold such dates in one column."""
+
+    if not pd.api.types.is_datetime64_any_dtype(series):
+        # A sample settles most cases. pandas takes much longer to notice, and pandas 2
+        # prints a warning.
+        if _dates_differ_in_offset(series.iloc[:: len(series) // 1_000 + 1]):
+            return None
+
+    try:
+        dates = pd.to_datetime(series, errors="coerce", format=format)
+    except (TypeError, ValueError):  # pandas 3
+        return None
+    if dates.dtype == object:  # pandas 2
+        return None
+
+    # pandas gives no error if the first date has no offset and texts after it do, or if
+    # they are datetime objects. It leaves out the dates that differ from the first.
+    missed = series[(dates.isna() & series.notna()).to_numpy()]
+    if missed.empty or dates.isna().all():
+        return dates
+    missed = missed[utc_offsets(missed).notna()]
+    if pd.to_datetime(missed, errors="coerce", format="mixed", utc=True).isna().all():
+        return dates
+    # A text can also have the same offset, but in another format than the first date.
+    is_text = all(isinstance(value, str) for value in missed)
+    one_offset = dates.dt.tz is not None and not _dates_differ_in_offset(series)
+    return dates if is_text and one_offset else None
+
+
+def to_datetimes(series: pd.Series, format: str | None = None) -> pd.Series:
+    """
+    pd.to_datetime(errors="coerce"), except for two kinds of values.
+
+    A time of day with no date stays unparsed (NaT) instead of landing on today's date,
+    also with a UTC offset or as a range of times.
+
+    Dates whose UTC offsets differ are the instants they name, in UTC. Among them, a
+    date with no offset stays unparsed: nothing says which instant it is.
+    """
+
+    mask = clock_only_mask(series, NO_DATE_PATTERN)
     if mask.any():
         # Before parsing, so the format is inferred from a real date.
         series = series.mask(mask)
-    return pd.to_datetime(series, errors="coerce", format=format)
+
+    dates = _read_with_one_offset(series, format)
+    if dates is not None:
+        return dates
+
+    text = series.astype(str)
+    # As objects, because a categorical column takes no new values.
+    series = series.astype(object).where(utc_offsets(series).notna())
+    series = series.mask(
+        text.str.contains(ZERO_OFFSET_WORD),
+        text.str.replace(ZERO_OFFSET_WORD, "+00:00", regex=True),
+    )
+    return pd.to_datetime(series, errors="coerce", format=format, utc=True)
+
+
+def offsets_differ(series: pd.Series, dates: pd.Series) -> bool:
+    """Whether to_datetimes put the dates of series in UTC because their UTC offsets
+    differ, and not because each of them is written in UTC."""
+
+    if pd.api.types.is_datetime64_any_dtype(series) or str(dates.dt.tz) != "UTC":
+        return False
+    text = series.astype(str)
+    return bool(utc_offsets(text[~text.str.endswith("Z")]).fillna(0).any())
 
 
 def infinite_mask(series: pd.Series) -> np.ndarray:

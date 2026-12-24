@@ -1,15 +1,20 @@
 import re
 from collections.abc import Iterator
+from datetime import datetime
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
 from visift.value_normalization import (
+    AMBIGUOUS_OFFSET,
+    NO_DATE_PATTERN,
     clock_only_mask,
     coerce_numeric_or_boolean,
     distinct_count,
     finite_series,
+    may_be_time_ranges,
+    offsets_differ,
     text_parts,
     to_datetimes,
 )
@@ -73,6 +78,45 @@ def _normalized_values(series: pd.Series) -> Iterator[str]:
 # ==================================================
 
 
+class UnclearDates(ValueError):
+    """Dates that can't be a time axis without guessing. The message says why, as the
+    reasons of check_type_override do."""
+
+
+class UnclearOffsets(UnclearDates):
+    """Dates whose UTC offsets would have to be guessed."""
+
+    NOTE = "unclear UTC offsets"  # next to the type of such a column
+
+
+def _time_zones(dates: pd.Series) -> dict[str, Any]:
+    """An example of each time zone name (EST, EDT) at the end of dates without a UTC
+    offset, or of "" for no name. Only pandas 2 reads a date with such a name, and it
+    drops the name; to pandas 3 it isn't a date."""
+
+    text = dates.astype(str)
+    named = text.str.endswith("T")
+
+    if not named.any():
+        return dict.fromkeys([""], dates.iloc[0]) if len(dates) else {}
+
+    names = text.where(named).str.extract(r"\d:\d{2}.*\s([A-Z]{1,4}T)$", expand=False)
+    names = names.mask(names.isin(["GMT", "OCT", "SAT", "SEPT"])).fillna("")
+    first = ~names.duplicated()
+
+    return dict(zip(names[first], dates[first], strict=True))
+
+
+def _has_aware_and_naive(series: pd.Series) -> bool:
+    """Whether datetime objects with and without a time zone are in the column. Python
+    can't compare them."""
+
+    if series.dtype != object or pd.api.types.infer_dtype(series) == "string":
+        return False
+    dates = (value for value in series.dropna() if isinstance(value, datetime))
+    return len({date.tzinfo is None for date in dates}) > 1
+
+
 def _dates(series: pd.Series) -> pd.Series | None:
     """The values read as dates, without the missing ones, or None if fewer than 90% of
     them are dates. Clock-only values ("12:30") are not dates: they stay unparsed."""
@@ -80,6 +124,7 @@ def _dates(series: pd.Series) -> pd.Series | None:
     total = series.count()
     read: list[pd.Series] = []
     failed = 0
+    zones: dict[str, Any] = {}  # a date for each way the column gives a time zone
 
     for part in text_parts(series):
         values = part.dropna()
@@ -87,16 +132,49 @@ def _dates(series: pd.Series) -> pd.Series | None:
         if values.empty:
             continue
 
-        read.append(to_datetimes(values, format="mixed"))
-        failed += int(read[-1].isna().sum())
+        dates = to_datetimes(values, format="mixed")
+        read.append(dates)
+        found, missed = values[dates.notna()], values[dates.isna()]
 
-        if (total - failed) / total < 0.90:
-            return None  # whatever the rest holds
+        if dates.dt.tz is not None and not found.empty:
+            zones.setdefault("UTC offset", found.iloc[0])
+            # Next to dates with an offset, those without one are left out.
+            others = to_datetimes(missed, format="mixed")
+            without = others.notna() & (others.dt.tz is None)
+            found, missed = missed[without], missed[~without]
+
+        for name, date in _time_zones(found).items():
+            zones.setdefault(name, date)
+
+        failed += len(missed)
+
+        if (total - failed) / total < 0.90:  # whatever the rest holds
+            sample = missed.iloc[:100].astype(str)
+            if sample.str.contains(AMBIGUOUS_OFFSET).all():
+                raise UnclearOffsets(
+                    f"a UTC offset written as in {sample.iloc[0]} is ahead of UTC to "
+                    "some programs and behind it to others; write it like +01:00"
+                )
+            return None
+
+    if "UTC offset" in zones and may_be_time_ranges(series):
+        raise UnclearDates(
+            f"{zones['UTC offset']} could end in a UTC offset or be a range of times; "
+            "if these are offsets, write the times with seconds, as in 10:30:00-05:00"
+        )
+
+    if len(zones) > 1:
+        one, other = list(zones.values())[:2]
+        raise UnclearOffsets(
+            "not every date has a UTC offset such as +01:00, so Visift can't tell how "
+            f"far apart {one} and {other} are; add the offset to every date, or remove "
+            "the time zone from all of them"
+        )
 
     if len(read) <= 1:
         return read[0] if read else None
 
-    if len({str(part.dtype) for part in read}) == 1 and read[0].dtype != object:
+    if len({str(part.dtype) for part in read}) == 1:
         return pd.concat(read)
 
     # pandas picks the precision and the time zone for all of the values together.
@@ -106,13 +184,18 @@ def _dates(series: pd.Series) -> pd.Series | None:
     return None if converted.notna().mean() < 0.90 else converted
 
 
-def detect_datetime(series: pd.Series) -> bool:
+def detect_datetime(series: pd.Series, notes: list[str]) -> bool:
     """
-    Determine whether a non-numeric column is probably datetime data.
+    Determine whether a non-numeric column is probably datetime data. notes: see
+    classify_column.
     """
 
     try:
         converted = _dates(series)
+
+    except UnclearOffsets as problem:
+        notes.append(problem.NOTE)
+        return False
 
     except Exception:
         return False
@@ -123,12 +206,13 @@ def detect_datetime(series: pd.Series) -> bool:
     # Text with no year in it ("Jan", "March", "Jan 5") parses to year 1.
     # Those are calendar labels, not points in time: plotting them as dates
     # would show the year 0001 on the axis and in takeaways.
-    try:
-        years = pd.DatetimeIndex(converted.dropna()).year
-    except (TypeError, ValueError):
-        return True
+    if (converted.dropna().dt.year == 1).all():
+        return False
 
-    return not bool((years == 1).all())
+    if offsets_differ(series, converted):
+        notes.append("shown in UTC")
+
+    return True
 
 
 # ==================================================
@@ -765,7 +849,7 @@ def is_numeric_categorical_code(series: pd.Series) -> bool:
 # ==================================================
 
 
-def classify_column(series: pd.Series) -> str:
+def classify_column(series: pd.Series, notes: list[str] | None = None) -> str:
     """
     Infer the semantic type of a pandas Series.
 
@@ -783,9 +867,11 @@ def classify_column(series: pd.Series) -> str:
         text
         unknown
 
-    +/-inf in a numeric column counts as a missing value.
+    +/-inf in a numeric column counts as a missing value. What the user should know
+    about the UTC offsets of dates is added to notes.
     """
 
+    notes = [] if notes is None else notes
     series = finite_series(series)
     row_count = int(series.count())
 
@@ -867,8 +953,12 @@ def classify_column(series: pd.Series) -> str:
         if is_clock_only_text(series):
             return "categorical"
 
-        if detect_datetime(series):
+        if detect_datetime(series, notes):
             return "datetime"
+
+        # Charts can't put them in order as groups. (The same dates as text can be.)
+        if _has_aware_and_naive(series):
+            return "text"
 
         unique_count = distinct_count(series)
         unique_ratio = unique_count / row_count
@@ -926,6 +1016,13 @@ def check_type_override(series: pd.Series, semantic_type: str) -> str | None:
 
     non_null = series.dropna()
 
+    if semantic_type in {"categorical", "ordinal"}:
+        if _has_aware_and_naive(series):
+            return (
+                "some of its dates have a UTC offset and others have none, so they "
+                "can't be put in order; make them text first"
+            )
+
     if semantic_type in {"numeric_continuous", "numeric_discrete"}:
         if not pd.api.types.is_numeric_dtype(series) or pd.api.types.is_bool_dtype(
             series
@@ -949,8 +1046,12 @@ def check_type_override(series: pd.Series, semantic_type: str) -> str | None:
     if semantic_type == "datetime" and not pd.api.types.is_datetime64_any_dtype(series):
         if len(non_null) == 0:
             return "fewer than 90% of its values parse as dates"
-        clock_only = float(clock_only_mask(non_null).mean())
-        if _dates(non_null.astype(str)) is None:
+        clock_only = float(clock_only_mask(non_null, NO_DATE_PATTERN).mean())
+        try:
+            dates = _dates(non_null.astype(str))
+        except UnclearDates as problem:
+            return str(problem)
+        if dates is None:
             if clock_only > 0.1:
                 share = "all" if clock_only == 1 else f"{clock_only:.0%}"
                 return (

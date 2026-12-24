@@ -58,7 +58,8 @@ def profile_column(
     missing_count = int(series.isna().sum())
 
     series = finite_series(series)
-    inferred = classify_column(series)
+    notes: list[str] = []
+    inferred = classify_column(series, notes)
     semantic_type = semantic_type or inferred
 
     unique_count = distinct_count(series)
@@ -81,6 +82,8 @@ def profile_column(
     if semantic_type == "identifier" and is_row_number(series):
         # Why it was left out: the file's row numbers, not data.
         profile["type_note"] = "row number"
+    elif notes and semantic_type == inferred:
+        profile["type_note"] = notes[0]
 
     if semantic_type in {"numeric_discrete", "numeric_continuous"}:
         profile.update(profile_numeric_column(series))

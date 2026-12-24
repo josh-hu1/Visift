@@ -48,7 +48,7 @@ class CategorySummary(TypedDict, total=False):
 class _OverrideInfo(TypedDict, total=False):
     # Set when the user overrode the type: what Visift had inferred.
     inferred_type: str
-    # A short reason shown next to the type, e.g. "row number".
+    # A short reason shown next to the type, e.g. "row number" or "shown in UTC".
     type_note: str
 
 

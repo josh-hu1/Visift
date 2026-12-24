@@ -38,7 +38,7 @@ from visift.session_file import (
 )
 from visift.summary import key_findings
 from visift.target import split_by_target, suggest_target
-from visift.value_normalization import to_datetimes
+from visift.value_normalization import offsets_differ, to_datetimes
 from visift.visualization.png_export import PNG_TITLE_SCRIPT, png_filename, png_options
 from visift.visualization.renderer import (
     CARD_WRAP_CHARACTERS,
@@ -2033,9 +2033,12 @@ def build_display_preview(df, profile, rows=100):
         if semantic_type == "datetime":
             parsed = to_datetimes(preview[column])
 
-            # Dates written in several formats don't all parse here. Show those
-            # columns as they are, or their values would look missing.
-            if parsed.notna().equals(preview[column].notna()):
+            # Dates written in several formats don't all parse here, and those with
+            # different UTC offsets are in UTC, where the day can be another one. Show
+            # both as they are, or the values would look missing or changed.
+            if parsed.notna().equals(preview[column].notna()) and not offsets_differ(
+                preview[column], parsed
+            ):
                 preview[column] = parsed.dt.strftime("%b %d, %Y")
 
         # -----------------------------------
@@ -4083,6 +4086,7 @@ def main():
 
     findings = key_findings(
         {
+            "profile": profile,
             "recommendations": recommendations,
             "paradoxes": paradoxes,
             "notes": notes,

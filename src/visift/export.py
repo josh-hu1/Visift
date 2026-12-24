@@ -28,7 +28,8 @@ from visift.scoring.engine import (
     summary_reasons,
 )
 from visift.value_normalization import (
-    CLOCK_ONLY_PATTERN,
+    NO_DATE_PATTERN,
+    ZERO_OFFSET_WORD,
     clock_only_mask,
     infinite_mask,
     means_are_rates,
@@ -226,15 +227,25 @@ def _line_code(
     else:
         label = data.extra["aggregation_label"]
 
-        if clock_only_mask(df[x]).any():
+        if clock_only_mask(df[x], NO_DATE_PATTERN).any():
             # As in the chart: a time of day with no date is not a date.
             lines.append(
                 f"data[{x!r}] = data[{x!r}].mask(data[{x!r}].astype(str)"
-                f".str.fullmatch({CLOCK_ONLY_PATTERN!r}, case=False))"
+                f".str.fullmatch({NO_DATE_PATTERN!r}, case=False))"
                 "  # a time with no date isn't a date"
             )
+        utc = ""
+
+        if data.extra["in_utc"]:
+            utc = ", utc=True"
+            if df[x].astype(str).str.contains(ZERO_OFFSET_WORD).any():
+                lines.append(
+                    f"data[{x!r}] = data[{x!r}].str.replace({ZERO_OFFSET_WORD!r}, "
+                    "'+00:00', regex=True)  # as the other UTC offsets are written"
+                )
         lines += [
-            f"data[{x!r}] = pd.to_datetime(data[{x!r}], errors='coerce')",
+            f"data[{x!r}] = pd.to_datetime(data[{x!r}], errors='coerce'{utc})"
+            + ("  # the UTC offsets differ" if utc else ""),
             f"data = data.dropna(subset=[{x!r}, {y!r}]).sort_values({x!r})",
             *_finite_rows(df, [y]),
         ]
@@ -255,7 +266,8 @@ def _line_code(
             rows = 0  # resampled: no markers
 
     markers = 0 < rows <= 60
-    lines.append(f"fig = px.line(data, x={x!r}, y={y!r}, markers={markers})")
+    labels = f", labels={{{x!r}: {f'{x} (UTC)'!r}}}" if data.extra["in_utc"] else ""
+    lines.append(f"fig = px.line(data, x={x!r}, y={y!r}, markers={markers}{labels})")
     return lines
 
 
