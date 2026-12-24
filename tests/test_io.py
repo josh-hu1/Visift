@@ -3,7 +3,10 @@
 import datetime
 import decimal
 import io
+import subprocess
+import sys
 import tracemalloc
+import uuid
 
 import numpy as np
 import pandas as pd
@@ -452,6 +455,23 @@ UNUSABLE = {
         "binary",
         "dictionary<values=binary",
     ),
+    # Types with a name of their own, which older versions of PyArrow don't have.
+    "tensors": (
+        lambda pa: pa.ExtensionArray.from_storage(
+            pa.fixed_shape_tensor(pa.int64(), [2]),
+            pa.array([[1, 2], [3, 4], None, [5, 6]], pa.list_(pa.int64(), 2)),
+        ),
+        "list",
+        "extension<arrow.fixed_shape_tensor",
+    ),
+    "opaque bytes": (
+        lambda pa: pa.ExtensionArray.from_storage(
+            pa.opaque(pa.binary(), "geometry", "some database"),
+            pa.array([b"\xff", b"\x00", None, b""]),
+        ),
+        "binary",
+        "extension<arrow.opaque",
+    ),
 }
 
 
@@ -475,7 +495,11 @@ def _usable_parquet_columns():
 
 @pytest.mark.parametrize(("values", "word", "full"), UNUSABLE.values(), ids=UNUSABLE)
 def test_a_parquet_file_with_nested_or_binary_values_is_refused(values, word, full):
-    values = values(pytest.importorskip("pyarrow"))
+    pa = pytest.importorskip("pyarrow")
+    try:
+        values = values(pa)
+    except AttributeError as error:
+        pytest.skip(str(error))
     data = _parquet({"team": ["a", "b", "a", "b"], "score": [1, 2, 3, 4], "x": values})
 
     with pytest.raises(UploadError) as raised:
@@ -545,6 +569,39 @@ def test_nested_parquet_columns_that_hold_nothing_are_still_dropped():
     empty["photo"] = pa.array([None] * (rows - 1) + [b"x"], pa.binary())
     with pytest.raises(UploadError, match="“photo” \\(binary\\)"):
         load_table(_parquet({"a": range(rows), "b": range(rows), **empty}), "t.parquet")
+
+
+def test_intervals_load_from_the_first_parquet_file_that_a_server_reads(tmp_path):
+    # They are stored as structs, and PyArrow doesn't know them by name until pandas
+    # has read a file, so this needs a process of its own.
+    pytest.importorskip("pyarrow")
+    values = pd.Series(range(8))
+    frame = pd.DataFrame({"n": values, "bin": pd.cut(values, 2)})
+    frame["bin"] = frame["bin"].astype(frame["bin"].cat.categories.dtype)
+    path = tmp_path / "bins.parquet"
+    frame.to_parquet(path)
+    read = (
+        "import sys, pathlib; from visift.io import load_table; "
+        "data = pathlib.Path(sys.argv[1]).read_bytes(); "
+        "print(*[load_table(data, 'a.parquet')['df']['bin'].dtype for _ in 'ab'])"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", read, str(path)], capture_output=True, text=True
+    )
+    kind = str(frame["bin"].dtype)
+    assert done.stdout.strip() == f"{kind} {kind}", done.stderr
+
+
+def test_uuids_in_a_parquet_file_become_text():
+    pa = pytest.importorskip("pyarrow", minversion="21")
+    ids = [uuid.UUID(int=i) for i in (7, 8, 7)]
+    values = pa.ExtensionArray.from_storage(
+        pa.uuid(), pa.array([*(i.bytes for i in ids), None], pa.binary(16))
+    )
+    table = load_table(_parquet({"shop": values, "sales": [1, 2, 3, 4]}), "t.parquet")
+    assert table["df"]["shop"].tolist()[:3] == [str(i) for i in ids]
+    assert table["df"]["shop"].isna().tolist() == [False, False, False, True]
+    assert table["notices"] == ["Read “shop” as text: its values are UUIDs."]
 
 
 def test_the_index_of_a_parquet_file_may_hold_bytes():

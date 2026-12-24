@@ -9,6 +9,7 @@ import io
 import json
 import threading
 import tracemalloc
+import uuid
 import weakref
 from pathlib import Path
 from types import SimpleNamespace
@@ -1020,6 +1021,20 @@ def _saved_file(app):
         filters={**current["filters"], "show_all_distributions": False},
         pins=_board(app),
     )
+
+
+def test_a_parquet_file_with_a_few_uuids_is_analyzed_and_saved():
+    # PyArrow gives them as UUID objects from this version on. A chart of them ended
+    # in an error trace, and an analysis with them couldn't be saved.
+    pytest.importorskip("pyarrow", minversion="21")
+    ids = [uuid.UUID(int=i % 3) for i in range(60)]
+    values = pa.ExtensionArray.from_storage(
+        pa.uuid(), pa.array([i.bytes for i in ids], pa.binary(16))
+    )
+    app = _upload_app(_parquet_with(values), "shops.parquet")
+    assert any("“extra” as text" in caption.value for caption in app.caption)
+    saved = loads_session(_saved_file(app))["df"]
+    assert saved["extra"].tolist() == [str(i) for i in ids]
 
 
 @pytest.mark.parametrize(("data", "name", "message"), REFUSED)

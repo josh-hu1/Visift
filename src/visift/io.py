@@ -14,6 +14,7 @@ import csv
 import io
 import json
 import re
+import uuid
 from typing import Any, TypedDict
 
 import pandas as pd
@@ -333,9 +334,19 @@ def _unusable_columns(data: bytes) -> list[tuple[str, str, str]]:
     except ImportError:
         return []  # pandas says that it's missing, or reads the file without it
 
-    def word_for(kind: Any) -> str | None:
+    def word_for(field: Any) -> str | None:
+        kind = field.type
         if types.is_dictionary(kind):
             kind = kind.value_type
+        # A type with a name of its own says how it is stored. pandas has a type for
+        # intervals, which are stored as structs, and PyArrow one for UUIDs. A name
+        # that PyArrow doesn't know is only a label: pandas adds its own names when
+        # it reads its first Parquet file.
+        label = (field.metadata or {}).get(b"ARROW:extension:name", b"").decode()
+        name = getattr(kind, "extension_name", "")
+        if "pandas.interval" in (name, label) or name == "arrow.uuid":
+            return None
+        kind = getattr(kind, "storage_type", kind)
         for word, checks in _UNUSABLE.items():
             if any(getattr(types, check, lambda _: False)(kind) for check in checks):
                 return word
@@ -348,7 +359,7 @@ def _unusable_columns(data: bytes) -> list[tuple[str, str, str]]:
     found: dict[int, tuple[str, str, str]] = {}
 
     for position, field in enumerate(schema):
-        word = word_for(field.type)
+        word = word_for(field)
         if word is not None and field.name not in index:
             found[position] = (field.name, word, str(field.type))
 
@@ -393,6 +404,19 @@ def _read_parquet(data: bytes) -> pd.DataFrame:
         "convert such columns where the file was made, then try it again.",
         detail="\n".join(f"{name}: {full}" for name, _, full in unusable),
     )
+
+
+def _write_out_uuids(df: pd.DataFrame, notices: list[str]) -> None:
+    """Turn the UUID objects that newer versions of PyArrow give into text, in place,
+    saying so: neither a chart nor a saved analysis can hold the objects."""
+
+    for column in df.columns:
+        values = df[column]
+        if values.dtype == object and isinstance(
+            next(iter(values.dropna()), None), uuid.UUID
+        ):
+            df[column] = values.map(str, na_action="ignore")
+            notices.append(f"Read “{column}” as text: its values are UUIDs.")
 
 
 # --------------------------------------------------
@@ -585,6 +609,7 @@ def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTa
     elif name.endswith(PARQUET_SUFFIXES):
         notices = []
         df = _clean(_read_parquet(data), notices)
+        _write_out_uuids(df, notices)
         _validate(df, sheet=None, sheet_names=[])
     elif name.endswith(TEXT_SUFFIXES) or "." not in name:
         df, notices = _read_text(data)
