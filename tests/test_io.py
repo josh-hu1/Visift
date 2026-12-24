@@ -468,6 +468,145 @@ def test_json_errors_are_explained(data, message):
     assert message in raised.value.message
 
 
+# Issue 107: JSON can hold half of an emoji as an escape, for example where a program
+# cut a text to a length. These used to end in "surrogates not allowed".
+HALVES = {
+    "first half": ({"note": "cut off \ud83d"}, "“note”"),
+    "second half": ({"note": "\ude00 cut off"}, "“note”"),
+    "halves in the wrong order": ({"note": "\ude00\ud83d"}, "“note”"),
+    "half before a whole emoji": ({"note": "\ud83d😀"}, "“note”"),
+    "half after a whole emoji": ({"note": "😀\ude00"}, "“note”"),
+    "half after a backslash": ({"note": "\\\ud83d"}, "“note”"),
+    "field that the others don't have": ({"more": "\ud83d"}, "“more”"),
+    "field name": ({"note\ud83d": 1}, "the name of a field"),
+    "field name and value": ({"note\ud83d": "\ud83d"}, "the name of a field"),
+    "nested value": ({"note": {"text": "\ud83d"}}, "“note”"),
+    "nested name": ({"note": {"\ud83d": 1}}, "“note”"),
+    "text in a list": ({"note": ["é", "\ud83d"]}, "“note”"),
+    "name in a list": ({"note": [{"\ud83d": 1}]}, "“note”"),
+}
+
+
+def _refused(data, filename):
+    with pytest.raises(UploadError) as raised:
+        load_table(data, filename)
+    error = raised.value
+    # With half of an emoji in it, the reason couldn't be shown either.
+    (error.message + error.hint + error.detail).encode()
+    return error
+
+
+@pytest.mark.parametrize("case", list(HALVES))
+def test_json_with_half_of_an_emoji_is_refused(case):
+    import json
+
+    fields, place = HALVES[case]
+    records = [{"n": i, "note": "é 😀"} for i in range(8)]
+    records[2] = {"n": 2, **fields}
+    records[6] = {"n": 6, **fields}
+    text = json.dumps(records)
+    lines = "\n\n".join(json.dumps(record) for record in records)
+
+    for data, filename in (
+        (text.encode(), "x.json"),
+        (text.replace(r"\ud", r"\uD").encode(), "x.json"),
+        (text.encode("utf-16"), "x.json"),
+        (json.dumps({"count": 8, "data": records}).encode(), "x.json"),
+        (lines.encode(), "x.json"),
+        (lines.encode(), "x.jsonl"),
+        (lines.encode(), "x.ndjson"),
+    ):
+        error = _refused(data, filename)
+        assert error.message == (
+            f"The JSON has damaged text: {place} in record 3 has half of a character."
+        )
+        assert "try it again" in error.hint
+        assert "record 3: " in error.detail and "record 7: " in error.detail
+
+
+def test_only_the_first_five_halves_are_listed():
+    import json
+
+    records = [{"n": i, "note": "\ud83d" if i % 2 else "x"} for i in range(60)]
+    detail = _refused(json.dumps(records).encode(), "half.json").detail.splitlines()
+    assert detail[0] == r"“note” in record 2: '\ud83d'"
+    assert len(detail) == 6 and detail[-1] == "and 25 more"
+
+
+def test_half_of_an_emoji_matters_only_in_what_is_read():
+    import json
+
+    # The name of the list is shown.
+    named = _refused(json.dumps({"rows \ud83d": RECORDS}).encode(), "x.json")
+    assert "the name of the list of records has half" in named.message
+
+    # What is next to the list isn't read.
+    document = {"title": "\ud83d", "\ude00": 1, "data": RECORDS}
+    table = load_table(json.dumps(document).encode(), "x.json")
+    assert table["df"]["name"].tolist() == ["Anna", "Björn", "Cécile"]
+
+
+def test_half_of_an_emoji_is_refused_in_a_row_that_is_not_sampled_too():
+    rows = [f'{{"a": {i}, "b": "x"}}' for i in range(MAX_ROWS + 1)]
+    sample = load_table("\n".join(rows).encode(), "x.jsonl")["df"]["a"]
+    (left_out,) = set(range(len(rows))) - set(sample)
+    rows[left_out] = rf'{{"a": {left_out}, "b": "\ud83d"}}'
+    error = _refused("\n".join(rows).encode(), "x.jsonl")
+    assert f"“b” in record {left_out + 1:,} has half" in error.message
+
+
+# Texts that are close to half of a character, or look like one.
+WHOLE = [
+    "😀", "👩‍👩‍👧", "🇫🇷", "\U00010000", "\U0010ffff", "\ud7ff", "\ue000", "\ufffd", "\uffff",
+    "e\u0301 é", r"\ud83d", r"\\ud83d", r"\\\ude00", r"\ud83d\ude00", "ud83d", "\\😀", "x",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("ascii_only", [True, False])
+@pytest.mark.parametrize("filename", ["x.json", "x.jsonl"])
+def test_whole_characters_in_json_are_read_as_they_are(filename, ascii_only):
+    import json
+
+    records = [
+        {"n": i, "text 😀": text, "a": {r"\ud83d": text}, "tags": [text]}
+        for i, text in enumerate(WHOLE)
+    ]
+    lines = [json.dumps(record, ensure_ascii=ascii_only) for record in records]
+    text = "\n".join(lines) if filename == "x.jsonl" else f"[{','.join(lines)}]"
+    df = load_table(text.encode(), filename)["df"]
+    assert list(df.columns) == ["n", "text 😀", "tags", r"a.\ud83d"]
+    assert df["text 😀"].tolist() == WHOLE
+    assert df[r"a.\ud83d"].tolist() == WHOLE
+    assert [json.loads(tags) for tags in df["tags"]] == [[text] for text in WHOLE]
+
+
+def test_an_emoji_can_be_written_in_capitals():
+    text = r'[{"a": 1, "b": "\uD83D\uDE00"}, {"a": 2, "b": "\uD83d\ude00"}]'
+    assert load_table(text.encode(), "x.json")["df"]["b"].tolist() == ["😀", "😀"]
+
+
+def test_json_with_the_bytes_of_half_an_emoji_is_not_read_as_another_encoding():
+    import json
+
+    text = json.dumps(
+        [{"a": 1, "city": "Zürich"}, {"a": 2, "city": "\ud83d"}] * 3, ensure_ascii=False
+    )
+    for data in (
+        text.encode("utf-8", "surrogatepass"),
+        b"\xef\xbb\xbf" + text.encode("utf-8", "surrogatepass"),
+        text.encode("utf-16", "surrogatepass"),
+        # Both halves, but each on its own, as some databases write an emoji.
+        text.replace("\ud83d", "\ud83d\ude00").encode("utf-8", "surrogatepass"),
+    ):
+        error = _refused(data, "x.json")
+        assert "damaged or cut off" in error.message and "UTF-8" in error.hint
+
+    # Windows-1252 still is.
+    table = load_table('[{"a": 1, "city": "Zürich"}]'.encode("cp1252"), "x.json")
+    assert table["df"]["city"].tolist() == ["Zürich"]
+    assert "Windows-1252" in table["notices"][0]
+
+
 def test_parquet_round_trip():
     pytest.importorskip("pyarrow")
     frame = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})

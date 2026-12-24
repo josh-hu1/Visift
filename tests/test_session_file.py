@@ -570,6 +570,46 @@ def test_bad_files_are_refused_with_a_reason_and_a_next_step(case):
     _assert_read_as_if_parsed_whole(data)
 
 
+TEXTS = [
+    ["data", "columns", 0, "name"],
+    ["data", "columns", 0, "values", 1],
+    ["data", "columns", 1, "type", "categories", "values", 0],
+    ["data", "columns", 2, "values", 1],
+    ["load_notices", 0],
+    ["pins", 0, "title"],
+    ["pins", 0, "x"],
+    ["saved_at"],
+    ["saved_with", "visift"],
+    ["settings", "filters", "chart_types"],
+    ["settings", "target"],
+    ["settings", "type_overrides"],
+    ["source", "name"],
+]
+
+
+@pytest.mark.parametrize("path", TEXTS, ids=lambda path: ".".join(map(str, path)))
+@pytest.mark.parametrize("storage", ["python", "pyarrow"])
+def test_half_of_an_emoji_in_any_text_is_refused(path, storage):
+    def file(text):
+        value = {"chart_types": [text], "type_overrides": {text: text}}
+        document = _document()
+        document["data"]["columns"][0]["type"]["storage"] = storage
+        _set(path, value.get(path[-1], text))(document)
+        return _pack(document)
+
+    message, _, detail = _read(file("cut off \ud83d"))
+    assert "damaged or incomplete" in message
+    assert detail.isascii()  # so it can be shown
+    _assert_read_as_if_parsed_whole(file("cut off \ud83d"))
+    assert isinstance(_read(file("whole 😀")), dict)
+
+
+def test_half_of_an_emoji_in_the_name_of_an_unknown_setting_is_refused():
+    # Such names are listed when the file is opened.
+    file = _edit(_set(["settings", "filters", "\ud83d"], 1))
+    assert "damaged or incomplete" in _read(file)[0]
+
+
 def test_newer_version_says_to_update():
     with pytest.raises(UploadError) as caught:
         loads_session(_edit(_set(["format_version"], 2)))

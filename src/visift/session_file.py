@@ -33,6 +33,7 @@ from typing import Any, TypedDict
 import numpy as np
 import pandas as pd
 
+from visift.frames import half_character, refuse_half_characters
 from visift.io import MAX_COLUMNS, MAX_ROWS, MAX_UPLOAD_MB, UploadError
 
 FORMAT = "visift-session"
@@ -769,8 +770,23 @@ def _read_document_checked(document: dict[str, Any]) -> SavedSession:
             _need(_optional_str(pin.get(field)), f"{where}.{field}")
         _need(isinstance(pin.get("title", ""), str), f"{where}.title")
 
+    ignored = _unknown_keys(document, settings, filters, pins)
+
+    # Visift never writes half of a character, and nothing it reads can show one.
+    refuse_half_characters(df)
+    texts = [
+        *df.columns, *notices, *overrides, *overrides.values(), *(chart_types or []),
+        *(pin.get(field) for pin in pins for field in (*PIN_FIELDS, "title")),
+        source["name"], settings.get("target"), saved_with["visift"],
+        document["saved_at"], *ignored,
+    ]  # fmt: skip
+    _need(
+        not any(half_character(text) for text in texts if text),
+        "a text with half of a character",
+    )
+
     return {
-        "ignored": _unknown_keys(document, settings, filters, pins),
+        "ignored": ignored,
         "df": df,
         "source": dict(source),
         "notices": list(notices),

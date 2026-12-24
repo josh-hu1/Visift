@@ -2,6 +2,7 @@
 
 import sys
 
+import pandas as pd
 import plotly.graph_objects as go
 import pytest
 
@@ -60,6 +61,51 @@ def test_paradoxes_notes_and_frame(recs):
 def test_unknown_target_raises(penguins):
     with pytest.raises(KeyError, match="not a column"):
         visift.recommend(penguins, target="nope")
+
+
+def _notes(text, dtype):
+    """60 rows with text in every sixth note. pandas can't hold half of an emoji in
+    other kinds of text columns."""
+
+    notes = [text if i % 6 == 5 else "xyz"[i % 3] for i in range(60)]
+    if dtype == "category":
+        kinds = pd.Index(["x", "y", "z", text], dtype=object)
+        notes = pd.Categorical(pd.Series(notes, dtype=object), categories=kinds)
+        dtype = None
+    return pd.DataFrame(
+        {"n": range(60), "note": pd.Series(notes, dtype=dtype), "m": [1, 2, 3, 4] * 15}
+    )
+
+
+@pytest.mark.parametrize("dtype", [object, pd.StringDtype("python"), "category"])
+def test_half_of_an_emoji_is_refused_with_its_column(dtype, tmp_path):
+    page = tmp_path / "r.html"
+    page.write_text("an earlier report")
+    df = _notes("cut off \ud83d", dtype)
+
+    for use in (visift.recommend, visift.analyze, lambda df: visift.report(df, page)):
+        with pytest.raises(ValueError, match="can't be shown or saved") as raised:
+            use(df)
+        reason = str(raised.value)
+        assert reason.startswith(
+            r"column 'note' has half of a character: 'cut off \ud83d'."
+        )
+        assert reason.isascii()  # so it can be shown
+
+    assert page.read_text() == "an earlier report"
+
+    # A whole one is fine.
+    recs = visift.recommend(_notes("cut off 😀", dtype), top=None)
+    assert any("cut off 😀" in r.takeaway for r in [*recs, *recs.distributions])
+
+
+def test_half_of_an_emoji_in_a_column_name_is_refused():
+    df = pd.DataFrame({0: range(60), 1: [1, 2, 3, 4] * 15})
+    for names in (["n", "half \ud83d"], [0, "half \ud83d"]):
+        df.columns = pd.Index(names, dtype=object)
+        with pytest.raises(ValueError, match="column name has half") as raised:
+            visift.recommend(df)
+        assert r"'half \ud83d'" in str(raised.value)
 
 
 def test_report_writes_an_offline_page(penguins, tmp_path):

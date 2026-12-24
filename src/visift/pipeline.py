@@ -24,7 +24,7 @@ import pandas as pd
 
 from visift.candidate_generator import generate_candidates
 from visift.distributions import distribution_charts
-from visift.frames import with_string_columns
+from visift.frames import refuse_half_characters, with_string_columns
 from visift.paradox import Paradox, find_paradoxes
 from visift.profiler import profile_dataset
 from visift.redundancy import (
@@ -153,7 +153,8 @@ def analyze(
     progress bar); fraction goes from 0 to 1 over the whole analysis.
 
     Columns are named by text in the result (a column named 0 is "0");
-    repeated column names raise ValueError.
+    repeated column names raise ValueError, and so does a text with half of a
+    character in it, such as an emoji that was cut in two.
     """
 
     def report(stage: str, fraction: float) -> None:
@@ -161,8 +162,9 @@ def analyze(
             progress(stage, fraction)
 
     # Columns are named by text throughout (0 -> "0"); repeated names are
-    # refused with a clear error.
+    # refused with a clear error, as is text that can't be shown or saved.
     df = with_string_columns(df)
+    refuse_half_characters(df)
     if target is not None:
         target = str(target)
     if types is not None:
