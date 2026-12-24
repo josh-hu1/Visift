@@ -50,8 +50,7 @@ MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 # measurements and what they don't cover. Save applies the same limits, so it
 # never writes a file that these limits would refuse.
 # Columns are decoded while the file is parsed, so most saved files take less
-# than this. Text with an emoji in every value can take more, because Python
-# holds such a value at 4 bytes per character.
+# than this.
 MAX_PARSE_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024 * 1024
 # Rows of a column that Save encodes, checks and writes at a time.
@@ -427,38 +426,101 @@ def _inflate(data: bytes, sink: Callable[[bytes], None]) -> None:
 
 
 _COLUMN_KEYS = {"name", "type", "values"}
-# Characters that a str can't hold in one byte each, and a backslash before one.
-_WIDE = re.compile("[^\x00-\xff]+")
-_BACKSLASH_BEFORE_WIDE = re.compile(rb"\\[\xc4-\xff]")
+# A character that is written as an escape and isn't ASCII, from the first of the
+# backslashes before its u. If their number is even, they are only backslashes.
+_ESCAPE = re.compile(rb"\\(?<!\\\\)\\*u(?!00[0-7])")
 
 
-def _read_text(data: bytes) -> str:
+def _read_text(data: bytes) -> tuple[str, bool]:
     """
-    The text of a file, for the parser. One curly quote or emoji makes Python hold a
-    whole text at 2 or 4 bytes per character instead of one. If a file has only few of
-    them, they are written as JSON's escapes here (\\u201c for a curly quote), which
-    mean the same to the parser.
+    The text of a file for the parser, and whether it is the file's UTF-8 with a
+    character for each byte. One curly quote or emoji makes Python hold a whole text at
+    2 or 4 bytes per character. If its UTF-8 is smaller than that, the parser gets it
+    instead. It finds the same in it, because all but the texts in a file is ASCII.
     """
 
     raw = _gunzip(data)
-    wide = int(np.count_nonzero(np.frombuffer(raw, np.uint8) >= 0xC4))
-
-    if not 0 < wide <= len(raw) // 32 or _BACKSLASH_BEFORE_WIDE.search(raw):
-        return raw.decode("utf-8")
-
     decoder = codecs.getincrementaldecoder("utf-8")()
-    compact = memoryview(bytearray(len(raw) + 8 * wide))  # 12 bytes for an emoji's 4
-    size = 0
+    characters = 0
+    highest = 0
 
     for start in range(0, len(raw), 1 << 16):
-        text = decoder.decode(raw[start : start + (1 << 16)])
-        piece = _WIDE.sub(lambda match: json.dumps(match[0])[1:-1], text)
-        compact[size : size + len(piece)] = piece.encode("latin-1")
-        size += len(piece)
+        piece = raw[start : start + (1 << 16)]
+        characters += len(decoder.decode(piece))  # raises if it isn't UTF-8
+        highest = max(highest, int(np.max(np.frombuffer(piece, np.uint8))))
 
-    decoder.decode(b"", final=True)  # raises if the last character is cut off
-    del raw
-    return str(compact[:size], "latin-1")
+    decoder.decode(b"", final=True)
+    width = 1 if highest < 0xC4 else 2 if highest < 0xF0 else 4
+
+    if width * characters <= len(raw) or (
+        any(len(run[0]) % 2 == 0 for run in _ESCAPE.finditer(raw))
+    ):
+        return raw.decode("utf-8"), False
+
+    return raw.decode("latin-1"), True
+
+
+def _as_text(text: str) -> str:
+    """The text whose UTF-8 this is, with a character for each byte."""
+
+    return text if text.isascii() else text.encode("latin-1").decode("utf-8")
+
+
+class _Utf8(list[Any]):
+    """A column's values with every text as its UTF-8: a character for each byte."""
+
+    def texts(self) -> Iterator[Any]:
+        """The values with their texts as text."""
+
+        return (_as_text(value) if isinstance(value, str) else value for value in self)
+
+    def to_arrow(self) -> Any:
+        """The texts for PyArrow, which holds them as UTF-8, too: none is decoded."""
+
+        import pyarrow as pa
+
+        text = io.BytesIO()
+        text.writelines(value.encode("latin-1") for value in self if value)
+        # No file has more text than 32 bits can count.
+        ends = np.cumsum([0, *(len(value or "") for value in self)], dtype=np.int32)
+        is_there = pa.array([value is not None for value in self])
+
+        return pa.StringArray.from_buffers(
+            len(self),
+            pa.py_buffer(ends),
+            pa.py_buffer(text.getvalue()),
+            is_there.buffers()[1],
+        )
+
+
+def _with_texts(node: dict[str, Any]) -> dict[str, Any]:
+    """
+    An object from the UTF-8 of a file with its texts as text, except for a column's
+    values. The parser hands objects over from the inside out: those in it are ready.
+    """
+
+    def convert(value: Any) -> Any:
+        if isinstance(value, str):
+            return _as_text(value)
+        if isinstance(value, list):
+            return [convert(item) for item in value]
+        return value
+
+    def mark(values: list[Any]) -> list[Any]:
+        try:
+            ascii_only = all(map(str.isascii, filter(None, values)))
+        except TypeError:  # not only texts
+            ascii_only = False
+        return values if ascii_only else _Utf8(values)
+
+    is_column = node.keys() <= _COLUMN_KEYS  # or the categories of one
+
+    return {
+        _as_text(key): mark(value)
+        if is_column and key == "values" and isinstance(value, list)
+        else convert(value)
+        for key, value in node.items()
+    }
 
 
 def _parse_by_column(data: bytes) -> Any:
@@ -474,8 +536,12 @@ def _parse_by_column(data: bytes) -> Any:
     """
 
     found: list[dict[str, Any]] = []
+    is_utf8 = False
 
     def decode(node: dict[str, Any]) -> dict[str, Any]:
+        if is_utf8:
+            node = _with_texts(node)
+
         if node.keys() == _COLUMN_KEYS and len(found) < MAX_COLUMNS:
             found.append(node)
             _decode_early(node)
@@ -483,8 +549,9 @@ def _parse_by_column(data: bytes) -> Any:
         return node
 
     try:
+        text, is_utf8 = _read_text(data)
         document = json.loads(
-            _read_text(data),
+            text,
             object_hook=decode,
             parse_constant=_reject_constant,
             parse_int=_parse_int,
@@ -538,10 +605,16 @@ def _is_light(column_type: Any, values: Any) -> bool:
         return sum(map(len, filter(None, values))) <= 50 * len(values)
 
     if kind == "object":
-        return not any(
+        nested = any(
             isinstance(value, dict) and isinstance(value.get("v"), list)
             for value in values
         )
+        copied = (
+            [v for v in values if isinstance(v, str)]
+            if isinstance(values, _Utf8)
+            else []
+        )
+        return not nested and sum(map(len, copied)) <= 50 * len(values)
 
     return True
 
@@ -927,7 +1000,7 @@ def _decode_column(column_type: Any, values: Any, rows: int, where: str) -> pd.S
         _need(storage in ("python", "pyarrow") and na in ("NA", "nan"), f"{where}.type")
         _need(all(_optional_str(value) for value in values), f"{where}.values")
         try:
-            dtype = (
+            dtype: Any = (
                 pd.StringDtype(storage, na_value=np.nan)
                 if na == "nan"
                 else pd.StringDtype(storage)
@@ -938,6 +1011,10 @@ def _decode_column(column_type: Any, values: Any, rows: int, where: str) -> pd.S
             return _decode_column(
                 {**column_type, "storage": "python"}, values, rows, where
             )
+        if isinstance(values, _Utf8):
+            if storage == "pyarrow":
+                return pd.Series(dtype.__from_arrow__(values.to_arrow()))
+            values = list(values.texts())
         return pd.Series(values, dtype=dtype)
 
     if kind in ("datetime", "timedelta"):
@@ -1012,7 +1089,8 @@ def _decode_column(column_type: Any, values: Any, rows: int, where: str) -> pd.S
 
     if kind == "object":
         cells = np.empty(rows, dtype=object)
-        for index, value in enumerate(values):
+        texts = values.texts() if isinstance(values, _Utf8) else values
+        for index, value in enumerate(texts):
             cells[index] = _decode_value(value, f"{where}.values")
         return pd.Series(cells, dtype=object)
 
