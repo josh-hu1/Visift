@@ -530,6 +530,28 @@ INVALID = {
 }
 
 
+def _read(data):
+    """What is read from a file, or why it is refused."""
+
+    try:
+        return loads_session(data)
+    except UploadError as error:
+        return error.message, error.hint, error.detail
+
+
+def _assert_read_as_if_parsed_whole(data):
+    """Decoding columns early changes neither what is read nor why it is refused."""
+
+    result = _read(data)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(session_file, "_parse_by_column", lambda data: None)
+        expected = _read(data)
+
+    if isinstance(result, dict) and isinstance(expected, dict):
+        _assert_same_frame(expected.pop("df"), result.pop("df"))
+    assert result == expected
+
+
 @pytest.mark.parametrize("case", list(INVALID))
 def test_bad_files_are_refused_with_a_reason_and_a_next_step(case):
     data, message = INVALID[case]
@@ -539,6 +561,7 @@ def test_bad_files_are_refused_with_a_reason_and_a_next_step(case):
 
     assert message in caught.value.message
     assert caught.value.hint
+    _assert_read_as_if_parsed_whole(data)
 
 
 def test_newer_version_says_to_update():
@@ -685,6 +708,16 @@ def test_deeply_nested_values_are_read_or_refused():
             assert "damaged or incomplete" in error.message
 
 
+def test_values_nested_as_deep_as_possible_are_still_read():
+    # Decoding while parsing needs a call that the parser alone doesn't. How deep
+    # is possible depends on Python: about 490 up to 3.11, thousands from 3.12.
+    text = json.dumps(_document())
+    for depth in (*range(430, 500), 3_000, 20_000):
+        nested = '{"$": "list", "v": [' * depth + "1" + "]}" * depth
+        data = gzip.compress(text.replace('"a"', nested).encode())
+        _assert_read_as_if_parsed_whole(data)
+
+
 def test_randomly_damaged_files_are_refused_not_crashed():
     rng = random.Random(89)
     base = _document()
@@ -715,6 +748,28 @@ def test_randomly_damaged_files_are_refused_not_crashed():
             loads_session(_pack(document))
         except UploadError:
             pass
+        _assert_read_as_if_parsed_whole(_pack(document))
+
+
+def test_a_file_damaged_anywhere_is_refused_for_the_same_reason():
+    rng = random.Random(100)
+    document = _document()
+    document["data"]["columns"][0]["values"] = ["“N”", "😀 é", "\\é"]
+    text = json.dumps(document, ensure_ascii=False).encode()
+    ascii_text = json.dumps(document).encode()
+    inserted = [*' ",:[]{}0\\', "é", "“", "😀", "\\u00e9", "\\u0041", "NaN"]
+
+    for _ in range(250):
+        for whole in (text, ascii_text):
+            start, end = sorted(rng.choices(range(len(whole)), k=2))
+            for damaged in (
+                whole[:start],
+                whole[:start] + whole[start + 1 :],
+                whole[:start] + rng.choice(inserted).encode() + whole[start:],
+                whole[:start] + whole[end:],
+                whole[:start] + bytes([rng.randrange(256)]) + whole[start + 1 :],
+            ):
+                _assert_read_as_if_parsed_whole(gzip.compress(damaged, 1))
 
 
 def test_settings_this_version_does_not_know_are_reported():
@@ -729,3 +784,177 @@ def test_settings_this_version_does_not_know_are_reported():
         "pins[0].note",
     ]
     assert loads_session(_pack(_document()))["ignored"] == []
+
+
+# --------------------------------------------------
+# Columns are decoded while the rest of the file is still being parsed
+# --------------------------------------------------
+
+
+def _peak_while_reading(data):
+    tracemalloc.start()
+    try:
+        _read(data)
+        return tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+
+@pytest.mark.parametrize("damaged", [False, True])
+@pytest.mark.parametrize("kind", ["numbers", "short text", "one emoji"])
+def test_reading_does_not_hold_every_value_as_a_python_object(kind, damaged):
+    values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
+    df = pd.DataFrame(values).add_prefix("c")
+    if kind != "numbers":
+        df = df.astype("string").astype(pd.StringDtype("pyarrow"))
+    text = gzip.decompress(_save(df, notices=["😀"] if kind == "one emoji" else []))
+    if damaged:  # after the table
+        text = text[:-1] + b",}"
+    data = gzip.compress(text, 1)
+    assert isinstance(_read(data), tuple) == damaged  # a tuple is why it is refused
+
+    # The file is in memory twice for a moment: as bytes and as text. With every
+    # value as an object as well, it would be over 4 times its size. As text with
+    # an emoji in it, it would be 4 times its size already. That is needed only to
+    # say where a damaged file goes wrong.
+    most = 7 if damaged and kind == "one emoji" else 3
+    assert _peak_while_reading(data) < most * len(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '["“", "”€", "é“é", "ÿĀ", "\U0001f600", "\U0010ffff\uffff\u2028", "“\\"“\\n“"]',
+        '{"“": "“", "😀": [1, "a“"], "b": {"“": null}}',
+        '["\\u201c“\\u201d", "\\ud83d😀\\ude00", "\\ud83d“"]',
+        '["“\\\\", "“ \\\\ “"]',
+        '["\\\\“"]',  # a backslash, then the quote: valid
+        '["\\“"]',  # an escape that JSON doesn't have
+        '["\\u12“4"]',
+        '["a"“]',
+        '["“", 1“]',
+    ],
+)
+def test_characters_written_as_escapes_mean_the_same_to_the_parser(text):
+    def parse(text):
+        try:
+            return json.loads(text)
+        except ValueError:
+            return "refused"
+
+    # Only a file with few such characters is changed. In this one, the 64 KB that
+    # are read at a time end between and inside characters.
+    padding = " " * ((1 << 16) - 7)
+    for spaces in (padding[i:] for i in range(8)):
+        file = gzip.compress((spaces + text).encode())
+        read = session_file._read_text(file)
+        assert parse(read) == parse(text)
+        assert max(read) <= "\xff" or "\\“" in text
+
+
+def test_text_with_many_wide_characters_is_not_written_as_escapes():
+    text = '["Привет", "你好", "😀😀"]'
+    assert session_file._read_text(gzip.compress(text.encode())) == text
+
+
+def _decoded_early(data):
+    """For each column, whether it was decoded while the file was parsed."""
+
+    document = session_file._parse_by_column(data)
+    return {
+        column["name"]: isinstance(column["values"], pd.Series)
+        for column in document["data"]["columns"]
+    }
+
+
+def test_columns_that_decoding_copies_wait_until_the_text_of_the_file_is_freed():
+    # Together with the file's text, they would be in memory three times.
+    text = pd.StringDtype("pyarrow")
+    df = pd.DataFrame(
+        {
+            "number": [1, 2, 3],
+            "short text": pd.Series(["é" * 50, None, ""], dtype=text),
+            "long text": pd.Series(["é" * 200, None, ""], dtype=text),
+            "category": pd.Categorical(pd.Series(["a", "b", "a"], dtype=text)),
+            "long category": pd.Categorical(
+                pd.Series(["a" * 200, "b"], dtype=text)[[0, 1, 0]]
+            ),
+            "dates": pd.Series([dt.date(2024, 1, 1), None, 1.5], dtype=object),
+            "lists": pd.Series([[1, 2], None, 1.5], dtype=object),
+        }
+    )
+    assert _decoded_early(_save(df)) == {
+        "number": True,
+        "short text": True,
+        "long text": False,
+        "category": True,
+        "long category": False,
+        "dates": True,
+        "lists": False,
+    }
+    _round_trip(df)
+
+
+def test_only_what_fits_in_a_table_is_decoded_while_parsing(monkeypatch):
+    # A file that somebody made can hold any number of things that look like columns.
+    decoded = []
+    decode = session_file._decode_column
+
+    def count(column_type, values, rows, where):
+        decoded.append(rows)
+        return decode(column_type, values, rows, where)
+
+    monkeypatch.setattr(session_file, "_decode_column", count)
+    monkeypatch.setattr(session_file, "MAX_ROWS", 5)
+    columns = [
+        {"name": "x", "type": {"kind": "bool"}, "values": [True] * rows}
+        for rows in (6, 5) * MAX_COLUMNS
+    ]
+    session_file._parse_by_column(_pack({"data": {"columns": columns}}))
+    assert set(decoded) == {5} and len(decoded) <= MAX_COLUMNS
+
+
+@pytest.mark.parametrize("entry", ["0.5", "{}", "column"])
+def test_refusing_far_too_many_columns_takes_no_more_memory_than_parsing(
+    entry, monkeypatch
+):
+    column = '{"name": "x", "type": {"kind": "bool"}, "values": [true]}'
+    entries = [column] + [column if entry == "column" else entry] * 100_000
+    data = gzip.compress(f'{{"data": {{"columns": [{",".join(entries)}]}}}}'.encode())
+    peak = _peak_while_reading(data)
+
+    monkeypatch.setattr(session_file, "_parse_by_column", lambda data: None)
+    assert peak < 1.1 * _peak_while_reading(data)
+
+
+def test_a_damaged_column_is_only_the_reason_if_nothing_is_checked_before_it():
+    document = _document()
+    for column in document["data"]["columns"]:
+        column["type"] = {"kind": "pickle"}
+    text = json.dumps(document)
+    newer = text.replace('"format_version": 1', '"format_version": 2')
+
+    assert _read(gzip.compress(text.encode()))[2] == "At data.columns[0].type.kind."
+    assert "newer version of Visift" in _read(gzip.compress(newer.encode()))[0]
+    assert _read(gzip.compress(text[:-1].encode()))[2].startswith("JSON: Expecting")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ["notes"],
+        ["source", "notes"],
+        ["settings", "notes"],
+        ["pins", 0, "notes"],
+        ["saved_with", "notes"],
+        ["data", "columns", 1, "type", "categories", "name"],
+        ["data", "columns", 2, "values", 0],
+    ],
+)
+@pytest.mark.parametrize("version", [1, 2])
+def test_what_only_looks_like_a_column_is_left_as_it_is(path, version):
+    look_alike = {"name": "x", "type": {"kind": "bool"}, "values": [True]}
+    document = _document()
+    document["format_version"] = version
+    _set(path, look_alike)(document)
+    _assert_read_as_if_parsed_whole(_pack(document))

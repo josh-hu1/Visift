@@ -1,5 +1,6 @@
 """Streamlit app behavior (headless AppTest): sample gallery and outcome picker."""
 
+import copy
 import gc
 import gzip
 import json
@@ -1095,11 +1096,24 @@ def _refused_saved_files():
         return gzip.compress(json.dumps({**document, **changes}).encode())
 
     numbers = b"1," * 9_000_000  # would take over 300 MB to read
+    text = gzip.decompress(good)
+    last_value = copy.deepcopy(document["data"])
+    last_value["columns"][-1]["values"][-1] = {"$": "exec"}
 
     return [
         ("malformed: not gzip", b"id,name\n1,a\n", "isn't a Visift saved analysis"),
         ("malformed: cut off", good[: len(good) // 2], "damaged or incomplete"),
         ("malformed: not JSON", gzip.compress(b"{"), "damaged or incomplete"),
+        (
+            "malformed: JSON cut off after the table",
+            gzip.compress(text[: text.rindex(b'"settings"')]),
+            "damaged or incomplete",
+        ),
+        (
+            "malformed: last value of the table",
+            packed(data=last_value),
+            "damaged or incomplete",
+        ),
         ("malformed: no settings", packed(settings=None), "damaged or incomplete"),
         (
             "malformed: wrong row count",

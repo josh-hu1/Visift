@@ -18,12 +18,14 @@ column's values are validated. Problems raise UploadError with a plain
 message, a hint and the technical detail, like any other upload.
 """
 
+import codecs
 import datetime as dt
 import decimal
 import gzip
 import io
 import json
 import math
+import re
 import zlib
 from collections.abc import Callable, Iterator
 from typing import Any, TypedDict
@@ -47,6 +49,9 @@ MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 # a memory guarantee for the whole app. docs/saved_analysis_memory.md has the
 # measurements and what they don't cover. Save applies the same limits, so it
 # never writes a file that these limits would refuse.
+# Columns are decoded while the file is parsed, so most saved files take less
+# than this. Text with an emoji in every value can take more, because Python
+# holds such a value at 4 bytes per character.
 MAX_PARSE_BYTES = 300 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024 * 1024
 # Rows of a column that Save encodes, checks and writes at a time.
@@ -270,25 +275,38 @@ def loads_session(data: bytes) -> SavedSession:
             NOT_A_SESSION, hint=NOT_A_SESSION_HINT, detail="Not gzip-compressed."
         )
 
-    raw = _gunzip(data)  # refuses files over the limits before holding them
+    document = _parse_by_column(data)  # refuses files over the limits first
 
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise UploadError(
-            DAMAGED, hint=DAMAGED_HINT, detail=f"UTF-8: {error}"
-        ) from None
+    if document is None:  # damaged, or unusual: read it as it is
+        raw = _gunzip(data)
 
-    del raw
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise UploadError(
+                DAMAGED, hint=DAMAGED_HINT, detail=f"UTF-8: {error}"
+            ) from None
 
-    try:
-        document = json.loads(
-            text, parse_constant=_reject_constant, parse_int=_parse_int
-        )
-    except (ValueError, RecursionError) as error:
-        raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"JSON: {error}") from None
+        del raw
 
-    del text  # parsed now; free it before the columns are decoded
+        try:
+            # First without keeping what is read (type() replaces every object), so
+            # that a damaged file doesn't need memory for all of its values.
+            json.loads(
+                text,
+                object_hook=type,
+                parse_constant=_reject_constant,
+                parse_int=_parse_int,
+            )
+            document = json.loads(
+                text, parse_constant=_reject_constant, parse_int=_parse_int
+            )
+        except (ValueError, RecursionError) as error:
+            raise UploadError(
+                DAMAGED, hint=DAMAGED_HINT, detail=f"JSON: {error}"
+            ) from None
+
+        del text  # parsed now; free it before the columns are decoded
 
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise UploadError(
@@ -408,6 +426,126 @@ def _inflate(data: bytes, sink: Callable[[bytes], None]) -> None:
         raise UploadError(DAMAGED, hint=DAMAGED_HINT, detail=f"gzip: {error}") from None
 
 
+_COLUMN_KEYS = {"name", "type", "values"}
+# Characters that a str can't hold in one byte each, and a backslash before one.
+_WIDE = re.compile("[^\x00-\xff]+")
+_BACKSLASH_BEFORE_WIDE = re.compile(rb"\\[\xc4-\xff]")
+
+
+def _read_text(data: bytes) -> str:
+    """
+    The text of a file, for the parser. One curly quote or emoji makes Python hold a
+    whole text at 2 or 4 bytes per character instead of one. If a file has only few of
+    them, they are written as JSON's escapes here (\\u201c for a curly quote), which
+    mean the same to the parser.
+    """
+
+    raw = _gunzip(data)
+    wide = int(np.count_nonzero(np.frombuffer(raw, np.uint8) >= 0xC4))
+
+    if not 0 < wide <= len(raw) // 32 or _BACKSLASH_BEFORE_WIDE.search(raw):
+        return raw.decode("utf-8")
+
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    compact = memoryview(bytearray(len(raw) + 8 * wide))  # 12 bytes for an emoji's 4
+    size = 0
+
+    for start in range(0, len(raw), 1 << 16):
+        text = decoder.decode(raw[start : start + (1 << 16)])
+        piece = _WIDE.sub(lambda match: json.dumps(match[0])[1:-1], text)
+        compact[size : size + len(piece)] = piece.encode("latin-1")
+        size += len(piece)
+
+    decoder.decode(b"", final=True)  # raises if the last character is cut off
+    del raw
+    return str(compact[:size], "latin-1")
+
+
+def _parse_by_column(data: bytes) -> Any:
+    """
+    The document in a file, except that columns of the table can have a Series as
+    their "values". The parser hands over every object once it has read it. Columns
+    are decoded then, so that only one column's values are in memory as Python
+    objects. All of them together take several times the table's memory.
+
+    None if the file has to be read as it is: to say what is wrong with it, because
+    something other than a column of the table looks like one, or because values are
+    nested so deep that the parser can't call decode as well.
+    """
+
+    found: list[dict[str, Any]] = []
+
+    def decode(node: dict[str, Any]) -> dict[str, Any]:
+        if node.keys() == _COLUMN_KEYS and len(found) < MAX_COLUMNS:
+            found.append(node)
+            _decode_early(node)
+
+        return node
+
+    try:
+        document = json.loads(
+            _read_text(data),
+            object_hook=decode,
+            parse_constant=_reject_constant,
+            parse_int=_parse_int,
+        )
+    except UploadError:  # over the limits, or not all of the file is there
+        raise
+    except (ValueError, RecursionError):
+        return None
+
+    try:
+        columns = document["data"]["columns"][:MAX_COLUMNS]  # may hold millions
+    except (TypeError, LookupError):
+        columns = []
+
+    known = {id(column) for column in columns}
+    return document if all(id(node) in known for node in found) else None
+
+
+def _decode_early(column: dict[str, Any]) -> None:
+    """
+    Decode a column while the rest of the file is still being parsed. One that can't
+    be decoded keeps its values: whatever is wrong with the file is found, in the
+    usual order, by the checks that follow the parsing.
+    """
+
+    try:
+        column_type, values = column["type"], column["values"]
+        if _is_light(column_type, values):
+            column["values"] = _decode_column(column_type, values, len(values), "")
+    except Exception:
+        pass
+
+
+def _is_light(column_type: Any, values: Any) -> bool:
+    """
+    Whether a column can be decoded while the text of the whole file is in memory.
+    Long text and nested values can't: decoding copies them, which would take more
+    memory than it frees. They wait until the text is freed.
+    """
+
+    if len(values) > MAX_ROWS:
+        return False
+
+    kind = column_type["kind"]
+
+    if kind == "category":
+        categories = column_type["categories"]
+        return _is_light(categories["type"], categories["values"])
+
+    if kind == "string":  # besides its characters, an object takes about 50 bytes
+        return sum(map(len, filter(None, values))) <= 50 * len(values)
+
+    if kind == "object":
+        return not any(
+            isinstance(value, dict) and isinstance(value.get("v"), list)
+            for value in values
+        )
+
+    return True
+
+
 def _reject_constant(name: str) -> None:
     raise ValueError(f"{name} is not allowed")
 
@@ -504,10 +642,12 @@ def _read_document_checked(document: dict[str, Any]) -> SavedSession:
         name = column.get("name")
         _need(isinstance(name, str) and name != "", f"{where}.name")
         _need(name not in frame, f"{where}.name (duplicate)")
-        frame[name] = _decode_column(
-            column.get("type"), column.get("values"), rows, where
-        )
-        column["values"] = None  # free the parsed list as the table grows
+        values = column.pop("values", None)
+        if isinstance(values, pd.Series) and len(values) == rows:
+            frame[name] = values  # decoded while the file was parsed
+        else:
+            frame[name] = _decode_column(column.get("type"), values, rows, where)
+        del values  # free the parsed list as the table grows
 
     df = pd.DataFrame(frame, copy=False)  # the columns are new; no second copy
     _need(df.shape == (rows, len(columns)), "data")
