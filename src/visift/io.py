@@ -12,6 +12,7 @@ sampling) is returned as plain-language notices.
 import codecs
 import csv
 import io
+import itertools
 import json
 import re
 import uuid
@@ -19,7 +20,11 @@ from typing import Any, TypedDict
 
 import pandas as pd
 
-from visift.formatted_numbers import Conversion, read_formatted_numbers
+from visift.formatted_numbers import (
+    MISSING_SPELLINGS,
+    Conversion,
+    read_formatted_numbers,
+)
 
 MAX_ROWS = 100_000
 MAX_COLUMNS = 50
@@ -140,6 +145,74 @@ def _sniff_delimiter(head: str) -> str:
         return ","
 
 
+# Before version 3.1, pandas holds the texts of a whole chunk of rows as Python strings
+# while it reads a file. A chunk has a power of two of rows and fewer than this many
+# values (buffer_lines in pandas' parsers.pyx).
+_HOLDS_STRINGS = tuple(map(int, pd.__version__.split(".")[:2])) < (3, 1)
+_CHUNK_VALUES = 1 << 18
+# Long texts are read in smaller parts if those of a chunk would take more than this.
+_MAX_STRING_BYTES = 64 << 20
+_PART_BYTES = 16 << 20
+_LONG_TEXT_BYTES = 256
+
+
+def _read_csv(data: bytes, encoding: str, **options: Any) -> pd.DataFrame:
+    """
+    pd.read_csv, with the same result and less memory for long texts. As a Python
+    string, a text with a curly quote or an emoji in it takes 2 or 4 bytes for each of
+    its characters.
+    """
+
+    def read(**more: Any) -> Any:
+        return pd.read_csv(_open_text(data, encoding), **options, **more)
+
+    if not _HOLDS_STRINGS or len(data) <= _MAX_STRING_BYTES // 4:
+        return read()
+
+    head = read(nrows=1_000)
+    sizes = head.astype(object).memory_usage(index=False, deep=True) / max(len(head), 1)
+    long = [i for i, size in enumerate(sizes) if size > _LONG_TEXT_BYTES]
+    row = sizes.iloc[long].sum()
+    chunk = 1
+    while 2 * chunk < _CHUNK_VALUES // len(sizes):
+        chunk *= 2
+
+    if chunk * row <= _MAX_STRING_BYTES or not isinstance(head.index, pd.RangeIndex):
+        return read()
+
+    # First the other columns. This also checks that every row fits the header.
+    df: pd.DataFrame = read(dtype=dict.fromkeys(long, "S1"))
+    rows = chunk
+    while rows > 1 and rows * row > _PART_BYTES:
+        rows //= 2
+
+    with read(usecols=long, chunksize=rows) as parts:
+        texts = list(itertools.takewhile(_all_text, parts))
+
+    if sum(map(len, texts)) != len(df):
+        return read()
+
+    for position, (_, column) in zip(long, pd.concat(texts).items(), strict=True):
+        df.isetitem(position, column.array)
+
+    return df
+
+
+def _all_text(part: pd.DataFrame) -> bool:
+    """
+    Whether every column of a part is text. pandas decides what a column holds in each
+    chunk. A part lies within one, so if all parts are text, every chunk is, too.
+    """
+
+    return all(
+        pd.api.types.infer_dtype(column, skipna=True) == "string"
+        # Integers that are too large, next to missing values, are kept as they are
+        # written: "NA" is text then, but not if the chunk has other words.
+        and not column.isin(MISSING_SPELLINGS).any()
+        for _, column in part.items()
+    )
+
+
 def _read_text(data: bytes) -> tuple[pd.DataFrame, list[str]]:
     if _looks_binary(data):
         raise UploadError(
@@ -169,8 +242,7 @@ def _read_text(data: bytes) -> tuple[pd.DataFrame, list[str]]:
         notices.append("Numbers use a decimal comma (e.g. 3,5).")
 
     try:
-        with _open_text(data, encoding) as text:
-            df = pd.read_csv(text, sep=delimiter, decimal=decimal)
+        df = _read_csv(data, encoding, sep=delimiter, decimal=decimal)
     except pd.errors.EmptyDataError as error:
         raise UploadError("The file is empty.", detail=str(error)) from error
     except pd.errors.ParserError as error:

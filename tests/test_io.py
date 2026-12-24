@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tracemalloc
 import uuid
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -103,6 +104,106 @@ def test_a_large_text_file_is_not_held_in_memory_as_decoded_copies():
 
     assert len(table["df"]) == rows
     assert peak < 3 * len(data)
+
+
+def test_long_texts_are_not_all_held_as_python_strings():
+    # With an emoji in it, a text takes 4 bytes per character as a Python string.
+    # While pandas 3.0 read a 48.5 MB file, its texts took 350 MB.
+    rows = 30_000
+    text = "".join(f"{'Lovely flat! ' * 48}😀{i},7\n" for i in range(rows))
+    data = ("review,flat\n" + text).encode()
+    del text
+
+    load_table(data[:5_000], "data.csv")  # imports and caches
+    tracemalloc.start()
+    try:
+        table = load_table(data, "data.csv")
+        kept, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert len(table["df"]) == rows
+    assert peak - kept < 2 * len(data)
+
+
+# pandas decides what a column holds in each chunk of rows. With three columns, that is
+# four of these blocks. Long texts are read in parts of a block at most.
+BLOCK = 16_384
+BLOCKS = {
+    "text": ["Zürich, 😀"] * BLOCK,
+    "words": ["", "two\nlines", " x ", '"q"', "NA", "7", "TRUE", "1e5"] * (BLOCK // 8),
+    "blank": [""] * BLOCK,
+    "numbers": ["7", "-0"] * (BLOCK // 2),
+    "too large": ["9" * 20, "NA"] * (BLOCK // 2),
+    "yes or no": ["TRUE", "FALSE"] * (BLOCK // 2),
+}
+
+
+@pytest.fixture
+def reads(monkeypatch):
+    """Take every text for a long one, and note how pandas is asked to read."""
+
+    monkeypatch.setattr(visift.io, "_HOLDS_STRINGS", True)
+    monkeypatch.setattr(visift.io, "_MAX_STRING_BYTES", 0)
+    monkeypatch.setattr(visift.io, "_LONG_TEXT_BYTES", 40)
+    monkeypatch.setattr(visift.io, "_PART_BYTES", 100 * BLOCK)
+    calls = []
+
+    def read_csv(*args, **options):
+        calls.append(set(options))
+        return pandas_read_csv(*args, **options)
+
+    pandas_read_csv = pd.read_csv
+    monkeypatch.setattr(pd, "read_csv", read_csv)
+    return calls
+
+
+@pytest.mark.parametrize(
+    "blocks",
+    [
+        ["text"] * 6,
+        ["words", "text", "words", "words", "text"],
+        ["text", "blank", "text", "text", "blank"],
+        ["text", "numbers", "text", "text", "numbers"],
+        ["text", "too large", "text", "text", "too large"],
+        ["text", "yes or no", "text", "text", "yes or no"],
+    ],
+    ids=lambda blocks: blocks[1],
+)
+def test_long_texts_are_read_as_pandas_reads_the_whole_file(blocks, reads):
+    values = [value for block in blocks for value in BLOCKS[block]]
+    frame = pd.DataFrame({"a": values, "b": "b", "n": range(len(values))})
+    text = frame.to_csv(index=False, header=["a", "a", ""])
+
+    with warnings.catch_warnings(record=True) as expected_warnings:
+        warnings.simplefilter("always")
+        expected = pd.read_csv(io.StringIO(text, newline=""))
+    reads.clear()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        df = visift.io._read_csv(text.encode(), "utf-8")
+
+    pd.testing.assert_frame_equal(df, expected)
+    assert list(map(type, df["a"])) == list(map(type, expected["a"]))
+    assert [w.category for w in caught] == [w.category for w in expected_warnings]
+    assert reads[:3] == [{"nrows"}, {"dtype"}, {"usecols", "chunksize"}]
+    if set(blocks) <= {"text", "words"}:
+        assert len(reads) == 3  # not read again as a whole
+
+
+# The first row of a part is one that pandas doesn't check itself.
+@pytest.mark.parametrize("row", [2, BLOCK // 2 + 1, BLOCK])
+def test_a_row_that_does_not_fit_is_found_among_long_texts(row, reads):
+    lines = ["a,b", *["Zürich 😀,2"] * 2 * BLOCK]
+    lines[row] += ",3"
+    text = "\n".join(lines)
+
+    with pytest.raises(pd.errors.ParserError) as expected:
+        pd.read_csv(io.StringIO(text))
+    with pytest.raises(pd.errors.ParserError) as error:
+        visift.io._read_csv(text.encode(), "utf-8")
+
+    assert str(error.value) == str(expected.value)
 
 
 def test_a_large_table_is_not_copied_while_it_is_cleaned():
