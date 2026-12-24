@@ -1,5 +1,7 @@
 """Upload loading: encodings, delimiters, Excel, messy headers, limits, errors."""
 
+import datetime
+import decimal
 import io
 import tracemalloc
 
@@ -375,6 +377,183 @@ def test_damaged_parquet_is_explained():
     with pytest.raises(UploadError) as raised:
         load_table(b"not parquet at all", "t.parquet")
     assert "Parquet" in raised.value.message
+
+
+def _parquet(columns) -> bytes:
+    """A Parquet file of {name: values}, without pandas' notes about the types."""
+
+    pa = pytest.importorskip("pyarrow")
+    from pyarrow import parquet
+
+    buffer = io.BytesIO()
+    parquet.write_table(pa.table(columns), buffer)
+    return buffer.getvalue()
+
+
+# {case: (4 values, their word, start of the full type)}
+UNUSABLE = {
+    "lists": (lambda pa: pa.array([[1, 2], [3], None, []]), "list", "list<"),
+    "lists of texts": (
+        lambda pa: pa.array([["a"], ["b", "c"], [], []]),
+        "list",
+        "list<",
+    ),
+    "empty lists": (
+        lambda pa: pa.array([[], [], [], []], pa.list_(pa.int64())),
+        "list",
+        "list<",
+    ),
+    "one list": (lambda pa: pa.array([None, None, None, [1]]), "list", "list<"),
+    "large lists": (
+        lambda pa: pa.array([[1], [2], [3], [4]], pa.large_list(pa.int64())),
+        "list",
+        "large_list<",
+    ),
+    "pairs": (
+        lambda pa: pa.array([[1, 2], [3, 4], [5, 6], [7, 8]], pa.list_(pa.int64(), 2)),
+        "list",
+        "fixed_size_list<",
+    ),
+    "structs": (
+        lambda pa: pa.array([{"street": "a", "no": 1}, {"street": "b"}, None, None]),
+        "struct",
+        "struct<",
+    ),
+    "maps": (
+        lambda pa: pa.array(
+            [[("k", 1)], [("k", 2), ("m", 3)], [], None],
+            pa.map_(pa.string(), pa.int64()),
+        ),
+        "map",
+        "map<string, int64",
+    ),
+    "bytes that are text": (
+        lambda pa: pa.array([b"a", b"b", b"a", None]),
+        "binary",
+        "binary",
+    ),
+    "other bytes": (
+        lambda pa: pa.array([b"\xff\x00", b"\xfe", b"", None]),
+        "binary",
+        "binary",
+    ),
+    "large bytes": (
+        lambda pa: pa.array([b"a", b"b", b"a", None], pa.large_binary()),
+        "binary",
+        "large_binary",
+    ),
+    "bytes of one size": (
+        lambda pa: pa.array([b"ab", b"cd", b"ab", None], pa.binary(2)),
+        "binary",
+        "fixed_size_binary[2]",
+    ),
+    "categories of bytes": (
+        lambda pa: pa.array([b"a", b"b", b"a", None]).dictionary_encode(),
+        "binary",
+        "dictionary<values=binary",
+    ),
+}
+
+
+def _usable_parquet_columns():
+    """Columns of every other kind, 4 rows each."""
+
+    pa = pytest.importorskip("pyarrow")
+    day = datetime.date(2024, 1, 2)
+    return {
+        "whole": [1, 2, 3, None],
+        "decimals": [1.5, None, 2.5, -0.0],
+        "text": ["a", "[1, 2]", "Zürich 😀", None],
+        "yes": [True, False, None, True],
+        "when": [datetime.datetime(2024, 1, 2, 3), None, None, None],
+        "day": [day, day, None, day],
+        "time": [datetime.time(1, 2), None, None, datetime.time(3)],
+        "price": [decimal.Decimal("1.50"), None, decimal.Decimal("2.25"), None],
+        "group": pa.array(["x", "y", "x", None]).dictionary_encode(),
+    }
+
+
+@pytest.mark.parametrize(("values", "word", "full"), UNUSABLE.values(), ids=UNUSABLE)
+def test_a_parquet_file_with_nested_or_binary_values_is_refused(values, word, full):
+    values = values(pytest.importorskip("pyarrow"))
+    data = _parquet({"team": ["a", "b", "a", "b"], "score": [1, 2, 3, 4], "x": values})
+
+    with pytest.raises(UploadError) as raised:
+        load_table(data, "t.parquet")
+
+    error = raised.value
+    assert error.message == (
+        f"Visift can't use a column of this Parquet file: “x” ({word})."
+    )
+    assert error.detail.startswith(f"x: {full}")
+    assert "Remove or convert" in error.hint
+
+
+def test_a_mixed_parquet_file_names_each_column_that_cannot_be_used():
+    pa = pytest.importorskip("pyarrow")
+    usable = _usable_parquet_columns()
+    cases = {"photo": "other bytes", "fees": "maps", "tags": "lists", "at": "structs"}
+    nested = {name: UNUSABLE[case][0](pa) for name, case in cases.items()}
+
+    with pytest.raises(UploadError) as raised:
+        load_table(
+            _parquet({"photo": nested["photo"], **usable, **nested}), "t.parquet"
+        )
+
+    assert raised.value.message == (
+        "Visift can't use some columns of this Parquet file: “photo” (binary), "
+        "“fees” (map), “tags” (list) and “at” (struct)."
+    )
+    lines = raised.value.detail.splitlines()
+    assert [line.split(":")[0] for line in lines] == list(nested)
+
+    # The same table without them loads as it always has.
+    table = load_table(_parquet(usable), "t.parquet")
+    assert table["notices"] == []
+    pd.testing.assert_frame_equal(
+        table["df"], pd.read_parquet(io.BytesIO(_parquet(usable)))
+    )
+
+
+def test_a_parquet_file_with_many_nested_columns_names_the_first_five():
+    lists = [[1], [2], [3]]
+    columns = {"a": [1, 2, 3], "b": [4, 5, 6], **{f"v{i}": lists for i in range(8)}}
+
+    with pytest.raises(UploadError) as raised:
+        load_table(_parquet(columns), "t.parquet")
+
+    assert raised.value.message.endswith(
+        ": “v0” (list), “v1” (list), “v2” (list), “v3” (list), “v4” (list) and 3 more."
+    )
+    assert len(raised.value.detail.splitlines()) == 8
+
+
+def test_nested_parquet_columns_that_hold_nothing_are_still_dropped():
+    pa = pytest.importorskip("pyarrow")
+    rows = 25_000  # more than are looked at together
+    empty = {
+        "tags": pa.nulls(rows, pa.list_(pa.string())),
+        "photo": pa.nulls(rows, pa.binary()),
+    }
+    table = load_table(
+        _parquet({"a": range(rows), "b": range(rows), **empty}), "t.parquet"
+    )
+    assert list(table["df"].columns) == ["a", "b"]
+    assert table["notices"] == ["Dropped 2 completely empty column(s)."]
+
+    # One value in the last row is enough.
+    empty["photo"] = pa.array([None] * (rows - 1) + [b"x"], pa.binary())
+    with pytest.raises(UploadError, match="“photo” \\(binary\\)"):
+        load_table(_parquet({"a": range(rows), "b": range(rows), **empty}), "t.parquet")
+
+
+def test_the_index_of_a_parquet_file_may_hold_bytes():
+    pytest.importorskip("pyarrow")
+    frame = pd.DataFrame({"a": [1, 2], "b": [3, 4]}, index=pd.Index([b"x", b"y"]))
+    buffer = io.BytesIO()
+    frame.to_parquet(buffer)
+    table = load_table(buffer.getvalue(), "t.parquet")
+    assert table["df"].equals(frame.reset_index(drop=True))
 
 
 def test_json_lists_inside_records_are_kept_as_text_and_analyzable():

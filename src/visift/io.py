@@ -299,9 +299,74 @@ def _looks_like_lines(text: str) -> bool:
     )
 
 
+# Parquet columns whose values aren't single numbers, dates or texts: a word for
+# them, and the checks in pyarrow.types (older versions don't have them all).
+_UNUSABLE = {
+    "list": (
+        "is_list",
+        "is_large_list",
+        "is_fixed_size_list",
+        "is_list_view",
+        "is_large_list_view",
+    ),
+    "struct": ("is_struct",),
+    "map": ("is_map",),
+    "binary": (
+        "is_binary",
+        "is_large_binary",
+        "is_fixed_size_binary",
+        "is_binary_view",
+    ),
+}
+
+
+def _unusable_columns(data: bytes) -> list[tuple[str, str, str]]:
+    """
+    (name, word, full type) of a Parquet file's columns of lists, structs, maps or
+    binary data. One without a single value isn't among them: it is dropped with a
+    notice, as any empty column is.
+    """
+
+    try:
+        from pyarrow import types
+        from pyarrow.parquet import ParquetFile
+    except ImportError:
+        return []  # pandas says that it's missing, or reads the file without it
+
+    def word_for(kind: Any) -> str | None:
+        if types.is_dictionary(kind):
+            kind = kind.value_type
+        for word, checks in _UNUSABLE.items():
+            if any(getattr(types, check, lambda _: False)(kind) for check in checks):
+                return word
+        return None
+
+    file = ParquetFile(io.BytesIO(data))
+    schema = file.schema_arrow
+    # pandas makes these the table's index, which isn't used.
+    index = (schema.pandas_metadata or {}).get("index_columns", [])
+    found: dict[int, tuple[str, str, str]] = {}
+
+    for position, field in enumerate(schema):
+        word = word_for(field.type)
+        if word is not None and field.name not in index:
+            found[position] = (field.name, word, str(field.type))
+
+    empty = set(found)
+    if empty:
+        for batch in file.iter_batches(batch_size=10_000):
+            empty -= {i for i in empty if batch.column(i).null_count < len(batch)}
+            if not empty:
+                break
+
+    return [column for position, column in found.items() if position not in empty]
+
+
 def _read_parquet(data: bytes) -> pd.DataFrame:
     try:
-        return pd.read_parquet(io.BytesIO(data))
+        unusable = _unusable_columns(data)
+        if not unusable:
+            return pd.read_parquet(io.BytesIO(data))
     except ImportError as error:
         raise UploadError(
             "Parquet support isn't installed.",
@@ -314,6 +379,20 @@ def _read_parquet(data: bytes) -> pd.DataFrame:
             hint="Check that it is a Parquet file, or export the table as CSV.",
             detail=f"{type(error).__name__}: {error}",
         ) from error
+
+    # Their values can't be grouped, counted or compared, and turning them into
+    # text would be a guess at what they mean.
+    names = [f"“{name}” ({word})" for name, word, _ in unusable[:5]]
+    if len(unusable) > len(names):
+        names.append(f"{len(unusable) - len(names)} more")
+    listed = ", ".join(names[:-1]) + " and " + names[-1] if names[1:] else names[0]
+    raise UploadError(
+        f"Visift can't use {'a column' if len(unusable) == 1 else 'some columns'} "
+        f"of this Parquet file: {listed}.",
+        hint="Each value has to be a single number, date or piece of text. Remove or "
+        "convert such columns where the file was made, then try it again.",
+        detail="\n".join(f"{name}: {full}" for name, _, full in unusable),
+    )
 
 
 # --------------------------------------------------
