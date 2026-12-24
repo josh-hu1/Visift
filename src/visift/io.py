@@ -14,6 +14,7 @@ import csv
 import io
 import json
 import re
+import uuid
 from typing import Any, TypedDict
 
 import pandas as pd
@@ -299,9 +300,90 @@ def _looks_like_lines(text: str) -> bool:
     )
 
 
+# Parquet columns whose values aren't single numbers, dates or texts: a word for
+# them, and the checks in pyarrow.types (older versions don't have them all).
+_UNUSABLE = {
+    "list": (
+        "is_list",
+        "is_large_list",
+        "is_fixed_size_list",
+        "is_list_view",
+        "is_large_list_view",
+    ),
+    "struct": ("is_struct",),
+    "map": ("is_map",),
+    "binary": (
+        "is_binary",
+        "is_large_binary",
+        "is_fixed_size_binary",
+        "is_binary_view",
+    ),
+}
+
+
+def _unusable_columns(data: bytes) -> list[tuple[str, str, str]]:
+    """
+    (name, word, full type) of a Parquet file's columns of lists, structs, maps or
+    binary data. One without a single value isn't among them: it is dropped with a
+    notice, as any empty column is.
+    """
+
+    try:
+        from pyarrow import ArrowException, types
+        from pyarrow.parquet import ParquetFile
+    except ImportError:
+        return []  # pandas says that it's missing, or reads the file without it
+
+    def word_for(field: Any) -> str | None:
+        kind = field.type
+        if types.is_dictionary(kind):
+            kind = kind.value_type
+        # A type with a name of its own says how it is stored. pandas has a type for
+        # intervals, which are stored as structs, and PyArrow one for UUIDs. A name
+        # that PyArrow doesn't know is only a label: pandas adds its own names when
+        # it reads its first Parquet file.
+        label = (field.metadata or {}).get(b"ARROW:extension:name", b"").decode()
+        name = getattr(kind, "extension_name", "")
+        if "pandas.interval" in (name, label) or name == "arrow.uuid":
+            return None
+        kind = getattr(kind, "storage_type", kind)
+        for word, checks in _UNUSABLE.items():
+            if any(getattr(types, check, lambda _: False)(kind) for check in checks):
+                return word
+        return None
+
+    file = ParquetFile(io.BytesIO(data))
+    schema = file.schema_arrow
+    # pandas makes these the table's index, which isn't used.
+    index = (schema.pandas_metadata or {}).get("index_columns", [])
+    found: dict[int, tuple[str, str, str]] = {}
+
+    for position, field in enumerate(schema):
+        word = word_for(field)
+        if word is not None and field.name not in index:
+            found[position] = (field.name, word, str(field.type))
+
+    empty = set(found)
+    if empty:
+        try:
+            # In one thread: another one could still hold the file while the command
+            # line ends, which can keep it from ending.
+            for batch in file.iter_batches(batch_size=10_000, use_threads=False):
+                empty -= {i for i in empty if batch.column(i).null_count < len(batch)}
+                if not empty:
+                    break
+        except ArrowException:
+            # Some versions can't read all of these types. The file is refused anyway.
+            empty = set()
+
+    return [column for position, column in found.items() if position not in empty]
+
+
 def _read_parquet(data: bytes) -> pd.DataFrame:
     try:
-        return pd.read_parquet(io.BytesIO(data))
+        unusable = _unusable_columns(data)
+        if not unusable:
+            return pd.read_parquet(io.BytesIO(data))
     except ImportError as error:
         raise UploadError(
             "Parquet support isn't installed.",
@@ -314,6 +396,42 @@ def _read_parquet(data: bytes) -> pd.DataFrame:
             hint="Check that it is a Parquet file, or export the table as CSV.",
             detail=f"{type(error).__name__}: {error}",
         ) from error
+
+    # Their values can't be grouped, counted or compared, and turning them into
+    # text would be a guess at what they mean.
+    names = [f"“{name}” ({word})" for name, word, _ in unusable[:5]]
+    if len(unusable) > len(names):
+        names.append(f"{len(unusable) - len(names)} more")
+    listed = ", ".join(names[:-1]) + " and " + names[-1] if names[1:] else names[0]
+    raise UploadError(
+        f"Visift can't use {'a column' if len(unusable) == 1 else 'some columns'} "
+        f"of this Parquet file: {listed}.",
+        hint="Each value has to be a single number, date or piece of text. Remove or "
+        "convert such columns where the file was made, then try it again.",
+        detail="\n".join(f"{name}: {full}" for name, _, full in unusable),
+    )
+
+
+def _write_out_uuids(df: pd.DataFrame, notices: list[str]) -> None:
+    """
+    Turn a Parquet file's UUIDs into text, in place, saying so: neither a chart nor a
+    saved analysis can hold them otherwise. PyArrow gives them as objects from version
+    26 on and as bytes before that. No other column holds bytes (_unusable_columns).
+    """
+
+    def text(value: Any) -> str:
+        return str(uuid.UUID(bytes=value) if isinstance(value, bytes) else value)
+
+    for column in df.columns:
+        values = df[column]
+        first = next(iter(values.dropna()), None) if values.dtype == object else None
+        if (
+            isinstance(first, uuid.UUID)
+            or isinstance(first, bytes)
+            and len(first) == 16
+        ):
+            df[column] = values.map(text, na_action="ignore")
+            notices.append(f"Read “{column}” as text: its values are UUIDs.")
 
 
 # --------------------------------------------------
@@ -527,6 +645,9 @@ def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTa
         )
         df = df.sample(n=MAX_ROWS, random_state=SAMPLE_SEED).sort_index()
         df = df.reset_index(drop=True)
+
+    if name.endswith(PARQUET_SUFFIXES):
+        _write_out_uuids(df, notices)
 
     return {
         "df": df,

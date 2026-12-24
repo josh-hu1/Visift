@@ -91,5 +91,5 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 
 [[tool.mypy.overrides]]
-module = ["plotly.*", "scipy.*", "sklearn.*", "joblib.*"]
+module = ["plotly.*", "scipy.*", "sklearn.*", "joblib.*", "pyarrow.*"]
 ignore_missing_imports = true

@@ -116,6 +116,18 @@ def test_unreadable_file_exits_1_without_traceback(tmp_path, capsys):
     assert "Traceback" not in err
 
 
+def test_nested_parquet_columns_exit_1_without_traceback(tmp_path, capsys):
+    pytest.importorskip("pyarrow")
+    path = tmp_path / "nested.parquet"
+    pd.DataFrame({"a": [1, 2], "b": [3, 4], "tags": [["x"], ["y", "z"]]}).to_parquet(
+        path
+    )
+    assert main(["analyze", str(path)]) == 1
+    err = capsys.readouterr().err
+    assert "“tags” (list)" in err and "hint: " in err
+    assert "Traceback" not in err
+
+
 def test_missing_file_exits_1(tmp_path, capsys):
     assert main(["analyze", str(tmp_path / "nope.csv")]) == 1
     assert "Could not read" in capsys.readouterr().err

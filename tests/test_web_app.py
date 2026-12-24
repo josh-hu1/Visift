@@ -5,9 +5,11 @@ import datetime as dt
 import decimal
 import gc
 import gzip
+import io
 import json
 import threading
 import tracemalloc
+import uuid
 import weakref
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,6 +22,7 @@ import pytest
 AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
 
 import pyarrow as pa  # noqa: E402
+import pyarrow.parquet as pq  # noqa: E402
 
 import web_app  # noqa: E402
 from visift.io import load_table  # noqa: E402
@@ -899,11 +902,36 @@ def test_a_file_too_large_to_reopen_is_explained_instead_of_downloaded():
 
 
 TITANIC_CSV = Path(APP).parent / web_app.SAMPLES["Titanic"][0]
+
+
+def _parquet_with(values):
+    """A Parquet file of two ordinary columns and “extra”, which holds values."""
+
+    rows = range(len(values))
+    buffer = io.BytesIO()
+    pq.write_table(
+        pa.table({"team": ["ab"[i % 2] for i in rows], "x": rows, "extra": values}),
+        buffer,
+    )
+    return buffer.getvalue()
+
+
+# Issue 103: these used to end in an error trace.
+NESTED = {
+    "list": pa.array([[i, i + 1] for i in range(60)]),
+    "struct": pa.array([{"a": i, "b": str(i)} for i in range(60)]),
+    "map": pa.array([[("k", i)] for i in range(60)], pa.map_(pa.string(), pa.int64())),
+    "binary": pa.array([bytes([200 + i % 5]) for i in range(60)]),
+}
 REFUSED = [
     pytest.param(b"a,b\n1,2\n1,2,3,4\n", "ragged.csv", "same number", id="ragged"),
     pytest.param(b"a,b\n", "header.csv", "no data rows", id="no rows"),
     pytest.param(b"PK\x03\x04 nope", "book.xlsx", "could not be opened", id="xlsx"),
     pytest.param("a,b\n1,2".encode("utf-16")[:-1], "x.csv", "cut off", id="utf-16"),
+    *(
+        pytest.param(_parquet_with(values), "x.parquet", f"“extra” ({kind})", id=kind)
+        for kind, values in NESTED.items()
+    ),
 ]
 
 
@@ -993,6 +1021,20 @@ def _saved_file(app):
         filters={**current["filters"], "show_all_distributions": False},
         pins=_board(app),
     )
+
+
+def test_a_parquet_file_with_a_few_uuids_is_analyzed_and_saved():
+    # A chart of them ended in an error trace. Before this version, PyArrow takes them
+    # for binary data.
+    pytest.importorskip("pyarrow", minversion="21")
+    ids = [uuid.UUID(int=i % 3) for i in range(60)]
+    values = pa.ExtensionArray.from_storage(
+        pa.uuid(), pa.array([i.bytes for i in ids], pa.binary(16))
+    )
+    app = _upload_app(_parquet_with(values), "shops.parquet")
+    assert any("“extra” as text" in caption.value for caption in app.caption)
+    saved = loads_session(_saved_file(app))["df"]
+    assert saved["extra"].tolist() == [str(i) for i in ids]
 
 
 @pytest.mark.parametrize(("data", "name", "message"), REFUSED)
