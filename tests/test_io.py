@@ -580,13 +580,21 @@ def test_intervals_load_from_the_first_parquet_file_that_a_server_reads(tmp_path
     frame["bin"] = frame["bin"].astype(frame["bin"].cat.categories.dtype)
     path = tmp_path / "bins.parquet"
     frame.to_parquet(path)
-    read = (
-        "import sys, pathlib; from visift.io import load_table; "
-        "data = pathlib.Path(sys.argv[1]).read_bytes(); "
-        "print(*[load_table(data, 'a.parquet')['df']['bin'].dtype for _ in 'ab'])"
-    )
+    # It ends without waiting for PyArrow's threads: one of them can wait forever for
+    # Python if that ends right after a file was read.
+    read = """if True:
+        import os, pathlib, sys
+        from visift.io import load_table
+        data = pathlib.Path(sys.argv[1]).read_bytes()
+        kinds = [load_table(data, "a.parquet")["df"]["bin"].dtype for _ in "ab"]
+        print(*kinds, flush=True)
+        os._exit(0)
+    """
     done = subprocess.run(
-        [sys.executable, "-c", read, str(path)], capture_output=True, text=True
+        [sys.executable, "-c", read, str(path)],
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
     kind = str(frame["bin"].dtype)
     assert done.stdout.strip() == f"{kind} {kind}", done.stderr

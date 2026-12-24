@@ -329,7 +329,7 @@ def _unusable_columns(data: bytes) -> list[tuple[str, str, str]]:
     """
 
     try:
-        from pyarrow import types
+        from pyarrow import ArrowException, types
         from pyarrow.parquet import ParquetFile
     except ImportError:
         return []  # pandas says that it's missing, or reads the file without it
@@ -365,10 +365,16 @@ def _unusable_columns(data: bytes) -> list[tuple[str, str, str]]:
 
     empty = set(found)
     if empty:
-        for batch in file.iter_batches(batch_size=10_000):
-            empty -= {i for i in empty if batch.column(i).null_count < len(batch)}
-            if not empty:
-                break
+        try:
+            # In one thread: another one could still hold the file while the command
+            # line ends, which can keep it from ending.
+            for batch in file.iter_batches(batch_size=10_000, use_threads=False):
+                empty -= {i for i in empty if batch.column(i).null_count < len(batch)}
+                if not empty:
+                    break
+        except ArrowException:
+            # Some versions can't read all of these types. The file is refused anyway.
+            empty = set()
 
     return [column for position, column in found.items() if position not in empty]
 
@@ -407,15 +413,24 @@ def _read_parquet(data: bytes) -> pd.DataFrame:
 
 
 def _write_out_uuids(df: pd.DataFrame, notices: list[str]) -> None:
-    """Turn the UUID objects that newer versions of PyArrow give into text, in place,
-    saying so: neither a chart nor a saved analysis can hold the objects."""
+    """
+    Turn a Parquet file's UUIDs into text, in place, saying so: neither a chart nor a
+    saved analysis can hold them otherwise. PyArrow gives them as objects from version
+    26 on and as bytes before that. No other column holds bytes (_unusable_columns).
+    """
+
+    def text(value: Any) -> str:
+        return str(uuid.UUID(bytes=value) if isinstance(value, bytes) else value)
 
     for column in df.columns:
         values = df[column]
-        if values.dtype == object and isinstance(
-            next(iter(values.dropna()), None), uuid.UUID
+        first = next(iter(values.dropna()), None) if values.dtype == object else None
+        if (
+            isinstance(first, uuid.UUID)
+            or isinstance(first, bytes)
+            and len(first) == 16
         ):
-            df[column] = values.map(str, na_action="ignore")
+            df[column] = values.map(text, na_action="ignore")
             notices.append(f"Read “{column}” as text: its values are UUIDs.")
 
 
@@ -609,7 +624,6 @@ def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTa
     elif name.endswith(PARQUET_SUFFIXES):
         notices = []
         df = _clean(_read_parquet(data), notices)
-        _write_out_uuids(df, notices)
         _validate(df, sheet=None, sheet_names=[])
     elif name.endswith(TEXT_SUFFIXES) or "." not in name:
         df, notices = _read_text(data)
@@ -631,6 +645,9 @@ def load_table(data: bytes, filename: str, sheet: str | None = None) -> LoadedTa
         )
         df = df.sample(n=MAX_ROWS, random_state=SAMPLE_SEED).sort_index()
         df = df.reset_index(drop=True)
+
+    if name.endswith(PARQUET_SUFFIXES):
+        _write_out_uuids(df, notices)
 
     return {
         "df": df,

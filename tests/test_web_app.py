@@ -1024,8 +1024,8 @@ def _saved_file(app):
 
 
 def test_a_parquet_file_with_a_few_uuids_is_analyzed_and_saved():
-    # PyArrow gives them as UUID objects from this version on. A chart of them ended
-    # in an error trace, and an analysis with them couldn't be saved.
+    # A chart of them ended in an error trace. Before this version, PyArrow takes them
+    # for binary data.
     pytest.importorskip("pyarrow", minversion="21")
     ids = [uuid.UUID(int=i % 3) for i in range(60)]
     values = pa.ExtensionArray.from_storage(
