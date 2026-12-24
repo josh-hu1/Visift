@@ -15,6 +15,7 @@ import pandas as pd
 from visift.insight import plain_english_insight
 from visift.pipeline import Analysis
 from visift.scoring.engine import recommendation_strength
+from visift.semantic_types import UnclearOffsets
 from visift.types import Recommendation
 from visift.visualization.renderer import humanize_column_name, visualization_title
 
@@ -37,9 +38,9 @@ def key_findings(
     analysis: Analysis | Mapping[str, Any], df: pd.DataFrame, target: str | None = None
 ) -> list[str]:
     """
-    Up to five plain sentences, most important first. analysis needs
-    recommendations, paradoxes, notes and candidates; drivers are derived
-    from the target when absent.
+    Up to six plain sentences, most important first. analysis needs
+    profile, recommendations, paradoxes, notes and candidates; drivers are
+    derived from the target when absent.
     """
 
     findings: list[str] = []
@@ -100,6 +101,18 @@ def key_findings(
         pairs = [" / ".join(map(str, note["columns"])) for note in notes]
         findings.append(
             f"Kept out of the ranking as redundant or trivially related: {_join(pairs)}."
+        )
+
+    unclear = [
+        str(column["name"])
+        for column in analysis["profile"]["column_profiles"]
+        if column.get("type_note") == UnclearOffsets.NOTE
+    ]
+    if unclear:
+        findings.append(
+            f"Not read as dates, because of {UnclearOffsets.NOTE}: {_join(unclear)}. "
+            "Write an offset such as +01:00 after every date, or remove the time zone "
+            "from all of them."
         )
 
     strong = sum(1 for r in ranked if r["score"] >= MODERATE)

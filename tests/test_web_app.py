@@ -2230,6 +2230,103 @@ def test_the_preview_shows_dates_in_several_formats_as_they_are():
     assert preview["iso"].tolist() == ["Jan 02, 2021"] * 2
 
 
+def _offsets_csv(*endings):
+    """60 noons, a week apart, with these UTC offsets in turn."""
+
+    days = pd.date_range("2024-01-01", periods=60, freq="7D")
+    rows = [
+        f"{day:%Y-%m-%d}T12:00:00{endings[i % len(endings)]},"
+        f"{'ab'[i % 2]},{'xyz'[i % 3]},{i + i % 4},{i % 5 + i % 2 * 3}.5,{i % 7 + 60 - i}"
+        for i, day in enumerate(days)
+    ]
+    return "\n".join(["when,team,shop,sales,cost,visits", *rows]).encode()
+
+
+def test_dates_with_different_utc_offsets_get_a_time_axis_and_are_saved_as_written():
+    # Issue 106: this ended in an error on pandas 2, and in a text column on pandas 3.
+    data = _offsets_csv("+01:00", "+02:00", "Z")
+    app = _open_draft(_pinned_titanic(), data, "offsets.csv")
+    sample, columns = (table.value for table in list(app.main.dataframe)[:2])
+    assert columns["Inferred type"][0] == "Datetime (shown in UTC)"
+    assert sample["when"][0] == "2024-01-01T12:00:00+01:00"
+
+    app = _analyze(_choose(app, types={"when": "Datetime"}))
+    assert not _problems(app)
+    shown = _on_screen(app)
+    assert any("Sales Over When" in heading for heading in shown["headings"])
+    assert any("2024-01-01 11:00 UTC" in text for text in shown["takeaways"])
+    figures = [json.loads(chart.proto.spec) for chart in app.get("plotly_chart")]
+    titles = [f["layout"].get("xaxis", {}).get("title", {}) for f in figures]
+    assert "When (UTC)" in [title.get("text") for title in titles]
+
+    saved = _saved_file(app)
+    assert loads_session(saved)["df"]["when"].tolist() == (
+        load_table(data, "offsets.csv")["df"]["when"].tolist()
+    )
+    reopened = _on_screen(_reopen(saved))
+    assert reopened["headings"] == shown["headings"]
+    assert reopened["takeaways"] == shown["takeaways"]
+
+
+def test_dates_with_and_without_a_utc_offset_are_refused_and_change_nothing():
+    reason = (
+        "when can't be Datetime: not every date has a UTC offset such as +01:00, so "
+        "Visift can't tell how far apart 2024-01-01T12:00:00+01:00 and "
+        "2024-01-08T12:00:00 are; add the offset to every date, or remove the time "
+        "zone from all of them."
+    )
+    app = _pinned_titanic()
+    before, saved = _on_screen(app), _saved(app)
+
+    # In the preview of an upload.
+    app = _open_draft(app, _offsets_csv("+01:00", ""), "unclear.csv")
+    columns = list(app.main.dataframe)[1].value
+    assert columns["Inferred type"][0] == "Text (unclear UTC offsets)"
+    app = _choose(app, types={"when": "Datetime"})
+    assert _problems(app) == [reason]
+    assert _button(app, "Analyze").disabled
+    app = _run(app)
+    assert _on_screen(app) == before and _saved(app) == saved
+
+    # On the analysis on screen, once the file is analyzed without that type.
+    app = _customize(_analyze(_choose(app)), "team", 0, "team")
+    before, saved = _on_screen(app), _saved(app)
+    _selectbox(app, "Column").set_value("when")
+    _selectbox(app, "Treat as").set_value("datetime")
+    app = _click(app, _button(app, "Apply"))
+    assert _problems(app) == [reason]
+    assert _on_screen(app) == before and _saved(app) == saved
+
+    # In a saved analysis, where an earlier version on pandas 2 allowed it.
+    current = app.session_state[web_app.CURRENT_KEY]
+    app = _reopen(
+        web_app.saved_analysis_bytes(
+            current["df"],
+            app.session_state["loaded_source"],
+            notices=[],
+            target="team",
+            overrides={"when": "datetime", "team": "categorical"},
+            filters={**current["filters"], "show_all_distributions": False},
+            pins=_board(app),
+        )
+    )
+    warnings = " ".join(warning.value for warning in app.warning)
+    assert "“when” → Datetime wasn't applied: not every date has" in warnings
+    restored = _on_screen(app)
+    for part in ("headings", "takeaways", "outcome", "filters", "pins"):
+        assert restored[part] == before[part], part
+    assert list(restored["types"].values()) == [{"team": "categorical"}]
+
+
+def test_the_preview_shows_dates_with_different_utc_offsets_as_they_are():
+    # In UTC, the first one is on the day before.
+    offsets = ["2021-01-02T00:30:00+01:00", "2021-07-02T00:30:00+02:00"]
+    df = pd.DataFrame({"when": offsets, "one": offsets[:1] * 2})
+    preview = web_app.build_display_preview(df, profile_dataset(df))
+    assert preview["when"].tolist() == offsets
+    assert preview["one"].tolist() == ["Jan 02, 2021"] * 2
+
+
 # --------------------------------------------------
 # What a session keeps in memory, and that it is its own
 # --------------------------------------------------

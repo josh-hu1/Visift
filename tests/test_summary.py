@@ -39,9 +39,8 @@ def test_same_input_same_summary(penguins):
 
 def test_drivers_are_derived_when_absent(penguins):
     df, analysis = penguins
-    partial = {
-        k: analysis[k] for k in ("recommendations", "paradoxes", "notes", "candidates")
-    }
+    needed = ("profile", "recommendations", "paradoxes", "notes", "candidates")
+    partial = {k: analysis[k] for k in needed}
     assert key_findings(partial, df, "species") == key_findings(analysis, df, "species")
 
 
@@ -99,6 +98,7 @@ def test_a_column_is_named_once_among_the_drivers():
         {"chart": "scatter", "x": "price", "y": "sales", "score": 60.0},
     ]
     analysis = {
+        "profile": {"column_profiles": []},
         "recommendations": drivers,
         "drivers": drivers,
         "paradoxes": [],

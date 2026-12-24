@@ -7,7 +7,7 @@ from scipy.stats import levene, pearsonr, spearmanr
 from scipy.stats import t as student_t
 
 from visift.types import Candidate, DatasetProfile, ScoreResult
-from visift.value_normalization import to_datetimes
+from visift.value_normalization import offsets_differ, to_datetimes
 
 # ==================================================
 # SEMANTIC TYPES
@@ -1390,8 +1390,10 @@ def _time_label(
     x: str,
     x_type: str | None,
     index: int | None,
+    zone: str,
 ) -> str | float | None:
-    """The x value at row index of the time series: a date for datetimes."""
+    """The x value at row index of the time series: a date for datetimes, followed by
+    zone."""
 
     if index is None or index >= len(trend_data):
         return None
@@ -1400,13 +1402,18 @@ def _time_label(
         # The row's own timestamp (elapsed days were computed from it).
         moment = clean.loc[clean["_time_numeric"] == elapsed, x].iloc[0]
         if moment == moment.normalize():
-            return str(moment.date())
-        return moment.strftime("%Y-%m-%d %H:%M")
+            return f"{moment.date()}{zone}"
+        return f"{moment.strftime('%Y-%m-%d %H:%M')}{zone}"
     return elapsed
 
 
 def _trend_ends(
-    clean: pd.DataFrame, trend_data: pd.DataFrame, x: str, y: str, x_type: str | None
+    clean: pd.DataFrame,
+    trend_data: pd.DataFrame,
+    x: str,
+    y: str,
+    x_type: str | None,
+    zone: str,
 ) -> dict[str, Any]:
     """
     A straight-line fit's value at the first and last time point, and those
@@ -1430,8 +1437,8 @@ def _trend_ends(
     last = len(trend_data) - 1
     ends.update(
         {
-            "trend_start": _time_label(clean, trend_data, x, x_type, 0),
-            "trend_end": _time_label(clean, trend_data, x, x_type, last),
+            "trend_start": _time_label(clean, trend_data, x, x_type, 0, zone),
+            "trend_end": _time_label(clean, trend_data, x, x_type, last, zone),
             "trend_start_value": _significant(intercept + slope * times[0]),
             "trend_end_value": _significant(intercept + slope * times[last]),
         }
@@ -1476,6 +1483,10 @@ def score_line_chart(
     semantic_fit = semantic_fit_score(x_type, y_type)
 
     (clean, trend_data) = prepare_temporal_data(df, x, y, x_type)
+
+    # Dates in UTC because their offsets differ don't show the times in the file.
+    in_utc = x_type == "datetime" and offsets_differ(df[x], clean[x])
+    zone = " UTC" if in_utc else ""
 
     complete_count = len(clean)
 
@@ -1664,13 +1675,23 @@ def score_line_chart(
                 temporal["level_shift"]["after_mean"]
             ),
             "level_shift_from": _time_label(
-                clean, trend_data, x, x_type, temporal["level_shift"]["split_index"]
+                clean,
+                trend_data,
+                x,
+                x_type,
+                temporal["level_shift"]["split_index"],
+                zone,
             ),
             "volatility_from": _time_label(
-                clean, trend_data, x, x_type, temporal["volatility"]["split_index"]
+                clean,
+                trend_data,
+                x,
+                x_type,
+                temporal["volatility"]["split_index"],
+                zone,
             ),
             "volatility_direction": _volatility_direction(temporal["volatility"]),
-            **_trend_ends(clean, trend_data, x, y, x_type),
+            **_trend_ends(clean, trend_data, x, y, x_type, zone),
         },
         "reasons": (reasons),
     }

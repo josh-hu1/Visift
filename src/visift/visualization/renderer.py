@@ -11,7 +11,7 @@ from visift.binning import binned_rate_table
 from visift.row_usage import SEPARATOR, RowUsage, usable_rows, wrap_parts
 from visift.scoring.heatmap import contingency_table
 from visift.semantic_types import calendar_levels
-from visift.value_normalization import means_are_rates
+from visift.value_normalization import means_are_rates, offsets_differ
 
 # ==================================================
 # THEME
@@ -628,6 +628,11 @@ def prepare_line(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
 
     datetime_axis = data.extra["datetime_axis"]
 
+    x_label = humanize_column_name(x)
+
+    if data.extra["in_utc"]:
+        x_label = f"{x_label} (UTC)"
+
     title = visualization_title(candidate, df)
 
     if aggregation_label:
@@ -638,7 +643,7 @@ def prepare_line(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
         x=x,
         y=y,
         title=title,
-        labels={x: humanize_column_name(x), y: humanize_column_name(y)},
+        labels={x: x_label, y: humanize_column_name(y)},
         markers=(len(plot_data) <= 60),
     )
 
@@ -664,7 +669,7 @@ def prepare_line(df: pd.DataFrame, candidate: Mapping[str, Any]) -> go.Figure:
 
     fig.update_traces(
         hovertemplate=(
-            f"<b>{humanize_column_name(x)}</b>: "
+            f"<b>{x_label}</b>: "
             f"{x_hover}"
             "<br>"
             f"<b>{humanize_column_name(y)}</b>: "
@@ -1483,7 +1488,15 @@ def line_data(df: pd.DataFrame, candidate: Mapping[str, Any]) -> ChartData:
     )
 
     return ChartData(
-        clean, plot, usage, {"aggregation_label": label, "datetime_axis": not numeric_x}
+        clean,
+        plot,
+        usage,
+        {
+            "aggregation_label": label,
+            "datetime_axis": not numeric_x,
+            # The dates don't show the times in the file: their UTC offsets differ.
+            "in_utc": not numeric_x and offsets_differ(df[x], clean[x]),
+        },
     )
 
 
