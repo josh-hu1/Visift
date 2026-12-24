@@ -712,7 +712,9 @@ def test_code_from_a_reopened_analysis_reads_the_saved_file(tmp_path, monkeypatc
     for code in (reopened[0], original[0]):
         namespace: dict = {}
         exec(compile(code, "<snippet>", "exec"), namespace)  # noqa: S102
-        figures.append(namespace["fig"].to_plotly_json()["data"])
+        # As JSON: Plotly 5 keeps NumPy arrays in to_plotly_json(), and == on
+        # those isn't one answer.
+        figures.append(namespace["fig"].to_json())
     assert figures[0] == figures[1]
 
 
