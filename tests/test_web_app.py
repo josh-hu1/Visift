@@ -1,10 +1,13 @@
 """Streamlit app behavior (headless AppTest): sample gallery and outcome picker."""
 
 import copy
+import datetime as dt
+import decimal
 import gc
 import gzip
 import json
 import threading
+import tracemalloc
 import weakref
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,6 +18,8 @@ import pytest
 
 # The app needs the [app] extra (streamlit); skip cleanly without it.
 AppTest = pytest.importorskip("streamlit.testing.v1").AppTest
+
+import pyarrow as pa  # noqa: E402
 
 import web_app  # noqa: E402
 from visift.io import load_table  # noqa: E402
@@ -1925,6 +1930,176 @@ def test_the_same_table_means_the_same_data_and_schema():
         assert web_app.table_key(other) != key
 
 
+def _text(*values, dtype="string"):
+    return pd.Series(values, dtype=dtype)
+
+
+def _objects(*values):
+    return pd.Series(values, dtype=object)
+
+
+def _categories(values, categories, ordered=False):
+    return pd.Series(pd.Categorical(list(values), categories, ordered=ordered))
+
+
+@pytest.mark.parametrize(
+    ("column", "other"),
+    [
+        (_text("a", "😀"), _text("a", "😁")),
+        (_text("é", "a"), _text("e\u0301", "a")),
+        (_text("ab", "c"), _text("a", "bc")),
+        (_text("a", "a\0b"), _text("a", "a\0c")),
+        (_text("a", None), _text("a", "")),
+        (_text("a", None), _text("a", "nan")),
+        (_text("a", None, "b"), _text("a", "b", None)),
+        (_text("1", "2"), _objects("1", "2")),
+        (_objects("a", 1), _objects("a", "1")),
+        (_objects("a", 1), _objects("a", 1.0)),
+        (_objects("a", 1, 1), _objects("a", 1, True)),
+        (_objects("a", 1, None), _objects("a", 1, "None")),
+        (_objects("a", b"b"), _objects("a", "b")),
+        (_objects("a\0", 1), _objects("a", 1)),
+        (_objects(dt.date(2024, 1, 1)), _objects("2024-01-01")),
+        (_objects(dt.date(2024, 1, 1)), _objects(dt.datetime(2024, 1, 1))),
+        (pd.Series([0.1, None]), pd.Series([0.1, 0.0])),
+        (pd.Series([0.1]), pd.Series([np.nextafter(0.1, 1)])),
+        (pd.Series([1, 2]), pd.Series([1, 2], dtype="Int64")),
+        (_categories("ab", ["a", "b"]), _categories("aa", ["a", "b"])),
+        (_categories("ab", ["a", "b"]), _categories("ab", ["b", "a"])),
+        (_categories("ab", ["a", "b"]), _categories("ab", ["a", "b", "c"])),
+        (_categories("ab", ["a", "b"]), _categories("ab", ["a", "b"], ordered=True)),
+        (_categories("ab", ["a", "b"]), _text("a", "b")),
+        (_categories([1, 2], [1, 2]), _categories(["1", "2"], ["1", "2"])),
+    ],
+)
+def test_a_changed_value_type_or_category_makes_another_table(column, other):
+    beside = pd.Series(range(len(column)))
+    table = pd.DataFrame({"a": beside, "b": column})
+    changed = pd.DataFrame({"a": beside, "b": other})
+    assert web_app.table_key(table) == web_app.table_key(table.copy())
+    assert web_app.table_key(table) != web_app.table_key(changed)
+
+
+def test_a_table_with_lists_is_not_taken_for_another():
+    # As text, a long array leaves values out.
+    with pytest.raises(TypeError, match="unhashable"):
+        web_app.table_key(pd.DataFrame({"a": [np.zeros(2_000), None]}))
+
+
+def _every_kind_of_column():
+    texts = ["é", None, "e\u0301", "", "😀 and more", "é", "\0", "a\0b", "a", None]
+    return pd.DataFrame(
+        {
+            "text": texts,
+            "string": pd.Series(texts, dtype=pd.StringDtype("pyarrow")),
+            "category": _categories([None, "é", "😀"] * 3 + ["é"], ["😀", "é", "z"]),
+            "mixed": _objects(
+                1, True, "1", 1.0, None, float("nan"), "😀", 2**70, "x" * 300, "1"
+            ),
+            "decimal": _objects(*map(decimal.Decimal, ["1.0", "1.00"] * 5)),
+            "maybe": _objects(*[True, None, False, True, None] * 2),
+            "whole": pd.Series([1, None] * 5, dtype="Int64"),
+            "number": [0.1, None, -0.0, 0.0, 1e300] * 2,
+            "date": pd.date_range("2024-01-01", periods=10, tz="Europe/Paris"),
+        }
+    )
+
+
+@pytest.mark.parametrize("part", [1, 20, 200, web_app.KEY_PART_BYTES])
+def test_the_same_table_is_recognized_however_it_is_stored(part, monkeypatch):
+    df = _every_kind_of_column()
+    key = web_app.table_key(df)
+
+    # Some tools leave text under a missing cell.
+    hidden = pa.array(df["string"].fillna("hidden").tolist()).buffers()
+    present = pa.array(df["string"].notna()).buffers()[1]
+    texts = pa.StringArray.from_buffers(len(df), hidden[1], hidden[2], present)
+    texts = pd.Series(pd.arrays.ArrowStringArray(texts))
+    assert texts.equals(df["string"])
+
+    # A column is cut into parts by its size, which depends on how it is stored.
+    monkeypatch.setattr(web_app, "KEY_PART_BYTES", part)
+    for same in (
+        df,
+        df.assign(string=texts),
+        df.astype({"string": pd.StringDtype("python")}),
+        pd.concat([df[:3], df[3:4], df[4:]]),
+        loads_session(_saved_table(df, "table.csv"))["df"],
+    ):
+        assert web_app.table_key(same) == key
+
+
+@pytest.mark.parametrize("kind", ["emoji", "one long text among numbers"])
+def test_identifying_a_table_does_not_make_all_its_texts_python_strings(kind):
+    if kind == "emoji":
+        column = pd.Series([f"{i:05d} 😀 " + "word " * 100 for i in range(20_000)])
+    else:
+        column = _objects(*range(2_000), "x" * 32_767)  # Excel's longest
+    df = pd.DataFrame({"column": column})
+    web_app.table_key(df.head())
+
+    tracemalloc.start()
+    try:
+        web_app.table_key(df)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert peak < 4 * web_app.KEY_PART_BYTES
+
+
+def test_a_file_is_told_apart_by_its_contents_and_recognized_after_a_reopen():
+    rows = [
+        {
+            "team": ["🟥 red", "🟩 green", "Zoë"][i % 3],
+            "score": round(10 * (i % 3) + (i * 7) % 11 / 2, 1),
+            "hours": (i * 7) % 11 + i % 3,
+            "note": [i, "1", None, True, "😀 fine", 1.5][i % 6],
+        }
+        for i in range(90)
+    ]
+
+    def file(row=0, **values):
+        changed = [*rows[:row], {**rows[row], **values}, *rows[row + 1 :]]
+        return json.dumps(changed).encode()
+
+    others = [
+        file(89, team="Zoe\u0308"),  # looks the same
+        file(88, note="😁 fine"),
+        file(1, note=1),  # was the text 1
+        file(3, note=1),  # was true
+        file(2, note=""),  # was missing
+    ]
+    assert len({file(), *others}) == 6
+
+    def assert_recognized(app, before):
+        assert _draft(app)["choices"]["target"] == "score"
+        app = _analyze(app)
+        after = _on_screen(app)
+        for part in ("headings", "outcome", "filters", "pins"):
+            assert after[part] == before[part], part
+        assert not app.main.warning
+        return app
+
+    app = _upload_app(file(), "team.json")
+    _selectbox(app, OUTCOME).set_value("score")
+    _filter(app, "Minimum score").set_value(5)
+    app = _click(_run(app), _pin_buttons(app)[0])
+    before = _on_screen(app)
+    assert before["pins"]
+
+    # The same name and shape, and another table.
+    for other in others:
+        app = _put_file(app, other, "team.json")
+        assert _draft(app)["choices"]["target"] is None
+    app = assert_recognized(_put_file(app, file(), "team.json", "again"), before)
+
+    app = _reopen(_saved_file(app))
+    app = _open_draft(app, others[0], "team.json")
+    assert _draft(app)["choices"]["target"] is None
+    assert_recognized(_put_file(app, file(), "team.json", "again"), before)
+
+
 def test_a_wide_table_starts_with_its_first_50_columns(monkeypatch):
     df = pd.DataFrame({f"v{i}": [i, i + 1, i * 2, 7] * 5 for i in range(60)})
     app = _open_draft(_pinned_titanic(), df.to_csv(index=False).encode(), "wide.csv")
@@ -2253,6 +2428,16 @@ def test_large_files_that_differ_in_one_row_have_their_own_profile():
     df = pd.DataFrame({"group": ["a", "b"] * 30_000, "value": range(60_000)})
     other = df.copy()
     other.loc[7, "value"] = 987_654
+
+    assert web_app.profile_data(df) == profile_dataset(df)
+    assert web_app.profile_data(other) == profile_dataset(other)
+
+
+def test_tables_that_differ_in_their_categories_have_their_own_profile():
+    values = ["low", "high"] * 100
+    df = pd.DataFrame({"dose": _categories(values, ["low", "high"]), "x": range(200)})
+    other = df.assign(dose=_categories(values, ["low", "high", "never"]))
+    assert profile_dataset(df) != profile_dataset(other)
 
     assert web_app.profile_data(df) == profile_dataset(df)
     assert web_app.profile_data(other) == profile_dataset(other)
