@@ -7,6 +7,7 @@ import gzip
 import io
 import json
 import random
+import time
 import tracemalloc
 
 import numpy as np
@@ -806,12 +807,16 @@ def _peak_while_reading(data):
 
 
 @pytest.mark.parametrize("damaged", [False, True])
-@pytest.mark.parametrize("kind", ["numbers", "short text", "one emoji"])
+@pytest.mark.parametrize(
+    "kind", ["numbers", "short text", "one emoji", "long text with emoji"]
+)
 def test_reading_does_not_hold_every_value_as_a_python_object(kind, damaged):
     values = np.random.default_rng(0).normal(size=(20_000, 30)).round(4)
     df = pd.DataFrame(values).add_prefix("c")
     if kind != "numbers":
         df = df.astype("string").astype(pd.StringDtype("pyarrow"))
+    if kind == "long text with emoji":
+        df = "😀" + "Lovely flat, " * 50 + df[["c0"]]
     text = gzip.decompress(_save(df, notices=["😀"] if kind == "one emoji" else []))
     if damaged:  # after the table
         text = text[:-1] + b",}"
@@ -822,44 +827,81 @@ def test_reading_does_not_hold_every_value_as_a_python_object(kind, damaged):
     # value as an object as well, it would be over 4 times its size. As text with
     # an emoji in it, it would be 4 times its size already. That is needed only to
     # say where a damaged file goes wrong.
-    most = 7 if damaged and kind == "one emoji" else 3
+    most = {"one emoji": 7, "long text with emoji": 9}.get(kind, 3) if damaged else 3
     assert _peak_while_reading(data) < most * len(text)
 
 
 @pytest.mark.parametrize(
-    "text",
+    ("text", "as_bytes"),
     [
-        '["“", "”€", "é“é", "ÿĀ", "\U0001f600", "\U0010ffff\uffff\u2028", "“\\"“\\n“"]',
-        '{"“": "“", "😀": [1, "a“"], "b": {"“": null}}',
-        '["\\u201c“\\u201d", "\\ud83d😀\\ude00", "\\ud83d“"]',
-        '["“\\\\", "“ \\\\ “"]',
-        '["\\\\“"]',  # a backslash, then the quote: valid
-        '["\\“"]',  # an escape that JSON doesn't have
-        '["\\u12“4"]',
-        '["a"“]',
-        '["“", 1“]',
+        ('["“", "”€", "é“é", "ÿĀ", "\U0001f600", "\U0010ffff\uffff\u2028", "“\\"“"]', True),
+        ('{"“": "“", "😀": [1, "a“", ["é“"]], "b": {"“": null, "é": "é"}}', True),
+        ('{"values": ["é“", 1], "kind": "“"}', True),  # not a column's values
+        ('["“\\n\\t\\u0000\\u001f\\u007f“", "\\/“"]', True),
+        ('["“\\\\", "“ \\\\ “", "\\\\“", "\\\\u201c“", "\\\\\\\\u201c“"]', True),
+        # Characters written as escapes, among others that aren't.
+        ('["\\u201c“\\u201d", "\\ud83d😀\\ude00", "\\ud83d“"]', False),
+        ('["\\u00e9“"]', False),
+        ('["\\\\\\u201c“"]', False),
+        # Not JSON.
+        ('["\\“"]', True),
+        ('["\\u12“4"]', False),
+        ('["a"“]', True),
+        ('["“", 1“]', True),
+        ('["“\x01"]', True),
     ],
-)
-def test_characters_written_as_escapes_mean_the_same_to_the_parser(text):
-    def parse(text):
-        try:
-            return json.loads(text)
-        except ValueError:
-            return "refused"
+)  # fmt: skip
+def test_a_file_parsed_as_its_bytes_holds_the_same(text, as_bytes):
+    text = f'{{"é": {text}, "a": 1}}'
+    try:
+        expected = json.loads(text)
+    except ValueError:
+        expected = None  # it has to be read as it is, to say what is wrong with it
 
-    # Only a file with few such characters is changed. In this one, the 64 KB that
-    # are read at a time end between and inside characters.
-    padding = " " * ((1 << 16) - 7)
+    # The 64 KB that are read at a time end between and inside characters.
+    padding = " " * ((1 << 16) - 14)
     for spaces in (padding[i:] for i in range(8)):
         file = gzip.compress((spaces + text).encode())
-        read = session_file._read_text(file)
-        assert parse(read) == parse(text)
-        assert max(read) <= "\xff" or "\\“" in text
+        assert session_file._read_text(file)[1] is as_bytes
+        assert session_file._parse_by_column(file) == expected
 
 
-def test_text_with_many_wide_characters_is_not_written_as_escapes():
-    text = '["Привет", "你好", "😀😀"]'
-    assert session_file._read_text(gzip.compress(text.encode())) == text
+@pytest.mark.parametrize("word", ["ascii", "é", "你好"])
+def test_text_that_is_no_smaller_as_bytes_is_parsed_as_text(word):
+    text = json.dumps([word * 100], ensure_ascii=False)
+    assert session_file._read_text(gzip.compress(text.encode())) == (text, False)
+
+
+def test_texts_read_as_their_bytes_come_back_in_every_kind_of_column():
+    texts = [
+        "Zürich", None, "😀 “quoted” \"double\"", "", "a\\u201cb", "a\\nb\n\t\0",
+        "\x7f\x80\xff", "ascii", "é" * 100, "\U0010ffff", "Ã©", "ï»¿“",
+    ]  # fmt: skip
+    df = pd.DataFrame(
+        {
+            "é“": pd.Series(texts, dtype=pd.StringDtype("pyarrow")),
+            "python": pd.Series(texts, dtype=pd.StringDtype("python")),
+            "object": pd.Series(texts, dtype=object),
+            "mixed": pd.Series([1, 2.5, "“", *["é", None, True] * 3], dtype=object),
+            "lists": pd.Series([["é", {"“": "“"}], ("😀",)] * 6, dtype=object),
+            "category": pd.Categorical([text or "“" for text in texts]),
+            "number": range(12),
+        }
+    )
+    data = _save(df, notices=["😀" * 1_000, "é"], target="é“")
+    assert session_file._read_text(data)[1]
+    _assert_same_frame(df, loads_session(data)["df"])
+    assert loads_session(data)["notices"] == ["😀" * 1_000, "é"]
+    assert loads_session(data)["settings"]["target"] == "é“"
+    _assert_read_as_if_parsed_whole(data)
+
+
+def test_a_run_of_backslashes_does_not_slow_reading_down():
+    text = json.dumps(["\\" * 200_000, "“"], ensure_ascii=False)
+    file = gzip.compress(text.encode())
+    start = time.perf_counter()
+    assert session_file._read_text(file)[1]
+    assert time.perf_counter() - start < 5  # a search from each of them takes minutes
 
 
 def _decoded_early(data):
