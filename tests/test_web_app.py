@@ -1123,7 +1123,8 @@ def test_json_with_half_of_an_emoji_keeps_the_analysis_with_its_settings_and_pin
         rows[7].update(change or {})
         return json.dumps(rows, ensure_ascii=ensure_ascii)
 
-    # Each of these used to end in an error trace in place of the analysis.
+    # These used to end in an error trace in place of the analysis, except for the last
+    # one, which was read as Windows-1252: "ðŸ˜€" for a whole emoji.
     for number, (text, message) in enumerate(
         [
             (file({"note": "\ud83d"}), "“note” in record 8 has half"),
