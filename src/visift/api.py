@@ -381,7 +381,8 @@ def recommend(
     (see visift.semantic_types.OVERRIDE_TYPES; ValueError if a column can't
     take the type). source_name is the file name the code snippets read
     from. Column names are used as text (a column named 0 is "0"); repeated
-    names raise ValueError.
+    names raise ValueError, and so does a text with half of a character in
+    it, such as an emoji that was cut in two.
     """
 
     if target is not None and target not in df.columns:

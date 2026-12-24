@@ -128,6 +128,31 @@ def test_nested_parquet_columns_exit_1_without_traceback(tmp_path, capsys):
     assert "Traceback" not in err
 
 
+@pytest.mark.parametrize("name", ["half.json", "half.jsonl"])
+def test_half_of_an_emoji_in_json_exits_1_without_traceback(name, tmp_path, capsys):
+    rows = [  # as in issue 107
+        {"n": i, "note": "\ud83d" if i % 2 else "x", "team": "yz"[i % 2]}
+        for i in range(60)
+    ]
+    text = (
+        "\n".join(map(json.dumps, rows)) if name == "half.jsonl" else json.dumps(rows)
+    )
+    data, page, results = (tmp_path / file for file in (name, "r.html", "r.json"))
+    data.write_text(text)
+    page.write_text("an earlier report")
+
+    options = ["--html", str(page), "--json", str(results)]
+    assert main(["analyze", str(data), *options]) == 1
+    out, err = capsys.readouterr()
+    assert "“note” in record 2 has half of a character" in err and "hint: " in err
+    assert "Traceback" not in err and out == ""
+    assert page.read_text() == "an earlier report" and not results.exists()
+
+    data.write_text(text.replace(r"\ud83d", r"\ud83d\ude00"))
+    assert main(["analyze", str(data), *options]) == 0
+    assert "😀" in page.read_text(encoding="utf-8")
+
+
 def test_missing_file_exits_1(tmp_path, capsys):
     assert main(["analyze", str(tmp_path / "nope.csv")]) == 1
     assert "Could not read" in capsys.readouterr().err

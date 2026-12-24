@@ -16,6 +16,7 @@ import itertools
 import json
 import re
 import uuid
+from collections.abc import Iterator
 from typing import Any, TypedDict
 
 import pandas as pd
@@ -25,6 +26,7 @@ from visift.formatted_numbers import (
     Conversion,
     read_formatted_numbers,
 )
+from visift.frames import half_character
 
 MAX_ROWS = 100_000
 MAX_COLUMNS = 50
@@ -120,6 +122,21 @@ def _encoding(data: bytes) -> tuple[str, list[str]]:
 
 def _decode(data: bytes) -> tuple[str, list[str]]:
     encoding, notices = _encoding(data)
+
+    if encoding in ("cp1252", "latin-1"):
+        # UTF-8 with half of a character in it isn't another encoding. Read as one, every
+        # accented character in the file would come out wrong.
+        try:
+            data.decode("utf-8-sig", "surrogatepass")
+        except UnicodeDecodeError:
+            pass
+        else:
+            raise UploadError(
+                "The file's text is damaged or cut off.",
+                hint="Export it again, or save it as UTF-8 text.",
+                detail="It is UTF-8, but has halves of characters (surrogates) in it.",
+            )
+
     return data.decode(encoding), notices
 
 
@@ -291,6 +308,50 @@ def excel_sheet_names(data: bytes) -> list[str]:
 # --------------------------------------------------
 
 
+def _half_characters(
+    list_name: str, records: list[dict[str, Any]]
+) -> Iterator[tuple[str, str]]:
+    """Where a text has half of a character, and the text up to it."""
+
+    broken = half_character(list_name)
+    if broken:
+        yield "the name of the list of records", broken
+
+    for number, record in enumerate(records, start=1):
+        for name, value in record.items():
+            broken = half_character(name)
+            if broken:
+                yield f"the name of a field in record {number:,}", broken
+                continue
+            if isinstance(value, (dict, list)):
+                value = json.dumps(value, ensure_ascii=False)
+            broken = half_character(value) if isinstance(value, str) else None
+            if broken:
+                yield f"“{name}” in record {number:,}", broken
+
+
+def _refuse_half_characters(list_name: str, records: list[dict[str, Any]]) -> None:
+    """
+    JSON writes some characters, such as emoji, as two escapes ("\\ud83d\\ude00"). If a
+    program cuts a text between them, the file is still JSON, but the text can't be
+    shown or saved.
+    """
+
+    places = _half_characters(list_name, records)
+    first = list(itertools.islice(places, 5))
+
+    if first:
+        listed = [f"{place}: {broken}" for place, broken in first]
+        more = sum(1 for _ in places)
+        raise UploadError(
+            f"The JSON has damaged text: {first[0][0]} has half of a character.",
+            hint="An emoji, for example, is two codes in JSON, and a program that cuts "
+            "text short can leave one of them. Correct the text where the file was "
+            "made, then try it again.",
+            detail="\n".join([*listed, f"and {more:,} more"] if more else listed),
+        )
+
+
 def _read_json(data: bytes, lines: bool) -> tuple[pd.DataFrame, list[str]]:
     """
     A list of records ([{...}, ...]), JSON Lines (one record per line), or
@@ -319,6 +380,8 @@ def _read_json(data: bytes, lines: bool) -> tuple[pd.DataFrame, list[str]]:
             detail=str(error),
         ) from error
 
+    list_name = ""
+
     if isinstance(records, dict):
         lists = [key for key, value in records.items() if isinstance(value, list)]
         if len(lists) != 1:
@@ -327,14 +390,18 @@ def _read_json(data: bytes, lines: bool) -> tuple[pd.DataFrame, list[str]]:
                 hint='Use a list of records, e.g. [{"a": 1, "b": 2}, ...].',
                 detail=f"Top-level keys: {list(records)[:10]}",
             )
-        notices.append(f"Read the records under “{lists[0]}”.")
-        records = records[lists[0]]
+        list_name = lists[0]
+        notices.append(f"Read the records under “{list_name}”.")
+        records = records[list_name]
 
     if not isinstance(records, list) or not all(isinstance(r, dict) for r in records):
         raise UploadError(
             "The JSON isn't a list of records.",
             hint='Each record should be an object, e.g. {"a": 1, "b": 2}.',
         )
+
+    if "\\ud" in text or "\\uD" in text:  # only such an escape makes one
+        _refuse_half_characters(list_name, records)
 
     df = pd.json_normalize(records)
 

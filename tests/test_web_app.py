@@ -928,6 +928,12 @@ REFUSED = [
     pytest.param(b"a,b\n", "header.csv", "no data rows", id="no rows"),
     pytest.param(b"PK\x03\x04 nope", "book.xlsx", "could not be opened", id="xlsx"),
     pytest.param("a,b\n1,2".encode("utf-16")[:-1], "x.csv", "cut off", id="utf-16"),
+    pytest.param(
+        b'[{"a": 1, "b": "x"}, {"a": 2, "b": "\\ud83d"}]',
+        "x.json",
+        "“b” in record 2 has half of a character",
+        id="half of an emoji",
+    ),
     *(
         pytest.param(_parquet_with(values), "x.parquet", f"“extra” ({kind})", id=kind)
         for kind, values in NESTED.items()
@@ -1103,6 +1109,43 @@ def test_a_refused_upload_keeps_the_uploaded_analysis_and_its_controls_work():
     assert not _board(app)
 
 
+def test_json_with_half_of_an_emoji_keeps_the_analysis_with_its_settings_and_pins():
+    app = _customize(_upload_app(TITANIC_CSV.read_bytes()), "survived", 20, "pclass")
+    before = _on_screen(app)
+    assert before["outcome"] == "survived" and before["pins"]
+    assert before["types"] == {"people.csv": {"pclass": "categorical"}}
+
+    def file(change=None, ensure_ascii=True):
+        rows = [
+            {"n": i, "team": "yz"[i % 2], "note": "😀" if i % 3 else "x"}
+            for i in range(60)
+        ]
+        rows[7].update(change or {})
+        return json.dumps(rows, ensure_ascii=ensure_ascii)
+
+    # Each of these used to end in an error trace in place of the analysis.
+    for number, (text, message) in enumerate(
+        [
+            (file({"note": "\ud83d"}), "“note” in record 8 has half"),
+            (file({"half \ud83d": 1}), "the name of a field in record 8 has half"),
+            (file({"tags": ["\ude00"]}), "“tags” in record 8 has half"),
+            ('{"\\ud83d": ' + file() + "}", "the name of the list of records has half"),
+            (file({"note": "\ud83d"}, ensure_ascii=False), "damaged or cut off"),
+        ]
+    ):
+        data = text.encode("utf-8", "surrogatepass")
+        app = _put_file(app, data, "teams.json", file_id=f"half-{number}")
+        assert [message in e.value for e in app.error] == [True]
+        assert any("still shown: people.csv" in c.value for c in app.caption)
+        assert _button(app, "Analyze") is None
+        assert _on_screen(app) == before
+
+    # The same file with whole emoji only.
+    app = _analyze(_put_file(app, file().encode(), "teams.json"))
+    assert not app.error and app.session_state["export_csv_name"] == "teams.json"
+    assert "😀" in app.session_state[web_app.CURRENT_KEY]["df"]["note"].tolist()
+
+
 def test_a_refused_upload_keeps_a_reopened_analysis():
     _, _, data = _saved_titanic_session()
     app = _reopen(data)
@@ -1164,6 +1207,11 @@ def _refused_saved_files():
             "damaged or incomplete",
         ),
         ("malformed: no settings", packed(settings=None), "damaged or incomplete"),
+        (
+            "malformed: half of an emoji",
+            packed(load_notices=["\ud83d"]),
+            "damaged or incomplete",
+        ),
         (
             "malformed: wrong row count",
             packed(data={**document["data"], "rows": 1}),
