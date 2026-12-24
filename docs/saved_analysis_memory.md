@@ -34,27 +34,35 @@ measurements don't show.
   over the planning figure ([details](#several-large-files-in-a-row)).
 - **Reopening several large analyses in a row** (measured on `937fc6e`): five in a row
   peaked at **546 MiB (572 MB)** instead of 713 MiB (748 MB). A file's values are no
-  longer all in memory as Python objects. Long text with an emoji in every row still peaks
-  at 1516 MiB (1590 MB), as before
+  longer all in memory as Python objects
   ([details](#reopening-several-large-analyses-in-a-row)).
+- **Long text with an emoji in every row is over the target** (measured on `248a15a`): 62
+  MiB of it in a saved analysis peaked at **850 MiB (891 MB)** when that was reopened, and
+  at **931 MiB (976 MB)** as the third one in a row. A 48.5 MB CSV of it peaked at **805
+  MiB (844 MB)**. Before, on `937fc6e`, it was 1498 MiB (1571 MB), 1523 MiB (1597 MB) and
+  1248 MiB (1309 MB) ([details](#the-fingerprint-of-a-table)).
 
 ## Current figures
 
-Peaks of the whole app on `937fc6e5ba8174b39ecace43772ba575d940e8b3`, which has all of
-the changes above: the highest of three runs, each on a fresh server and in one
-session. The environment and the method are those of [Uploading over an analysis that
-is on screen](#uploading-over-an-analysis-that-is-on-screen). All are under the target,
-592 MiB (621 MB).
+Peaks of the whole app on `248a15aa18e1d396bbb6c56ee5a169cc36b1fa61`, which has all of the
+changes above: the highest of at least three runs, each on a fresh server and in one
+session. The environment and the method are those of [Uploading over an analysis that is
+on screen](#uploading-over-an-analysis-that-is-on-screen). The target is 592 MiB (621 MB).
+The first seven are under it. The last three are over it, and over the planning figure
+below, so not every file that Visift accepts stays under the target.
 
-| Steps | Highest, MiB (MB) | All three |
+| Steps | Highest, MiB (MB) | All runs |
 |---|---|---|
-| Reopen a saved analysis (100,000 × 50 short text), pin four charts, upload 42 MB of numbers, **Analyze**, replace | 517 (543) | 509, 516, 517 |
-| The same with 48.5 MB of long text | 532 (558) | 527, 529, 532 |
-| Save the 42 MB of numbers | 416 (437) | 415, 415, 416 |
-| Save them with the long text open in **Check your data** | 521 (547) | 520, 521, 521 |
-| Save the 48.5 MB of long text | 427 (447) | 423, 426, 427 |
-| Save it with the numbers open in **Check your data** | 469 (492) | 460, 468, 469 |
-| Reopen five saved analyses in a row, each over the one before, the first with four pinned charts | 546 (572) | 534, 545, 546 |
+| Reopen a saved analysis (100,000 × 50 short text), pin four charts, upload 42 MB of numbers, **Analyze**, replace | 511 (536) | 504, 508, 508, 511 |
+| The same with 48.5 MB of long text | 526 (551) | 513, 514, 520, 526 |
+| Save the 42 MB of numbers | 417 (437) | 415, 415, 416, 417 |
+| Save them with the long text open in **Check your data** | 530 (556) | 518, 520, 524, 530 |
+| Save the 48.5 MB of long text | 421 (442) | 421, 421, 421, 421 |
+| Save it with the numbers open in **Check your data** | 460 (482) | 454, 457, 460, 460 |
+| Reopen five saved analyses in a row, each over the one before, the first with four pinned charts | 502 (526) | 499, 500, 502, 502 |
+| Reopen a saved analysis with 62 MiB of long text that has an emoji in every row | **850 (891), over** | 846, 846, 847, 848, 848, 850 |
+| Reopen it after two other analyses of long text | **931 (976), over** | 929, 930, 931 |
+| Upload a 48.5 MB CSV of such text, **Analyze** | **805 (844), over** | 774, 774, 774, 804, 804, 805 |
 
 On Python 3.12.3 with the same library versions, the first two rows peaked at 544
 (571) and 555 (582) on `256e3a6`, one run each.
@@ -339,8 +347,9 @@ by at most 8 MiB.
 
 - **Separate data.** No session can get another's table, or push it out of memory.
   Two sessions that load the same file have a table each. A column profile is found
-  only by every row of the table, its column names and types, and the types that were
-  set. Analysis results are found the same way, and by the outcome.
+  only by every row of the table, its column names and types (of a categorical column,
+  also its categories), and the types that were set. Analysis results are found the same
+  way, and by the outcome.
 - **One table per file.** The first three rows above hold the same table, not copies
   of it, unless columns were left out. App code must not change its values in place.
 - **Read once.** When the app is used while a file is still read, Streamlit starts the
@@ -462,12 +471,11 @@ Other files, one run each before and now:
   that is read twice took 1.7 s instead of 0.5.
 - **Some files gain little.** Long text (more than 50 characters per value on average) and
   lists in cells wait until the text of the file is freed, as all columns did before.
-- **Long text with an emoji in every row is still far over the target**, and over the
+- **Long text with an emoji in every row was still far over the target**, and over the
   planning figure. Python holds each of those values at 4 bytes per character. Reading the
-  file alone, without the app, peaked at 684 MiB (717 MB). The rest comes from the app's
-  fingerprint of a table (`table_key`), for which pandas makes every value a Python
-  string. Uploaded tables go through that as well: 48.5 MB of such text peaked at 1232 MiB
-  (1292 MB). This change leaves that as it is.
+  file alone, without the app, peaked at 684 MiB (717 MB). The rest came from the app's
+  fingerprint of a table, which takes far less now ([next
+  section](#the-fingerprint-of-a-table)).
 - **Crafted files** can still take more than any of these. For 13 that are as hard to read
   as the limits allow, reading took about the same as before: up to 794 MiB (833 MB) in a
   process without the app.
@@ -476,13 +484,76 @@ Other files, one run each before and now:
   would take another parser, or a new version of the format with one JSON document per
   column.
 
+### The fingerprint of a table
+
+Visift tells tables apart by a fingerprint of their contents (`table_key` in
+`web_app.py`). It decides which column profile and analysis results belong to a table, and
+whether pins and filters carry over to it. It is worked out for every uploaded and
+reopened table, and isn't saved.
+
+pandas used to work it out for the whole table at once. For that, it makes a Python string
+of every text, which takes 4 bytes per character if there is one emoji in it. In a column
+that mixes text with other values, it also makes room in every row for the longest text.
+Now every column is hashed by itself, and its texts as UTF-8, which is how pandas 3 holds
+them, in parts of about 1 MiB.
+
+What one fingerprint adds to the memory of the process at its peak, and the time it takes,
+on pandas 3.0.5 and in a process without the app. The highest memory of three runs, and
+the median time:
+
+| Table | Before | Now |
+|---|---|---|
+| 62 MiB of long text with an emoji in every row | 970 MiB, 0.82 s | 3 MiB, 0.07 s |
+| 48.5 MB of long text without emoji | 37 MiB, 0.10 s | 3 MiB, 0.05 s |
+| 5 million short texts (100,000 × 50) | 17 MiB, 0.38 s | 5 MiB, 0.10 s |
+| 42 MB of numbers | 16 MiB, 0.04 s | 3 MiB, 0.06 s |
+| 12.5 million numbers in 2,500 columns | 24 MiB, 0.18 s | 2 MiB, 0.39 s |
+| 20,000 rows, with a column of numbers and one text of 32,767 characters | 2,502 MiB, 1.05 s | 3 MiB, 0.01 s |
+
+The whole app with long text that has an emoji in every row, on
+`937fc6e5ba8174b39ecace43772ba575d940e8b3` (before) and on
+`248a15aa18e1d396bbb6c56ee5a169cc36b1fa61` (now), 2026-12-24, with the environment and the
+method of [Uploading over an analysis that is on
+screen](#uploading-over-an-analysis-that-is-on-screen). Peaks are in MiB (MB), the highest
+of three or six runs, each on a fresh server.
+
+| Steps | Before | All runs | Now | All runs |
+|---|---|---|---|---|
+| Reopen a saved analysis with 62 MiB of such text | 1498 (1571), over 690 MB | 1466, 1494, 1495, 1495, 1495, 1498 | 850 (891), over 690 MB | 846, 846, 847, 848, 848, 850 |
+| Reopen it after two other analyses of long text, the 1,516 MiB case of #100 | 1523 (1597), over 690 MB | 1505, 1516, 1523 | 931 (976), over 690 MB | 929, 930, 931 |
+| Upload 48.5 MB of such text, **Analyze**, pin | 1248 (1309), over 690 MB | 1232, 1235, 1236, 1244, 1247, 1248 | 805 (844), over 690 MB | 774, 774, 774, 804, 804, 805 |
+
+- **All three are still over the target**, 592 MiB (621 MB), and over the 690 MB planning
+  figure. The fingerprint itself takes about 3 MiB for such a table now. What is left is
+  in reading the file and in the analysis. Without the app, pandas' CSV reader adds 407
+  MiB for the 48.5 MB file, and reading the saved analysis adds 483 MiB, because pandas
+  and Python's JSON parser make a Python string of every text as well. So do the checks
+  that look for the type of a column in its distinct texts (347 MiB). This change leaves
+  those as they are.
+- **What it tells apart** is the same as before: the names and the order of the columns,
+  their types, every value in its row, the type of each value in a mixed column, and which
+  cells are empty. The hash is still SHA-256. Two gaps are closed. The categories of a
+  categorical column count now, with their order, because the analysis uses them: before,
+  a second Parquet file with the same values but other categories was shown with the
+  analysis of the first. And pandas took some texts for the same that differ only in what
+  follows a NUL character.
+- **Unchanged data keeps its fingerprint**, also after saving and reopening, for each of
+  the 22 column types that a file can give and that can be saved.
+- **Time.** The emoji files take slightly less time than before: 26 to 28 s until the
+  uploaded one is open as a draft (27 to 29 s before), 32 to 33 s for **Analyze** (34 to
+  36 s), and 46 to 47 s to reopen the saved one (47 to 48 s). These are three runs each
+  and include the 3 to 4 s for which the script waits until the page stays idle. The
+  fingerprint takes longer than before for numbers, and most of all for many short texts
+  on pandas 2. That version holds texts from a CSV file as Python objects, which have to
+  be converted first: 0.97 s instead of 0.36 s for 5 million of them. The app works it out
+  twice for each click.
+
 ## What this doesn't show
 
 - **No upper bound.** Only a few files were measured, and another accepted file can go
-  higher. Long text with an emoji in every row takes 1516 MiB (1590 MB) when it is
-  reopened, and 1232 MiB (1292 MB) as a 48.5 MB upload. Uploads between 48.5 MB
-  and the limit (50 MiB, or 52.4 MB), and Excel, JSON and Parquet files, weren't
-  measured.
+  higher. Long text with an emoji in every row takes up to 931 MiB (976 MB) when it is
+  reopened, and 805 MiB (844 MB) as a 48.5 MB upload. Uploads between 48.5 MB and the
+  limit (50 MiB, or 52.4 MB), and Excel, JSON and Parquet files, weren't measured.
 - **Several people at once weren't measured.** In every run, one person at a time used
   the app. These measurements don't establish that several large analyses at the same
   time are safe. Every session has tables of its own, one that ended is kept for a

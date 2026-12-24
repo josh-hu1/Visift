@@ -8,7 +8,9 @@ import zlib
 from html import escape as html_escape
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import pyarrow as pa
 import streamlit as st
 
 from visift.distributions import distribution_takeaway
@@ -1755,27 +1757,102 @@ def latest_filters(current):
 
 def table_key(df):
     """
-    Identifies a table by its data and schema: every row, which cells are empty,
-    the column names and types. Streamlit's own hash of a DataFrame reads only a
-    10,000-row sample from 50,000 rows up, so two different files could share a
-    cache entry.
+    Identifies a table by its data and schema: the column names and types, every
+    value in its row, and which cells are empty. Streamlit's own hash of a
+    DataFrame reads only a 10,000-row sample from 50,000 rows up, so two different
+    files could share a cache entry.
     """
 
-    rows = pd.util.hash_pandas_object(df, index=True).to_numpy()
+    columns = [df.index.to_series(), *(df.iloc[:, i] for i in range(df.shape[1]))]
 
-    return (
-        hashlib.sha256(rows.tobytes()).hexdigest(),
-        # pandas may hash an empty cell like the text "nan".
-        hashlib.sha256(df.isna().to_numpy().tobytes()).hexdigest(),
-        tuple(map(str, df.columns)),
-        tuple(map(value_types, (df.iloc[:, i] for i in range(df.shape[1])))),
-    )
+    return tuple(map(str, df.columns)), tuple(map(column_key, columns))
+
+
+def column_key(column):
+    """
+    Identifies a column by its type, its values in order, and which are missing.
+
+    Texts are hashed as Arrow stores them, by their lengths and their UTF-8 end to
+    end. pandas would make Python strings of the whole column to hash it, at 4 bytes
+    per character in a text with an emoji, and copy them.
+    """
+
+    if isinstance(column.dtype, pd.CategoricalDtype):
+        # Their order, and categories that no row has, change an analysis too.
+        categories = column.cat.categories.to_series()
+        kind = f"category, ordered: {column.cat.ordered}"
+        return kind, column_key(categories), column_key(column.cat.codes)
+
+    values, sizes = hashlib.sha256(), hashlib.sha256()
+
+    if column.dtype == object or pd.api.types.is_string_dtype(column):
+        # Where the parts end can differ for the same data, but not the hashes.
+        for texts, bytes_each in text_parts(column):
+            values.update(texts)
+            sizes.update(bytes_each)
+    else:
+        values.update(pd.util.hash_pandas_object(column, index=False).to_numpy())
+
+    missing = hashlib.sha256(column.isna().to_numpy())
+
+    return value_types(column), *(h.hexdigest() for h in (values, sizes, missing))
+
+
+KEY_PART_BYTES = 1 << 20
+
+
+def text_parts(column):
+    """
+    The UTF-8 of a column's texts, end to end, and how many bytes each one has (0 if
+    missing). In parts of about KEY_PART_BYTES at most, or of one text.
+    """
+
+    if getattr(column.dtype, "storage", None) == "python":
+        column = column.astype(object)
+
+    if column.dtype == object:
+        texts = (v for v in column.to_numpy() if isinstance(v, (str, bytes)))
+        size = sum(map(len, texts))
+    else:
+        size = column.memory_usage(index=False)
+
+    if size > KEY_PART_BYTES and len(column) > 1:
+        # Half the limit on average; a part with longer texts is split again.
+        rows = max(1, len(column) * KEY_PART_BYTES // (2 * size))
+        for start in range(0, len(column), rows):
+            yield from text_parts(column.iloc[start : start + rows])
+
+    elif column.dtype == object:
+        texts = column.to_numpy(copy=True)
+        texts[column.isna().to_numpy()] = ""
+        try:
+            texts = list(map(str.encode, texts))
+        except TypeError:  # not only text
+            texts = list(map(value_text, texts))
+        yield b"".join(texts), np.fromiter(map(len, texts), "int64", len(texts))
+
+    else:
+        texts = pa.array(column, from_pandas=True)
+        if isinstance(texts, pa.ChunkedArray):
+            texts = texts.combine_chunks()
+        texts = texts.cast(pa.large_binary()).fill_null(b"")
+        _, ends, data = texts.buffers()
+        ends = np.frombuffer(ends, "int64", len(texts) + 1, 8 * texts.offset)
+        yield (data or b"")[ends[0] : ends[-1]], np.diff(ends)
+
+
+def value_text(value):
+    """The text of a value in a mixed column, whose type is in value_types."""
+
+    hash(value)  # raises for a list or an array, whose text can leave values out
+
+    return value if isinstance(value, bytes) else str(value).encode()
 
 
 def value_types(column):
     """
-    The column's type; for a mixed column, also each value's. pandas hashes the
-    number 1 and the text "1" alike there.
+    The column's type; for a mixed column, also each value's, as the number 1 and
+    the text "1" have the same text.
     """
 
     if column.dtype != object:

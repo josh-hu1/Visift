@@ -51,12 +51,12 @@ only, so a draft can't reach a saved file.
   analysis. The limit of 50 columns, and the first 50 as the default, are
   unchanged.
 - **"The same table"** means the same data and schema: every value in every row,
-  which cells are empty, the column names and their order, and each value's type
-  (1 and "1" differ). File name, shape and column names don't decide it, so a
-  renamed copy is the same table and an edited file with the same name isn't. The
-  current analysis can be an upload, a sample or a reopened analysis. A saved file
-  holds only the analyzed columns, so if some were left out, its table isn't the
-  same as the full upload.
+  which cells are empty, the column names and their order, each value's type (1
+  and "1" differ), and the categories of a categorical column. File name, shape
+  and column names don't decide it, so a renamed copy is the same table and an
+  edited file with the same name isn't. The current analysis can be an upload, a
+  sample or a reopened analysis. A saved file holds only the analyzed columns,
+  so if some were left out, its table isn't the same as the full upload.
 - **Pins and filters** carry over only from an analysis of the same table, and are
   checked against the columns and types being committed. A pin is kept if the new
   analysis still generates that chart, with its new score. Every pin, filter or
