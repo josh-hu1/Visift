@@ -5,6 +5,7 @@ import re
 import numpy as np
 import pandas as pd
 import pytest
+from plotly.offline import get_plotlyjs
 
 from tests.conftest import REPO_ROOT
 from visift.export import chart_code, html_report
@@ -119,7 +120,9 @@ def test_html_report_contents():
     # "cdn.plot.ly" appears only inside the library as a topojson default.
     assert re.findall(r"<script[^>]*\bsrc=", page) == []
     assert page.count("cdn.plot.ly") <= 1
-    assert page.count("Plotly.newPlot") == charts
+    # Before Plotly 7, one of the library's own messages names the function too.
+    calls = page.count("Plotly.newPlot") - get_plotlyjs().count("Plotly.newPlot")
+    assert calls == charts
     assert "Worth a closer look" in page and "Outcome in focus" in page
     assert "github.com/josh-hu1/Visift" in page
     assert page.count("pattern factor (0.35 + 0.65") == len(recommendations)

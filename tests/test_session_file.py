@@ -111,9 +111,9 @@ def _excel_bytes():
 
 
 def _parquet_bytes():
-    pytest.importorskip("pyarrow")
+    pyarrow = pytest.importorskip("pyarrow")
     buffer = io.BytesIO()
-    pd.DataFrame(
+    frame = pd.DataFrame(
         {
             "tz": pd.date_range("2024-01-01", periods=4, tz="Europe/Paris"),
             "cat": pd.Categorical(["a", "b", "a", None]),
@@ -122,7 +122,12 @@ def _parquet_bytes():
             "duration": pd.to_timedelta([1, 2, 3, None], unit="h"),
             "nullable_bool": pd.array([True, None, False, True], dtype="boolean"),
         }
-    ).to_parquet(buffer)
+    )
+    if pyarrow.__version__.startswith("7."):
+        # The oldest PyArrow that Streamlit accepts can't write durations to a
+        # Parquet file. test_numpy_and_nullable_dtypes_round_trip has them too.
+        frame = frame.drop(columns="duration")
+    frame.to_parquet(buffer)
     return buffer.getvalue()
 
 
