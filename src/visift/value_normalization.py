@@ -1,4 +1,4 @@
-from collections.abc import Hashable, Iterable
+from collections.abc import Hashable, Iterable, Iterator
 
 import numpy as np
 import pandas as pd
@@ -15,6 +15,68 @@ BOOLEAN_TEXT_TO_NUMBER = {
     "off": 0.0,
     "0": 0.0,
 }
+
+
+# As Python strings, texts take up to 4 bytes per character. What needs them reads a
+# long text column in parts of about this many bytes, so that they are never all in
+# memory a second time, and can stop at the first part that settles its answer.
+PART_BYTES = 1 << 20
+
+
+def text_parts(series: pd.Series) -> Iterator[pd.Series]:
+    """
+    A column of texts in consecutive parts of about PART_BYTES. Any other column
+    comes whole, because what pandas makes of a mix of values depends on all of
+    them: 1 and True are one distinct value, for example, and the first one counts.
+    """
+
+    sample = series
+
+    if series.dtype == object:
+        # Every text is an object of its own here: a thousand of them give the size.
+        sample = series.iloc[:: len(series) // 1_000 + 1]
+        is_text = pd.api.types.infer_dtype(series, skipna=True) == "string"
+    else:
+        is_text = isinstance(series.dtype, pd.StringDtype)
+
+    rows = max(len(series), 1)
+
+    if is_text:
+        size = sample.memory_usage(index=False, deep=True)
+        rows = max(PART_BYTES * len(sample) // max(size, 1), 1)
+
+    for start in range(0, len(series), rows):
+        yield series.iloc[start : start + rows]
+
+
+def distinct_count(series: pd.Series) -> int:
+    """
+    series.nunique(), which copies every distinct text. In a column with many long
+    texts, only those whose hash comes up again are compared, a sixteenth at a time.
+    """
+
+    parts = list(text_parts(series))
+
+    if len(parts) < 16 or len(parts[0]) > 4_096:
+        return int(series.nunique())
+
+    hashes = np.concatenate(
+        [
+            np.fromiter(map(hash, part.dropna().to_numpy(object)), np.int64)
+            for part in parts
+        ]
+    )
+    _, positions, counts = np.unique(hashes, return_inverse=True, return_counts=True)
+
+    # The same text has the same hash, so all of its rows are in one group.
+    group = np.full(len(series), -1)
+    group[series.notna().to_numpy()] = np.where(
+        counts[positions] > 1, positions % 16, -1
+    )
+
+    return int((counts == 1).sum()) + sum(
+        len(set(series[group == number].to_numpy(object))) for number in range(16)
+    )
 
 
 def is_boolean_like_series(series: pd.Series) -> bool:
@@ -114,12 +176,17 @@ def clock_only_mask(series: pd.Series) -> np.ndarray:
         series
     ):
         return np.zeros(len(series), dtype=bool)
-    text = series.astype(str)
-    mask = text.str.fullmatch(CLOCK_ONLY_PATTERN, case=False)
-    # pandas 2 keeps the accessor on the Series. That cycle would keep a copy of
-    # each text column in memory until Python's garbage collector runs.
-    vars(text).pop("str", None)
-    return mask.to_numpy(dtype=bool, na_value=False) & series.notna().to_numpy()
+    masks = [np.zeros(0, dtype=bool)]
+    for part in text_parts(series):
+        text = part.astype(str)
+        mask = text.str.fullmatch(CLOCK_ONLY_PATTERN, case=False)
+        # pandas 2 keeps the accessor on the Series. That cycle would keep a copy of
+        # each text column in memory until Python's garbage collector runs.
+        vars(text).pop("str", None)
+        masks.append(
+            mask.to_numpy(dtype=bool, na_value=False) & part.notna().to_numpy()
+        )
+    return np.concatenate(masks)
 
 
 def to_datetimes(series: pd.Series, format: str | None = None) -> pd.Series:

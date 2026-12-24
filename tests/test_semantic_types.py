@@ -1,9 +1,12 @@
+import tracemalloc
+
 import numpy as np
 import pandas as pd
 import pytest
 
 from tests.conftest import FIXTURES
-from visift.semantic_types import classify_column
+from visift import semantic_types, value_normalization
+from visift.semantic_types import check_type_override, classify_column
 
 N = 200
 _rng = np.random.default_rng(0)
@@ -141,3 +144,83 @@ def test_month_names_never_reach_a_chart_as_year_one():
     for rec in recs:
         assert rec.chart != "line"
         assert "0001" not in str(rec.takeaway)
+
+
+# --------------------------------------------------
+# Long text is checked in parts
+# --------------------------------------------------
+
+_DAYS = [str(day.date()) for day in pd.date_range("2024-01-01", periods=100)]
+_TEXTS = [f"note {i} 😀" for i in range(100)]
+_ZONES = ["2024-01-01T00:00:00+01:00", "2024-07-01T00:00:00+02:00"]
+_ANSWERS = ["yes", "No ", " YES"] * 30
+
+IN_PARTS = {
+    "text": ("notes", _TEXTS, "text"),
+    "a few texts": ("group", ["Zürich 😀", "Bern", "Genf"] * 30, "categorical"),
+    "dates": ("when", _DAYS, "datetime"),
+    "9 in 10 are dates": ("when", _DAYS[:90] + _TEXTS[:10], "datetime"),
+    "9 in 10 are dates, from the 11th": ("when", _TEXTS[:10] + _DAYS[:90], "datetime"),
+    "fewer are dates": ("when", _DAYS[:89] + _TEXTS[:11], "text"),
+    "fewer are dates, from the 12th": ("when", _TEXTS[:11] + _DAYS[:89], "text"),
+    # Not the same in every version of pandas. All of a column is read with the
+    # precision that any of its values needs, for example, and the year 3000 is out
+    # of range in nanoseconds.
+    "precisions": (
+        "when",
+        ["3000-01-01"] * 12 + _DAYS[:87] + ["2024-01-01 00:00:00.123456789"],
+        None,
+    ),
+    "time zones": ("when", _ZONES[:1] * 50 + _ZONES[1:] * 50, None),
+    "a time zone or none": ("when", _ZONES[:1] * 50 + _DAYS[:50], None),
+    "dates and gaps": ("when", [None] * 20 + _DAYS[:40] + [None] * 40, "datetime"),
+    "yes and no": ("done", _ANSWERS, "boolean"),
+    "yes, no and more": ("done", [*_ANSWERS, "maybe"], "categorical"),
+    "only yes": ("done", ["yes"] * 90, "categorical"),
+    "months": ("month", ["Jan", "MARCH ", "dec"] * 30, "categorical"),
+    "weekdays": ("weekday", ["Mon", "tue", " Sunday"] * 30, "categorical"),
+    # 1 and True are one distinct value: the first of them.
+    "mixed values": ("done", [1, 0, True, "0"] * 25, "boolean"),
+    "identifiers": ("user_id", _TEXTS, "identifier"),
+    "identifiers and gaps": ("user_id", _TEXTS[:60] + [None] * 40, "identifier"),
+    "nothing": ("notes", [None] * 90, "empty"),
+}
+
+
+@pytest.mark.parametrize("part", [1, 100, 1_000])
+@pytest.mark.parametrize(
+    ("name", "values", "expected"), IN_PARTS.values(), ids=list(IN_PARTS)
+)
+def test_types_do_not_depend_on_the_size_of_a_part(
+    name, values, expected, part, monkeypatch
+):
+    series = pd.Series(values, name=name)
+    whole = classify_column(series)
+    assert expected in (whole, None)
+    monkeypatch.setattr(value_normalization, "PART_BYTES", part)
+    assert classify_column(series) == whole
+
+
+def test_the_type_of_long_text_takes_little_memory_and_few_date_checks(monkeypatch):
+    texts = pd.Series([f"{i} " + "Lovely flat 😀 " * 150 for i in range(4_000)])
+    texts.name = "month"  # or its values aren't compared with the names of months
+    copied = 4 * sum(map(len, texts))  # in Python, where an emoji is in every text
+    read = []
+    to_datetimes = semantic_types.to_datetimes
+
+    def count(series, **options):
+        read.append(len(series))
+        return to_datetimes(series, **options)
+
+    monkeypatch.setattr(semantic_types, "to_datetimes", count)
+    tracemalloc.start()
+    try:
+        assert classify_column(texts) == "text"
+        assert "fewer than 90%" in check_type_override(texts, "datetime")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+
+    assert peak < copied / 3
+    # A tenth of the values, and the rest of the part that they end in, settle it.
+    assert sum(read) < 2 * (0.1 * len(texts) + 600)

@@ -1,4 +1,5 @@
 import re
+from collections.abc import Iterator
 from typing import Any
 
 import numpy as np
@@ -7,7 +8,9 @@ import pandas as pd
 from visift.value_normalization import (
     clock_only_mask,
     coerce_numeric_or_boolean,
+    distinct_count,
     finite_series,
+    text_parts,
     to_datetimes,
 )
 
@@ -56,9 +59,51 @@ def values_are_integer_like(series: pd.Series) -> bool:
     return bool((fractional <= 1e-9).all())
 
 
+def _normalized_values(series: pd.Series) -> Iterator[str]:
+    """The values in lowercase, without spaces around them. Missing values and most
+    repeats are left out."""
+
+    for part in text_parts(series):
+        for value in part.dropna().unique():
+            yield str(value).strip().lower()
+
+
 # ==================================================
 # DATETIME
 # ==================================================
+
+
+def _dates(series: pd.Series) -> pd.Series | None:
+    """The values read as dates, without the missing ones, or None if fewer than 90% of
+    them are dates. Clock-only values ("12:30") are not dates: they stay unparsed."""
+
+    total = series.count()
+    read: list[pd.Series] = []
+    failed = 0
+
+    for part in text_parts(series):
+        values = part.dropna()
+
+        if values.empty:
+            continue
+
+        read.append(to_datetimes(values, format="mixed"))
+        failed += int(read[-1].isna().sum())
+
+        if (total - failed) / total < 0.90:
+            return None  # whatever the rest holds
+
+    if len(read) <= 1:
+        return read[0] if read else None
+
+    if len({str(part.dtype) for part in read}) == 1 and read[0].dtype != object:
+        return pd.concat(read)
+
+    # pandas picks the precision and the time zone for all of the values together.
+    del read
+    converted = to_datetimes(series.dropna(), format="mixed")
+
+    return None if converted.notna().mean() < 0.90 else converted
 
 
 def detect_datetime(series: pd.Series) -> bool:
@@ -66,21 +111,13 @@ def detect_datetime(series: pd.Series) -> bool:
     Determine whether a non-numeric column is probably datetime data.
     """
 
-    non_null = series.dropna()
-
-    if non_null.empty:
-        return False
-
     try:
-        # Clock-only values ("12:30") are not dates: they stay unparsed.
-        converted = to_datetimes(non_null, format="mixed")
-
-        success_rate = converted.notna().mean()
+        converted = _dates(series)
 
     except Exception:
         return False
 
-    if success_rate < 0.90:
+    if converted is None:
         return False
 
     # Text with no year in it ("Jan", "March", "Jan 5") parses to year 1.
@@ -103,20 +140,16 @@ def is_clock_only_text(series: pd.Series) -> bool:
     """Every value is a time of day with no date: "12:30", "12:30:45",
     "1:30 PM"."""
 
-    non_null = series.dropna()
-
-    return not non_null.empty and bool(clock_only_mask(non_null).all())
+    return not series.isna().all() and all(
+        clock_only_mask(part.dropna()).all() for part in text_parts(series)
+    )
 
 
 def is_calendar_label_text(series: pd.Series) -> bool:
-    non_null = series.dropna()
-
-    if non_null.empty:
+    if series.isna().all():
         return False
 
     column_name = normalize_column_name(series)
-
-    normalized_values = {str(value).strip().lower() for value in non_null.unique()}
 
     month_names = {
         "jan",
@@ -166,10 +199,10 @@ def is_calendar_label_text(series: pd.Series) -> bool:
     }
 
     if column_name in {"month", "mnth", "month_name"}:
-        return bool(normalized_values and normalized_values.issubset(month_names))
+        return all(value in month_names for value in _normalized_values(series))
 
     if column_name in {"weekday", "dayofweek", "day_of_week", "dow"}:
-        return bool(normalized_values and normalized_values.issubset(weekday_names))
+        return all(value in weekday_names for value in _normalized_values(series))
 
     return False
 
@@ -190,12 +223,8 @@ def is_identifier(series: pd.Series) -> bool:
         UUID
     """
 
-    non_null = series.dropna()
-
-    if non_null.empty:
+    if series.isna().all():
         return False
-
-    unique_ratio = non_null.nunique() / len(non_null)
 
     column_name = normalize_column_name(series)
 
@@ -208,9 +237,7 @@ def is_identifier(series: pd.Series) -> bool:
     )
 
     # IDs are usually almost completely unique.
-    highly_unique = unique_ratio >= 0.95
-
-    return name_suggests_id and highly_unique
+    return name_suggests_id and bool(distinct_count(series) / series.count() >= 0.95)
 
 
 # ==================================================
@@ -584,13 +611,6 @@ def is_boolean_text(series: pd.Series) -> bool:
         "1" / "0"
     """
 
-    non_null = series.dropna()
-
-    if non_null.empty:
-        return False
-
-    normalized_values = {str(value).strip().lower() for value in non_null.unique()}
-
     recognized_pairs = (
         {"yes", "no"},
         {"true", "false"},
@@ -599,7 +619,15 @@ def is_boolean_text(series: pd.Series) -> bool:
         {"1", "0"},
     )
 
-    return any(normalized_values == pair for pair in recognized_pairs)
+    found: set[str] = set()
+
+    for value in _normalized_values(series):
+        found.add(value)
+
+        if not any(found <= pair for pair in recognized_pairs):
+            return False
+
+    return found in recognized_pairs
 
 
 def is_boolean_numeric(series: pd.Series) -> bool:
@@ -759,9 +787,9 @@ def classify_column(series: pd.Series) -> str:
     """
 
     series = finite_series(series)
-    non_null = series.dropna()
+    row_count = int(series.count())
 
-    if non_null.empty:
+    if row_count == 0:
         return "empty"
 
     # --------------------
@@ -786,7 +814,7 @@ def classify_column(series: pd.Series) -> str:
     # Numeric
     # --------------------
     if pd.api.types.is_numeric_dtype(series):
-        unique_count = non_null.nunique()
+        unique_count = series.nunique()
 
         # Geographic values should not be treated as quantities.
         if is_geographic(series):
@@ -842,9 +870,7 @@ def classify_column(series: pd.Series) -> str:
         if detect_datetime(series):
             return "datetime"
 
-        unique_count = non_null.nunique()
-        row_count = len(non_null)
-
+        unique_count = distinct_count(series)
         unique_ratio = unique_count / row_count
 
         # Highly unique strings are more likely to be
@@ -924,8 +950,7 @@ def check_type_override(series: pd.Series, semantic_type: str) -> str | None:
         if len(non_null) == 0:
             return "fewer than 90% of its values parse as dates"
         clock_only = float(clock_only_mask(non_null).mean())
-        parsed = to_datetimes(non_null.astype(str), format="mixed")
-        if parsed.notna().mean() < 0.9:
+        if _dates(non_null.astype(str)) is None:
             if clock_only > 0.1:
                 share = "all" if clock_only == 1 else f"{clock_only:.0%}"
                 return (

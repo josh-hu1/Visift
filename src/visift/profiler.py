@@ -4,7 +4,7 @@ import pandas as pd
 
 from visift.semantic_types import check_type_override, classify_column, is_row_number
 from visift.types import CategorySummary, ColumnProfile, DatasetProfile, NumericSummary
-from visift.value_normalization import finite_series
+from visift.value_normalization import distinct_count, finite_series
 
 
 def profile_numeric_column(series: pd.Series) -> NumericSummary:
@@ -61,7 +61,7 @@ def profile_column(
     inferred = classify_column(series)
     semantic_type = semantic_type or inferred
 
-    unique_count = int(series.nunique(dropna=True))
+    unique_count = distinct_count(series)
 
     profile: ColumnProfile = {
         "name": str(series.name),
