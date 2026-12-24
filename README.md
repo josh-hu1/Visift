@@ -455,7 +455,9 @@ Visift/
     ├── app-preview.png
     ├── demo.gif
     ├── save-reopen.gif
-    └── simpson-penguins.png
+    ├── simpson-penguins.png
+    ├── upload-preview.png
+    └── upload-preview-narrow.png
 ```
 
 ---
@@ -580,9 +582,9 @@ If your data shouldn't be on a shared server, run Visift on your own machine.
 
 ### Save an analysis and reopen it later
 
-![Saving an analysis in Visift and reopening it in a new session](assets/save-reopen.gif)
+![Uploading a file to Visift, checking it, saving the analysis and reopening it in a new session](assets/save-reopen.gif)
 
-40 s demo (pauses shortened) on a made-up customer table: upload it, pick **Churned** as the outcome, pin a chart, save, reload the page for a new session, then reopen the file. The outcome and the pinned chart come back, and the scores are recomputed. It was recorded before uploads opened in **Check your data**, so it doesn't show that step.
+50 s demo (pauses shortened) on a made-up customer table: upload it, and under **Check your data** set `Support calls` to Categorical, leave out `Notes` and pick **Churned** as the outcome. Click **Analyze**, pin a chart, save, reload the page for a new session, then reopen the file. The outcome, the type and the pinned chart come back, and the scores are recomputed.
 
 For example, with `customers.csv`:
 
