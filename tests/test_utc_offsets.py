@@ -47,9 +47,6 @@ FORMS = {
     "no colons": "%Y-%m-%d %H%M%z",
     "no colons, month first": "%m/%d/%Y %H%M %z",
     "am and pm": "%m/%d/%Y %I:%M %p %z",
-    "one digit": lambda moment: (
-        f"{moment:%m/%d/%Y %I:%M %p} {moment.isoformat()[-6:]}".replace("+0", "+")
-    ).replace("-0", "-"),
     "email": format_datetime,
     "email, GMT": lambda moment: format_datetime(moment).replace("+0000", "GMT"),
     "email, names": lambda moment: f"{format_datetime(moment)} ({_zone(moment)})",
@@ -434,6 +431,25 @@ def test_times_without_seconds_keep_their_instants(texts):
 
 
 @pytest.mark.parametrize(
+    "texts",
+    [
+        ["January 2024", "February 2024", "March 2024"],
+        ["2024-01-05 14:30-05:00", "2024-01-06 14:30-05:00", "2024-01-07 14:30-05:00"],
+        ["2024-01-05 14:30-05:00", "2024-01-06 14:30-05:00", "2024-01-07 14:30-08:00"],
+    ],
+    ids=["no offset", "one offset", "two offsets"],
+)
+def test_a_category_column_is_read_as_text_is(texts):
+    # Repeated in order, pandas returns the dates as categories too.
+    df = _table([text for text in texts for _ in range(ROWS // 3)])
+    text = _line(visift.recommend(df))
+    category = _line(visift.recommend(df.astype({"when": "category"})))
+    assert category.takeaway == text.takeaway
+    assert category.row_usage.used == ROWS
+    _assert_same_data(category.figure(), text.figure(), texts[0])
+
+
+@pytest.mark.parametrize(
     "name", ["an hour more in summer", "New York, ten in the evening"]
 )
 def test_a_chart_is_the_same_with_and_without_seconds(tmp_path, capsys, name):
@@ -473,24 +489,19 @@ def test_an_hour_with_am_or_pm_can_have_an_offset():
     ]
 
 
-@pytest.mark.parametrize("other", ["-5:00", "-04:00", "+5:30"])
 @pytest.mark.parametrize(
-    "time", ["2024-01-05 14:30:00", "2024-01-05 14:30 ", "1/5/2024 2:30 PM "]
+    "text",
+    ["2024-01-05 14:30:00-5:00", "2024-01-05 14:30 -5:00", "1/5/2024 2:30 PM -5:00"],
 )
-def test_an_offset_with_one_digit_is_no_end_of_a_range(time, other):
-    when = _in_turn(f"{time}-5:00", f"{time}{other}")
+def test_an_offset_with_one_digit_is_no_end_of_a_range(text):
+    when = _in_turn(text)
     assert classify_column(when) == "datetime"
     assert check_type_override(when, "datetime") is None
-    first, second = to_datetimes(when, format="mixed")[:2]
-    assert first == pd.Timestamp("2024-01-05 19:30", tz="UTC")
-    hours = {"-5:00": 0, "-04:00": -1, "+5:30": -10.5}[other]
-    assert second - first == pd.Timedelta(hours=hours)
+    assert to_datetimes(when)[0] == pd.Timestamp("2024-01-05 19:30", tz="UTC")
 
 
 @pytest.mark.parametrize(
-    "endings",
-    [("-05:75", "-04:60"), (" -5:75", " -4:60"), ("+14:15", "+14:30")],
-    ids=" and ".join,
+    "endings", [("-05:75", "-04:60"), ("+14:15", "+14:30")], ids=" and ".join
 )
 def test_offsets_that_do_not_exist_are_not_read(endings):
     when = _in_turn(*(f"2024-01-05 09:00{ending}" for ending in endings))

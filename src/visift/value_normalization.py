@@ -231,8 +231,7 @@ _UTC_OFFSET = (
     r"(?:\d[^\d:]+\d{1,2}(?::\d{2}(?::\d{2})?(?:[.,]\d+)?|\s*[AaPp]\.?[Mm]\.?)"
     rf"|(?:\d[Tt]\d{{2}}(?:\d{{2}}){{0,2}}|^{_DATE_AND_HHMM})(?:[.,]\d+)?)\s*"
     r"(?:[AaPp]\.?[Mm]\.?\s*)?(?:\d{4}\s+)?"
-    r"([Zz]|UTC|GMT|[+-](?:\d{2}(?::?[0-5]\d){0,2}|\d:[0-5]\d))\s*"
-    r"(?:\([A-Za-z ]+\)\s*|\s\d{4}\s*)?$"
+    r"([Zz]|UTC|GMT|[+-]\d{2}(?::?[0-5]\d){0,2})\s*(?:\([A-Za-z ]+\)\s*|\s\d{4}\s*)?$"
 )
 # Ahead of UTC to most programs, but behind it to some, pandas among them.
 AMBIGUOUS_OFFSET = r"\d\s*(?:[AaPp][Mm]\s*)?(?:UTC|GMT)[+-]\d{1,2}(?::?\d{2})?\s*$"
@@ -250,10 +249,8 @@ def utc_offsets(series: pd.Series) -> pd.Series:
     vars(text).pop("str", None)  # see clock_only_mask
     seconds = {}
     for offset in offsets.dropna().unique():
-        parts = map(int, re.findall(r"\d\d?", offset))
-        ahead = sum(
-            part * unit for part, unit in zip(parts, (3600, 60, 1), strict=False)
-        )
+        digits = re.sub(r"\D", "", offset).ljust(6, "0")
+        ahead = int(digits[:2]) * 3600 + int(digits[2:4]) * 60 + int(digits[4:])
         ahead = -ahead if offset.startswith("-") else ahead
         seconds[offset] = ahead if -12 <= ahead / 3600 <= 14 else np.nan
     return offsets.map(seconds)
@@ -283,7 +280,7 @@ def _read_with_one_offset(series: pd.Series, format: str | None) -> pd.Series | 
         dates = pd.to_datetime(series, errors="coerce", format=format)
     except (TypeError, ValueError):  # pandas 3
         return None
-    if not pd.api.types.is_datetime64_any_dtype(dates):  # pandas 2: object, category
+    if dates.dtype == object:  # pandas 2
         return None
 
     # pandas gives no error if the first date has no offset and texts after it do, or if
@@ -311,6 +308,11 @@ def to_datetimes(series: pd.Series, format: str | None = None) -> pd.Series:
     date with no offset stays unparsed: nothing says which instant it is.
     """
 
+    if isinstance(series.dtype, pd.CategoricalDtype):
+        # pandas can return the dates as categories too. These have no order, and on
+        # pandas 2 they can have different UTC offsets.
+        series = series.astype(object)
+
     for pattern in (NO_DATE_PATTERN, TIME_RANGE_PATTERN):
         mask = clock_only_mask(series, pattern)
         if mask.any():
@@ -322,8 +324,7 @@ def to_datetimes(series: pd.Series, format: str | None = None) -> pd.Series:
         return dates
 
     text = series.astype(str)
-    # As objects, because a categorical column takes no new values.
-    series = series.astype(object).where(utc_offsets(series).notna())
+    series = series.where(utc_offsets(series).notna())
     series = series.mask(
         text.str.contains(ZERO_OFFSET_WORD),
         text.str.replace(ZERO_OFFSET_WORD, "+00:00", regex=True),
