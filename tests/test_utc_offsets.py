@@ -47,6 +47,9 @@ FORMS = {
     "no colons": "%Y-%m-%d %H%M%z",
     "no colons, month first": "%m/%d/%Y %H%M %z",
     "am and pm": "%m/%d/%Y %I:%M %p %z",
+    "one digit": lambda moment: (
+        f"{moment:%m/%d/%Y %I:%M %p} {moment.isoformat()[-6:]}".replace("+0", "+")
+    ).replace("-0", "-"),
     "email": format_datetime,
     "email, GMT": lambda moment: format_datetime(moment).replace("+0000", "GMT"),
     "email, names": lambda moment: f"{format_datetime(moment)} ({_zone(moment)})",
@@ -342,6 +345,8 @@ def test_an_offset_that_programs_read_either_way_is_not_guessed():
         ("9:00 AM-10:30 AM", "10:30 AM-12:00 PM"),
         ("10:30+01:00", "09:00+02:00", "13:00Z"),
         ("10:30Z", "09:00Z"),
+        ("10:30:00 -5:00", "9:00 PM -5:00"),
+        ("10:30+5:30", "9:00-5"),
         ("3:10-05", "2:15-10", "1:20-03"),
         ("2024-01-05 13:00-14:15", "2024-02-07 09:00-17:00"),
     ],
@@ -463,8 +468,27 @@ def test_an_hour_with_am_or_pm_can_have_an_offset():
     ]
 
 
-def test_an_offset_of_more_than_59_minutes_is_none():
-    when = _in_turn("2024-01-05 09:00-05:75", "2024-01-06 09:00-04:60")
+@pytest.mark.parametrize("other", ["-5:00", "-04:00", "+5:30"])
+@pytest.mark.parametrize(
+    "time", ["2024-01-05 14:30:00", "2024-01-05 14:30 ", "1/5/2024 2:30 PM "]
+)
+def test_an_offset_with_one_digit_is_no_end_of_a_range(time, other):
+    when = _in_turn(f"{time}-5:00", f"{time}{other}")
+    assert classify_column(when) == "datetime"
+    assert check_type_override(when, "datetime") is None
+    first, second = to_datetimes(when, format="mixed")[:2]
+    assert first == pd.Timestamp("2024-01-05 19:30", tz="UTC")
+    hours = {"-5:00": 0, "-04:00": -1, "+5:30": -10.5}[other]
+    assert second - first == pd.Timedelta(hours=hours)
+
+
+@pytest.mark.parametrize(
+    "endings",
+    [("-05:75", "-04:60"), (" -5:75", " -4:60"), ("+14:15", "+14:30")],
+    ids=" and ".join,
+)
+def test_offsets_that_do_not_exist_are_not_read(endings):
+    when = _in_turn(*(f"2024-01-05 09:00{ending}" for ending in endings))
     assert classify_column(when) != "datetime"
     assert check_type_override(when, "datetime") is not None
 

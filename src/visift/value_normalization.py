@@ -172,7 +172,7 @@ CLOCK_ONLY_PATTERN = (
 # pandas 3 would take the one in "101 10:30-12:00" for a year.
 NO_DATE_PATTERN = (
     rf"(?:{CLOCK_ONLY_PATTERN}|(?:\d{{1,4}}\s)?{CLOCK_ONLY_PATTERN}"
-    r"(?:z|utc|gmt|[+-]\d{2}(?::?\d{2})?)\s*)"
+    r"(?:z|utc|gmt|[+-]\d{1,2}(?::?\d{2})?)\s*)"
 )
 # A time without colons is one only after a whole date: "2024-01-05 0900".
 _DATE_AND_HHMM = (
@@ -180,20 +180,22 @@ _DATE_AND_HHMM = (
 )
 # Browsers write a no-break space before AM. It isn't in the \s of pyarrow (pandas 3).
 _AM_PM = "[\\s\u00a0\u202f]*" + _MERIDIEM
-# After a time and a dash, the end of a range that can't be a UTC offset: "5:00", "17:00",
-# "12:30", "05:00 PM", "10:00+01:00", "2024-01-05 17:00".
+# After a time and a dash, the end of a range that can't be a UTC offset: "17:00", "12:30",
+# "05:00 PM", "10:00+01:00", "2024-01-05 17:00".
 _END_OF_RANGE = (
-    r"(?:\d:|1[3-9]|[2-9]\d|12:?(?:0[1-9]|[1-5]\d)"
+    r"(?:1[3-9]|[2-9]\d|12:?(?:0[1-9]|[1-5]\d)"
     rf"|\d{{1,2}}(?::?\d{{2}})?(?:{_AM_PM}|\s*[-+t]\d))"
 )
 # A range of times that is written as one, with or without a date. pandas would take its
 # end for the UTC offset or for the time. Nothing else is one: after a date, a time and a
 # dash, what is written like an offset is an offset, as in "2024-01-05 09:00-10:00".
 TIME_RANGE_PATTERN = (
-    rf"(?:(?s:.*)\d(?::\d{{2}}|{_AM_PM})|{_DATE_AND_HHMM})"
+    # "9:00-5:00", but not "9:00:00 -5:00" or "9:00 AM -5:00".
+    r"(?:[^:]*:\d{2}-\d:"
+    rf"|(?:(?s:.*)\d(?::\d{{2}}|{_AM_PM})|{_DATE_AND_HHMM})"
     rf"(?:\s*-{_END_OF_RANGE}"
     # "09:00/10:00", "09:00/PT1H", "09:00..10:00"
-    rf"|[^/]{{0,20}}(?:/|\.\.)\.?\s*(?:pt?\d|t?\d{{1,2}}(?::|{_AM_PM})))(?s:.*)"
+    rf"|[^/]{{0,20}}(?:/|\.\.)\.?\s*(?:pt?\d|t?\d{{1,2}}(?::|{_AM_PM}))))(?s:.*)"
 )
 
 
@@ -229,7 +231,8 @@ _UTC_OFFSET = (
     r"(?:\d[^\d:]+\d{1,2}(?::\d{2}(?::\d{2})?(?:[.,]\d+)?|\s*[AaPp]\.?[Mm]\.?)"
     rf"|(?:\d[Tt]\d{{2}}(?:\d{{2}}){{0,2}}|^{_DATE_AND_HHMM})(?:[.,]\d+)?)\s*"
     r"(?:[AaPp]\.?[Mm]\.?\s*)?(?:\d{4}\s+)?"
-    r"([Zz]|UTC|GMT|[+-]\d{2}(?::?[0-5]\d){0,2})\s*(?:\([A-Za-z ]+\)\s*|\s\d{4}\s*)?$"
+    r"([Zz]|UTC|GMT|[+-](?:\d{2}(?::?[0-5]\d){0,2}|\d:[0-5]\d))\s*"
+    r"(?:\([A-Za-z ]+\)\s*|\s\d{4}\s*)?$"
 )
 # Ahead of UTC to most programs, but behind it to some, pandas among them.
 AMBIGUOUS_OFFSET = r"\d\s*(?:[AaPp][Mm]\s*)?(?:UTC|GMT)[+-]\d{1,2}(?::?\d{2})?\s*$"
@@ -247,8 +250,10 @@ def utc_offsets(series: pd.Series) -> pd.Series:
     vars(text).pop("str", None)  # see clock_only_mask
     seconds = {}
     for offset in offsets.dropna().unique():
-        digits = re.sub(r"\D", "", offset).ljust(6, "0")
-        ahead = int(digits[:2]) * 3600 + int(digits[2:4]) * 60 + int(digits[4:])
+        parts = map(int, re.findall(r"\d\d?", offset))
+        ahead = sum(
+            part * unit for part, unit in zip(parts, (3600, 60, 1), strict=False)
+        )
         ahead = -ahead if offset.startswith("-") else ahead
         seconds[offset] = ahead if -12 <= ahead / 3600 <= 14 else np.nan
     return offsets.map(seconds)
