@@ -9,12 +9,10 @@ import pandas as pd
 from visift.value_normalization import (
     AMBIGUOUS_OFFSET,
     NO_DATE_PATTERN,
-    as_time_ranges,
     clock_only_mask,
     coerce_numeric_or_boolean,
     distinct_count,
     finite_series,
-    may_be_time_ranges,
     offsets_differ,
     text_parts,
     to_datetimes,
@@ -79,13 +77,9 @@ def _normalized_values(series: pd.Series) -> Iterator[str]:
 # ==================================================
 
 
-class UnclearDates(ValueError):
-    """Dates that can't be a time axis without guessing. The message says why, as the
+class UnclearOffsets(ValueError):
+    """Dates whose UTC offsets would have to be guessed. The message says why, as the
     reasons of check_type_override do."""
-
-
-class UnclearOffsets(UnclearDates):
-    """Dates whose UTC offsets would have to be guessed."""
 
     NOTE = "unclear UTC offsets"  # next to the type of such a column
 
@@ -126,7 +120,6 @@ def _dates(series: pd.Series) -> pd.Series | None:
     read: list[pd.Series] = []
     failed = 0
     zones: dict[str, Any] = {}  # a date for each way the column gives a time zone
-    ranges: list[pd.DataFrame | None] = []  # the UTC offsets as ends of ranges of times
 
     for part in text_parts(series):
         values = part.dropna()
@@ -140,7 +133,6 @@ def _dates(series: pd.Series) -> pd.Series | None:
 
         if dates.dt.tz is not None and not found.empty:
             zones.setdefault("UTC offset", found.iloc[0])
-            ranges.append(as_time_ranges(found, dates.dropna()))
             # Next to dates with an offset, those without one are left out.
             others = to_datetimes(missed, format="mixed")
             without = others.notna() & (others.dt.tz is None)
@@ -159,12 +151,6 @@ def _dates(series: pd.Series) -> pd.Series | None:
                     "some programs and behind it to others; write it like +01:00"
                 )
             return None
-
-    if may_be_time_ranges(ranges):
-        raise UnclearDates(
-            f"{zones['UTC offset']} could end in a UTC offset or be a range of times; "
-            "if these are offsets, write the times with seconds, as in 10:30:00-05:00"
-        )
 
     if len(zones) > 1:
         one, other = list(zones.values())[:2]
@@ -1052,7 +1038,7 @@ def check_type_override(series: pd.Series, semantic_type: str) -> str | None:
         clock_only = float(clock_only_mask(non_null, NO_DATE_PATTERN).mean())
         try:
             dates = _dates(non_null.astype(str))
-        except UnclearDates as problem:
+        except UnclearOffsets as problem:
             return str(problem)
         if dates is None:
             if clock_only > 0.1:

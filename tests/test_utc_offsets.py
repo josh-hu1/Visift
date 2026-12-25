@@ -1,6 +1,7 @@
-"""Dates whose UTC offsets differ (issue 106) are the instants they name, in UTC. A
-column where only some dates have an offset, or where the offsets could be the ends of
-ranges of times, is never read as dates by guessing."""
+"""Dates whose UTC offsets differ (issue 106) are the instants they name, in UTC. How a
+date is written decides that, not what else is in the column: a range of times is one
+only if it is written as one. A column where only some dates have an offset is never read
+as dates by guessing."""
 
 import datetime as dt
 import re
@@ -41,12 +42,17 @@ FORMS = {
     " +0100": "%Y-%m-%d %H:%M:%S %z",
     "+01": lambda moment: f"{moment:%Y-%m-%dT%H:%M%z}"[:-2],
     "compact": "%Y%m%dT%H%M%S%z",
+    "compact, no T": "%Y%m%d%H%M%S%z",
+    "compact, no seconds": "%Y%m%d%H%M %z",
+    "no colons": "%Y-%m-%d %H%M%z",
+    "no colons, month first": "%m/%d/%Y %H%M %z",
     "am and pm": "%m/%d/%Y %I:%M %p %z",
     "email": format_datetime,
     "email, GMT": lambda moment: format_datetime(moment).replace("+0000", "GMT"),
     "email, names": lambda moment: f"{format_datetime(moment)} ({_zone(moment)})",
     "UTC": lambda moment: f"{moment:%Y-%m-%d %H:%M %z}".replace("+0000", "UTC"),
     "git": "%a %b %d %H:%M:%S %Y %z",
+    "Twitter": "%a %b %d %H:%M:%S %z %Y",
     "objects": lambda moment: moment,
 }
 FORMS["category"] = FORMS["email, GMT"]
@@ -229,13 +235,18 @@ UNCLEAR = {
         for row, moment in enumerate(_year(8, step=5))
     ],
     "no seconds, one date": [*map(_new_york, _year(0)[1:]), "2024-12-30 00:00"],
+    # Refused for the day without an offset, not as the hours of a schedule.
+    "no seconds, one day": [
+        *(f"{day} 09:00-10:{row:02d}" for row, day in enumerate(DAYS)),
+        "2024-02-01",
+    ],
 }
 
 
 @pytest.mark.parametrize("values", UNCLEAR.values(), ids=list(UNCLEAR))
 def test_a_mix_of_dates_with_and_without_an_offset_is_refused(tmp_path, capsys, values):
     df = _table(values)
-    offsets = re.compile(r"Z$|[+-]0\d:00$")
+    offsets = re.compile(r"Z$|[+-]\d\d:\d\d$")
     with_offset = next(str(value) for value in values if offsets.search(str(value)))
     without = next(str(value) for value in values if not offsets.search(str(value)))
 
@@ -332,8 +343,6 @@ def test_an_offset_that_programs_read_either_way_is_not_guessed():
         ("10:30+01:00", "09:00+02:00", "13:00Z"),
         ("10:30Z", "09:00Z"),
         ("3:10-05", "2:15-10", "1:20-03"),
-        ("2024-01-05 10:30-12:00", "2024-02-07 09:00-10:30", "2024-03-09"),
-        ("2024-01-05 22:00-06:00", "2024-02-07 21:30-05:30"),
         ("2024-01-05 13:00-14:15", "2024-02-07 09:00-17:00"),
     ],
     ids=" and ".join,
@@ -350,52 +359,51 @@ def test_times_with_no_date_and_ranges_of_times_are_no_dates(texts):
     assert problem is not None
 
 
-# Every offset here is in use somewhere, so only the times and the dates can tell.
+def _quarter_hours(sign, last):
+    """2024-01-05 09:00, with each offset from 00:00 to the last hour."""
+
+    offsets = [divmod(minutes, 60) for minutes in range(0, last * 60 + 1, 15)]
+    return [f"2024-01-05 09:00{sign}{hour:02d}:{rest:02d}" for hour, rest in offsets]
+
+
+# Some of these could be hours of a schedule, too, but they are written like offsets.
 NO_SECONDS = {
-    "the same afternoons": ["2024-01-01 14:30-05:00", "2024-07-01 14:30-04:00"] * 30,
-    "one time in New York, one row in 20 in Los Angeles": [
-        *["2024-01-01 14:30-05:00"] * 19,
-        "2024-01-02 14:30-08:00",
+    "one row": ["2024-01-01 14:30-05:00"],
+    "two rows": ["2024-01-01 14:30-05:00", "2024-01-02 09:00-08:00"],
+    "nine o'clock": ["2024-01-05 09:00-05:00", "2024-01-06 09:00-08:00"] * 30,
+    "ten in the evening": ["2024-01-05 22:00-06:00", "2024-01-06 22:00-05:00"] * 30,
+    "midnight": ["2024-01-05 00:00-05:00", "2024-01-06 00:00-06:00"] * 30,
+    "one after the other": [
+        "2024-01-05 08:00-09:00",
+        "2024-01-05 09:00-10:00",
+        "2024-01-05 10:00-12:00",
     ]
-    * 3,
-    "one time in Los Angeles, one row in 20 in New York": [
-        *["2024-01-01 13:30-08:00"] * 19,
-        "2024-01-02 13:30-05:00",
+    * 20,
+    "to midnight": ["2024-01-05 14:00-00:00", "2024-01-06 18:00-00:00"] * 30,
+    "any minute": ["2024-01-05 13:45-07:20", "2024-01-06 09:10-04:56"] * 30,
+    "every quarter hour behind UTC": _quarter_hours("-", 12),
+    "every quarter hour ahead of UTC": _quarter_hours("+", 14),
+    # A sample of the rows doesn't show the third offset.
+    "a long column": [
+        "2024-01-05 14:30-05:00",
+        "2024-01-06 22:00-05:00",
+        "2024-01-07 09:30-07:00",
     ]
-    * 3,
-    "round the clock": [*map(_new_york, _year(0, step=5))],
-    "midnight": [*map(_new_york, _year(0))],
-    "nine in the morning, latest first": [*map(_new_york, _year(9)[::-1])],
-    "ten at night, every day": [*map(_new_york, _year(22, rows=366))],
-    "the first of the month": [
-        f"2024-{month:02d}-01 12:00-0{4 if 3 < month < 11 else 5}:00"
-        for month in range(1, 13)
-    ],
+    * 700,
+    "New York, round the clock": [*map(_new_york, _year(0, step=5))],
+    "New York, ten in the evening": [*map(_new_york, _year(22, rows=366))],
     # At 2:00 on November 3, it is 1:00 again.
-    "the hour that comes twice": [
+    "New York, the hour that comes twice": [
         f"2024-11-0{day} 01:{minute}-0{offset}:00"
         for day, offset in [(1, 4), (2, 4), (3, 4), (3, 5), (4, 5), (5, 5)]
         for minute in ("00", "30")
     ],
-    "half an hour off": [
-        _new_york(moment).replace("-05:00", "-03:30").replace("-04:00", "-02:30")
-        for moment in _year(0)
+    "an hour more in summer": [
+        f"{day:%Y-%m-%d %H:%M}-0{4 if 4 <= day.month <= 10 else 3}:00"
+        for day in _year(18)
     ],
-    "mornings, to the minute": [
-        f"2024-01-{1 + row // 2:02d} {8 + row % 4:02d}:{row * 7 % 60:02d}-0{5 + row % 2}:00"
-        for row in range(ROWS)
-    ],
-    "evenings, to the minute": [
-        f"2024-01-{1 + row // 2:02d} {18 + row % 6}:{row * 7 % 60:02d}-0{5 + row % 2}:00"
-        for row in range(ROWS)
-    ],
-    "the end of a day anywhere on Earth": [
-        "2024-01-05 23:59-12:00",
-        "2024-01-06 23:59-11:00",
-    ],
-    "days in South America": [
-        f"2024-01-{1 + row // 2:02d} {8 + row % 10:02d}:30-0{3 + row % 2}:00"
-        for row in range(ROWS)
+    "an hour more every other day": [
+        f"{day} 22:00-0{5 + row % 2}:00" for row, day in enumerate(DAYS)
     ],
 }
 
@@ -403,7 +411,7 @@ NO_SECONDS = {
 @pytest.mark.parametrize("texts", NO_SECONDS.values(), ids=list(NO_SECONDS))
 def test_times_without_seconds_keep_their_instants(texts):
     instants = [dt.datetime.fromisoformat(text) for text in texts]
-    hours_only = [re.sub(r"(-\d\d):00$", r"\1", text) for text in texts]
+    hours_only = [re.sub(r"([+-]\d\d):00$", r"\1", text) for text in texts]
     month_first = [f"{text[5:7]}/{text[8:10]}/{text[:4]}{text[10:]}" for text in texts]
 
     for written in (texts, hours_only, month_first):
@@ -411,11 +419,13 @@ def test_times_without_seconds_keep_their_instants(texts):
         assert classify_column(when) == "datetime"
         assert check_type_override(when, "datetime") is None
         read = to_datetimes(when, format="mixed")
-        assert str(read.dt.tz) == "UTC"
         assert read.tolist() == instants
+        assert (str(read.dt.tz) == "UTC") == (len(texts) > 1)
 
 
-@pytest.mark.parametrize("name", ["round the clock", "ten at night, every day"])
+@pytest.mark.parametrize(
+    "name", ["an hour more in summer", "New York, ten in the evening"]
+)
 def test_a_chart_is_the_same_with_and_without_seconds(tmp_path, capsys, name):
     csv = tmp_path / "data.csv"
     _table(NO_SECONDS[name]).to_csv(csv, index=False)
@@ -426,8 +436,8 @@ def test_a_chart_is_the_same_with_and_without_seconds(tmp_path, capsys, name):
     assert line.row_usage.used == len(df)
     assert line.figure().layout.xaxis.title.text == "When (UTC)"
     assert " UTC) to about" in line.takeaway
-    if name == "ten at night, every day":
-        # The averages are for months in UTC, where the last night is in January.
+    if name == "New York, ten in the evening":
+        # The averages are for months in UTC, where the last evening is in January.
         assert str(line.figure().data[0].x[-1])[:10] == "2025-01-01"
 
     df["when"] = df["when"].str.replace(r"(:\d\d)-", r"\1:00-", regex=True)
@@ -444,141 +454,111 @@ def test_a_chart_is_the_same_with_and_without_seconds(tmp_path, capsys, name):
     assert line.takeaway[:40] in capsys.readouterr().out
 
 
-def test_other_text_is_no_sign_of_ranges():
-    two_offsets = [*map(_new_york, _year(0))]
-    one_offset = [f"{text[:16]}-05:00" for text in two_offsets]
-    for when, zone in ((two_offsets, "UTC"), (one_offset, "UTC-05:00")):
-        when[7], when[30] = "closed 10:00-17:00", None
-        assert str(to_datetimes(pd.Series(when)).dt.tz) == zone
-        assert classify_column(pd.Series(when, index=[0] * ROWS)) == "datetime"
-        line = _line(visift.recommend(_table(when)))
-        assert line.row_usage.used == ROWS - 2
-
-
-def _seasonal(winter, summer, first=4, last=10):
-    """Ranges of times throughout 2024, with others from the first to the last month."""
-
-    return [
-        f"{day:%Y-%m-%d} {summer if first <= day.month <= last else winter}"
-        for day in _year(0)
+def test_an_hour_with_am_or_pm_can_have_an_offset():
+    when = _in_turn("1/5/2024 2 PM -05:00", "1/6/2024 9am+01:00")
+    assert check_type_override(when, "datetime") is None
+    assert to_datetimes(when, format="mixed")[:2].astype(str).tolist() == [
+        "2024-01-05 19:00:00+00:00",
+        "2024-01-06 08:00:00+00:00",
     ]
 
 
-def _woven(one, other):
-    return [text for pair in zip(one, other, strict=True) for text in pair]
+def test_an_offset_of_more_than_59_minutes_is_none():
+    when = _in_turn("2024-01-05 09:00-05:75", "2024-01-06 09:00-04:60")
+    assert classify_column(when) != "datetime"
+    assert check_type_override(when, "datetime") is not None
 
 
-RANGES = {
-    # A sample of the rows, here every third one, can't settle this.
-    "flights in a long column": [
-        "2024-01-05 14:30-05:00",
-        "2024-01-06 22:00-06:00",
-        "2024-01-07 09:30-07:20",
-    ]
-    * 700,
-    "lessons": [
-        "2024-01-05 08:00-09:00",
-        "2024-01-05 09:00-10:00",
-        "2024-01-05 10:00-12:00",
-    ],
-    "arrivals": ["2024-01-05 08:57-10:00", "2024-01-08 08:41-09:00"],
-    "flights": ["2024-01-05 13:45-07:20", "2024-01-06 09:10-06:00"],
-    "nights at a hotel": [
-        "2024-01-05 14:00-11:00",
-        "2024-01-06 12:00-10:00",
-        "2024-01-07 13:00-09:00",
-    ],
-    "on call": [
-        "2024-01-05 17:00-08:00",
-        "2024-01-06 08:00-08:00",
-        "2024-01-08 15:00-07:00",
-    ],
-    "nights with a few mistakes": [
-        "2024-01-05 14:30-05:00",
-        *["2024-01-06 22:00-06:00", "2024-01-07 21:35-05:00"] * 7,
-    ],
-    "nights with other text": [
-        *["2024-01-05 22:00-06:00", "2024-01-06 21:00-05:00"] * 14,
-        *["n/a", "10:30-12:00"],
-    ],
-    "to midnight": ["2024-01-05 14:00-00:00", "2024-01-06 14:30-05:00"],
-    "clubs": [
-        "2024-01-05 23:00-05:00",
-        "2024-01-06 14:00-04:00",
-        "2024-01-07 10:00-03:00",
-    ],
-    "cafes": [
-        "2024-01-05 07:00-01:00",
-        "2024-01-06 08:00-02:00",
-        "2024-01-07 14:00-02:00",
-    ],
-    "nine to five": ["2024-01-05 09:00-05:00", "2024-01-06 12:30-04:00"],
-    "midnight in two places": ["2024-01-05 00:00-05:00", "2024-01-06 00:00-06:00"],
-    "midnight in three places": _woven(
-        _seasonal("00:00-04:00", "00:00-03:00"), _seasonal("00:00-03:30", "00:00-03:00")
-    ),
-    "a change in September": _seasonal("22:00-06:00", "22:00-05:00", 9, 11)[:55],
-    "a change in January": [
-        f"2024-01-{day:02d} 22:00-0{6 if day < 14 else 5}:00" for day in range(1, 31)
-    ],
-    "every other day in March": [
-        f"2024-03-{day:02d} 22:00-0{5 + day % 2}:00" for day in range(1, 31)
-    ],
-    "two hours less in summer": _seasonal("22:00-07:00", "22:00-05:00"),
-    "an hour later in summer": _seasonal("18:00-03:00", "18:00-04:00"),
-    "two lessons an hour earlier in summer": _woven(
-        _seasonal("08:00-10:00", "07:00-09:00"), _seasonal("09:00-10:00", "08:00-09:00")
-    ),
-}
+def test_a_schedule_that_is_written_like_offsets_can_be_set_to_categorical():
+    df = _table(NO_SECONDS["one after the other"])
+    recs = visift.recommend(df, types={"when": "categorical"})
+    bars = next(rec for rec in recs if rec.chart == "bar").figure().data[0]
+    assert sorted(bars.x) == NO_SECONDS["one after the other"][:3]
 
 
-@pytest.mark.parametrize("texts", RANGES.values(), ids=list(RANGES))
-def test_dates_that_make_sense_as_ranges_of_times_are_not_guessed(texts):
-    df = _table(texts * max(ROWS // len(texts), 1))
-    assert _profile(df)["semantic_type"] in ("categorical", "text")
-    assert "type_note" not in _profile(df)
-    problem = check_type_override(df["when"], "datetime")
-    assert problem == (
-        f"{texts[0]} could end in a UTC offset or be a range of times; if these are "
-        "offsets, write the times with seconds, as in 10:30:00-05:00"
-    )
-    with pytest.raises(ValueError) as refused:
-        visift.recommend(df, types={"when": "datetime"})
-    assert str(refused.value) == f"'when' can't be datetime: {problem}"
+# After the time, none of these goes on like an offset.
+RANGES = [
+    "2024-01-05 09:00-17:00",
+    "2024-01-05 11:00-12:30",
+    "2024-01-05 13:00-22:00",
+    "2024-01-05\n09:00-17:00",
+    "2024-01-05 9:00-5:00",
+    "2024-01-05 9:00 AM-5:00 PM",
+    "2024-01-05 9:00\u202fAM-10:00\u202fAM",  # as browsers write it
+    "2024-01-05 09:00-10:00 am",
+    "2024-01-05 9am-5pm",
+    "2024-01-05 0900-1700",
+    "1/5/2024 0900-1230",
+    "2024-01-05 09:00-10:00 +01:00",
+    "2024-01-05 09:00-10:00-05:00",
+    "2024-01-05 09:00-05:00/10:00-05:00",
+    "2024-01-05 09:00 - 10:00",
+    "2024-01-05 09:00\u201310:00",
+    "2024-01-05 09:00 to 10:00",
+    "2024-01-05 09:00..10:00",
+    "2024-01-05 09:00-2024-01-05 17:00",
+    "2024-01-05T09:00-05T17:00",
+    "2024-01-05T09:00/2024-01-05T10:00",
+    "2024-01-05T09:00/10:00",
+    "2024-01-05T09:00/PT1H",
+    "2024-01-05 9 AM / 5 PM",
+]
+
+
+@pytest.mark.parametrize("rows", [1, 2, ROWS])
+@pytest.mark.parametrize("text", RANGES)
+def test_a_range_that_is_written_as_one_is_no_date(text, rows):
+    for when in (pd.Series([text] * rows), pd.Series([text, RANGES[0]] * rows)):
+        assert classify_column(when) in ("categorical", "text")
+        problem = check_type_override(when, "datetime")
+        assert problem == "fewer than 90% of its values parse as dates"
+        assert check_type_override(when, "categorical") is None
+
+
+def test_no_other_value_changes_how_a_value_is_read():
+    # One text for each offset, the ranges, and other text.
+    dates = {text[16:]: text for texts in NO_SECONDS.values() for text in texts}
+    texts = [*dates.values(), *RANGES, "closed 10:00-17:00", "unknown"]
+    together = to_datetimes(pd.Series(texts), format="mixed")
+    assert together.notna().tolist() == [text in dates.values() for text in texts]
+    for text, instant in zip(texts, together, strict=True):
+        alone = pd.Series([text])
+        assert (classify_column(alone) == "datetime") == (text in dates.values())
+        read = to_datetimes(alone, format="mixed")[0]
+        assert read == instant or (read is pd.NaT and instant is pd.NaT), text
 
 
 @pytest.mark.parametrize("number", [12, 101])
 def test_ranges_after_a_number_are_no_dates(number):
     # pandas 3 takes the number for a day or a year.
     texts = _in_turn(f"{number} 22:00-06:00", f"{number} 21:00-05:00")
-    assert classify_column(texts) != "datetime"
-    assert check_type_override(texts, "datetime") is not None
-
-
-def test_an_offset_that_may_be_the_end_of_a_range_can_be_made_clear():
-    texts = ["2024-01-05 22:00-06:00", "2024-01-06 21:00-05:00"]
-    assert "or be a range of times" in check_type_override(_in_turn(*texts), "datetime")
-    for clear in (
-        [text.replace(":00-", ":00:00-") for text in texts],
-        [text.replace(" ", "T") for text in texts],
-        [text.replace(":00-", ":00 -") for text in texts],
-        [*texts, "2024-07-01 00:00+01:00"],
-    ):
-        dates = to_datetimes(_in_turn(*clear), format="mixed")
-        assert classify_column(_in_turn(*clear)) == "datetime", clear
-        assert str(dates[0]) == "2024-01-06 04:00:00+00:00"
+    for when in (texts, texts[:1]):
+        assert classify_column(when) != "datetime"
+        assert check_type_override(when, "datetime") is not None
 
 
 @pytest.mark.parametrize("hours", [(), (1,), (1, 2)], ids=["none", "one", "two"])
-def test_times_with_no_date_among_dates_are_left_out(tmp_path, hours):
+@pytest.mark.parametrize(
+    "others",
+    [
+        ["10:30-12:00", "9:15+05:00", "09:00Z"],
+        ["2024-01-05 09:00-17:00", "2024-01-05 9:00 AM-5:00 PM"],
+        ["2024-01-05T09:00/10:00", "2024-01-05 9:00-5:00", "12:30", "5 09:00-10:00"],
+    ],
+    ids=["no date", "ranges", "both"],
+)
+def test_times_with_no_date_and_ranges_among_dates_are_left_out(
+    tmp_path, hours, others
+):
     when = [_moment(row, *(hours or [0])).isoformat() for row in range(ROWS)]
     when = when if hours else [text[:19] for text in when]
-    when[0], when[7], when[30] = "10:30-12:00", "9:15+05:00", "09:00Z"
+    for row, text in zip((0, 7, 30, 31), others, strict=False):
+        when[row] = text
     csv = tmp_path / "data.csv"
     _table(when).to_csv(csv, index=False)
     df = pd.read_csv(csv)
     line = _line(visift.recommend(df))
-    assert line.row_usage.excluded == (("When not a date", 3),)
+    assert line.row_usage.excluded == (("When not a date", len(others)),)
     in_utc = line.figure().layout.xaxis.title.text == "When (UTC)"
     assert in_utc == (len(hours) > 1)
     _assert_same_data(line.figure(), _run(line.raw, csv, df), str(hours))

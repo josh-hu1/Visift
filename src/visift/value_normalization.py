@@ -168,15 +168,38 @@ CLOCK_ONLY_PATTERN = (
     rf"|\d{{1,2}}\s*{_MERIDIEM})\s*"
 )
 # The same, or with a UTC offset ("12:30+01:00"), or a range of times ("10:30-12:00"),
-# whose end pandas would take for an offset.
+# whose end pandas would take for an offset. A number before it is no date either:
+# pandas 3 would take the one in "101 10:30-12:00" for a year.
 NO_DATE_PATTERN = (
-    rf"{CLOCK_ONLY_PATTERN}(?:(?:z|utc|gmt|[+-]\d{{2}}(?::?\d{{2}})?)\s*)?"
+    rf"(?:{CLOCK_ONLY_PATTERN}|(?:\d{{1,4}}\s)?{CLOCK_ONLY_PATTERN}"
+    r"(?:z|utc|gmt|[+-]\d{2}(?::?\d{2})?)\s*)"
+)
+# A time without colons is one only after a whole date: "2024-01-05 0900".
+_DATE_AND_HHMM = (
+    r"\s*(?:\d{4}-?\d{2}-?\d{2}[Tt ]?|\d{1,2}/\d{1,2}/\d{4} )\d{4}(?:\d{2})?"
+)
+# Browsers write a no-break space before AM. It isn't in the \s of pyarrow (pandas 3).
+_AM_PM = "[\\s\u00a0\u202f]*" + _MERIDIEM
+# After a time and a dash, the end of a range that can't be a UTC offset: "5:00", "17:00",
+# "12:30", "05:00 PM", "10:00+01:00", "2024-01-05 17:00".
+_END_OF_RANGE = (
+    r"(?:\d:|1[3-9]|[2-9]\d|12:?(?:0[1-9]|[1-5]\d)"
+    rf"|\d{{1,2}}(?::?\d{{2}})?(?:{_AM_PM}|\s*[-+t]\d))"
+)
+# A range of times that is written as one, with or without a date. pandas would take its
+# end for the UTC offset or for the time. Nothing else is one: after a date, a time and a
+# dash, what is written like an offset is an offset, as in "2024-01-05 09:00-10:00".
+TIME_RANGE_PATTERN = (
+    rf"(?:(?s:.*)\d(?::\d{{2}}|{_AM_PM})|{_DATE_AND_HHMM})"
+    rf"(?:\s*-{_END_OF_RANGE}"
+    # "09:00/10:00", "09:00/PT1H", "09:00..10:00"
+    rf"|[^/]{{0,20}}(?:/|\.\.)\.?\s*(?:pt?\d|t?\d{{1,2}}(?::|{_AM_PM})))(?s:.*)"
 )
 
 
 def clock_only_mask(series: pd.Series, pattern: str = CLOCK_ONLY_PATTERN) -> np.ndarray:
     """True where a value is a time of day with no date ("12:30", "1:30 PM",
-    or a datetime.time)."""
+    or a datetime.time), or where its text matches another pattern."""
 
     if pd.api.types.is_numeric_dtype(series) or pd.api.types.is_datetime64_any_dtype(
         series
@@ -196,26 +219,20 @@ def clock_only_mask(series: pd.Series, pattern: str = CLOCK_ONLY_PATTERN) -> np.
 
 
 # The UTC offset a date ends in: "+01:00", "+0100" or "+01", or "Z", "UTC" or "GMT"
-# for none. It comes after a date and a time ("2024-01-05 12:00:00+01:00") or, last,
-# after the year ("Jan 5 12:00:00 2024 +0100"). An email's date can have the name of the
+# for none. It comes after a date and a time ("2024-01-05 12:00+01:00"). The year can be
+# next to it ("Jan 5 12:00:00 2024 +0100"), and an email's date can have the name of the
 # time zone after it, in parentheses. Three endings are left out because they don't
 # settle an offset: "GMT+1" (see AMBIGUOUS_OFFSET), a name such as "CST", which is in
 # use in America, in China and in Cuba, and, without a date, "10:30-12:00", which is a
 # range of times.
 _UTC_OFFSET = (
-    r"\d(?:[^\d:]+\d{1,2}:\d{2}(?::\d{2})?|[Tt]\d{2}(?:\d{2}){0,2})(?:[.,]\d+)?\s*"
+    r"(?:\d[^\d:]+\d{1,2}(?::\d{2}(?::\d{2})?(?:[.,]\d+)?|\s*[AaPp]\.?[Mm]\.?)"
+    rf"|(?:\d[Tt]\d{{2}}(?:\d{{2}}){{0,2}}|^{_DATE_AND_HHMM})(?:[.,]\d+)?)\s*"
     r"(?:[AaPp]\.?[Mm]\.?\s*)?(?:\d{4}\s+)?"
-    r"([Zz]|UTC|GMT|[+-]\d{2}(?::?\d{2}){0,2})\s*(?:\([A-Za-z ]+\)\s*)?$"
+    r"([Zz]|UTC|GMT|[+-]\d{2}(?::?[0-5]\d){0,2})\s*(?:\([A-Za-z ]+\)\s*|\s\d{4}\s*)?$"
 )
 # Ahead of UTC to most programs, but behind it to some, pandas among them.
 AMBIGUOUS_OFFSET = r"\d\s*(?:[AaPp][Mm]\s*)?(?:UTC|GMT)[+-]\d{1,2}(?::?\d{2})?\s*$"
-# With a date and no seconds, it can be either: "2024-01-05 10:30-12:00".
-_OFFSET_OR_RANGE = (
-    r"[^\d:Tt](?P<hour>\d{1,2}):(?P<minute>\d{2})"
-    r"-(?P<end>\d{2})(?::(?P<end_minute>\d{2}))?\s*$"
-)
-# The offsets behind UTC that are in use, in hours.
-_HOURS_BEHIND_UTC = [*range(1, 13), 2.5, 3.5, 4.5, 9.5]
 # As a word, the offset would become a fixed part of the format that pandas takes from
 # the first date. As a number, it fits the dates with other offsets too.
 ZERO_OFFSET_WORD = r"(?:UTC|GMT|z)\s*$"
@@ -235,89 +252,6 @@ def utc_offsets(series: pd.Series) -> pd.Series:
         ahead = -ahead if offset.startswith("-") else ahead
         seconds[offset] = ahead if -12 <= ahead / 3600 <= 14 else np.nan
     return offsets.map(seconds)
-
-
-def as_time_ranges(texts: pd.Series, dates: pd.Series) -> pd.DataFrame | None:
-    """
-    The texts as if they were ranges of times ("2024-01-05 09:00-10:00"): the hour and
-    minute of the start, and the end in hours. None if one of them can't be a range.
-    dates: what they are if they end in a UTC offset.
-    """
-
-    # A sample settles most cases.
-    for rows in (texts.iloc[:: len(texts) // 1_000 + 1], texts):
-        parts = rows.astype(str).str.extract(_OFFSET_OR_RANGE)
-        if parts["hour"].isna().any():
-            return None
-
-    parts = parts.astype(float)
-    parts["end"] += parts.pop("end_minute").fillna(0) / 60
-    parts["date"] = pd.to_datetime(dates, utc=True)
-    return parts
-
-
-def may_be_time_ranges(found: list[pd.DataFrame | None]) -> bool:
-    """
-    Whether dates end in different UTC offsets that could be ends of ranges of times
-    instead. They are offsets if fewer than 90% of them make sense as ranges
-    ("14:30-05:00" doesn't), or if they change between winter and summer as the clocks
-    of one place do. found: as_time_ranges for each part of the column.
-    """
-
-    ranges = [part for part in found if part is not None]
-    if not ranges or len(ranges) < len(found):
-        return False
-
-    parts = pd.concat(ranges, ignore_index=True)
-    hour, end = parts["hour"], parts["end"]
-    start = hour + parts["minute"] / 60
-
-    if end.nunique() < 2:
-        return False
-    if not end.isin(_HOURS_BEHIND_UTC).all():
-        return True
-
-    # A range can end later that day. From a mark of five minutes, it can also last until
-    # the next day, or be written without am and pm, as in "09:00-05:00".
-    next_day = (
-        (hour >= 15)  # a night shift
-        | (hour >= 12) & (end >= 9)  # a night at a hotel
-        | (hour >= 10) & (end <= 4)  # a bar
-        | (end <= 2)  # a subway
-    )
-    on_a_mark = parts["minute"] % 5 == 0
-    makes_sense = [
-        (start <= end) | on_a_mark & next_day,
-        on_a_mark & hour.between(1, 12),
-    ]
-    if max(values.mean() for values in makes_sense) < 0.90:
-        return False
-
-    return not _change_with_summer_time(parts["date"], start, end)
-
-
-def _change_with_summer_time(date: pd.Series, start: pd.Series, end: pd.Series) -> bool:
-    """
-    Whether the hours behind UTC (end) are those of one place in the north: one less from
-    March or April to October or November, at the same times of day (start). In a schedule
-    that is an hour earlier in summer, the start changes too. In the south, the hours
-    change the other way, but so do those of a bar that closes later in summer.
-    """
-
-    if end.nunique() != 2 or end.max() - end.min() != 1:
-        return False
-
-    summer = end == end.min()
-    if start.isin(set(start[summer]) & set(start[~summer])).mean() <= 0.5:
-        return False
-
-    month = date.dt.month
-    if month[summer].isin([12, 1, 2]).any() or month[~summer].between(5, 9).any():
-        return False
-
-    # In the months between, one change in spring and one in fall.
-    season = 2 * date.dt.year + np.where(summer, 0, np.where(month > 9, 1, -1))
-    return season.iloc[date.argsort(kind="stable")].is_monotonic_increasing
 
 
 def _dates_differ_in_offset(series: pd.Series) -> bool:
@@ -366,16 +300,17 @@ def to_datetimes(series: pd.Series, format: str | None = None) -> pd.Series:
     pd.to_datetime(errors="coerce"), except for two kinds of values.
 
     A time of day with no date stays unparsed (NaT) instead of landing on today's date,
-    also with a UTC offset or as a range of times.
+    also with a UTC offset. So does a range of times, with or without a date.
 
     Dates whose UTC offsets differ are the instants they name, in UTC. Among them, a
     date with no offset stays unparsed: nothing says which instant it is.
     """
 
-    mask = clock_only_mask(series, NO_DATE_PATTERN)
-    if mask.any():
-        # Before parsing, so the format is inferred from a real date.
-        series = series.mask(mask)
+    for pattern in (NO_DATE_PATTERN, TIME_RANGE_PATTERN):
+        mask = clock_only_mask(series, pattern)
+        if mask.any():
+            # Before parsing, so the format is inferred from a real date.
+            series = series.mask(mask)
 
     dates = _read_with_one_offset(series, format)
     if dates is not None:

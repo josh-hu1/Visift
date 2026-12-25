@@ -29,6 +29,7 @@ from visift.scoring.engine import (
 )
 from visift.value_normalization import (
     NO_DATE_PATTERN,
+    TIME_RANGE_PATTERN,
     ZERO_OFFSET_WORD,
     clock_only_mask,
     infinite_mask,
@@ -227,13 +228,17 @@ def _line_code(
     else:
         label = data.extra["aggregation_label"]
 
-        if clock_only_mask(df[x], NO_DATE_PATTERN).any():
-            # As in the chart: a time of day with no date is not a date.
-            lines.append(
-                f"data[{x!r}] = data[{x!r}].mask(data[{x!r}].astype(str)"
-                f".str.fullmatch({NO_DATE_PATTERN!r}, case=False))"
-                "  # a time with no date isn't a date"
-            )
+        # As in the chart, some texts that pandas would read are not dates.
+        for pattern, what in (
+            (NO_DATE_PATTERN, "a time with no date"),
+            (TIME_RANGE_PATTERN, "a range of times"),
+        ):
+            if clock_only_mask(df[x], pattern).any():
+                lines.append(
+                    f"data[{x!r}] = data[{x!r}].mask(data[{x!r}].astype(str)"
+                    f".str.fullmatch({pattern!r}, case=False))"
+                    f"  # {what} isn't a date"
+                )
         utc = ""
 
         if data.extra["in_utc"]:
