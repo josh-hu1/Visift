@@ -9,6 +9,7 @@ import pandas as pd
 from visift.value_normalization import (
     AMBIGUOUS_OFFSET,
     NO_DATE_PATTERN,
+    as_time_ranges,
     clock_only_mask,
     coerce_numeric_or_boolean,
     distinct_count,
@@ -125,6 +126,7 @@ def _dates(series: pd.Series) -> pd.Series | None:
     read: list[pd.Series] = []
     failed = 0
     zones: dict[str, Any] = {}  # a date for each way the column gives a time zone
+    ranges: list[pd.DataFrame | None] = []  # the UTC offsets as ends of ranges of times
 
     for part in text_parts(series):
         values = part.dropna()
@@ -138,6 +140,7 @@ def _dates(series: pd.Series) -> pd.Series | None:
 
         if dates.dt.tz is not None and not found.empty:
             zones.setdefault("UTC offset", found.iloc[0])
+            ranges.append(as_time_ranges(found, dates.dropna()))
             # Next to dates with an offset, those without one are left out.
             others = to_datetimes(missed, format="mixed")
             without = others.notna() & (others.dt.tz is None)
@@ -157,7 +160,7 @@ def _dates(series: pd.Series) -> pd.Series | None:
                 )
             return None
 
-    if "UTC offset" in zones and may_be_time_ranges(series):
+    if may_be_time_ranges(ranges):
         raise UnclearDates(
             f"{zones['UTC offset']} could end in a UTC offset or be a range of times; "
             "if these are offsets, write the times with seconds, as in 10:30:00-05:00"

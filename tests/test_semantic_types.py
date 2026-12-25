@@ -184,6 +184,12 @@ IN_PARTS = {
         [f"{day} 22:00-0{5 + row % 2}:00" for row, day in enumerate(_DAYS)],
         "text",
     ),
+    "one time with seconds": (
+        "when",
+        [f"{day} 22:00-0{5 + row % 2}:00" for row, day in enumerate(_DAYS[1:])]
+        + [f"{_DAYS[0]} 22:00:00-05:00"],
+        "datetime",
+    ),
     "dates and gaps": ("when", [None] * 20 + _DAYS[:40] + [None] * 40, "datetime"),
     "yes and no": ("done", _ANSWERS, "boolean"),
     "yes, no and more": ("done", [*_ANSWERS, "maybe"], "categorical"),

@@ -211,7 +211,7 @@ _UTC_OFFSET = (
 AMBIGUOUS_OFFSET = r"\d\s*(?:[AaPp][Mm]\s*)?(?:UTC|GMT)[+-]\d{1,2}(?::?\d{2})?\s*$"
 # With a date and no seconds, it can be either: "2024-01-05 10:30-12:00".
 _OFFSET_OR_RANGE = (
-    r"(?s)^(?P<day>.*)[^\d:Tt](?P<hour>\d{1,2}):(?P<minute>\d{2})"
+    r"[^\d:Tt](?P<hour>\d{1,2}):(?P<minute>\d{2})"
     r"-(?P<end>\d{2})(?::(?P<end_minute>\d{2}))?\s*$"
 )
 # The offsets behind UTC that are in use, in hours.
@@ -237,39 +237,38 @@ def utc_offsets(series: pd.Series) -> pd.Series:
     return offsets.map(seconds)
 
 
-def _range_parts(values: pd.Series) -> pd.DataFrame | None:
-    """The dates as if they were ranges of times: the day, the hour and minute of the
-    start, and the end in hours. None if a UTC offset can't be the end of a range."""
-
-    text = values.astype(str).str.extract(_OFFSET_OR_RANGE)
-    if text["day"][utc_offsets(values).notna()].isna().any():
-        return None
-    parts = text.drop(columns="day").astype(float)
-    parts["end"] += parts.pop("end_minute").fillna(0) / 60
-    parts["day"] = pd.to_datetime(
-        text["day"], errors="coerce", format="mixed", utc=True
-    )
-    return parts.dropna()
-
-
-def may_be_time_ranges(series: pd.Series) -> bool:
+def as_time_ranges(texts: pd.Series, dates: pd.Series) -> pd.DataFrame | None:
     """
-    Whether the dates end in different UTC offsets that could be ends of ranges of times
-    instead: "2024-01-05 09:00-10:00". They are offsets if fewer than 90% of them make
-    sense as ranges ("14:30-05:00" doesn't), or if they change between winter and summer
-    as the clocks of one place do.
+    The texts as if they were ranges of times ("2024-01-05 09:00-10:00"): the hour and
+    minute of the start, and the end in hours. None if one of them can't be a range.
+    dates: what they are if they end in a UTC offset.
     """
-
-    found = []
 
     # A sample settles most cases.
-    for values in (series.iloc[:: len(series) // 1_000 + 1], *text_parts(series)):
-        parts = _range_parts(values)
-        if parts is None:
-            return False
-        found.append(parts)
+    for rows in (texts.iloc[:: len(texts) // 1_000 + 1], texts):
+        parts = rows.astype(str).str.extract(_OFFSET_OR_RANGE)
+        if parts["hour"].isna().any():
+            return None
 
-    parts = pd.concat(found[1:], ignore_index=True)
+    parts = parts.astype(float)
+    parts["end"] += parts.pop("end_minute").fillna(0) / 60
+    parts["date"] = pd.to_datetime(dates, utc=True)
+    return parts
+
+
+def may_be_time_ranges(found: list[pd.DataFrame | None]) -> bool:
+    """
+    Whether dates end in different UTC offsets that could be ends of ranges of times
+    instead. They are offsets if fewer than 90% of them make sense as ranges
+    ("14:30-05:00" doesn't), or if they change between winter and summer as the clocks
+    of one place do. found: as_time_ranges for each part of the column.
+    """
+
+    ranges = [part for part in found if part is not None]
+    if not ranges or len(ranges) < len(found):
+        return False
+
+    parts = pd.concat(ranges, ignore_index=True)
     hour, end = parts["hour"], parts["end"]
     start = hour + parts["minute"] / 60
 
@@ -294,10 +293,10 @@ def may_be_time_ranges(series: pd.Series) -> bool:
     if max(values.mean() for values in makes_sense) < 0.90:
         return False
 
-    return not _change_with_summer_time(parts["day"], start, end)
+    return not _change_with_summer_time(parts["date"], start, end)
 
 
-def _change_with_summer_time(day: pd.Series, start: pd.Series, end: pd.Series) -> bool:
+def _change_with_summer_time(date: pd.Series, start: pd.Series, end: pd.Series) -> bool:
     """
     Whether the hours behind UTC (end) are those of one place in the north: one less from
     March or April to October or November, at the same times of day (start). In a schedule
@@ -312,14 +311,13 @@ def _change_with_summer_time(day: pd.Series, start: pd.Series, end: pd.Series) -
     if start.isin(set(start[summer]) & set(start[~summer])).mean() <= 0.5:
         return False
 
-    month = day.dt.month
+    month = date.dt.month
     if month[summer].isin([12, 1, 2]).any() or month[~summer].between(5, 9).any():
         return False
 
     # In the months between, one change in spring and one in fall.
-    season = 2 * day.dt.year + np.where(summer, 0, np.where(month > 9, 1, -1))
-    moment = day + pd.to_timedelta(start + end, unit="h")
-    return season.iloc[moment.argsort(kind="stable")].is_monotonic_increasing
+    season = 2 * date.dt.year + np.where(summer, 0, np.where(month > 9, 1, -1))
+    return season.iloc[date.argsort(kind="stable")].is_monotonic_increasing
 
 
 def _dates_differ_in_offset(series: pd.Series) -> bool:

@@ -365,7 +365,7 @@ NO_SECONDS = {
     * 3,
     "round the clock": [*map(_new_york, _year(0, step=5))],
     "midnight": [*map(_new_york, _year(0))],
-    "nine in the morning": [*map(_new_york, _year(9))],
+    "nine in the morning, latest first": [*map(_new_york, _year(9)[::-1])],
     "ten at night, every day": [*map(_new_york, _year(22, rows=366))],
     "the first of the month": [
         f"2024-{month:02d}-01 12:00-0{4 if 3 < month < 11 else 5}:00"
@@ -450,6 +450,7 @@ def test_other_text_is_no_sign_of_ranges():
     for when, zone in ((two_offsets, "UTC"), (one_offset, "UTC-05:00")):
         when[7], when[30] = "closed 10:00-17:00", None
         assert str(to_datetimes(pd.Series(when)).dt.tz) == zone
+        assert classify_column(pd.Series(when, index=[0] * ROWS)) == "datetime"
         line = _line(visift.recommend(_table(when)))
         assert line.row_usage.used == ROWS - 2
 
@@ -496,6 +497,10 @@ RANGES = {
         "2024-01-05 14:30-05:00",
         *["2024-01-06 22:00-06:00", "2024-01-07 21:35-05:00"] * 7,
     ],
+    "nights with other text": [
+        *["2024-01-05 22:00-06:00", "2024-01-06 21:00-05:00"] * 14,
+        *["n/a", "10:30-12:00"],
+    ],
     "to midnight": ["2024-01-05 14:00-00:00", "2024-01-06 14:30-05:00"],
     "clubs": [
         "2024-01-05 23:00-05:00",
@@ -540,6 +545,14 @@ def test_dates_that_make_sense_as_ranges_of_times_are_not_guessed(texts):
     with pytest.raises(ValueError) as refused:
         visift.recommend(df, types={"when": "datetime"})
     assert str(refused.value) == f"'when' can't be datetime: {problem}"
+
+
+@pytest.mark.parametrize("number", [12, 101])
+def test_ranges_after_a_number_are_no_dates(number):
+    # pandas 3 takes the number for a day or a year.
+    texts = _in_turn(f"{number} 22:00-06:00", f"{number} 21:00-05:00")
+    assert classify_column(texts) != "datetime"
+    assert check_type_override(texts, "datetime") is not None
 
 
 def test_an_offset_that_may_be_the_end_of_a_range_can_be_made_clear():
