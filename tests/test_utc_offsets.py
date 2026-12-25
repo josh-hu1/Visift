@@ -419,8 +419,13 @@ def test_times_without_seconds_keep_their_instants(texts):
     hours_only = [re.sub(r"([+-]\d\d):00$", r"\1", text) for text in texts]
     month_first = [f"{text[5:7]}/{text[8:10]}/{text[:4]}{text[10:]}" for text in texts]
 
-    for written in (texts, hours_only, month_first):
-        when = pd.Series(written)
+    for written, dtype in (
+        (texts, None),
+        (texts, "category"),
+        (hours_only, None),
+        (month_first, None),
+    ):
+        when = pd.Series(written, dtype=dtype)
         assert classify_column(when) == "datetime"
         assert check_type_override(when, "datetime") is None
         read = to_datetimes(when, format="mixed")

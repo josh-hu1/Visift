@@ -283,7 +283,7 @@ def _read_with_one_offset(series: pd.Series, format: str | None) -> pd.Series | 
         dates = pd.to_datetime(series, errors="coerce", format=format)
     except (TypeError, ValueError):  # pandas 3
         return None
-    if dates.dtype == object:  # pandas 2
+    if not pd.api.types.is_datetime64_any_dtype(dates):  # pandas 2: object, category
         return None
 
     # pandas gives no error if the first date has no offset and texts after it do, or if
