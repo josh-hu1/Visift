@@ -2279,31 +2279,41 @@ def test_the_preview_shows_dates_in_several_formats_as_they_are():
     assert preview["iso"].tolist() == ["Jan 02, 2021"] * 2
 
 
-def _offsets_csv(*endings):
-    """60 noons, a week apart, with these UTC offsets in turn."""
+def _offsets_csv(*endings, time="T12:00:00"):
+    """60 dates, a week apart, with these UTC offsets in turn."""
 
     days = pd.date_range("2024-01-01", periods=60, freq="7D")
     rows = [
-        f"{day:%Y-%m-%d}T12:00:00{endings[i % len(endings)]},"
+        f"{day:%Y-%m-%d}{time}{endings[i % len(endings)]},"
         f"{'ab'[i % 2]},{'xyz'[i % 3]},{i + i % 4},{i % 5 + i % 2 * 3}.5,{i % 7 + 60 - i}"
         for i, day in enumerate(days)
     ]
     return "\n".join(["when,team,shop,sales,cost,visits", *rows]).encode()
 
 
-def test_dates_with_different_utc_offsets_get_a_time_axis_and_are_saved_as_written():
+@pytest.mark.parametrize(
+    ("time", "endings", "instant"),
+    [
+        ("T12:00:00", ("+01:00", "+02:00", "Z"), "11:00"),
+        (" 14:30", ("-05:00", "-08:00"), "19:30"),
+    ],
+    ids=["", "no seconds"],
+)
+def test_dates_with_different_utc_offsets_get_a_time_axis_and_are_saved_as_written(
+    time, endings, instant
+):
     # Issue 106: this ended in an error on pandas 2, and in a text column on pandas 3.
-    data = _offsets_csv("+01:00", "+02:00", "Z")
+    data = _offsets_csv(*endings, time=time)
     app = _open_draft(_pinned_titanic(), data, "offsets.csv")
     sample, columns = (table.value for table in list(app.main.dataframe)[:2])
     assert columns["Inferred type"][0] == "Datetime (shown in UTC)"
-    assert sample["when"][0] == "2024-01-01T12:00:00+01:00"
+    assert sample["when"][0] == f"2024-01-01{time}{endings[0]}"
 
     app = _analyze(_choose(app, types={"when": "Datetime"}))
     assert not _problems(app)
     shown = _on_screen(app)
     assert any("Sales Over When" in heading for heading in shown["headings"])
-    assert any("2024-01-01 11:00 UTC" in text for text in shown["takeaways"])
+    assert any(f"2024-01-01 {instant} UTC" in text for text in shown["takeaways"])
     figures = [json.loads(chart.proto.spec) for chart in app.get("plotly_chart")]
     titles = [f["layout"].get("xaxis", {}).get("title", {}) for f in figures]
     assert "When (UTC)" in [title.get("text") for title in titles]
