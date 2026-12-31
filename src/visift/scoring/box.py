@@ -435,7 +435,7 @@ def eta_squared_score(
     total_variation = ((clean[y] - overall_mean) ** 2).sum()
     if total_variation == 0:
         return 0
-    between_group_variation = 0
+    between_group_variation: float = 0
     for values in pair.group_values:
         group_mean = values.mean()
         between_group_variation += len(values) * (group_mean - overall_mean) ** 2

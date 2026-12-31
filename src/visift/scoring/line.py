@@ -101,7 +101,7 @@ def correlation_reliability_score(p_value: float) -> float:
 
     log_p = np.log10(p_value)
 
-    position = (log_weak - log_p) / (log_weak - log_strong)
+    position: float = (log_weak - log_p) / (log_weak - log_strong)
 
     position = clamp(position, 0, 1)
 
@@ -848,7 +848,7 @@ def seasonality_signal_score(
     # Both forms of evidence must be present.
 
     if spectral_score <= 0 or autocorrelation_score <= 0:
-        signal = 0
+        signal: float = 0
 
     else:
         signal = np.sqrt(spectral_score * autocorrelation_score)

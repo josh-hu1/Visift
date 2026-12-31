@@ -151,7 +151,7 @@ def binary_rate_signal_score(df: pd.DataFrame, x: str, y: str) -> dict[str, Any]
     corrected_maximum = overall_rate + (maximum_rate - overall_rate) * chance_correction
 
     if overall_rate > 0 and corrected_maximum > overall_rate:
-        log2_lift = np.log2(corrected_maximum / overall_rate)
+        log2_lift: float = np.log2(corrected_maximum / overall_rate)
     else:
         log2_lift = 0.0
 

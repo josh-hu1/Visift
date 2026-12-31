@@ -111,7 +111,7 @@ def _spearman(
     # Two columns with values missing in different rows: rank the shared rows.
     differ = (rows < counts) | (rows < counts[:, None])
 
-    for i, j in np.argwhere(np.triu(differ)):
+    for i, j in np.argwhere(np.triu(differ)).tolist():
         shared = present[i] & present[j]
         x, y = _centered_ranks(ranks[i, shared]), _centered_ranks(ranks[j, shared])
         products[i, j] = products[j, i] = x @ y
