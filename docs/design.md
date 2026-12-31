@@ -1,6 +1,6 @@
 # Visift design doc
 
-How Visift decides which charts to show first, why it is built that way, how it was checked, and where it still fails. Every number here comes from the repository (README, `evaluation/results/`, `benchmarks/perf.py`, the source comments) or from the merged pull requests linked next to it.
+How Visift decides which charts to show first, why it is built that way, how it was checked, and where it still fails. Every number here comes from the repository (the [guide](guide.md), `evaluation/results/`, `benchmarks/perf.py`, the source comments) or from the merged pull requests linked next to it.
 
 ---
 
@@ -174,7 +174,7 @@ The rule was fixed before it was run on real data. It was designed knowing the P
 
 **Held-out check (December 2026).** Every scoring change above was checked on these four datasets, so four more (Restaurant Tips, Diamonds, Auto MPG, Pima Diabetes) with 20 more insights from published analyses were [pre-registered](../evaluation/real_world/holdout_preregistration.md), with pass/fail criteria, before any run. All four hypotheses held: Visift beats the baseline without an outcome (MRR 0.254 vs 0.145) and with one (0.349 vs 0.274), Phase 2 helps (0.254 vs 0.146 before it), and naming the outcome helps. But with an outcome, top-10 recall is 80% on the new data against 100% on the original four, which fails the pre-registered 15-point limit, so the 100% above overstates it. Without an outcome the original numbers hold (R@10 60% vs 55%). Details and the misses are in the [results](../evaluation/real_world/holdout_results.md). The set stays held out: changes are developed on the original four and checked once there.
 
-Per-dataset numbers, the reproduce commands and the per-insight ranks are in the [README](../README.md#evaluation) and [`evaluation/results/`](../evaluation/results/).
+Per-dataset numbers, the reproduce commands and the per-insight ranks are in the [guide](guide.md#evaluation) and [`evaluation/results/`](../evaluation/results/).
 
 ---
 
