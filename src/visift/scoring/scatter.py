@@ -243,7 +243,7 @@ def correlation_reliability_score(p_value: float) -> float:
 
     log_p = np.log10(p_value)
 
-    position = (log_weak - log_p) / (log_weak - log_strong)
+    position: float = (log_weak - log_p) / (log_weak - log_strong)
 
     position = max(0, min(position, 1))
 
